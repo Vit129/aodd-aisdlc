@@ -1,0 +1,68 @@
+skills/ai-sdlc/phases/phase2-architect-design.md
+  s_cd5915dc68268c::t_72d865836417b3 9-11,17,25,27-33,35-38,40-47,64
+  s_cd5915dc68268c::t_46aad940ed06f6 6-7,13,39,67-69
+skills/progress/SKILL.md
+  s_cd5915dc68268c::t_72d865836417b3 15-16
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_cd5915dc68268c::t_72d865836417b3 11,28,125,129-138,140-141,160-178,190,201
+  s_cd5915dc68268c::t_46aad940ed06f6 156-157
+rules/ai-sdlc-workflow.md
+  s_cd5915dc68268c::t_46aad940ed06f6 103-107
+  s_cd5915dc68268c::t_72d865836417b3 41-47,114
+skills/deploy/SKILL.md
+  s_cd5915dc68268c::t_72d865836417b3 14,18,23
+README.md
+  s_cd5915dc68268c::t_72d865836417b3 27-29
+skills/ai-sdlc/references/phase-skills.md
+  s_cd5915dc68268c::t_72d865836417b3 22,32,37
+skills/interview/SKILL.md
+  s_cd5915dc68268c::t_72d865836417b3 15-17
+scripts/test_skill_invocation.py
+  s_cd5915dc68268c::t_72d865836417b3 28,31
+skills/ai-sdlc/references/dev-qa-handoff.md
+  s_cd5915dc68268c::t_46aad940ed06f6 137-139
+skills/ai-sdlc/SKILL.md
+  s_cd5915dc68268c::t_46aad940ed06f6 21
+  s_cd5915dc68268c::t_72d865836417b3 19-20,23-24
+skills/chief-of-staff/SKILL.md
+  s_cd5915dc68268c::t_72d865836417b3 25
+skills/ai-sdlc/phases/phase1-interview.md
+  s_cd5915dc68268c::t_46aad940ed06f6 56-58
+  s_cd5915dc68268c::t_72d865836417b3 27-30,35-36,39-44,53-55,62-114
+hooks/test_done_gate.py
+  s_cd5915dc68268c::t_72d865836417b3 23-26
+skills/ai-sdlc/phases/phase2-reuse-table.md
+  s_cd5915dc68268c::t_46aad940ed06f6 61-63
+skills/design/SKILL.md
+  s_cd5915dc68268c::t_72d865836417b3 4,19-23
+skills/ai-sdlc/phases/phase2-existing-asset-scan.md
+  s_cd5915dc68268c::t_46aad940ed06f6 19
+rules/product-design.md
+  s_cd5915dc68268c::t_46aad940ed06f6 46-50
+skills/ai-sdlc/references/skill-routing.md
+  s_cd5915dc68268c::t_46aad940ed06f6 20
+rules/coding/output-and-workflow.md
+  s_cd5915dc68268c::t_72d865836417b3 7-9,12
+CHANGELOG.md
+  s_cd5915dc68268c::t_72d865836417b3 13-17
+skills/ai-sdlc/phases/phase3-test-plan.md
+  s_cd5915dc68268c::t_72d865836417b3 19,31
+scripts/test_phase_artifacts.py
+  s_cd5915dc68268c::t_5ebe66ab0a7845 1-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ad6fdf571f8e649b9dcb4c31b4e769d33333ce6c",
+  "prompts": {},
+  "sessions": {
+    "s_cd5915dc68268c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22319-77b8-7990-a4e3-6985d1be2cab",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -169,6 +169,7 @@ if [ "$CHECK" = 1 ]; then
   if [ -z "$PROJECT_ROOT" ] && [ -f "$AGY_CHECK/adapters/antigravity-hook-adapter.py" ]; then
     echo "check   $AGY_CHECK"
     for d in skills agents adapters rules docs; do copy_tree "$d" "$AGY_CHECK"; done
+    copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_CHECK/hooks/_aodd_paths.py"
   fi
   [ "$DRIFT" = 0 ] && echo "ok      no drift"
   exit "$DRIFT"
@@ -443,7 +444,8 @@ fi
 if [ "$CODEX_ON" = 1 ]; then
   CDEST="${CODEX_HOME:-$HOME/.codex}"
   echo "install into: $CDEST (codex)"
-  for d in skills agents rules hooks scripts docs; do copy_tree "$d" "$CDEST"; done   # rules/ too: AGENTS.md has no @import, so rules/ai-sdlc/*.md and rules/effort/*.md are read by path
+  # Ship all skill entries and their references. AGENTS.md points to rules by path.
+  for d in skills agents rules hooks scripts docs; do copy_tree "$d" "$CDEST"; done
   for m in $MODS; do copy_module "$m" "$CDEST"; done
   register_hooks "$CDEST" hooks.json
   write_aodd_block "$CDEST/AGENTS.md" "> The rules/, docs/ and skills/ paths named below live under $CDEST; read rules/ai-sdlc/*.md there when the contract says so."

@@ -16,11 +16,12 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
 - The 3 approval gates are real stops even in auto mode — the user opted in by invoking this.
 - `hooks/done-gate.py` tells the user once when that progress file still has `- [ ]` boxes at stop,
   so keep checkboxes current as you go, not at the end.
-- Runs as `chief-of-staff` full: Phase 1 starts the HTML plan, which the applicable design/QA phases refine through their approvals until coding-ready,
-  then records the brief (`$AODD_PLANS/<slug>/brief.md`) once the plan is agreed;
-  each phase dispatches to its team, and the run ends with the report in `rules/ai-sdlc-workflow.md` § Boss mode. Risky work: propose the audit (`docs/audit.md`).
+- Runs as `chief-of-staff` full: Phase 1 starts `plan-<slug>.md`. The applicable design and QA
+  phases refine it through their approvals, with `brief.md` handed off per the phase guidance.
+  Each phase dispatches to its team, and the run ends with the report in `rules/ai-sdlc-workflow.md` § Boss mode. Risky work: propose the audit (`docs/audit.md`).
 - Which skill for which task: `references/skill-routing.md`.
-- Resume = read the progress file and continue at its first `- [ ]`.
+- Resume = read Phase status and continue at the first `- [ ]` in the shared progress file.
+  Update Phase status per `references/ai-sdlc-progress-spec.md` as each phase runs.
 
 ## Phase map: load only the phase you are on
 

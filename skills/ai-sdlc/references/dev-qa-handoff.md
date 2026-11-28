@@ -134,9 +134,6 @@ monolith-vs-microservices tradeoffs, aggregate/event modeling) beyond what a nor
 pass needs, this is model judgment — apply DDD strategic/tactical design directly, there's
 no separate skill for it anymore.
 
-**Claude Code only (`EnterPlanMode` is a Claude Code tool):** call `EnterPlanMode` before starting Phase 2 design work on anything
-non-trivial — it's the native hard-approval gate. Write the drafted design there, then
-`ExitPlanMode`; only after user approval, copy the approved content into
-`$AODD_PLANS/[FEATURE]/[FEATURE]-architecture.md` (the the plan-mode file isn't guaranteed to persist
-across sessions, the copy is what's durable). Not Claude Code: skip straight to writing
-`[FEATURE]-architecture.md` and confirming in chat before continuing.
+Use the planning mode from `skills/ai-sdlc/phases/phase1-interview.md`. Follow
+`skills/ai-sdlc/phases/phase2-architect-design.md` for the mock, explicit approval, and
+implementation design files. Keep the durable handoff in the feature plans directory.

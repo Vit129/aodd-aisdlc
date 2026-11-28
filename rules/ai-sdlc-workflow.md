@@ -38,13 +38,13 @@ Only the Requirement path has approval gates. A change can carry several kinds (
 Phase files live in `skills/ai-sdlc/phases/` (Phase map in `skills/ai-sdlc/SKILL.md`); mechanics in `skills/ai-sdlc/references/`.
 
 **Every file-change path, always:**
-1. Plan artifact: when the chosen path requires a plan (Requirement path, a multi-step or
-   wide-reach task, or a user-requested plan), use one `.html` file even when its contents are
-   text-only. Render it with an artifact tool when available, else save it as
-   `$AODD_PLANS/<feature>/plan.html`. If the requirement is already complete, skip interview
-   questions and start from the known requirement; do not reopen settled decisions. Refine the
-   artifact through the applicable phases until ready for coding; no code before that point.
-   Routine answers and one-step light changes that do not require a plan need no HTML artifact.
+1. Plan artifact: when the path requires a plan (Requirement, multi-step or wide-reach work, or
+   a user-requested plan), use `$AODD_PLANS/<slug>/plan-<slug>.md` as the source of truth.
+   Render from Markdown with an artifact tool when available. Otherwise, only on request, write a complete,
+   self-contained `plan-<slug>.html` and verify HTML validity as described in `skills/ai-sdlc/phases/phase1-interview.md`.
+   After writing a plan or mock, print its absolute path and the `open` or `xdg-open` command.
+   Skip interview questions for a settled requirement. Refine the plan until ready for coding before writing code.
+   Routine answers and one-step light changes that do not require a plan need no artifact.
 2. Read `skills/ai-sdlc/references/dev-qa-pattern.md` (tagging, invariants, test barriers), then complete a dev step and a QA testing step.
 3. Last step for changed work, after everything passes: nothing to refresh by hand; the search index (if a backend is configured) updates on
    its own and is never committed (`rules/ai-sdlc/git-ops.md`).
@@ -100,17 +100,18 @@ Phase 2 QA half, Phase 3 (RED), Phase 5 (sign-off); never patches product code t
 
 ## Documents
 
-Until Gate 1 everything stays in the plan; no repo doc or product code changes. After approval write the durable decisions into
-the living docs at the repo root, one owner each, kept short: `PRODUCT.md` (scope, users, outcomes), `ARCHITECTURE.md` (stack,
-structure, seams, data model, test strategy), `DESIGN.md` (tokens, layout, UI projects only), `CONTEXT.md` (glossary). Then
-propose a `docs:` commit before any test or code. The second commit is Phase 4 GREEN (`feat:`/`fix:`) with the test evidence.
+Before Gate 1, keep decisions in the plan and mock and leave repo docs and code untouched.
+After approval, write the implementation design files from `skills/ai-sdlc/phases/phase2-architect-design.md`.
+Keep the root docs short with one owner each: `PRODUCT.md` (scope, users, outcomes), `ARCHITECTURE.md` (stack,
+structure, seams, data model, tests), `DESIGN.md` (tokens, layout, UI projects only), and `CONTEXT.md` (glossary).
+Propose a `docs:` commit before any test or code. The second commit is Phase 4 GREEN (`feat:`/`fix:`) with test evidence.
 Project runner: `rules/coding/project-blueprint.md` § 2.1.
 
 Shift-left: QA designs scenarios and the test skeleton BEFORE dev writes code; dev drives RED to GREEN; QA re-verifies.
 
 ## Approval gates (Requirement path; real stops, even in auto mode)
 
-1. After Phase 2 produces its plan: no Phase 3 or 4 until the user explicitly approves it.
+1. After Phase 2 shows the openable mock: wait for explicit mock approval before writing implementation design files or starting Phase 3 or 4.
 2. After Phase 3's scenario list (`[TS-XXXX]`/`[TC-XXXX]`): no skeleton or automation until the user approves the list.
 3. After Phase 3's verification-boundary agreement (automated test seams and manual verification boundaries): no test at a seam
    not agreed. Manual-only coverage still requires this approval and recorded verification results.

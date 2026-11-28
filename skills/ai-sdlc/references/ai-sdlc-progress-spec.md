@@ -8,6 +8,7 @@
 - [Sensitive data classification (QA, before writing fixture data)](#sensitive-data-classification-qa-before-writing-fixture-data)
 - [Mock strategy (QA, before writing mock/interceptor tasks)](#mock-strategy-qa-before-writing-mockinterceptor-tasks)
 - [Progress file — required sections](#progress-file--required-sections)
+- [Phase status](#phase-status)
 - [File behavior](#file-behavior)
 - [Resume protocol](#resume-protocol)
 - [Incremental update rule](#incremental-update-rule)
@@ -24,6 +25,7 @@ below. Load this file when actually breaking a design into tasks.
 
 - **AI-SDLC Feature Tracking** — everything under `$AODD_PLANS/[FEATURE]/` (default `~/.aodd/plans/[FEATURE]/`):
   - `ai-sdlc-task-progress.md` (this IS the unified implementation & verification plan — no separate Dev vs QA tracking files; legacy `dev-task-progress.md`/`qa-task-progress.md` remain supported).
+  - Plan: `plan-<slug>.md` (source of truth). Requirement design mock: `mock-<slug>.html`.
   - Design & Architecture: `[FEATURE]-architecture.md` (or `[FEATURE]-architecture/`, legacy `design.md`), test script skeletons under `test-scripts/`.
   - Handoff notes: `handoff.md`.
 - **QA Test Suite Artifacts** — under the project's `tests/` tree, never under `$AODD_HOME`: scenarios under
@@ -120,11 +122,23 @@ Status: In Progress | Completed
 - Feature: {SYSTEM_FEATURE_KEBAB}
 
 ## SDLC Workflow Gates (not domain/business approvals — those belong in the feature's own data model)
-- [ ] Gate 1 (Architect design) — approver: {name}, scope: {what was approved}, {YYYY-MM-DD HH:mm}
+- [ ] Gate 1 (Design mock approval) — approver: {name}, scope: {what was approved}, {YYYY-MM-DD HH:mm}
 - [ ] Gate 2 (Scenario list) — approver: {name}, scope: {what was approved}, {YYYY-MM-DD HH:mm}
 - [ ] Gate 3 (Seam agreement) — approver: {name}, scope: {seams agreed}, {YYYY-MM-DD HH:mm}
 
+## Phase status
+| Phase | Status | Artifact |
+|---|---|---|
+| interview | approved | plan-<slug>.md |
+| design | in progress | mock-<slug>.html |
+| test-plan | todo | — |
+| implement | todo | — |
+| quality | todo | — |
+| review | todo | — |
+
 ## Artifacts
+- Plan: $AODD_PLANS/<slug>/plan-<slug>.md
+- Design mock (Requirement): $AODD_PLANS/<slug>/mock-<slug>.html
 - Architecture / Design: $AODD_PLANS/[FEATURE]/[FEATURE]-architecture.md
 
 ## Tasks
@@ -139,7 +153,28 @@ Status: In Progress | Completed
 - [ ] Pre-merge code review (Standards + Spec)
 ```
 
+Add links to `## Artifacts` as the files are produced. The paths above illustrate their locations.
+
 Combined tags can be used across Dev and QA (`[Infra]`, `[Backend]`, `[Frontend]`, `[QA-Skeleton]`, `[QA-Verify]`, `[Performance]`, `[Shared]`, `[PageObject]`, `[Pipeline]`). A Performance Testing task can be added optionally after all core tasks pass.
+
+## Phase status
+
+Use a `## Phase status` table in the same progress file for both standalone and full-flow work.
+Include rows for applicable entries, including `debug`, `incident`, or `deploy` when used.
+Use `todo` before starting, `in progress` while doing work or waiting for approval, and
+`approved` after the phase completes and any required approval is on record. This status is
+informational. The gate entries still carry the approver, scope, and timestamp.
+
+Each writing phase updates only its own row and records the current artifact path or PR URL
+(e.g. mock, Markdown plan, scenarios, review report, PR). Use paths relative to the feature
+folder or absolute paths for artifacts elsewhere. Use `—` when no artifact exists yet.
+For read-only `review`, the calling workflow or feature owner records its result and reviewed
+revision. Read-only `progress` reports the rows and the first `- [ ]` task without writing either.
+For an older file without the block, infer status only from recorded evidence. The next writing
+phase adds the block without changing approvals or completed tasks.
+
+Use table rows, not additional checkboxes, for phase status. The done gate still counts
+only lines starting with `- [ ]`, including any open incident task for a fixed real failure.
 
 ## File behavior
 
@@ -152,7 +187,7 @@ Resume ("ทำต่อ" / "continue") = read the feature's progress file and c
 
 1. Read the progress file; verify every path in `## Artifacts` still exists. If one is missing, warn before resuming.
 2. If `handoff.md` exists next to it, read it before anything else.
-3. Find the first `[ ]` task and resume there.
+3. Read Phase status and resume at the first `[ ]` task or applicable pending approval.
 
 **Writing `handoff.md`** (when stopping mid-feature, the user asks for a handoff, or context is about to run out): overwrite `$AODD_PLANS/[FEATURE]/handoff.md` with
 - **State:** phase, current task, branch/worktree, last green command
@@ -163,7 +198,7 @@ Keep it under 30 lines; delete it once the feature is Done.
 
 ## Incremental update rule
 
-After every completed task, mark its `[x]` and update the `Last updated` line, in real time, never batched at the end. Stale
+After every completed task, mark its `[x]` and update the `Last updated` line and the relevant Phase status row in real time. Stale
 progress files make a resumed session redo finished work.
 
 ## Rollback protocol

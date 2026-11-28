@@ -24,31 +24,24 @@ or the user says to stop. Having enough to start is not enough to end the interv
 ## Build the artifact until ready for coding
 
 When the selected workflow path requires a plan, create the agreed requirement and
-implementation plan as an HTML file (`plan.html`; rendering and storage follow the parent
-workflow § Every path). If the requirement is complete, skip questions and represent the
-known scope in the plan; do not reopen settled choices. Routine answers and light changes with
-no plan requirement do not need this artifact.
-Continue refining that artifact through the design and QA planning phases required by the
+implementation plan at `$AODD_PLANS/<slug>/plan-<slug>.md`. The Markdown is the source of truth.
+If the requirement is complete, skip questions and represent the known scope in the plan.
+Routine answers and light changes with no plan requirement need no artifact.
+Continue refining the Markdown through the design and QA planning phases required by the
 chosen path until it is ready for coding. Do not ask for an extra "continue" between
 interview and artifact preparation.
 
 Who does what (tiers from `rules/ai-sdlc/delegation.md`): the big model asks the questions and judges
-readiness; the middle model writes the agreed plan text (or the big model, when the plan is very small);
-the small model (Haiku, `luna` on Codex) may turn agreed text into `plan.html` without adding,
-dropping or reinterpreting content. If the CEO explicitly assigns Luna to implementation, follow
+readiness. The middle model writes the agreed plan text (or the big model when the plan is small).
+The small model (Haiku, `luna` on Codex) may render it without adding, dropping, or reinterpreting content. If the CEO explicitly assigns Luna to implementation, follow
 that assignment under the delegation rule; the main session checks the resulting diff and evidence.
 
-Once the artifact is fully agreed, write `brief.md` next to the progress file (goal, scope in / out,
-acceptance criteria, decisions with reasons) for agents and handoff. For new work, first check the
-project structure standard and `rules/coding.md` for which parts apply, and record them in `brief.md`.
-Look at the user's other projects for reuse only when the user asks; otherwise design fresh.
-Living docs stay where the parent workflow puts them (after Gate 1).
-
-Keep one `plan.html` and update it as those phases progress. Show its current state and pending
-approvals: **Draft** after interview, **Design approved** after Gate 1, **Scenarios approved**
-after Gate 2, and **Ready for coding** after Gate 3 and the readiness checks below. Before Gate 1,
-verification ideas and test seams are provisional; Phase 3 settles them after design approval.
-Do not complete Phase 3 early just to finish the HTML, or require a final HTML before Gate 1.
+Keep one `plan-<slug>.md` and update it as the phases progress. If resuming a feature with only
+an earlier HTML plan, recover its existing decisions into the Markdown and preserve the old artifact
+and approval records. Show current state and pending approvals: **Draft** after interview,
+**Design approved** after Gate 1 (mock approval), **Scenarios approved** after Gate 2, and
+**Ready for coding** after Gate 3 and the readiness checks below. Before Gate 1, verification ideas
+and test seams are provisional. Phase 3 settles them after design approval.
 On paths without gates, move from Draft to Ready for coding once the applicable readiness checks hold.
 
 The artifact is ready when the scope and acceptance criteria are settled, implementation
@@ -57,8 +50,65 @@ no decision blocking coding remains open. Apply the parent workflow's approval g
 their named points; proceed to coding only after the applicable approvals. If the user
 explicitly asks for questions only or asks to stop, respect that narrower scope.
 
-On the Requirement path, enter plan mode before Phase 2 design (`EnterPlanMode` in Claude
-Code; elsewhere a plan file in `$AODD_PLANS/[FEATURE]/` for approval), even when questions were skipped.
+For Requirement work, Phase 2 writes `brief.md` after mock approval. Where a path without gates
+needs a handoff brief, write it once the applicable plan is agreed.
+
+On the Requirement path, start Phase 2 in planning mode even when questions were skipped.
+Use `EnterPlanMode` in Claude Code when it allows you to build and show the local mock.
+Otherwise use the feature's Markdown plan for planning and get the user's explicit mock approval.
 Handoff mechanics: `skills/ai-sdlc/references/dev-qa-handoff.md`. Record decisions and artifact
 links in the existing task progress file when required
 (`skills/ai-sdlc/references/ai-sdlc-progress-spec.md`); single-sitting work skips it.
+
+## HTML validity
+
+Publish a rendered view from the Markdown when an artifact tool is available. Otherwise, only on
+request, render `$AODD_PLANS/<slug>/plan-<slug>.html` from the Markdown. The Phase 2 mock is a
+separate required HTML file on the Requirement path and uses the same check.
+
+For a local HTML file, use a complete self-contained document with `<!doctype html>`,
+`<meta charset="utf-8">`, inline CSS, no external scripts or fonts, and no raw Markdown.
+Run this check before handing over the file, replacing the argument with its absolute path.
+
+```sh
+python3 -c '
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import sys
+
+source = Path(sys.argv[1]).read_text(encoding="utf-8")
+
+class Document(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.starts = set()
+        self.ends = set()
+        self.utf8 = False
+
+    def handle_starttag(self, tag, attrs):
+        self.starts.add(tag)
+        if tag == "meta" and (dict(attrs).get("charset") or "").lower() == "utf-8":
+            self.utf8 = True
+
+    def handle_endtag(self, tag):
+        self.ends.add(tag)
+
+    def handle_data(self, data):
+        if re.search(r"(?m)^\s*#{1,6}\s|\*\*", data):
+            sys.exit("Remove leftover Markdown headings or emphasis")
+
+doc = Document()
+doc.feed(source)
+doc.close()
+parts = {"html", "head", "body"}
+if not source.lower().startswith("<!doctype html>") or not (
+    parts <= doc.starts and parts <= doc.ends and doc.utf8
+):
+    sys.exit("Expected a complete HTML document with a doctype and UTF-8 metadata")
+' "/absolute/path/to/artifact.html"
+```
+
+Open the local HTML in a browser as-is and confirm it renders. After writing the Markdown or a
+local HTML file, print its absolute path and an open command with the path quoted (`open` on
+macOS, `xdg-open` on Linux). Re-render from the Markdown when sharing an updated plan view.

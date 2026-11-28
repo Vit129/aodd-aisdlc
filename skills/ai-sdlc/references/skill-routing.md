@@ -17,7 +17,7 @@ the handling skill after triage, not a bypass around it.
 | Structured spec needed | Write it directly as a short markdown doc |
 | Domain language / `CONTEXT.md` | `references/dev-qa-handoff.md` § Domain Language |
 | Interface & seam design (deep modules, adapters) | `/design` for Phase 2 architecture. UI visual polish uses `uxui-designer` |
-| Project / feature architecture plan | Write `$AODD_PLANS/[feature]/[feature]-architecture.md`, next to `ai-sdlc-task-progress.md` |
+| Project / feature architecture plan | `/design`, following the timing and artifact paths in `skills/ai-sdlc/phases/phase2-architect-design.md` |
 | Ticket slicing | Write vertical slices directly into `$AODD_PLANS/[feature]/ai-sdlc-task-progress.md` |
 | Feature scenarios and verification boundaries | `/test-plan` for Phase 3 |
 | QA test skeletons (RED, shift-left) | `test-scenario` (scenario design), then `playwright-testing` (web/API) or `robotframework-testing` (mobile); name testids per `rules/data-testid-mapping.md` |

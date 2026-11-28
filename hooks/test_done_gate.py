@@ -20,7 +20,10 @@ assert decide() is None                                            # same open i
 prog.write_text("- [x] a\n- [ ] b\n- [ ] c\n")
 assert "- [ ] c" in decide()                                       # the list changed -> told again
 assert decide() is None
-prog.write_text("- [x] a\n- [x] b\n")
+prog.write_text(
+    "## Phase status\n| Phase | Status | Artifact |\n| design | in progress | mock-invoices.html |\n"
+    "- [x] a\n- [x] b\n"
+)
 assert decide() is None                                            # all done, not audited -> allow: audit is on demand
 sub = {"message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "auditor"}}]}}
 tr.write_text(tr.read_text() + "\n" + json.dumps(sub))

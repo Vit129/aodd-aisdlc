@@ -11,14 +11,15 @@ description: >
 Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` first.
 Use `skills/ai-sdlc/references/phase-skills.md`.
 
-Check both for the revision to deliver:
+Check all three for the revision to deliver:
 
 - `quality` passed with verification evidence.
 - The latest `review` is available, has a Coverage line, and has no open `severe` finding.
+- The path's applicable gates are explicitly approved and recorded.
 
 If any check fails, stop. List what failed and which skill can produce the
 missing evidence. Do not call `delivery-workflow`.
 
-When both pass, call `skills/delivery-workflow/SKILL.md` for the authorized delivery
+When all pass, call `skills/delivery-workflow/SKILL.md` for the authorized delivery
 stages. A failed delivery gate stops publication. Record the actual delivery
 outcome in the progress file.

@@ -16,7 +16,7 @@ against. If Phase 2 flagged a security concern, fold the security QA scenarios i
 **Approval Gate 2 applies here** — see § Approval Gates in `rules/ai-sdlc-workflow.md`: don't move on to skeleton
 work until the user has approved the scenario list.
 
-Update the existing `plan.html` with that list, set **Scenarios approved** after Gate 2,
+Update the existing `plan-<slug>.md` with that list, set **Scenarios approved** after Gate 2,
 and show Gate 3 as pending.
 
 **Update `ai-sdlc-task-progress.md` now** — mark the scenario list approved, record
@@ -28,7 +28,7 @@ internal steps behind it) and get the user's confirmation; write no test at a se
 agreed to (**Approval Gate 3**). Then stub the automated test(s) from that scenario list, before
 Dev implements — failing/RED is expected and correct at this point.
 
-After Gate 3, update the same HTML with the agreed seams, any manual checks, and approval records.
+After Gate 3, update the same Markdown plan with the agreed seams, any manual checks, and approval records.
 Set **Ready for coding** only when the Phase 1 readiness checks also hold; no extra continuation
 approval is needed. A manual-only plan needs no automated skeleton, but still needs recorded results in Phase 5.
 

@@ -69,7 +69,9 @@ copy_tree() {  # copy_tree <relative dir> [dest root]: every file except tests a
   done < <(cd "$SRC" && find "$rel" -type f ! -name 'test_*.py' ! -name '*.pyc' ! -path '*/__pycache__/*' ! -path '*/git-hooks/*' | sort)
 }
 
-for d in skills agents adapters rules docs; do copy_tree "$d"; done   # rules/ and docs/: AGENTS.md has no @import, so rules/ai-sdlc/*.md are read by path
+# Ship all standalone skills and their references. AGENTS.md points to rules and docs by path.
+for d in skills agents adapters rules docs; do copy_tree "$d"; done
+copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_HOME/hooks/_aodd_paths.py"  # standalone skills resolve plans without Claude
 
 # Instruction file (AGENTS.md / GEMINI.md)
 BLOCK="$(printf '<!-- aodd:begin -->\n> The rules/, docs/ and skills/ paths named below live under %s; read rules/ai-sdlc/*.md there when the contract says so.\n\n' "$AGY_HOME"; cat "$SRC/rules/ai-sdlc-workflow.md"; printf '\n<!-- aodd:end -->\n')"

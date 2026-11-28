@@ -28,7 +28,8 @@ When clarification is needed, the interview leads into one HTML plan that evolve
 Its labels progress from Draft to Design approved, Scenarios approved, and Ready for coding; a complete brief
 can skip the questions. See [interview and plan readiness](skills/ai-sdlc/phases/phase1-interview.md).
 Requirement work always includes scenarios. Manual checks are supported with a reason and recorded steps/results;
-they retain scenario and verification-boundary approval. See [QA design](skills/ai-sdlc/phases/phase3-qa-design.md).
+they retain scenario and verification-boundary approval. See [QA design](skills/ai-sdlc/phases/phase3-test-plan.md).
+For a single step, use the [standalone phase skills](skills/ai-sdlc/references/phase-skills.md).
 
 Passing scenarios that cover the delivered changes can be reused for an authorized push, release or deploy;
 there is no additional Test-Before-Deliver pass. Changed inputs require the affected checks again, while required
@@ -207,7 +208,7 @@ Tests point `AODD_HOME` at a temp directory and use stub models; no network, no 
 
 Delete the files this repo copied (for Codex: from `$CODEX_HOME`, also the block between the `aodd:begin` and `aodd:end` markers in `AGENTS.md` and the hook entries in `hooks.json`) from your Claude home, remove the matching hook entries from `settings.json` (or restore `settings.json.aodd-bak`) and the `@rules/ai-sdlc-workflow.md` line from `CLAUDE.md`, and optionally delete `~/.aodd`. Because the hook commands are fail-open, deleting only the hook files already makes them inert.
 
-- **Core**: `skills/{chief-of-staff,ai-sdlc,agent-ops,reverse-engineer-anything}`, `agents/{auditor,advisor}.md`, `rules/ai-sdlc-workflow.md`, `rules/ai-sdlc/`, `rules/effort/`, `hooks/{done-gate,auditor-readonly,skill-capture-nudge,secret-read-guard,coding-rules-gate,dirty-branch-switch-guard,code-search-guard,work-log,delegation-nudge,_aodd_paths,_aodd_secrets}.py`, `scripts/{audit,check_agy_proposal,skill_learning_report,skill_trigger_eval,agent_ops_gather}.py`, `docs/skill-learning.md`, plus the `env` keys you had it write.
+- **Core**: `skills/{chief-of-staff,ai-sdlc,agent-ops,reverse-engineer-anything}`, `agents/{auditor,advisor}.md`, `rules/ai-sdlc-workflow.md`, `rules/ai-sdlc/`, `rules/effort/`, `hooks/{done-gate,auditor-readonly,skill-capture-nudge,secret-read-guard,coding-rules-gate,dirty-branch-switch-guard,code-search-guard,work-log,delegation-nudge,_aodd_paths,_aodd_secrets}.py`, `scripts/{audit,check_agy_proposal,skill_learning_report,skill_trigger_eval,agent_ops_gather}.py`, `docs/skill-learning.md`, plus the [standalone phase skills](skills/ai-sdlc/references/phase-skills.md) and the `env` keys you had it write.
 - **agent-memory**: `hooks/{memory-recall,memory-write-scan,session-start-recent}.py` and the three entries (`UserPromptSubmit`, `SessionStart`, and `memory-write-scan` under `PreToolUse`) in `settings.json`. Your `$AODD_MEMORY` notes are yours; the installer never touches them.
 - **schedules**: first `python3 <claude home>/scripts/install-schedules.py --uninstall` (removes the `# aodd:begin` ... `# aodd:end` cron block or the `com.aodd.*` launch agents; `--dry-run` previews), then delete `scripts/{install-schedules,aodd_job}.py` and `schedules/`.
 

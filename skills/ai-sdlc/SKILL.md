@@ -10,8 +10,9 @@ version: 1.0.1
 Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/rules/`) now and follow it phase by phase for this feature: load each phase file from the Phase map below only when you reach that phase. Pull the
 `references/*.md` files next to this SKILL.md only when the phase you are in points to them.
 
-- Argument = feature slug. Create `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` yourself
-  (`AODD_PLANS` defaults to `~/.aodd/plans`; `python3 hooks/_aodd_paths.py plans` prints the resolved dir).
+- Argument = feature slug. Read and reuse `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md`; create it only when missing
+  (`AODD_PLANS` defaults to `~/.aodd/plans`; `python3 hooks/_aodd_paths.py plans` prints the resolved dir). Use the template in `references/ai-sdlc-progress-spec.md` and
+  share the same file with the [standalone skills](references/phase-skills.md).
 - The 3 approval gates are real stops even in auto mode — the user opted in by invoking this.
 - `hooks/done-gate.py` tells the user once when that progress file still has `- [ ]` boxes at stop,
   so keep checkboxes current as you go, not at the end.
@@ -23,16 +24,16 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
 
 ## Phase map: load only the phase you are on
 
-| Phase | File |
-|---|---|
-| 1 Interview | `skills/ai-sdlc/phases/phase1-interview.md` |
-| 2 Architect (Requirement path; any path that adds files) | `skills/ai-sdlc/phases/phase2-architect.md` |
-| 2 Existing Asset Scan | `skills/ai-sdlc/phases/phase2-existing-asset-scan.md` |
-| 2 Reuse table and Nth-occurrence rule | `skills/ai-sdlc/phases/phase2-reuse-table.md` |
-| 2 Reuse modification retest | `skills/ai-sdlc/phases/phase2-reuse-retest.md` |
-| 3 QA-Design | `skills/ai-sdlc/phases/phase3-qa-design.md` |
-| 4 Dev | `skills/ai-sdlc/phases/phase4-dev.md` |
-| 5 QA-Verify | `skills/ai-sdlc/phases/phase5-qa-verify.md` |
+| Phase | File | Standalone skill |
+|---|---|---|
+| 1 Interview | `skills/ai-sdlc/phases/phase1-interview.md` | `/interview` |
+| 2 Architect (Requirement path; any path that adds files) | `skills/ai-sdlc/phases/phase2-architect-design.md` | `/design` |
+| 2 Existing Asset Scan | `skills/ai-sdlc/phases/phase2-existing-asset-scan.md` | Phase sub-step |
+| 2 Reuse table and Nth-occurrence rule | `skills/ai-sdlc/phases/phase2-reuse-table.md` | Phase sub-step |
+| 2 Reuse modification retest | `skills/ai-sdlc/phases/phase2-reuse-retest.md` | Phase sub-step |
+| 3 QA-Design | `skills/ai-sdlc/phases/phase3-test-plan.md` | `/test-plan` |
+| 4 Dev | `skills/ai-sdlc/phases/phase4-dev-implement.md` | `/implement` |
+| 5 QA-Verify | `skills/ai-sdlc/phases/phase5-qa-verify.md` | `/quality` |
 
 ## Read before each phase (memory dir from the `agent-memory` skill; open only matching sections)
 

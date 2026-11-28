@@ -3,6 +3,13 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [Unreleased]
+
+### Added
+
+- Publish ten callable AI-SDLC phase skills and their shared progress and handoff reference.
+- Add a read-only code review entry with macOS Swift, shell script, and Python script and hook checklists.
+
 ## [0.10.0] - 2026-11-28
 
 ### Added

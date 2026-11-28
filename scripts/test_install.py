@@ -26,7 +26,7 @@ def run(*flags, extra=None, home=None):
     return p.stdout
 
 
-# Selected agents receive both the workflow and the built-in debugging/review/incident references.
+# Selected agents receive the workflow, standalone skills, and their shared dependencies.
 setup = T / "setup-all"
 setup_env = {"CLAUDE_HOME": str(setup / "claude"), "CODEX_HOME": str(setup / "codex"),
              "GEMINI_HOME": str(setup / "gemini"), "AGY_HOME": str(setup / "agy")}
@@ -37,8 +37,29 @@ for agent, instruction in (("codex", "AGENTS.md"), ("gemini", "AGENTS.md")):
 for agent in ("claude", "codex", "agy"):
     for ref in ("bug-hunt.md", "incident-record.md", "course-check.md"):
         assert (setup / agent / "skills/ai-sdlc/references" / ref).is_file()
-    assert (setup / agent / "rules/coding/review-report.md").is_file()
+    destination = setup / agent
+    for skill in ("interview", "design", "test-plan", "implement", "quality",
+                  "review", "deploy", "incident", "debug", "progress"):
+        entry = Path("skills") / skill / "SKILL.md"
+        assert (destination / entry).read_bytes() == (ROOT / entry).read_bytes(), (agent, entry)
+    for entry in (
+        "rules/coding/review-report.md",
+        "skills/ai-sdlc/references/phase-skills.md",
+        "skills/ai-sdlc/phases/phase2-architect-design.md",
+        "skills/ai-sdlc/phases/phase3-test-plan.md",
+        "skills/ai-sdlc/phases/phase4-dev-implement.md",
+        "skills/macos-swiftui/references/macos-code-review.md",
+        "skills/delivery-workflow/references/shell-code-review.md",
+        "skills/hook-authoring/references/python-code-review.md",
+    ):
+        assert (destination / entry).is_file(), (agent, entry)
+    plans = subprocess.check_output(
+        ["python3", str(destination / "hooks/_aodd_paths.py"), "plans", str(ROOT)],
+        text=True, env={**env, "AODD_PLANS": str(T / "plans/{project}")},
+    ).strip()
+    assert Path(plans) == T / "plans" / ROOT.name, (agent, plans)
 
+assert "no drift" in run("--check", extra=setup_env)
 out = run("--dry-run", "--codex")
 assert "AGENTS" in out and "would register" in out and not (T / "codex").exists() and not (T / "claude").exists()
 

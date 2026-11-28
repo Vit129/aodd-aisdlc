@@ -1,6 +1,7 @@
 # Code Review Report Format
 
-Sub-file of `rules/coding.md`; read when producing a code review.
+Sub-file of `rules/coding.md`. Use `/review` as the standalone entry for diff, workspace,
+and PR reviews. When called through that entry, report the findings and leave edits to the caller.
 
 Shared shape across every automated code-review checklist
 (`backend-dev`, `frontend-dev`, `playwright-testing`, `robotframework-testing`) — found

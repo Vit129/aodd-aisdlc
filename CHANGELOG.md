@@ -3,10 +3,11 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-## [Unreleased]
+## [0.10.2] - 2026-11-29
 
 ### Fixed
-- Run the pre-merge review after Phase 5 verification passes.
+- Run code review after Phase 5 verification (`e301343`)
+- Avoid duplicated progress-rule sentence in Phase 5 (`6b77e13`)
 
 ## [0.10.1] - 2026-11-29
 

@@ -1,0 +1,30 @@
+skills/macos-swiftui/SKILL.md
+  s_4b5648c5090992::t_b2de44cc78a949 21
+skills/backend-dev/SKILL.md
+  s_4b5648c5090992::t_b2de44cc78a949 44
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_4b5648c5090992::t_b2de44cc78a949 215
+  s_4b5648c5090992::t_966d6b89c9ba7e 16
+skills/playwright-testing/SKILL.md
+  s_4b5648c5090992::t_b2de44cc78a949 85
+skills/frontend-dev/SKILL.md
+  s_4b5648c5090992::t_b2de44cc78a949 61-62
+skills/robotframework-testing/SKILL.md
+  s_4b5648c5090992::t_b2de44cc78a949 88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "500f814d7df54130a04e7c0613d68bec42267911",
+  "prompts": {},
+  "sessions": {
+    "s_4b5648c5090992": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9e60813-8b13-4d99-aa8d-53c0df639091",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

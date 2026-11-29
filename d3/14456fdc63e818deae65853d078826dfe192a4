@@ -1,0 +1,27 @@
+PRODUCT.md
+  s_4b5648c5090992::t_927653716d1e1c 5
+skills/ai-sdlc/phases/phase2-architect-design.md
+  s_4b5648c5090992::t_927653716d1e1c 6-7,32
+skills/ai-sdlc/phases/phase1-interview.md
+  s_4b5648c5090992::t_927653716d1e1c 56-57,87,91,97,100,107
+skills/ai-sdlc/phases/phase2-reuse-table.md
+  s_4b5648c5090992::t_927653716d1e1c 61-63
+skills/ai-sdlc/references/dev-qa-handoff.md
+  s_4b5648c5090992::t_927653716d1e1c 137-142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d314456fdc63e818deae65853d078826dfe192a4",
+  "prompts": {},
+  "sessions": {
+    "s_4b5648c5090992": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9e60813-8b13-4d99-aa8d-53c0df639091",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

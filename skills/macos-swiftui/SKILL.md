@@ -18,7 +18,7 @@ version: 1.2.2
 | `rules/coding.md` | Simplicity first, surgical changes — read before writing code |
 | `rules/ai-sdlc-workflow.md` | Verification evidence and reuse of valid covering results |
 
-Related: drive `@Observable` model logic Red → Green via XCTest; use `/sdlc-review` with `references/macos-code-review.md` before merge.
+Related: drive `@Observable` model logic Red → Green via XCTest; run **macos-code-review** (`references/macos-code-review.md`) on your own change while building, then `/sdlc-review` before merge.
 
 ## Trigger
 SwiftUI macOS, NSHostingView, NSViewRepresentable, List onDrag, SwiftUI drag-drop,

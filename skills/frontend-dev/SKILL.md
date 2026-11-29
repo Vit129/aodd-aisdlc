@@ -58,7 +58,8 @@ a dedicated skill). For a native mobile or Flutter task, fall back to `rules/ai-
 5. **Write LLM-friendly comments** — Non-trivial functions get JSDoc/TSDoc with: what + why + who calls + params/return/throws.
 6. **Follow platform patterns** — React 19: useActionState, useOptimistic. Next.js 15: Server vs Client Components. Mobile: MVVM, proper state management.
 7. **Apply shared standards** — Environment config, error handling, logging, navigation, fresh provider/store per test.
-8. **Verify build** — `data-testid` present, all 4 UI states handled, build passes, TypeScript clean (`tsc --noEmit`).
+8. **fe-code-review** — check your own change against `references/shared/frontend-code-review.md` before the build; this is not the pre-merge `/sdlc-review`.
+9. **Verify build** — `data-testid` present, all 4 UI states handled, build passes, TypeScript clean (`tsc --noEmit`).
 
 ## ⚠️ Gotchas
 

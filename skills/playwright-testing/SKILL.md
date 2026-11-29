@@ -82,7 +82,7 @@ Before declaring implementation complete:
 - [ ] POM instantiated fresh per test (no state leak)
 - [ ] DB seed has corresponding teardown in `afterEach`
 - [ ] Tests pass locally
-- [ ] `playwright-code-review.md` checklist passed
+- [ ] **pw-code-review**: the `references/playwright-code-review.md` checklist passed as your own check before handoff (merge review stays with `/sdlc-review`)
 - [ ] `knowledge/` checked before writing new patterns
 
 ## Human-in-the-Loop Points

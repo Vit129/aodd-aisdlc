@@ -13,7 +13,7 @@
 - [Resume protocol](#resume-protocol)
 - [Incremental update rule](#incremental-update-rule)
 - [Rollback protocol](#rollback-protocol)
-- [When all tasks complete](#when-all-tasks-complete)
+- [When verification passes](#when-verification-passes)
 - [Lessons learnt](#lessons-learnt)
 
 Mechanics behind ai-sdlc's core fact "track multi-step work in `ai-sdlc-task-progress.md`
@@ -212,7 +212,7 @@ progress files make a resumed session redo finished work.
 
 Never mark a task ✅ while its test is still failing — completion means GREEN.
 
-## When all tasks complete
+## When verification passes
 
 Record pass/fail for the full suite in Phase 5. After verification passes, run code review
 (via `rules/coding/review-report.md`) against the full diff before merging. Resolve Critical/Important

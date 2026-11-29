@@ -1,5 +1,5 @@
 ---
-name: review
+name: sdlc-review
 description: >
   Run a read-only review of an existing diff, workspace, or pull request. Use for "review PR", "review against a standard", "รีวิว", or "ตรวจโค้ด". Use a project domain checklist through this entry, and the auditor for an independent cross-family verdict.
 ---

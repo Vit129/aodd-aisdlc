@@ -17,4 +17,4 @@ Follow `skills/ai-sdlc/phases/phase5-qa-verify.md` and
 inputs, actual results, and evidence in the progress file. Tick only verification
 tasks that passed. Keep any unfinished pre-merge review task open.
 
-After verification passes, print `Next: /review <slug>` and identify the diff to review.
+After verification passes, print `Next: /sdlc-review <slug>` and identify the diff to review.

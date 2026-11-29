@@ -17,7 +17,7 @@ without the block, use recorded gates, artifacts, and completed tasks. Show the 
 are no outstanding tasks or approvals. Flag a fixed production or real failure
 whose incident record is missing, and name `incident` even if no box is open for it.
 
-If the file is absent, apply Triage and Paths in the workflow. Name `interview` for
+If the file is absent, apply Triage and Paths in the workflow. Name `sdlc-interview` for
 unsettled or Requirement work, `debug` for a bug, or `implement` for a settled
 non-bug Logic change. For other paths, report the applicable workflow entry.
 Print the selected next skill as `Next: /<next-skill> <slug>`.

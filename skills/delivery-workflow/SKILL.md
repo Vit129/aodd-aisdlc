@@ -148,7 +148,7 @@ This section is the single source for release and deploy requirements. The refer
 
 ## References
 
-- Shell scripts and installers: use `/review` with [the shell checklist](references/shell-code-review.md).
+- Shell scripts and installers: use `/sdlc-review` with [the shell checklist](references/shell-code-review.md).
 - Tracing an entrypoint: [references/script-tracing.md](references/script-tracing.md)
 - Dev / preview and test: [references/dev-test.md](references/dev-test.md)
 - Commit and push: [references/commit-push.md](references/commit-push.md)

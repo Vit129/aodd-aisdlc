@@ -27,7 +27,7 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
 
 | Phase | File | Standalone skill |
 |---|---|---|
-| 1 Interview | `skills/ai-sdlc/phases/phase1-interview.md` | `/interview` |
+| 1 Interview | `skills/ai-sdlc/phases/phase1-interview.md` | `/sdlc-interview` |
 | 2 Architect (Requirement path; any path that adds files) | `skills/ai-sdlc/phases/phase2-architect-design.md` | `/design` |
 | 2 Existing Asset Scan | `skills/ai-sdlc/phases/phase2-existing-asset-scan.md` | Phase sub-step |
 | 2 Reuse table and Nth-occurrence rule | `skills/ai-sdlc/phases/phase2-reuse-table.md` | Phase sub-step |

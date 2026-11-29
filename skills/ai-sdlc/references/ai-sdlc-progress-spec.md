@@ -168,7 +168,7 @@ informational. The gate entries still carry the approver, scope, and timestamp.
 Each writing phase updates only its own row and records the current artifact path or PR URL
 (e.g. mock, Markdown plan, scenarios, review report, PR). Use paths relative to the feature
 folder or absolute paths for artifacts elsewhere. Use `—` when no artifact exists yet.
-For read-only `review`, the calling workflow or feature owner records its result and reviewed
+For read-only `sdlc-review`, the calling workflow or feature owner records its result and reviewed
 revision. Read-only `progress` reports the rows and the first `- [ ]` task without writing either.
 For an older file without the block, infer status only from recorded evidence. The next writing
 phase adds the block without changing approvals or completed tasks.

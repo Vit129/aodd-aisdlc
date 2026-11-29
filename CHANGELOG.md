@@ -12,6 +12,8 @@ All notable changes to aodd-aisdlc are documented here. The format is based on
 
 ### Changed
 
+- Rename the `interview` and `review` skills to `sdlc-interview` and `sdlc-review` so they do not clash with host commands of the same name.
+
 - Approve an openable mock at Gate 1 before writing the implementation design.
 - Keep plans in Markdown, validate rendered HTML, and record phase status in the shared progress file.
 

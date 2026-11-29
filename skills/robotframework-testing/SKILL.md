@@ -150,7 +150,7 @@ Before declaring RF test implementation complete, confirm:
 
 Related: switch to root-cause debugging when self-heal is
 exhausted (see `references/workflow.md`'s escalation, mirrors `playwright-testing`'s);
-use `/review` on the diff before merge with `references/rf-code-review.md`.
+use `/sdlc-review` on the diff before merge with `references/rf-code-review.md`.
 
 ## Human-in-the-Loop Points
 

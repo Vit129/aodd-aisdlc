@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_1b49a0fc0a7f89::t_482e4b338de7d0 6,9-10,12-14
+VERSION
+  s_1b49a0fc0a7f89::t_13f35aaa8bcfa0 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5ec5a50e0e804a75f1111ab6e6ebc04d0b90621c",
+  "prompts": {},
+  "sessions": {
+    "s_1b49a0fc0a7f89": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a3e17691a026fe905",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

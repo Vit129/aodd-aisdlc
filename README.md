@@ -24,9 +24,9 @@ you (CEO) ── request ──> choose path by what changes
 
 Every change runs `ai-sdlc` (`rules/ai-sdlc-workflow.md`); phases are skipped when not needed, and only the requirement path has the three gates. Large work goes through `chief-of-staff`. The audit is on demand only. Anything that spends money, reaches an outside party or is irreversible always stops for you.
 
-When clarification is needed, the interview leads into one HTML plan that evolves with the approvals.
-Its labels progress from Draft to Design approved, Scenarios approved, and Ready for coding; a complete brief
-can skip the questions. See [interview and plan readiness](skills/ai-sdlc/phases/phase1-interview.md).
+A required plan lives in Markdown and evolves with approvals. For Requirement work, Gate 1 approves
+the openable mock before implementation design files are written. Plan labels progress from Draft to
+Design approved, Scenarios approved, and Ready for coding. A complete brief can skip the questions. See [interview and plan readiness](skills/ai-sdlc/phases/phase1-interview.md).
 Requirement work always includes scenarios. Manual checks are supported with a reason and recorded steps/results;
 they retain scenario and verification-boundary approval. See [QA design](skills/ai-sdlc/phases/phase3-test-plan.md).
 For a single step, use the [standalone phase skills](skills/ai-sdlc/references/phase-skills.md).

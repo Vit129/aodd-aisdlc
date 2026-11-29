@@ -2,7 +2,7 @@
 
 ## Purpose
 
-AODD and ai-sdlc are installable agent-workflow packages. They provide operating rules, skills, hooks, scripts, and optional modules for Claude Code and OpenAI Codex. AODD keeps the human responsible for decisions and requires evidence of completion; an independent audit runs when requested or proposed and approved. ai-sdlc routes changes by kind, preserves Dev and QA responsibilities, and applies three approvals to Requirement work. Clarification produces an evolving HTML plan; delivery can reuse covering scenario results. The governing contract is `rules/ai-sdlc-workflow.md`.
+AODD and ai-sdlc are installable agent-workflow packages. They provide operating rules, skills, hooks, scripts, and optional modules for Claude Code and OpenAI Codex. AODD keeps the human responsible for decisions and requires evidence of completion; an independent audit runs when requested or proposed and approved. ai-sdlc routes changes by kind, preserves Dev and QA responsibilities, and applies three approvals to Requirement work. Clarification produces an evolving Markdown plan (`plan-<slug>.md`), and Requirement design is approved on an openable HTML mock at Gate 1; delivery can reuse covering scenario results. The governing contract is `rules/ai-sdlc-workflow.md`.
 
 ## Users and interface
 

@@ -25,10 +25,10 @@ if bad:
 bad = [n for n in sorted(MODEL_INVOKED) if "disable-model-invocation" in frontmatter(root / "skills" / n / "SKILL.md")]
 if bad:
     sys.exit("skills other skills must reach are marked user-invoked: " + ", ".join(bad))
-# One interview leads to an HTML artifact ready for coding.
+# One interview leads to a canonical plan ready for coding.
 interview = (root / "skills/ai-sdlc/phases/phase1-interview.md").read_text(encoding="utf-8")
 for instruction in ("weakest assumptions", "one at a time",
-                    "every branch has a decision", "brief.md", "plan.html", "ready for coding",
+                    "every branch has a decision", "brief.md", "plan-<slug>.md", "ready for coding",
                     "even when questions were skipped"):
     assert instruction in interview, f"interview lost questioning behavior: {instruction}"
 assert "brief in the reply and **stop**" not in interview

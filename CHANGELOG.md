@@ -10,6 +10,11 @@ All notable changes to aodd-aisdlc are documented here. The format is based on
 - Publish ten callable AI-SDLC phase skills and their shared progress and handoff reference.
 - Add a read-only code review entry with macOS Swift, shell script, and Python script and hook checklists.
 
+### Changed
+
+- Approve an openable mock at Gate 1 before writing the implementation design.
+- Keep plans in Markdown, validate rendered HTML, and record phase status in the shared progress file.
+
 ## [0.10.0] - 2026-11-28
 
 ### Added

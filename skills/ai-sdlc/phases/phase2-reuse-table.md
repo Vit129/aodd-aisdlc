@@ -58,5 +58,7 @@ QA-only rule: a validation rule, form hook, seed helper, or login helper reimple
 per-file instead of centralized in the project's existing shared location is the same
 pattern in every domain.
 
-**This table is Gate 1's actual review artifact, not a nice-to-have** — the user approving
-Phase 2's design is approving this table specifically, not just the prose.
+On the Requirement path, list the scan's verdicts (reuse / extend / new, per item) in
+`plan-<slug>.md` or the mock, so the user approving the mock at Gate 1 approves those verdicts too.
+Write the full table into the architecture file after Gate 1, as specified in
+`skills/ai-sdlc/phases/phase2-architect-design.md`.

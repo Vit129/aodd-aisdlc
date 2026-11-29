@@ -135,8 +135,8 @@ pass needs, this is model judgment — apply DDD strategic/tactical design direc
 no separate skill for it anymore.
 
 **Claude Code only (`EnterPlanMode` is a Claude Code tool):** call `EnterPlanMode` before starting Phase 2 design work on anything
-non-trivial — it's the native hard-approval gate. Write the drafted design there, then
-`ExitPlanMode`; only after user approval, copy the approved content into
-`$AODD_PLANS/[FEATURE]/[FEATURE]-architecture.md` (the the plan-mode file isn't guaranteed to persist
-across sessions, the copy is what's durable). Not Claude Code: skip straight to writing
-`[FEATURE]-architecture.md` and confirming in chat before continuing.
+non-trivial — it's the native hard-approval gate. Draft the design direction there, then
+`ExitPlanMode`; only after user approval, copy the approved content into `$AODD_PLANS/[FEATURE]/plan-[FEATURE].md`
+(the plan-mode file isn't guaranteed to persist across sessions, the copy is what's durable) and build the mock from it.
+Not Claude Code: write the direction into `plan-[FEATURE].md` and confirm in chat before building the mock.
+Gate 1 is still the mock approval (`skills/ai-sdlc/phases/phase2-architect-design.md`).

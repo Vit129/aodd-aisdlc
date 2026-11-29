@@ -3,19 +3,15 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-## [Unreleased]
+## [0.10.1] - 2026-11-29
 
 ### Added
+- Add standalone AI-SDLC phase skills (`93d8609`)
+- Require mock approval and track phase status (`ad6fdf5`)
 
-- Publish ten callable AI-SDLC phase skills and their shared progress and handoff reference.
-- Add a read-only code review entry with macOS Swift, shell script, and Python script and hook checklists.
-
-### Changed
-
-- Rename the `interview` and `review` skills to `sdlc-interview` and `sdlc-review` so they do not clash with host commands of the same name.
-
-- Approve an openable mock at Gate 1 before writing the implementation design.
-- Keep plans in Markdown, validate rendered HTML, and record phase status in the shared progress file.
+### Fixed
+- Keep EnterPlanMode gate, show reuse verdicts at Gate 1, relax HTML check (`d314456`)
+- Rename interview/review to sdlc-interview/sdlc-review (`99922da`)
 
 ## [0.10.0] - 2026-11-28
 

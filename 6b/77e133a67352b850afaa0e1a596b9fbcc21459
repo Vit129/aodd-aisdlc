@@ -1,0 +1,19 @@
+skills/ai-sdlc/phases/phase5-qa-verify.md
+  s_4b5648c5090992::t_72f3a1a033b70e 28-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b77e133a67352b850afaa0e1a596b9fbcc21459",
+  "prompts": {},
+  "sessions": {
+    "s_4b5648c5090992": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9e60813-8b13-4d99-aa8d-53c0df639091",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

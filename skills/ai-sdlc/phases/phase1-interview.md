@@ -53,9 +53,8 @@ explicitly asks for questions only or asks to stop, respect that narrower scope.
 For Requirement work, Phase 2 writes `brief.md` after mock approval. Where a path without gates
 needs a handoff brief, write it once the applicable plan is agreed.
 
-On the Requirement path, start Phase 2 in planning mode even when questions were skipped.
-Use `EnterPlanMode` in Claude Code when it allows you to build and show the local mock.
-Otherwise use the feature's Markdown plan for planning and get the user's explicit mock approval.
+On the Requirement path, enter plan mode before Phase 2 design (`EnterPlanMode` in Claude
+Code; elsewhere the feature's Markdown plan for approval), even when questions were skipped.
 Handoff mechanics: `skills/ai-sdlc/references/dev-qa-handoff.md`. Record decisions and artifact
 links in the existing task progress file when required
 (`skills/ai-sdlc/references/ai-sdlc-progress-spec.md`); single-sitting work skips it.
@@ -85,24 +84,27 @@ class Document(HTMLParser):
         self.starts = set()
         self.ends = set()
         self.utf8 = False
+        self.raw = 0  # depth inside pre/code/script/style, where # and ** are content
 
     def handle_starttag(self, tag, attrs):
         self.starts.add(tag)
+        self.raw += tag in ("pre", "code", "script", "style")
         if tag == "meta" and (dict(attrs).get("charset") or "").lower() == "utf-8":
             self.utf8 = True
 
     def handle_endtag(self, tag):
         self.ends.add(tag)
+        self.raw -= tag in ("pre", "code", "script", "style") and self.raw > 0
 
     def handle_data(self, data):
-        if re.search(r"(?m)^\s*#{1,6}\s|\*\*", data):
+        if not self.raw and re.search(r"(?m)^\s*#{1,6}\s|\*\*", data):
             sys.exit("Remove leftover Markdown headings or emphasis")
 
 doc = Document()
 doc.feed(source)
 doc.close()
 parts = {"html", "head", "body"}
-if not source.lower().startswith("<!doctype html>") or not (
+if not source.lstrip("\ufeff \t\r\n").lower().startswith("<!doctype html>") or not (
     parts <= doc.starts and parts <= doc.ends and doc.utf8
 ):
     sys.exit("Expected a complete HTML document with a doctype and UTF-8 metadata")

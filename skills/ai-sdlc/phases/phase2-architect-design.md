@@ -3,8 +3,8 @@
 > Load when you start Phase 2 (Requirement path, or a file separation plan on any path). Parent: `rules/ai-sdlc-workflow.md`.
 
 
-Entry check (Requirement path): Phase 1 closed with stated scope and acceptance criteria,
-and the planning mode described in `skills/ai-sdlc/phases/phase1-interview.md` is in use.
+Entry check (Requirement path): Phase 1 closed with stated scope and acceptance criteria, and — Claude Code — plan
+mode is active (end of `skills/ai-sdlc/phases/phase1-interview.md`). If either is missing, go back and do it first.
 
 Read `PRODUCT.md` and `ARCHITECTURE.md` when available. Size the design to the work.
 On paths without a gate, record the file separation plan when adding or splitting files.
@@ -29,7 +29,7 @@ proposed screens in a self-contained HTML page. For non-UI work, show the flow, 
 and data shapes in HTML. Validate and open it as described in
 `skills/ai-sdlc/phases/phase1-interview.md` § HTML validity. Show the result, using an artifact tool
 when available, and print its absolute path and the quoted `open` or `xdg-open` command.
-Record the mock path in the progress file. Iterate until the user explicitly approves the mock.
+Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock path in the progress file. Iterate until the user explicitly approves the mock.
 Gate 1 is this approval. Before approval, keep design inputs in the plan and mock.
 
 ## 2. Implementation design files (after Gate 1)

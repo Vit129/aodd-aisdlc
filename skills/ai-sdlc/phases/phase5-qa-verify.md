@@ -11,7 +11,7 @@ test still carries its `[TS-XXXX]`/`[TC-XXXX]` ID and obeys the core facts in `r
 is verification only — no new scenarios get invented here; a genuinely missing case
 found during verification goes back to Phase 3, it doesn't get patched in place.
 
-Pre-merge gate: once all tests confirm GREEN, review the full diff using `rules/coding/review-report.md`, checking two axes:
+After Phase 5 verification passes, run the pre-merge review on the full diff using `rules/coding/review-report.md`, checking two axes:
 - **Standards Axis**: conforms to the project's coding standards
 - **Spec Axis**: faithfully implements the originating spec produced in Phase 1
 
@@ -24,6 +24,6 @@ Pre-merge gate: once all tests confirm GREEN, review the full diff using `rules/
 
 **Final step:** no manual index refresh; a configured search index updates on its own and is never committed (`rules/ai-sdlc/git-ops.md`).
 
-**Update `ai-sdlc-task-progress.md` now** — mark the final checkbox, feature Done (§
-Incremental Update Rule, `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`; this IS the Done-gate (`rules/ai-sdlc-workflow.md`) — don't call it Done anywhere
-else first).
+**Update `ai-sdlc-task-progress.md` now.** Record the verification results and leave the pre-merge
+review task open until its result is recorded. Mark the feature Done once all applicable tasks pass
+(Incremental Update Rule, `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`).

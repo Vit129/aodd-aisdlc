@@ -91,7 +91,7 @@ and relevant environment. Existing valid results count; no duplicate test, build
 ## Roles and subagents
 
 One owner per phase; the main thread switches hats and dispatches the subagents. Dev Lead: Phase 2 dev half, Phase 4. QA Lead:
-Phase 2 QA half, Phase 3 (RED), Phase 5 (sign-off); never patches product code to pass a test. Reviewer: `rules/coding/review-report.md` on the Phase 4 diff before Phase 5. Auditor: on the CEO's yes only (`docs/audit.md`).
+Phase 2 QA half, Phase 3 (RED), Phase 5 (sign-off); never patches product code to pass a test. Reviewer: `rules/coding/review-report.md` on the Phase 4 diff after Phase 5 verification passes. Auditor: on the CEO's yes only (`docs/audit.md`).
 
 - **Phase 2 design (Requirement path):** two subagents in parallel with the same brief. Dev: structure, file separation, reuse,
   invariants. QA: failure modes, edge cases, security boundaries, mocks, testability. The main thread merges both into one plan and

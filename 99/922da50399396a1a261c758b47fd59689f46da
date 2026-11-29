@@ -1,0 +1,65 @@
+rules/coding.md
+  s_4b5648c5090992::t_008a7febd3f69a 174,208
+skills/deploy/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 17
+skills/frontend-dev/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 140
+skills/delivery-workflow/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 151
+skills/macos-swiftui/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 21
+skills/progress/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 20
+skills/ai-sdlc/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 30
+skills/sdlc-interview/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 1-20
+skills/backend-dev/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 89
+skills/ai-sdlc/references/skill-routing.md
+  s_4b5648c5090992::t_008a7febd3f69a 16,35
+rules/coding/review-report.md
+  s_4b5648c5090992::t_ca47958fbb2a64 3
+skills/chief-of-staff/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 50
+scripts/test_phase_skills.py
+  s_4b5648c5090992::t_008a7febd3f69a 10,14-15,22,27,50,56-57,61-62
+scripts/test_install.py
+  s_4b5648c5090992::t_008a7febd3f69a 41-42
+rules/gui-fixes.md
+  s_4b5648c5090992::t_ca47958fbb2a64 12
+skills/robotframework-testing/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 153
+skills/quality/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 20
+skills/hook-authoring/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 37
+skills/security/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 31
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_4b5648c5090992::t_008a7febd3f69a 171
+CHANGELOG.md
+  s_4b5648c5090992::t_474e6212681462 15-16
+skills/ai-sdlc/references/phase-skills.md
+  s_4b5648c5090992::t_008a7febd3f69a 14,31,35-36
+skills/design/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 13
+skills/sdlc-review/SKILL.md
+  s_4b5648c5090992::t_008a7febd3f69a 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "99922da50399396a1a261c758b47fd59689f46da",
+  "prompts": {},
+  "sessions": {
+    "s_4b5648c5090992": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9e60813-8b13-4d99-aa8d-53c0df639091",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

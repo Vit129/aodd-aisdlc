@@ -41,7 +41,7 @@ Build and maintain backend services and APIs.
 4. **Database discipline** — Create migration files for EVERY schema change. Use batch queries (WHERE IN, JOIN) — never DB calls inside loops. Include timestamps on all resources.
 5. **Write LLM-friendly comments** — Every non-trivial function gets: what + why + who calls + params/return/throws.
 6. **Framework patterns** — Node.js: Express/Fastify/NestJS. Python: FastAPI/Django. C#: ASP.NET Core + EF Core + Clean Architecture. C++: Modern C++17/20, CMake, RAII.
-7. **Code review** — Static audit: validation present, auth applied, no N+1, no secrets, migrations exist, comments present.
+7. **be-code-review** — self-check while building, against `references/backend-code-review.md` (the pre-merge `/sdlc-review` comes later, after Phase 5): validation present, auth applied, no N+1, no secrets, migrations exist, comments present.
 8. **Verify build** — `npm run build` / `dotnet build` / `python -m py_compile` passes clean.
 
 ## ⚠️ Gotchas

@@ -3,6 +3,11 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.10.3] - 2026-11-29
+
+### Fixed
+- Name in-skill self-checks per domain, align closeout heading (`500f814`)
+
 ## [0.10.2] - 2026-11-29
 
 ### Fixed

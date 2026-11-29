@@ -31,6 +31,11 @@ SOURCE = {
     "progress": "references/ai-sdlc-progress-spec.md",
 }
 
+workflow = (ROOT / WORKFLOW).read_text()
+assert "Reviewer: `rules/coding/review-report.md` on the Phase 4 diff after Phase 5 verification passes." in workflow, (
+    "The workflow must place diff review after Phase 5 verification."
+)
+
 table = {}
 for line in (ROOT / REFERENCE).read_text().splitlines():
     cells = [cell.strip() for cell in line.strip("|").split("|")]

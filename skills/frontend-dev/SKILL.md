@@ -137,7 +137,7 @@ Before declaring frontend implementation complete, confirm:
 | `rules/data-testid-mapping.md` | Rule | Canonical `data-testid` naming — `references/shared/testability-standards.md` implements it, doesn't redefine it |
 | `knowledge/` | Lessons learnt | Check before execute |
 
-Related: drive the implementation test-first (Red→Green), then use `/sdlc-review` on the diff before merge with `references/shared/frontend-code-review.md`'s checklist.
+Related: drive the implementation test-first (Red→Green). After Phase 5 verification passes, use `/sdlc-review` on the diff before merge with `references/shared/frontend-code-review.md`'s checklist.
 
 ## Human-in-the-Loop Points
 

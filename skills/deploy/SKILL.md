@@ -14,7 +14,7 @@ Use `skills/ai-sdlc/references/phase-skills.md`.
 Check all three for the revision to deliver:
 
 - `quality` passed with verification evidence.
-- The latest `review` is available, has a Coverage line, and has no open `severe` finding.
+- The latest `sdlc-review` is available, has a Coverage line, and has no open `severe` finding.
 - The path's applicable gates are explicitly approved and recorded.
 
 If any check fails, stop. List what failed and which skill can produce the

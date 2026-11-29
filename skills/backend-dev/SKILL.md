@@ -86,7 +86,7 @@ Write comments that AI agents can understand — not just humans:
 | `rules/coding.md` & `rules/ai-sdlc-workflow.md` | Rule | Core engineering principles and verification gates |
 | `knowledge/` | Lessons learnt | Check before execute |
 
-Related: drive the implementation test-first (Red→Green), then use `/review` on the diff before merge with `references/backend-code-review.md`'s checklist.
+Related: drive the implementation test-first (Red→Green), then use `/sdlc-review` on the diff before merge with `references/backend-code-review.md`'s checklist.
 
 ## Human-in-the-Loop Points
 

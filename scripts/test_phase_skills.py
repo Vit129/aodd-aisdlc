@@ -7,24 +7,24 @@ WORKFLOW = "rules/ai-sdlc-workflow.md"
 PROGRESS = "$AODD_PLANS/<slug>/ai-sdlc-task-progress.md"
 REFERENCE = "skills/ai-sdlc/references/phase-skills.md"
 NEXT = {
-    "interview": "design",
+    "sdlc-interview": "design",
     "design": "test-plan",
     "test-plan": "implement",
     "implement": "quality",
-    "quality": "review",
-    "review": None,
+    "quality": "sdlc-review",
+    "sdlc-review": None,
     "deploy": "delivery-workflow",
     "incident": None,
     "debug": "implement",
     "progress": "from progress",
 }
 SOURCE = {
-    "interview": "phases/phase1-interview.md",
+    "sdlc-interview": "phases/phase1-interview.md",
     "design": "phases/phase2-architect-design.md",
     "test-plan": "phases/phase3-test-plan.md",
     "implement": "phases/phase4-dev-implement.md",
     "quality": "phases/phase5-qa-verify.md",
-    "review": "references/review-coverage.md",
+    "sdlc-review": "references/review-coverage.md",
     "deploy": "skills/delivery-workflow/SKILL.md",
     "incident": "references/incident-record.md",
     "debug": "references/bug-hunt.md",
@@ -47,19 +47,19 @@ for name, next_skill in NEXT.items():
     assert PROGRESS in body and REFERENCE in body, name
     assert SOURCE[name] in body and SOURCE[name] in table[name][0], name
     assert table[name][-1].strip("`") == (next_skill or "none"), name
-    if name in {"interview", "design", "test-plan", "implement", "quality", "debug"}:
+    if name in {"sdlc-interview", "design", "test-plan", "implement", "quality", "debug"}:
         assert f"Next: /{next_skill} <slug>" in body, name
     elif next_skill is None:
         assert "No next skill" in body, name
 
 deploy = (ROOT / "skills/deploy/SKILL.md").read_text()
-assert all(text in deploy for text in ("quality", "evidence", "review", "severe", "stop", "delivery-workflow"))
-review = (ROOT / "skills/review/SKILL.md").read_text()
+assert all(text in deploy for text in ("quality", "evidence", "sdlc-review", "severe", "stop", "delivery-workflow"))
+review = (ROOT / "skills/sdlc-review/SKILL.md").read_text()
 assert "read-only" in review and "Coverage" in review and "No next skill" in review
 
 for entry, expected in (
-    ("interview", ["design", "test-plan", "implement", "quality", "review"]),
-    ("debug", ["implement", "quality", "review"]),
+    ("sdlc-interview", ["design", "test-plan", "implement", "quality", "sdlc-review"]),
+    ("debug", ["implement", "quality", "sdlc-review"]),
 ):
     current = entry
     for following in expected:

@@ -38,8 +38,8 @@ for agent in ("claude", "codex", "agy"):
     for ref in ("bug-hunt.md", "incident-record.md", "course-check.md"):
         assert (setup / agent / "skills/ai-sdlc/references" / ref).is_file()
     destination = setup / agent
-    for skill in ("interview", "design", "test-plan", "implement", "quality",
-                  "review", "deploy", "incident", "debug", "progress"):
+    for skill in ("sdlc-interview", "design", "test-plan", "implement", "quality",
+                  "sdlc-review", "deploy", "incident", "debug", "progress"):
         entry = Path("skills") / skill / "SKILL.md"
         assert (destination / entry).read_bytes() == (ROOT / entry).read_bytes(), (agent, entry)
     for entry in (

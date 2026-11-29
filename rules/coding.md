@@ -171,7 +171,7 @@ Each step names what to read or call next. **[hook]** means a hook reminds you a
 | 4. Place code | Logic vs UI vs Tests split (§6) & Anti-Monolith pattern (target 300–400 lines); structure work → blueprint | `rules/coding/project-blueprint.md`, `project-blueprint` skill |
 | 5. Domain skill | Web/mobile UI → `frontend-dev` (+ `uxui-designer` if no design tokens); API/DB → `backend-dev`; SwiftUI → `macos-swiftui`; auth/input/secrets → `security`; UI layout bug → `rules/gui-fixes.md` | the skill |
 | 6. Verify | Use covering PASS scenario results; otherwise run applicable tests/checks (`rules/ai-sdlc-workflow.md` § Verification evidence). Reuse valid evidence without duplicate runs | — |
-| 7. Review | Medium+: review the diff against the brief (an independent reviewer if available); **[done-gate hook notes a non-PASS verdict]** | `/review` |
+| 7. Review | Medium+: review the diff against the brief (an independent reviewer if available); **[done-gate hook notes a non-PASS verdict]** | `/sdlc-review` |
 | 8. Close | Tick progress boxes **[done-gate hook]**, skill patch **[skill-capture-nudge hook, at 20+ tool calls with a learning signal]** | `docs/skill-learning.md` |
 
 - **Read before write:** understand existing code before modifying it.
@@ -205,7 +205,7 @@ Subject answers "why" — the diff shows "what".
 
 ## On-demand sub-files (`rules/coding/`, excluded from auto-load)
 
-- Producing a code review → `/review` → `coding/review-report.md` (Code Review Report Format)
+- Producing a code review → `/sdlc-review` → `coding/review-report.md` (Code Review Report Format)
 - Choosing `.md` vs HTML/Artifact output, or using the Workflow tool → `coding/output-and-workflow.md`
 - Cutting a release / changelog → `coding/release.md`
 - Folder structure → `coding/project-blueprint.md`

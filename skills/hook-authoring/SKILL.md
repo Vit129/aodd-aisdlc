@@ -34,7 +34,7 @@ Hooks are installed into the agent home's `hooks/` and registered in `settings.j
 - **A plugin hook runs in every project the plugin is installed for.** Gate it on the project first (a marker folder in cwd), and for a `type: prompt` hook put that approve-first condition at the top of the prompt; a prompt hook cannot be skipped by code, so it still costs one model call per stop.
 - **Anything a hook writes outside the project** (a shared notes repo, a personal log) must skip work that belongs to someone else, such as a client or employer repo: filter by cwd, and add a test with such a path.
 
-Use `/review` with `references/python-code-review.md` for changes to Python scripts and hooks.
+Use `/sdlc-review` with `references/python-code-review.md` for changes to Python scripts and hooks.
 
 ## Check it worked
 

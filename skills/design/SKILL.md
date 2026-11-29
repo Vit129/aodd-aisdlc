@@ -10,7 +10,7 @@ description: >
 
 Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` first.
 Use `skills/ai-sdlc/references/phase-skills.md`. On the Requirement path, require settled
-scope and acceptance criteria in the Draft plan from `interview`.
+scope and acceptance criteria in the Draft plan from `sdlc-interview`.
 
 Follow `skills/ai-sdlc/phases/phase2-architect-design.md`, including the
 `skills/ai-sdlc/phases/phase2-existing-asset-scan.md`,

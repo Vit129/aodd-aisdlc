@@ -13,7 +13,7 @@ the handling skill after triage, not a bypass around it.
 | Epic too big for one session / complex unknowns | Chart the decision map directly as a written doc |
 | Codebase / ecosystem investigation | Haiku subagent(s) return facts + sources; the big model reads what it relies on |
 | Exploratory spike / feasibility check | Throwaway spike in `.tmp/` or a scratch branch, deleted after it answers the question |
-| Deep interview / stress-test an idea or plan | `/interview` for a single feature step |
+| Deep interview / stress-test an idea or plan | `/sdlc-interview` for a single feature step |
 | Structured spec needed | Write it directly as a short markdown doc |
 | Domain language / `CONTEXT.md` | `references/dev-qa-handoff.md` § Domain Language |
 | Interface & seam design (deep modules, adapters) | `/design` for Phase 2 architecture. UI visual polish uses `uxui-designer` |
@@ -32,7 +32,7 @@ the handling skill after triage, not a bypass around it.
 | Bounded subtask: search files, read/summarize logs, classify, extract facts, run build/test/lint, git/ops mechanics | `Agent(model: "haiku")`, several in parallel; the big model plans and judges. See `rules/ai-sdlc-workflow.md` |
 | Read/map code ("where is X", "who calls Y") | `project_search` first, rg as the fallback, then a Haiku subagent for broad sweeps; the big model reads every file it will edit itself |
 | Verify an implemented feature | `/quality` for Phase 5 |
-| Review a diff, workspace or PR | `/review`, with project standards and the originating spec |
+| Review a diff, workspace or PR | `/sdlc-review`, with project standards and the originating spec |
 | Review a plan or design without a diff | Use `rules/coding/review-report.md` with the originating spec and project standards |
 | Check feature status or where to resume | `/progress` |
 | Deploy a feature after QA and review | `/deploy` for the entry checks, then `delivery-workflow` for delivery stages |

@@ -25,5 +25,5 @@ After Phase 5 verification passes, run the pre-merge review on the full diff usi
 **Final step:** no manual index refresh; a configured search index updates on its own and is never committed (`rules/ai-sdlc/git-ops.md`).
 
 **Update `ai-sdlc-task-progress.md` now.** Record the verification results and leave the pre-merge
-review task open until its result is recorded. Mark the feature Done once all applicable tasks pass
-(Incremental Update Rule, `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`).
+review task open until its result is recorded. Mark the feature Done once all applicable tasks pass;
+the update rule is in `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`.

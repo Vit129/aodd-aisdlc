@@ -1,0 +1,31 @@
+scripts/test_phase_skills.py
+  s_00dd5ac490c3d6::t_42aff87dbbe514 34-38
+skills/backend-dev/SKILL.md
+  s_00dd5ac490c3d6::t_3cd50df146fd73 89
+rules/ai-sdlc-workflow.md
+  s_00dd5ac490c3d6::t_3cd50df146fd73 94
+skills/ai-sdlc/phases/phase5-qa-verify.md
+  s_00dd5ac490c3d6::t_3cd50df146fd73 14,27-29
+CHANGELOG.md
+  s_00dd5ac490c3d6::t_3cd50df146fd73 6-10
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_00dd5ac490c3d6::t_3cd50df146fd73 217-219
+skills/frontend-dev/SKILL.md
+  s_00dd5ac490c3d6::t_3cd50df146fd73 140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e301343ce1db56b13d7f618f8c13f92740ef3ffa",
+  "prompts": {},
+  "sessions": {
+    "s_00dd5ac490c3d6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a225d2-3319-7253-a3ac-fa86ba98420a",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

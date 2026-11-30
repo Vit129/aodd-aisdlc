@@ -100,3 +100,28 @@ fn skill_capture_scan_detects_signals() {
     assert_eq!(signals, vec!["1 user correction(s)", "fix commit"]);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn agy_payload_translation_and_scan() {
+    let p = crate::agy::to_claude_payload(&json!({
+        "conversationId": "c1",
+        "workspacePaths": ["/w"],
+        "toolCall": {"name": "run_command", "args": {"CommandLine": "ls"}}
+    }));
+    assert_eq!(p["tool_name"], "Bash");
+    assert_eq!(p["tool_input"]["command"], "ls");
+    assert_eq!(p["session_id"], "c1");
+    assert_eq!(p["cwd"], "/w");
+    assert_eq!(p["stop_hook_active"], false);
+
+    let f = std::env::temp_dir().join(format!("agy-scan-{}.jsonl", std::process::id()));
+    let mut body = String::from("{\"type\":\"USER_INPUT\",\"content\":\"that is wrong\"}\n");
+    for i in 0..3 {
+        body += &format!("{{\"tool_calls\":[{{\"name\":\"run_command\",\"args\":{{\"CommandLine\":\"echo {i}\"}}}}]}}\n");
+    }
+    std::fs::write(&f, body).unwrap();
+    let (n, written, signals, _) = crate::agy::scan_transcript(&f);
+    let _ = std::fs::remove_file(&f);
+    assert_eq!((n, written), (3, false));
+    assert_eq!(signals, vec!["1 user correction(s)".to_string()]);
+}

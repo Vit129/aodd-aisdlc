@@ -9,31 +9,31 @@ use std::sync::LazyLock;
 
 use crate::{common, paths};
 
-const MIN_TOOL_CALLS: usize = 20;
-const DOC: &str = "docs/skill-learning.md (under your Claude home)";
+pub(crate) const MIN_TOOL_CALLS: usize = 20;
+pub(crate) const DOC: &str = "docs/skill-learning.md (under your Claude home)";
 const MID_FLIGHT: &str = "[skill-capture] a fix was committed: the skill that governs this code may deserve a pitfall note, see docs/skill-learning.md (under your Claude home).";
 
-static CORRECTION_RE: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static CORRECTION_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)ไม่ใช่|ทำผิด|ผิดแล้ว|อย่าทำ|ไม่ต้องทำแบบ|ยาวไป|สั้นๆ|\b(no[,.]|wrong|that'?s not|too (long|verbose)|stop doing)\b")
         .unwrap()
 });
-static FIX_COMMIT_RE: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static FIX_COMMIT_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)git commit[\s\S]{0,80}?\b(fix|revert)(\(|:)").unwrap()
 });
-static SKILL_FILE_RE: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static SKILL_FILE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?:^|[\s/'"])skills/[^/\s]+/(SKILL\.md|references/|scripts/|templates/)"#).unwrap()
 });
-static SKILL_BASH_WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static SKILL_BASH_WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?<![0-9&])>>?\s*['"]?\S*skills/[^/\s]+/|\b(sed\s+-i|tee|cp|mv|install)\b[^|;&]*skills/[^/\s]+/|open\([^)]*skills/[^)]*,\s*['"][wa]"#)
         .unwrap()
 });
-static SKILL_MD_RE: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static SKILL_MD_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(/[^\s'"$*?{}]*/skills/([A-Za-z0-9][\w.:-]*)/SKILL\.md)"#).unwrap()
 });
 static PATCH_FILE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?m)^\*\*\* (?:Add|Update|Delete) File: (.+?)\s*$").unwrap());
 
-fn extract_text(content: &Value) -> String {
+pub(crate) fn extract_text(content: &Value) -> String {
     if let Some(s) = content.as_str() {
         return s.to_string();
     }
@@ -52,7 +52,7 @@ fn extract_text(content: &Value) -> String {
         .join(" ")
 }
 
-fn first_n_chars(s: &str, max: usize) -> &str {
+pub(crate) fn first_n_chars(s: &str, max: usize) -> &str {
     match s.char_indices().nth(max) {
         Some((idx, _)) => &s[..idx],
         None => s,

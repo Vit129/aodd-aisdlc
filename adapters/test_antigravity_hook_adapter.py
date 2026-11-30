@@ -1,4 +1,3 @@
-import importlib.util
 import json
 import os
 import subprocess
@@ -8,12 +7,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-spec = importlib.util.spec_from_file_location(
-    "antigravity_hook_adapter",
-    ROOT / "adapters" / "antigravity-hook-adapter.py"
-)
-adapter = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(adapter)
+BIN = ROOT / "hooks-rs" / "target" / "release" / "aodd-hooks"
+if not BIN.is_file():
+    subprocess.run(["cargo", "build", "--release", "--manifest-path", str(ROOT / "hooks-rs" / "Cargo.toml")], check=True)
+
+
+def _call(event, payload, raw=None):
+    p = subprocess.run([str(BIN), "agy", event], input=json.dumps(payload) if raw is None else raw,
+                       capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr
+    return json.loads(p.stdout)
+
+
+class adapter:  # the Rust `aodd-hooks agy <pre|post|stop>` subcommand
+    handle_pre = staticmethod(lambda d: _call("pre", d))
+    handle_post = staticmethod(lambda d: _call("post", d))
+    handle_stop = staticmethod(lambda d: _call("stop", d))
+
 
 T = Path(tempfile.mkdtemp())
 os.environ["AODD_HOME"] = str(T / "aodd")
@@ -21,25 +31,12 @@ for _k in ("AODD_REPORTS", "AODD_STATE", "AODD_PLANS", "CLAUDE_SKILL_CAPTURE", "
     os.environ.pop(_k, None)
 
 
-# 1. Fails open when hooks are missing
+# 1. Fails open on garbage input
 def test_fails_open_when_missing():
-    empty_dir = T / "empty_hooks"
-    empty_dir.mkdir(parents=True, exist_ok=True)
-    os.environ["AODD_HOOKS_DIR"] = str(empty_dir)
-
-    # PreToolUse allows
-    res_pre = adapter.handle_pre({
-        "toolCall": {"name": "run_command", "args": {"CommandLine": "rm -rf foo"}}
-    })
-    assert res_pre == {"decision": "allow"}, f"expected allow, got {res_pre}"
-
-    # PostToolUse returns empty
-    res_post = adapter.handle_post({
-        "toolCall": {"name": "run_command", "args": {"CommandLine": "echo 1"}}
-    })
-    assert res_post == {}, f"expected empty dict, got {res_post}"
-
-    # Stop allows
+    assert _call("pre", None, raw="not json") == {"decision": "allow"}
+    assert _call("pre", None, raw="[1]") == {"decision": "allow"}
+    assert _call("post", None, raw="") == {}
+    assert _call("stop", None, raw="[1]") == {"decision": "allow"}
     res_stop = adapter.handle_stop({
         "session_id": "missing-hook-session",
         "transcript_path": str(T / "nonexistent.jsonl"),
@@ -49,7 +46,6 @@ def test_fails_open_when_missing():
 
 # 2. Calls done-gate on Antigravity transcript
 def test_done_gate_integration():
-    os.environ["AODD_HOOKS_DIR"] = str(ROOT / "hooks")
 
     work_dir = T / "proj"
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -87,7 +83,6 @@ def test_done_gate_integration():
 
 # 3. Calls skill-capture-nudge on Antigravity transcript
 def test_skill_capture_integration():
-    os.environ["AODD_HOOKS_DIR"] = str(ROOT / "hooks")
 
     tr_file = T / "transcript_sc.jsonl"
     records = []
@@ -120,7 +115,6 @@ def test_skill_capture_integration():
 
 # 4. Calls auditor-readonly on PreToolUse
 def test_auditor_readonly_integration():
-    os.environ["AODD_HOOKS_DIR"] = str(ROOT / "hooks")
     os.environ["AODD_AUDITOR"] = "1"
 
     # write_to_file denied
@@ -207,6 +201,7 @@ def test_install_agy():
     assert (temp_agy / "agents" / "auditor.md").is_file()
     assert (temp_agy / "adapters" / "antigravity-hook-adapter.py").is_file()
     assert os.access(temp_agy / "adapters" / "antigravity-hook-adapter.py", os.X_OK)
+    assert os.access(temp_agy / "hooks" / "aodd-hooks", os.X_OK)
 
     # Check instruction file
     ag_text = (temp_gemini / "AGENTS.md").read_text()
@@ -220,6 +215,8 @@ def test_install_agy():
     assert "existing_suite" in hooks_cfg
     assert "aodd-guardrails" in hooks_cfg
     assert set(hooks_cfg["aodd-guardrails"].keys()) == {"PreToolUse", "PostToolUse", "Stop"}
+    assert hooks_cfg["aodd-guardrails"]["Stop"][0]["command"].endswith("aodd-hooks agy stop")
+    assert hooks_cfg["aodd-guardrails"]["PreToolUse"][0]["hooks"][0]["command"].endswith("aodd-hooks agy pre")
     assert (temp_gemini / "config" / "hooks.json.aodd-bak").is_file()
 
     # Host file untouched and not chmodded
@@ -244,7 +241,6 @@ def test_install_agy():
 
 def test_advice_hooks_never_deny():
     """coding-rules-gate, dirty-branch-switch-guard and search-guard give advice, never a deny."""
-    os.environ["AODD_HOOKS_DIR"] = str(ROOT / "hooks")
     os.environ["AODD_STATE"] = str(T / "state-advice")
     os.environ["CODING_RULES_GATE_STATE"] = str(T / "crg-state")
     rules_home = T / "claude-advice"
@@ -274,7 +270,6 @@ def test_advice_hooks_never_deny():
 
 
 def test_secret_deny_only_for_hard_secrets():
-    os.environ["AODD_HOOKS_DIR"] = str(ROOT / "hooks")
     os.environ["AODD_STATE"] = str(T / "state-secret")
     try:
         env = T / ".env"
@@ -289,7 +284,6 @@ def test_secret_deny_only_for_hard_secrets():
 
 
 def test_search_guard_integration():
-    os.environ["AODD_HOOKS_DIR"] = str(ROOT / "hooks")
     gproj = T / "gproj"
     gproj.mkdir(parents=True, exist_ok=True)
     subprocess.run(["git", "init", "-q"], cwd=gproj, check=True, capture_output=True)

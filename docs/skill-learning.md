@@ -1,7 +1,7 @@
 # Skill learning: how an agent improves its own skills
 
 Lessons live **inside skills**, not in a separate lessons file. The Stop hook
-`hooks/skill-capture-nudge.py` runs this procedure for Claude Code. Other agents (Antigravity
+`aodd-hooks skill-capture-nudge` runs this procedure for Claude Code. Other agents (Antigravity
 `agy`, Codex) never patch their synced copies of a skill: they raise the same patch as an
 `agy-proposal-*.md` in `$AODD_REPORTS/` and Claude decides. A proposal must carry the
 evidence fields below; `scripts/check_agy_proposal.py` auto-rejects one without them.

@@ -17,12 +17,12 @@ Audit is on demand: the user asks, or the worker proposes it for risky work. Wit
    `AODD_AUDITOR_PICK` = `agy` / `codex` / `claude-opus` overrides the table (Codex runs only this way). `AODD_AUDITOR_MODEL` sets the agy model (default `gemini-4-neon-medium`; its id carries the effort).
 
 3. **Verifier and the DISPUTED rule.** agy and Codex sometimes invent evidence, so when either audits, a cold Claude Opus re-checks every row. They have also caught real Claude mistakes, so a Claude verifier may not clear their FAIL on its own: auditor FAIL + verifier PASS = **DISPUTED**, and the CEO decides. The verifier can only add failures, never erase one silently. Combined verdicts: PASS, FAIL, DISPUTED, UNVERIFIABLE.
-4. **Read-only, void on write.** The auditor runs with `AODD_AUDITOR=1`; `hooks/auditor-readonly.py` denies edits and Bash commands that write files or git history. Afterwards `audit.py` compares `git status` and `HEAD` and the reports directory; any change voids the audit (verdict FAIL, "Audit void").
+4. **Read-only, void on write.** The auditor runs with `AODD_AUDITOR=1`; `aodd-hooks auditor-readonly` denies edits and Bash commands that write files or git history. Afterwards `audit.py` compares `git status` and `HEAD` and the reports directory; any change voids the audit (verdict FAIL, "Audit void").
 5. **Report.** Written to `$AODD_REPORTS/audit-<date>-<sid8>.md` with a `verdict:` frontmatter line. Exit code 0 = PASS, 1 = FAIL/DISPUTED/UNVERIFIABLE, 2 = could not run.
 
 ### done-gate behaviour
 
-`hooks/done-gate.py` is a Stop hook. It blocks stopping once per stop cycle, and only for progress files this session wrote to:
+`aodd-hooks done-gate` is a Stop hook. It blocks stopping once per stop cycle, and only for progress files this session wrote to:
 
 - a touched `ai-sdlc-task-progress.md` still has `- [ ]` boxes: finish them or say plainly the feature is not done;
 - the audit verdict is FAIL / UNVERIFIABLE / DISPUTED on a tracked or 5+ file session: report it to the CEO as it is.

@@ -41,8 +41,7 @@ T=$(mktemp -d); CLAUDE_HOME=$T/c AODD_HOME=$T/a CODEX_HOME=$T/x ./install.sh --d
 
 Other tools wrap these hooks by loading them by path, so these names are a contract. `hooks/test_public_api.py` fails if one disappears; renaming or removing one is a breaking change (major version).
 
-- `hooks/skill-capture-nudge.py`: `CORRECTION`, `DOC`, `FIX_COMMIT`, `FIX_NOTE`, `INTERVAL`, `MIN_TOOL_CALLS`, `SKILL_BASH_WRITE`, `SKILL_FILE`, `SKILL_MD`, `STATE_DIR`, `skill_path`, `_text`, `scan`, `decide`
-- `hooks/done-gate.py`: `decide(payload, reports=...)`, `scan`, `audit_report`
+- `aodd-hooks <subcommand>` (`hooks-rs/src/main.rs`): `paths`, `dispatch`, `auditor-readonly`, `subagent-rules`, `delegation-nudge`, `dirty-branch-switch-guard`, `coding-rules-gate`, `code-search-guard`, `done-gate`, `secret-read-guard`, `skill-capture-nudge`, `work-log`. Renaming one is breaking; the Rust functions behind them are internal.
 - `scripts/check_agy_proposal.py`: `problems(text)`
 - `hooks/_aodd_paths.py`: `home()`, `reports()`, `state()`, `plans(cwd)`, `project(cwd)`, `worklog()`, `memory()`, `memory_dirs()`, `claude_home()`, `workspace_dirs()`, `session_id(transcript)`
 - Extension point: `$AODD_HOME/extensions/agent-ops.md`, read by the agent-ops skill when present. The only one.

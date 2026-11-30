@@ -11,8 +11,13 @@ BIN = ROOT / "hooks-rs" / "target" / "release" / "aodd-hooks"
 HOOKS = ROOT / "hooks"
 
 
+# user-shell switches that silence a hook; a developer's DONE_GATE_ITEMS=0 must not change the expected output
+SWITCHES = ("DONE_GATE_ITEMS", "DONE_GATE_AUDIT", "AODD_DELEGATION_NUDGE")
+
+
 def run_rs(subcmd, payload=None, args=(), env=None):
-    e = {**os.environ, **(env or {})}
+    inherited = {k: v for k, v in os.environ.items() if k not in SWITCHES}
+    e = {**inherited, **(env or {})}
     return subprocess.run(
         [str(BIN), subcmd, *args],
         input=payload,

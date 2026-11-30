@@ -104,17 +104,31 @@ def log_dir(e: dict) -> Path:
     return LOG_DIR
 
 
-def report(month: str) -> str:
-    paths = [p for p in (LOG_DIR / f"{month}.jsonl", FALLBACK_DIR / f"{month}.jsonl") if p.is_file()]
-    if not paths:
-        return f"no work log for {month}"
+def last_snapshots(month: str) -> dict:
+    """Last snapshot per session from LOG_DIR and FALLBACK_DIR for one month ({} when no file)."""
     last = {}
-    for line in (l for p in paths for l in p.read_text().splitlines()):
-        try:
-            e = json.loads(line)
-            last[e["session"]] = e
-        except (json.JSONDecodeError, KeyError):
+    for p in (LOG_DIR / f"{month}.jsonl", FALLBACK_DIR / f"{month}.jsonl"):
+        if not p.is_file():
             continue
+        for line in p.read_text().splitlines():
+            try:
+                e = json.loads(line)
+                last[e["session"]] = e
+            except (json.JSONDecodeError, KeyError):
+                continue
+    return last
+
+
+def report(month: str) -> str:
+    if not any(p.is_file() for p in (LOG_DIR / f"{month}.jsonl", FALLBACK_DIR / f"{month}.jsonl")):
+        return f"no work log for {month}"
+    last = last_snapshots(month)
+    y, m = map(int, month.split("-"))
+    prev = last_snapshots(f"{y - (m == 1)}-{(m - 2) % 12 + 1:02d}")
+    # tokens are cumulative per session: count only what this month added
+    for sid, e in last.items():
+        if sid in prev:
+            e["tokens"] = max(0, e["tokens"] - prev[sid]["tokens"])
     by = {}
     for e in last.values():
         if JUNK_OWNER.match(e["owner"]):

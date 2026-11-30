@@ -13,13 +13,11 @@ This document describes how `aodd-aisdlc` integrates with Google Antigravity (th
 
 ### Lifecycle Hook Adapter details
 
-The adapter translates Antigravity lifecycle events to the payload format expected by AODD hooks:
-- **`PreToolUse`**: Maps Antigravity tool names to standard names (`run_command` -> `Bash`, `view_file` -> `Read`, `write_to_file` -> `Write`, `replace_file_content` -> `Edit`). The hooks advise: every `additionalContext` they produce (coding-rules, dirty-branch, code-search, secret-read advice) is joined into `{"decision": "allow", "additionalContext": "..."}`. Only the hard-safety set denies with `{"decision": "deny"}`: `auditor-readonly.py` while an auditor run is active (`AODD_AUDITOR=1`), and `secret-read-guard.py` when a secret file would be printed.
-- **`PostToolUse`**: Records tool executions for post-tool hooks (such as `coding-rules-gate.py` if installed).
-- **`Stop`**:
-  - `done-gate.py`: Scans Antigravity transcript tool calls. If a progress file (`ai-sdlc-task-progress.md`) was touched and still has open `[ ]` tasks, or an audit verdict is not PASS, it adds a note for the user as `systemMessage` once; the Stop is never blocked (`{"decision": "allow", "systemMessage": "..."}`).
-  - `skill-capture-nudge.py`: Scans the session transcript for learning signals (user corrections or fix commits). After >= 20 tool calls with a learning signal it adds one `systemMessage` note per session suggesting a skill patch or an `agy-proposal`. Not verified against a live agy: whether it renders `systemMessage` / accepts `additionalContext` beside `allow`.
-- **Fail-open**: If any hook module is missing from the installed hooks directory or encounters an error, the adapter allows execution to proceed normally (`{"decision": "allow"}`).
+The adapter is the `agy` subcommand of the Rust `aodd-hooks` binary (`hooks-rs/src/agy.rs`). It translates Antigravity's JSON to the Claude hook payload, runs the matching `aodd-hooks` subcommand on that payload, and answers in Antigravity's shape. There is no Python adapter.
+- **`pre`** (PreToolUse): maps tool names (`run_command` -> `Bash`, `view_file` -> `Read`, `write_to_file` -> `Write`, `replace_file_content` -> `Edit`) and runs `aodd-hooks dispatch PreToolUse`. Advice from the hooks is joined into `{"decision": "allow", "additionalContext": "..."}`. Only a hook's `permissionDecision: deny` (the hard-safety set: `auditor-readonly` while `AODD_AUDITOR=1`, and `secret-read-guard` when a secret file would be printed) returns `{"decision": "deny", "reason": "..."}`.
+- **`post`** (PostToolUse): maps the same way and runs `aodd-hooks dispatch PostToolUse`; it answers `{}`.
+- **`stop`** (Stop): runs the `done-gate` check (open `[ ]` boxes in a touched `ai-sdlc-task-progress.md`, or an audit verdict that is not PASS) and the skill-capture nudge (after >= 20 tool calls with a learning signal, one note per session). Both are advice: the answer is `{"decision": "allow", "systemMessage": "..."}`; the Stop is never blocked. Whether agy renders `systemMessage` and `additionalContext` beside `allow` is not verified against a live agy.
+- **Fail-open**: a malformed input, a missing subcommand result, or a run longer than 15 seconds answers `{"decision": "allow"}`. If the binary is not installed, `install-agy.sh` registers no hooks.
 
 ## How to install
 
@@ -37,7 +35,7 @@ Run the Antigravity installer from this repository:
 | `AGY_HOME` | `~/.gemini/antigravity-cli` | Destination root for skills, agents, and adapters. |
 | `GEMINI_HOME` | `$(dirname "$AGY_HOME")` (`~/.gemini`) | Root directory containing `AGENTS.md` and `config/hooks.json`. |
 | `CLAUDE_HOME` | `~/.claude` | Fallback location for installed Claude hooks. |
-| `AODD_HOOKS_DIR` | `${CLAUDE_HOME:-~/.claude}/hooks` | Directory from which the adapter loads the underlying Python hooks. |
+| `AODD_HOOKS_DIR` | retired | Formerly the directory of the Python hooks. The adapter now runs the copied binary `$AGY_HOME/hooks/aodd-hooks`; no code reads this variable. |
 | `AODD_HOME` | `~/.aodd` | Root directory for state, task progress, and audit reports. |
 
 ### Safety and Idempotency

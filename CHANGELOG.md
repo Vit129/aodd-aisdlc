@@ -3,6 +3,14 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.10.4] - 2026-11-30
+
+### Fixed
+- Count only tokens added within each month (`39d9e25`)
+
+### playwright-testing
+- Gotcha for a tracked generated report (`278f056`)
+
 ## [0.10.3] - 2026-11-29
 
 ### Fixed

@@ -243,14 +243,13 @@ for m in $MODS; do copy_module "$m" "$DEST"; done
 RUST_HOOKS_ON=0
 RUST_BIN="$SRC/hooks-rs/target/release/aodd-hooks"
 if [ -f "$SRC/hooks-rs/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
-  RUST_HOOKS_ON=1
-  if [ "$DRY" = 1 ]; then
-    echo "BUILD   $RUST_BIN (would build)"
-  else
-    cargo build --release --manifest-path "$SRC/hooks-rs/Cargo.toml"
-    copy_file "$RUST_BIN" "$DEST/hooks/aodd-hooks"
-  fi
+  if [ "$DRY" = 1 ]; then echo "BUILD   $RUST_BIN (would build)"; else cargo build --release --manifest-path "$SRC/hooks-rs/Cargo.toml"; fi
+elif [ ! -x "$RUST_BIN" ]; then  # no cargo: the prebuilt binary of this VERSION, checked by SHA-256
+  if [ "$DRY" = 1 ]; then echo "FETCH   $RUST_BIN (would download the prebuilt binary)"
+  elif ! "$SRC/scripts/fetch-hooks-binary.sh" "$SRC" "$RUST_BIN"; then echo "warn    no aodd-hooks binary (cargo missing, prebuilt download failed): hooks run without it"; fi
 fi
+if [ "$DRY" = 1 ] || [ -x "$RUST_BIN" ]; then RUST_HOOKS_ON=1; fi
+if [ "$RUST_HOOKS_ON" = 1 ] && [ "$DRY" != 1 ]; then copy_file "$RUST_BIN" "$DEST/hooks/aodd-hooks"; fi
 
 # Register hooks in settings.json / hooks.json (python3 stdlib; refuses to touch an unparsable file)
 register_hooks() {  # register_hooks <dest> <settings file name> [write env: 1]

@@ -1,3 +1,4 @@
+mod agy;
 mod auditor_readonly;
 mod cli;
 mod code_search_guard;
@@ -29,6 +30,7 @@ fn main() {
     match cmd {
         "paths" | "_aodd_paths" => process::exit(paths::cli(rest)),
         "dispatch" => dispatch::run(rest),
+        "agy" => agy::run(rest),
         "auditor-readonly" => auditor_readonly::run(),
         "subagent-rules" => subagent_rules::run(),
         "delegation-nudge" => delegation_nudge::run(),

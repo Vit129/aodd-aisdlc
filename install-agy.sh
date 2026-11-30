@@ -73,6 +73,13 @@ copy_tree() {  # copy_tree <relative dir> [dest root]: every file except tests a
 for d in skills agents adapters rules docs; do copy_tree "$d"; done
 copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_HOME/hooks/_aodd_paths.py"  # standalone skills resolve plans without Claude
 
+# Hook binary: the Rust `aodd-hooks` (built here when cargo is present); without it the Python adapter stays registered.
+RUST_BIN="$SRC/hooks-rs/target/release/aodd-hooks"
+if [ -f "$SRC/hooks-rs/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
+  if [ "$DRY" = 1 ]; then echo "BUILD   $RUST_BIN (would build)"; else cargo build --release --manifest-path "$SRC/hooks-rs/Cargo.toml" >&2 || true; fi
+fi
+if [ -x "$RUST_BIN" ]; then copy_file "$RUST_BIN" "$AGY_HOME/hooks/aodd-hooks"; fi
+
 # Instruction file (AGENTS.md / GEMINI.md)
 BLOCK="$(printf '<!-- aodd:begin -->\n> The rules/, docs/ and skills/ paths named below live under %s; read rules/ai-sdlc/*.md there when the contract says so.\n\n' "$AGY_HOME"; cat "$SRC/rules/ai-sdlc-workflow.md"; printf '\n<!-- aodd:end -->\n')"
 if [ "$DRY" = 1 ]; then
@@ -123,14 +130,24 @@ fi
 
 # Hooks config (config/hooks.json)
 ADAPTER_PATH="$AGY_HOME/adapters/antigravity-hook-adapter.py"
+HOOK_BIN=""; [ -x "$RUST_BIN" ] && HOOK_BIN="$AGY_HOME/hooks/aodd-hooks"
 register_hooks() {
-  DRY="$DRY" HFILE="$HFILE" ADAPTER_PATH="$ADAPTER_PATH" python3 - <<'PY'
+  HOOK_BIN="$HOOK_BIN" DRY="$DRY" HFILE="$HFILE" ADAPTER_PATH="$ADAPTER_PATH" python3 - <<'PY'
 import json, os, sys
 from pathlib import Path
 
 hfile = Path(os.environ["HFILE"])
 adapter = os.environ["ADAPTER_PATH"]
 dry = os.environ["DRY"] == "1"
+hook_bin = os.environ.get("HOOK_BIN", "")
+
+
+def cmd(event):  # the Rust binary when installed, else the Python adapter
+    if hook_bin:
+        q = f'"{hook_bin}"' if " " in hook_bin else hook_bin
+        return f"{q} agy {event}"
+    return f'python3 "{adapter}" {event}' if " " in adapter else f"python3 {adapter} {event}"
+
 
 want_block = {
     "PreToolUse": [
@@ -139,7 +156,7 @@ want_block = {
             "hooks": [
                 {
                     "type": "command",
-                    "command": f'python3 "{adapter}" pre' if " " in adapter else f'python3 {adapter} pre',
+                    "command": cmd("pre"),
                     "timeout": 10
                 }
             ]
@@ -151,7 +168,7 @@ want_block = {
             "hooks": [
                 {
                     "type": "command",
-                    "command": f'python3 "{adapter}" post' if " " in adapter else f'python3 {adapter} post',
+                    "command": cmd("post"),
                     "timeout": 10
                 }
             ]
@@ -160,7 +177,7 @@ want_block = {
     "Stop": [
         {
             "type": "command",
-            "command": f'python3 "{adapter}" stop' if " " in adapter else f'python3 {adapter} stop',
+            "command": cmd("stop"),
             "timeout": 10
         }
     ]
@@ -177,9 +194,9 @@ current = data.get("aodd-guardrails")
 if current == want_block:
     print(f"hook    aodd-guardrails: already registered in {hfile}")
 else:
-    print(f"hook    PreToolUse   {adapter} pre: {'would register' if dry else 'registered'}")
-    print(f"hook    PostToolUse  {adapter} post: {'would register' if dry else 'registered'}")
-    print(f"hook    Stop         {adapter} stop: {'would register' if dry else 'registered'}")
+    print(f"hook    PreToolUse   {cmd('pre')}: {'would register' if dry else 'registered'}")
+    print(f"hook    PostToolUse  {cmd('post')}: {'would register' if dry else 'registered'}")
+    print(f"hook    Stop         {cmd('stop')}: {'would register' if dry else 'registered'}")
     if not dry:
         if hfile.is_file():
             bak = hfile.with_name(hfile.name + ".aodd-bak")

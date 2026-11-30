@@ -9,7 +9,7 @@ This document describes how `aodd-aisdlc` integrates with Google Antigravity (th
 | Skills (`skills/`) | Copied into `$AGY_HOME/skills` (default `~/.gemini/antigravity-cli/skills`). |
 | Agents (`agents/`) | Copied into `$AGY_HOME/agents` (default `~/.gemini/antigravity-cli/agents`). |
 | Rule (`rules/ai-sdlc-workflow.md`) | Inlined into the Antigravity instruction file (`AGENTS.md`, default `~/.gemini/AGENTS.md`) between `<!-- aodd:begin -->` and `<!-- aodd:end -->` markers. The files under `rules/ai-sdlc/` and `rules/effort/` are copied to `$AGY_HOME/rules/` and read by path. |
-| Lifecycle Hook Adapter (`adapters/antigravity-hook-adapter.py`) | Registered under `"aodd-guardrails"` in Antigravity's `config/hooks.json` (default `~/.gemini/config/hooks.json`). Bridges Antigravity events to installed Python hooks. |
+| Lifecycle hook adapter (`aodd-hooks agy <pre\|post\|stop>`; the Python `adapters/antigravity-hook-adapter.py` stays as the fallback when the binary cannot be built) | Registered under `"aodd-guardrails"` in Antigravity's `config/hooks.json` (default `~/.gemini/config/hooks.json`). `install-agy.sh` builds and copies `aodd-hooks` to `$AGY_HOME/hooks/` and registers `aodd-hooks agy pre|post|stop`. |
 
 ### Lifecycle Hook Adapter details
 

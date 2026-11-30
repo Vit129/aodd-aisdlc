@@ -22,4 +22,6 @@ jobs:
           workspaces: hooks-rs
       - name: Build aodd-hooks
         run: cargo build --release --manifest-path hooks-rs/Cargo.toml
+      - name: Build aodd-hooks (debug, for the memory e2e tests)
+        run: cargo build --manifest-path hooks-rs/Cargo.toml
       - run: make start

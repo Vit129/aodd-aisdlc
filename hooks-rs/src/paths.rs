@@ -92,6 +92,28 @@ pub fn claude_home() -> PathBuf {
     env_path("CLAUDE_HOME").unwrap_or_else(|| user_home().join(".claude"))
 }
 
+/// Memory roots: `AODD_MEMORY` (os.pathsep list), default `<home>/memory`. Mirrors `_aodd_paths.memory_dirs`.
+pub fn memory_dirs() -> Vec<PathBuf> {
+    let dirs: Vec<PathBuf> = env::var_os("AODD_MEMORY")
+        .map(|raw| {
+            env::split_paths(&raw)
+                .filter(|p| !p.as_os_str().is_empty())
+                .map(|p| expand_tilde(&p.to_string_lossy()))
+                .collect()
+        })
+        .unwrap_or_default();
+    if dirs.is_empty() { vec![home().join("memory")] } else { dirs }
+}
+
+/// Workspace dirs (where the session queue shows). Mirrors `_aodd_paths.workspace_dirs`.
+pub fn workspace_dirs() -> Vec<PathBuf> {
+    let dirs: Vec<PathBuf> = match env::var_os("AODD_WORKSPACE").filter(|v| !v.is_empty()) {
+        Some(raw) => env::split_paths(&raw).filter(|p| !p.as_os_str().is_empty()).collect(),
+        None => vec![claude_home()],
+    };
+    dirs.iter().map(|d| resolve_path(&expand_tilde(&d.to_string_lossy()))).collect()
+}
+
 pub fn resolve_path(p: &Path) -> PathBuf {
     fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }

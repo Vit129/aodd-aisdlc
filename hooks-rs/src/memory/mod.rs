@@ -1,5 +1,5 @@
-//! Port of the optional `agent-memory` module: `aodd-hooks memory <recall|write-scan|session-start|index>`.
-//! Replaces the retired optional/agent-memory/hooks/*.py and scripts/memory_index.py.
+//! Port of the optional `memory` module: `aodd-hooks memory <recall|write-scan|session-start|index>`.
+//! Replaces the retired optional/memory/hooks/*.py and scripts/memory_index.py.
 
 pub mod index;
 pub mod recall;

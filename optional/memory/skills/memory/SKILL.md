@@ -1,5 +1,5 @@
 ---
-name: agent-memory
+name: memory
 description: >
   Agent memory setup: "bootstrap agent memory", "setup memory", "สร้าง agent memory", "reset memory", "memory template", "initialize memory files"; also the memory file structure, session flow and knowledge capture, for coding and non-coding tasks.
 version: 4.0.1

@@ -1,5 +1,5 @@
 //! `aodd-hooks memory index <memory dir>`: rebuild the generated block of <dir>/INDEX.md from disk.
-//! Port of optional/agent-memory/scripts/memory_index.py. Text outside the markers is kept; no model calls.
+//! Port of optional/memory/scripts/memory_index.py. Text outside the markers is kept; no model calls.
 
 use std::fs;
 use std::io;

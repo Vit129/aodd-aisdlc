@@ -1,0 +1,31 @@
+.github/workflows/release-binaries.yml
+  s_11366ff9f8478d::t_62d03fe38f4704 1-48
+AGENTS.md
+  s_11366ff9f8478d::t_b921f91884ddad 11
+README.md
+  s_11366ff9f8478d::t_a7403e8952ff15 78
+install-agy.sh
+  s_11366ff9f8478d::t_835eedc60962dc 80-82
+install.sh
+  s_11366ff9f8478d::t_ecba0cabd42746 246-249,251-252
+scripts/fetch-hooks-binary.sh
+  s_11366ff9f8478d::t_0d92f2bce9dbdb 1-37
+scripts/test_fetch_hooks_binary.py
+  s_11366ff9f8478d::t_b172efaff30a6e 1-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "930d383a377726520d9dfab6431141bb8f3f56e9",
+  "prompts": {},
+  "sessions": {
+    "s_11366ff9f8478d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3c81b9d-b23f-47c6-b4b8-efa9b7a94ecf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

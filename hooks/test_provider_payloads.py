@@ -2,10 +2,11 @@
 """Security hooks behave the same for every provider and for main and subagent sessions: Claude main,
 Claude subagent (agent_id / agent_type), Codex (extra turn fields) and Antigravity (via the adapter).
 Run: python3 hooks/test_provider_payloads.py"""
-import importlib.util, json, os, subprocess, sys, tempfile
+import importlib.util, json, os, subprocess, tempfile
 from pathlib import Path
 
 HOOKS = Path(__file__).resolve().parent
+BIN = HOOKS.parent / "hooks-rs" / "target" / "release" / "aodd-hooks"
 T = Path(tempfile.mkdtemp()).resolve()
 env = T / ".env"; env.write_text('KEY="sk-abcdefghijklmnopqrstuvwx"\n')
 (T / ".git").mkdir()
@@ -13,9 +14,9 @@ ENV = {k: v for k, v in os.environ.items() if not k.startswith("AODD_")}
 ENV.update(AODD_HOME=str(T / "home"), AODD_STATE=str(T / "state"), AODD_SEARCH_GUARD_STATE=str(T / "gstate"), AODD_INDEX_CMD="python3 -c pass {root}", HOME=str(T))
 
 
-def run(script, payload, *args):
-    p = subprocess.run([sys.executable, str(HOOKS / script), *args], input=json.dumps(payload), capture_output=True, text=True, env=ENV, timeout=30)
-    assert p.returncode == 0, (script, p.stderr)
+def run(subcmd, payload, *args):
+    p = subprocess.run([str(BIN), subcmd, *args], input=json.dumps(payload), capture_output=True, text=True, env=ENV, timeout=30)
+    assert p.returncode == 0, (subcmd, p.stderr)
     return json.loads(p.stdout) if p.stdout.strip() else None
 
 
@@ -36,13 +37,12 @@ assert agy["tool_name"] == "Bash"
 shapes["agy"] = agy
 
 for name, pl in shapes.items():
-    out = run("secret-read-guard.py", pl)
-    assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny", name   # hard-safety set: every provider
+    out = run("secret-read-guard", pl)
+    assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny", name
     safe = {**pl, "session_id": pl["session_id"] + "x", "tool_input": {"command": "ls"}}
-    assert run("secret-read-guard.py", safe) is None, name
-    # search-guard nudges once per session and never blocks, whoever the caller is
+    assert run("secret-read-guard", safe) is None, name
     raw = {**pl, "session_id": pl["session_id"] + "g", "tool_input": {"command": "grep -rn foo src"}}
-    out = run("code-search-guard.py", raw, "pre")
+    out = run("code-search-guard", raw, "pre")
     assert out and "permissionDecision" not in out["hookSpecificOutput"], name
-    assert run("code-search-guard.py", raw, "pre") is None, name
+    assert run("code-search-guard", raw, "pre") is None, name
 print("ok")

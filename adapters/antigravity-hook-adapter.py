@@ -2,44 +2,22 @@
 """Antigravity Lifecycle Hook Adapter.
 
 Bridges Antigravity's lifecycle events (PreToolUse, PostToolUse, Stop) to
-Claude Code's hardened guardrails and AODD gates:
-- auditor-readonly.py (PreToolUse)
-- done-gate.py (Stop)
-- skill-capture-nudge.py (Stop)
-And, only if present in the installed hooks directory:
-- secret-read-guard.py (PreToolUse)
-- coding-rules-gate.py (PreToolUse, PostToolUse)
-- dirty-branch-switch-guard.py (PreToolUse)
-- work-log.py (Stop)
-
-Antigravity contract:
-- PreToolUse: stdin -> {"toolCall": {"name": "...", "args": {...}}, ...}
-              stdout -> {"decision": "allow", "additionalContext": "..."} (advice from the hooks, when any)
-                        or {"decision": "deny", "reason": "..."} for the hard-safety set only:
-                        auditor-readonly (AODD_AUDITOR=1) and a secret-read-guard deny
-- PostToolUse: stdin -> {"toolCall": {...}, ...}
-               stdout -> {}
-- Stop: stdin -> {"terminationReason": "...", "transcriptPath": "...", ...}
-        stdout -> {"decision": "allow"} plus "systemMessage" when done-gate / skill-capture have a
-                  note for the user. Never "continue": a Stop is not blocked.
-Not verified against a live agy: whether it accepts `additionalContext` / `systemMessage` beside
-`decision: allow` (a hook in the wild returns `additionalContext` that way; `systemMessage` on Stop is a guess).
+AODD's hardened guardrails and gates via the `aodd-hooks` binary.
 
 Usage:
   python3 adapters/antigravity-hook-adapter.py pre
   python3 adapters/antigravity-hook-adapter.py post
   python3 adapters/antigravity-hook-adapter.py stop
 """
-import importlib.util
 import json
 import os
+import subprocess
 
 for _k, _v in list(os.environ.items()):  # settings "env" values arrive unexpanded (see hooks/_aodd_paths.py)
     if _k.startswith("AODD_") or _k == "CLAUDE_HOME":
         os.environ[_k] = os.path.expanduser(os.path.expandvars(_v))
 import re
 import sys
-from datetime import datetime
 from pathlib import Path
 
 
@@ -51,65 +29,34 @@ def get_hooks_dir() -> Path:
     return Path.home() / ".claude" / "hooks"
 
 
-def _load_module(name: str, path: Path):
-    if not path.is_file():
+def get_hooks_bin() -> Path | None:
+    hdir = get_hooks_dir()
+    cand = hdir / "aodd-hooks"
+    if cand.is_file() and os.access(cand, os.X_OK):
+        return cand
+    # Repo-checkout fallback when AODD_HOOKS_DIR points to `<repo>/hooks`
+    repo_bin = hdir.parent / "hooks-rs" / "target" / "release" / "aodd-hooks"
+    if hdir.name == "hooks" and repo_bin.is_file() and os.access(repo_bin, os.X_OK):
+        return repo_bin
+    return None
+
+
+def _run_hook(subcmd: str, payload: dict, *args: str) -> dict | None:
+    exe = get_hooks_bin()
+    if not exe:
         return None
     try:
-        spec = importlib.util.spec_from_file_location(name, path)
-        if not spec or not spec.loader:
-            return None
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
+        res = subprocess.run(
+            [str(exe), subcmd, *args],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        out = res.stdout.strip()
+        return json.loads(out) if out else None
     except Exception:
         return None
-
-
-def load_hooks(hooks_dir: Path | None = None) -> dict:
-    hdir = hooks_dir if hooks_dir is not None else get_hooks_dir()
-    if str(hdir) not in sys.path:
-        sys.path.insert(0, str(hdir))
-    for shared in ("_aodd_paths", "_aodd_secrets"):
-        sys.modules.pop(shared, None)
-    return {
-        "aro": _load_module("auditor_readonly", hdir / "auditor-readonly.py"),
-        "dg": _load_module("done_gate", hdir / "done-gate.py"),
-        "scn": _load_module("skill_capture_nudge", hdir / "skill-capture-nudge.py"),
-        "srg": _load_module("secret_read_guard", hdir / "secret-read-guard.py"),
-        "crg": _load_module("coding_rules_gate", hdir / "coding-rules-gate.py"),
-        "dbs": _load_module("dirty_branch_switch_guard", hdir / "dirty-branch-switch-guard.py"),
-        "gg": _load_module("search_guard", hdir / "code-search-guard.py"),
-        "wl": _load_module("work_log", hdir / "work-log.py"),
-    }
-
-
-_current_hooks_dir = get_hooks_dir()
-HOOKS = load_hooks(_current_hooks_dir)
-aro = HOOKS["aro"]
-dg = HOOKS["dg"]
-scn = HOOKS["scn"]
-srg = HOOKS["srg"]
-crg = HOOKS["crg"]
-dbs = HOOKS["dbs"]
-gg = HOOKS["gg"]
-wl = HOOKS["wl"]
-
-
-def get_hook(name: str):
-    global HOOKS, _current_hooks_dir, aro, dg, scn, srg, crg, dbs, gg, wl
-    hdir = get_hooks_dir()
-    if _current_hooks_dir != hdir:
-        _current_hooks_dir = hdir
-        HOOKS = load_hooks(hdir)
-        aro = HOOKS["aro"]
-        dg = HOOKS["dg"]
-        scn = HOOKS["scn"]
-        srg = HOOKS["srg"]
-        crg = HOOKS["crg"]
-        dbs = HOOKS["dbs"]
-        gg = HOOKS["gg"]
-        wl = HOOKS["wl"]
-    return HOOKS.get(name)
 
 
 def to_claude_payload(agy_data: dict) -> dict:
@@ -152,85 +99,25 @@ def to_claude_payload(agy_data: dict) -> dict:
     }
 
 
-def _context(res) -> str:
-    """additionalContext of a hook result {hookSpecificOutput: {...}}, or ''."""
-    return str(((res or {}).get("hookSpecificOutput") or {}).get("additionalContext") or "")
-
-
 def handle_pre(agy_data: dict) -> dict:
-    notes = []
     try:
         cp = to_claude_payload(agy_data)
-
-        # 1. auditor-readonly (AODD_AUDITOR=1: prevent writes). Hard-safety deny.
-        h_aro = get_hook("aro")
-        if h_aro and hasattr(h_aro, "decide"):
-            try:
-                reason = h_aro.decide(cp)
-                if reason:
-                    return {"decision": "deny", "reason": reason}
-            except Exception:
-                pass
-
-        # 2. secret-read-guard (if installed). Hard-safety deny only for a real deny result; advice rides along.
-        h_srg = get_hook("srg")
-        if h_srg and hasattr(h_srg, "decide"):
-            try:
-                res = h_srg.decide(cp)
-                out = (res or {}).get("hookSpecificOutput", {})
-                if out.get("permissionDecision") == "deny":
-                    return {"decision": "deny", "reason": out.get("permissionDecisionReason", "secret access denied")}
-                notes.append(_context(res))
-            except Exception:
-                pass
-
-        # 3. coding-rules-gate (if installed): advice only
-        h_crg = get_hook("crg")
-        if h_crg and hasattr(h_crg, "decide_pre"):
-            try:
-                notes.append(_context(h_crg.decide_pre(cp)))
-            except Exception:
-                pass
-
-        # 4. dirty-branch-switch-guard (if installed): advice only, returned as the third item
-        h_dbs = get_hook("dbs")
-        if cp.get("tool_name") == "Bash" and h_dbs and hasattr(h_dbs, "decide"):
-            try:
-                _msg, _blocking, ctx = h_dbs.decide(cp)
-                if ctx and cp.get("session_id") and hasattr(h_dbs, "first_time") and h_dbs.first_time(str(cp["session_id"]), ctx):
-                    notes.append(ctx)
-            except Exception:
-                pass
-
-        # 5. code-search-guard (if installed): advice only
-        h_gg = get_hook("gg")
-        if h_gg and hasattr(h_gg, "decide_pre"):
-            try:
-                notes.append(_context(h_gg.decide_pre(cp)))
-            except Exception:
-                pass
+        res = _run_hook("dispatch", cp, "PreToolUse")
+        hso = (res or {}).get("hookSpecificOutput") or {}
+        if hso.get("permissionDecision") == "deny":
+            return {"decision": "deny", "reason": hso.get("permissionDecisionReason", "denied")}
+        ctx = str(hso.get("additionalContext") or "")
+        if ctx:
+            return {"decision": "allow", "additionalContext": ctx}
     except Exception:
         pass
-
-    notes = [n for n in notes if n]
-    return {"decision": "allow", "additionalContext": "\n".join(notes)} if notes else {"decision": "allow"}
+    return {"decision": "allow"}
 
 
 def handle_post(agy_data: dict) -> dict:
     try:
         cp = to_claude_payload(agy_data)
-        h_crg = get_hook("crg")
-        if h_crg and hasattr(h_crg, "record_post"):
-            try:
-                h_crg.record_post(cp)
-            except Exception:
-                pass
-        h_gg = get_hook("gg")
-        if h_gg and hasattr(h_gg, "record_post"):
-            try:
-                h_gg.record_post(cp)
-            except Exception:
-                pass
+        _run_hook("dispatch", cp, "PostToolUse")
     except Exception:
         pass
     return {}
@@ -238,9 +125,23 @@ def handle_post(agy_data: dict) -> dict:
 
 EXIT_CODE_RE = re.compile(r"exited with code (-?[1-9]\d*)")
 EDIT_TOOLS = {"write_to_file", "replace_file_content", "multi_replace_file_content", "Write", "Edit", "MultiEdit"}
-
+CORRECTION_RE = re.compile(r"ไม่ใช่|ทำผิด|ผิดแล้ว|อย่าทำ|ไม่ต้องทำแบบ|ยาวไป|สั้นๆ|\b(no[,.]|wrong|that'?s not|too (long|verbose)|stop doing)\b", re.I)
+FIX_COMMIT_RE = re.compile(r"git commit[\s\S]{0,80}?\b(fix|revert)(\(|:)", re.I)
+SKILL_FILE_RE = re.compile(r"(?:^|[\s/'\"])skills/[^/\s]+/(SKILL\.md|references/|scripts/|templates/)")
+SKILL_BASH_WRITE_RE = re.compile(
+    r"(?<![0-9&])>>?\s*['\"]?\S*skills/[^/\s]+/|\b(sed\s+-i|tee|cp|mv|install)\b[^|;&]*skills/[^/\s]+/|open\([^)]*skills/[^)]*,\s*['\"][wa]"
+)
+SKILL_MD_RE = re.compile(r"(/[^\s'\"$*?{}]*/skills/([A-Za-z0-9][\w.:-]*)/SKILL\.md)")
+MIN_TOOL_CALLS = 20
+DOC = "docs/skill-learning.md (under your Claude home)"
 AGY_SKILL_PASS = ("[skill-capture] learning signal this session ({sig}; {n} tool calls): a skill patch may be worth it "
                   "(for the central agent home, an agy-proposal), see {doc}.{loaded}")
+
+
+def _text(content) -> str:
+    if isinstance(content, str):
+        return content
+    return " ".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
 
 
 def scan_transcript(transcript: Path, since: int = 0):
@@ -248,10 +149,6 @@ def scan_transcript(transcript: Path, since: int = 0):
     n = errors = corrections = fixes = 0
     written = False
     loaded = {}
-
-    h_scn = get_hook("scn")
-    if not h_scn:
-        return 0, False, [], {}
 
     with transcript.open() as f:
         for line in f:
@@ -261,20 +158,16 @@ def scan_transcript(transcript: Path, since: int = 0):
                 continue
 
             after = n > since
-
-            # User input / correction
             content = rec.get("content")
             if rec.get("type") in ("USER_INPUT", "user") or rec.get("source") == "USER_EXPLICIT":
                 said = ""
                 if isinstance(content, str):
                     said = content
                 elif isinstance(rec.get("message", {}).get("content"), (str, list)):
-                    said = h_scn._text(rec["message"]["content"])
-                if n >= since and "[skill-capture]" not in said and h_scn.CORRECTION.search(said[:400]):
+                    said = _text(rec["message"]["content"])
+                if n >= since and "[skill-capture]" not in said and CORRECTION_RE.search(said[:400]):
                     corrections += 1
 
-            # Tool errors:
-            # Claude format:
             msg_content = (rec.get("message") or {}).get("content")
             if isinstance(msg_content, list):
                 for b in msg_content:
@@ -289,17 +182,16 @@ def scan_transcript(transcript: Path, since: int = 0):
                             cmd = str(inp.get("command", ""))
                             if name == "Skill" and inp.get("skill"):
                                 loaded.setdefault(str(inp["skill"]).split(":")[-1], "")
-                            for m in h_scn.SKILL_MD.finditer(path if name == "Read" else cmd if name == "Bash" else ""):
+                            for m in SKILL_MD_RE.finditer(path if name == "Read" else cmd if name == "Bash" else ""):
                                 loaded[m.group(2)] = m.group(1)
                             if n > since:
                                 if name in ("Write", "Edit", "MultiEdit"):
-                                    written |= bool(h_scn.SKILL_FILE.search(path) or "agy-proposal" in path)
+                                    written |= bool(SKILL_FILE_RE.search(path) or "agy-proposal" in path)
                                 elif name == "Bash":
-                                    if h_scn.FIX_COMMIT.search(cmd):
+                                    if FIX_COMMIT_RE.search(cmd):
                                         fixes += 1
-                                    written |= bool(h_scn.SKILL_BASH_WRITE.search(cmd))
+                                    written |= bool(SKILL_BASH_WRITE_RE.search(cmd))
 
-            # Antigravity tool errors (result lines):
             if after and rec.get("type") not in ("USER_INPUT", "user", "PLANNER_RESPONSE") and rec.get("source") != "USER_EXPLICIT":
                 has_err = (rec.get("status") == "ERROR" or
                            rec.get("type") == "ERROR_MESSAGE" or
@@ -309,7 +201,6 @@ def scan_transcript(transcript: Path, since: int = 0):
                 if has_err:
                     errors += 1
 
-            # Antigravity tool calls:
             for tc in rec.get("tool_calls") or []:
                 n += 1
                 name = tc.get("name")
@@ -321,24 +212,23 @@ def scan_transcript(transcript: Path, since: int = 0):
                     loaded.setdefault(str(args["skill"]).split(":")[-1], "")
                 for target_str in (fp, cmd):
                     if target_str:
-                        for m in h_scn.SKILL_MD.finditer(target_str):
+                        for m in SKILL_MD_RE.finditer(target_str):
                             loaded[m.group(2)] = m.group(1)
 
                 if n > since:
                     if name in EDIT_TOOLS:
                         if fp:
-                            written |= bool(h_scn.SKILL_FILE.search(fp) or "agy-proposal" in fp)
+                            written |= bool(SKILL_FILE_RE.search(fp) or "agy-proposal" in fp)
                     elif name in ("run_command", "Bash"):
-                        if h_scn.FIX_COMMIT.search(cmd):
+                        if FIX_COMMIT_RE.search(cmd):
                             fixes += 1
-                        written |= bool(h_scn.SKILL_BASH_WRITE.search(cmd))
+                        written |= bool(SKILL_BASH_WRITE_RE.search(cmd))
 
     signals = []
     if corrections:
         signals.append(f"{corrections} user correction(s)")
     if fixes:
         signals.append("fix commit")
-
     return n, written, signals, loaded
 
 
@@ -348,25 +238,22 @@ def decide_skill_capture(cp: dict):
         return None
     sid = cp.get("session_id") or ""
     transcript = Path(cp.get("transcript_path") or "")
-    h_scn = get_hook("scn")
-    if not sid or not transcript.is_file() or not h_scn:
+    if not sid or not transcript.is_file() or not get_hooks_bin():
         return None
 
-    state_dir = getattr(h_scn, "STATE_DIR", None)
-    if state_dir is None:
-        state_dir = Path(os.environ.get("AODD_STATE") or (Path(os.environ.get("AODD_HOME") or (Path.home() / ".aodd")) / "state")).expanduser() / "skill-capture"
+    state_dir = Path(os.environ.get("AODD_STATE") or (Path(os.environ.get("AODD_HOME") or (Path.home() / ".aodd")) / "state")).expanduser() / "skill-capture"
     marker = state_dir / sid
     if marker.exists():
-        return None  # said once; never again this session
+        return None
 
     n, written, signals, loaded = scan_transcript(transcript)
-    if n < h_scn.MIN_TOOL_CALLS or written or not signals:
+    if n < MIN_TOOL_CALLS or written or not signals:
         return None
 
     state_dir.mkdir(parents=True, exist_ok=True)
     marker.write_text(str(n))
     loaded_txt = (" Skills loaded: " + ", ".join(loaded) + ".") if loaded else ""
-    return AGY_SKILL_PASS.format(n=n, sig=", ".join(signals), doc=h_scn.DOC, loaded=loaded_txt)
+    return AGY_SKILL_PASS.format(n=n, sig=", ".join(signals), doc=DOC, loaded=loaded_txt)
 
 
 def handle_stop(agy_data: dict) -> dict:
@@ -374,42 +261,16 @@ def handle_stop(agy_data: dict) -> dict:
     try:
         cp = to_claude_payload(agy_data)
 
-        # 1. done-gate (progress files, audit verdict): a note for the user, never a block
-        h_dg = get_hook("dg")
-        if h_dg and hasattr(h_dg, "decide"):
-            try:
-                notes.append(h_dg.decide(cp))
-            except Exception:
-                pass
+        res_dg = _run_hook("done-gate", cp)
+        if res_dg and res_dg.get("systemMessage"):
+            notes.append(res_dg["systemMessage"])
 
-        # 2. skill-capture-nudge: one note per session when learning signals were found
-        h_scn = get_hook("scn")
-        if h_scn:
-            try:
-                notes.append(decide_skill_capture(cp))
-            except Exception:
-                pass
+        scn_note = decide_skill_capture(cp)
+        if scn_note:
+            notes.append(scn_note)
 
-        # 3. search-guard stop index refresh (if installed)
-        h_gg = get_hook("gg")
-        if h_gg and hasattr(h_gg, "decide_stop"):
-            try:
-                h_gg.decide_stop(cp)
-            except Exception:
-                pass
-
-        # 4. work-log (records session, if installed)
-        h_wl = get_hook("wl")
-        if h_wl and hasattr(h_wl, "entry") and os.environ.get("CLAUDE_WORK_LOG") != "0":
-            try:
-                e = h_wl.entry(cp)
-                d = h_wl.log_dir(e) if (e and hasattr(h_wl, "log_dir")) else (getattr(h_wl, "LOG_DIR", None) if e else None)
-                if e and d:
-                    d.mkdir(parents=True, exist_ok=True)
-                    with (d / f"{e['ts'][:7]}.jsonl").open("a") as f:
-                        f.write(json.dumps(e, ensure_ascii=False) + "\n")
-            except Exception:
-                pass
+        _run_hook("code-search-guard", cp, "stop")
+        _run_hook("work-log", cp)
     except Exception:
         pass
 

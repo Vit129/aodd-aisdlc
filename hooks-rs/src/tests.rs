@@ -1,0 +1,102 @@
+use serde_json::json;
+use std::path::Path;
+
+use crate::{auditor_readonly, paths, secret_read_guard, skill_capture_nudge, subagent_rules};
+
+#[test]
+fn paths_session_id_formats() {
+    assert_eq!(
+        paths::session_id(Path::new("/tmp/brain/abcdef12-3456/.system_generated/logs/transcript.jsonl")),
+        "abcdef12"
+    );
+    assert_eq!(
+        paths::session_id(Path::new("/tmp/sessions/rollout-2026-11-30-12345678.jsonl")),
+        "12345678"
+    );
+    assert_eq!(
+        paths::session_id(Path::new("/tmp/98765432-abcd.jsonl")),
+        "98765432"
+    );
+}
+
+#[test]
+fn paths_sanitize_and_sha1() {
+    assert_eq!(paths::sanitize_id("a/b:c d"), "a_b_c_d");
+    assert_eq!(
+        paths::sha1_hex(b"hello"),
+        "aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d"
+    );
+}
+
+#[test]
+fn auditor_readonly_rules() {
+    unsafe {
+        std::env::set_var("AODD_AUDITOR", "1");
+    }
+    assert!(auditor_readonly::decide(&json!({"tool_name": "Edit"})).is_some());
+    assert!(auditor_readonly::decide(&json!({
+        "tool_name": "Bash",
+        "tool_input": {"command": "grep \"rm \" x.txt"}
+    })).is_none());
+    assert!(auditor_readonly::decide(&json!({
+        "tool_name": "Bash",
+        "tool_input": {"command": "git tag -l"}
+    })).is_none());
+    assert!(auditor_readonly::decide(&json!({
+        "tool_name": "Bash",
+        "tool_input": {"command": "rm -rf tmp"}
+    })).is_some());
+    unsafe {
+        std::env::remove_var("AODD_AUDITOR");
+    }
+    assert!(auditor_readonly::decide(&json!({"tool_name": "Edit"})).is_none());
+}
+
+#[test]
+fn secret_read_guard_masking_and_levels() {
+    let dir = std::env::temp_dir().join("aodd_hooks_rs_test_srg");
+    let _ = std::fs::create_dir_all(&dir);
+    let env_file = dir.join(".env");
+    std::fs::write(&env_file, "API_KEY=\"sk-ant-1234567890abcdefghij1234\"\nMAX_TOKENS=4096\n").unwrap();
+    assert_eq!(
+        secret_read_guard::secret_level(&env_file.to_string_lossy()),
+        Some("hard")
+    );
+    let masked = secret_read_guard::mask("API_KEY=\"sk-ant-1234567890abcdefghij1234\"\nMAX_TOKENS=4096\n");
+    assert!(masked.contains("API_KEY=\"***\""));
+    assert!(masked.contains("MAX_TOKENS=4096"));
+    assert!(!masked.contains("sk-ant-"));
+
+    let py_file = dir.join("app.py");
+    std::fs::write(&py_file, "secret = 'x'\n").unwrap();
+    assert_eq!(secret_read_guard::secret_level(&py_file.to_string_lossy()), None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn subagent_rules_emits_context() {
+    unsafe {
+        std::env::remove_var("SUBAGENT_RULES");
+        std::env::remove_var("SUBAGENT_RULES_MATCH");
+    }
+    let out = subagent_rules::decide(&json!({"agent_type": "Explore"})).unwrap();
+    let ctx = out["hookSpecificOutput"]["additionalContext"].as_str().unwrap();
+    assert!(ctx.contains("AODD rules for this subagent"));
+}
+
+#[test]
+fn skill_capture_scan_detects_signals() {
+    let dir = std::env::temp_dir().join("aodd_hooks_rs_test_scn");
+    let _ = std::fs::create_dir_all(&dir);
+    let tr = dir.join("tr.jsonl");
+    let lines = [
+        json!({"type": "user", "message": {"content": "that is wrong, stop doing that"}}).to_string(),
+        json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "git commit -m 'fix: bug'"}}]}}).to_string(),
+    ];
+    std::fs::write(&tr, lines.join("\n")).unwrap();
+    let (n, written, signals, _loaded) = skill_capture_nudge::scan(&tr, 0);
+    assert_eq!(n, 1);
+    assert!(!written);
+    assert_eq!(signals, vec!["1 user correction(s)", "fix commit"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}

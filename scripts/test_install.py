@@ -78,20 +78,20 @@ assert (T / "codex/AGENTS.md.aodd-bak").read_text() == "# mine\n" and (T / "code
 run("--codex")
 assert (T / "codex/AGENTS.md").read_text() == first
 hooks = json.loads((T / "codex/hooks.json").read_text())["hooks"]
-assert set(hooks) == {"Stop", "PreToolUse", "PostToolUse"} and len(hooks["Stop"]) == 5   # theirs + four of ours (code-search-guard, skill-capture, done-gate, work-log), once
+assert set(hooks) == {"Stop", "PreToolUse", "PostToolUse"} and len(hooks["Stop"]) == 2   # theirs + aodd-hooks dispatch Stop, once
 assert (T / "codex/skills/ai-sdlc/SKILL.md").is_file() and (T / "codex/agents/auditor.md").is_file()
 assert (T / "codex/skills/project-blueprint/references/release-profiles.md").is_file()
 assert (T / "claude/skills/project-blueprint/references/release-profiles.md").is_file()
-assert (T / "codex/hooks/done-gate.py").is_file() and (T / "claude/settings.json").is_file()   # --codex is in addition to the Claude install
+assert (T / "codex/hooks/aodd-hooks").is_file() and (T / "claude/settings.json").is_file()   # --codex is in addition to the Claude install
 assert (T / "claude/skills/ai-sdlc/phases/phase1-interview.md").is_file() and not (T / "claude/rules/ai-sdlc/phases").exists()   # phase files are on-demand: under the skill, never under rules/ (Claude Code auto-loads rules/)
 assert (T / "claude/hooks/_aodd_paths.py").is_file() and (T / "codex/hooks/_aodd_paths.py").is_file()   # the shared resolver rides along
 assert (mine.stat().st_mode & 0o777) == 0o644, "install must not chmod the host's own files"
-assert os.access(T / "claude/hooks/done-gate.py", os.X_OK)                 # its own hooks stay executable
+assert os.access(T / "claude/hooks/aodd-hooks", os.X_OK)                 # its own hooks stay executable
 assert not (T / "claude/scripts/git-hooks").exists(), "repo git hooks are never installed (they would clobber the host's own)"
 
 # --- optional modules --------------------------------------------------------------------------
 assert not (T / "claude/hooks/memory-recall.py").exists() and not (T / "claude/scripts/install-schedules.py").exists()   # core only by default
-assert (T / "claude/hooks/secret-read-guard.py").is_file() and (T / "claude/hooks/_aodd_secrets.py").is_file()
+assert (T / "claude/hooks/aodd-hooks").is_file() and (T / "claude/hooks/_aodd_secrets.py").is_file()
 out = run("--dry-run", "--all")
 assert "modules core agent-memory schedules" in out and "rea     setup --client claude_code --dry-run" in out and "schedule agent-ops" in out and "delegation" not in next(l for l in out.splitlines() if l.startswith("modules"))   # no delegation module (the core delegation-nudge hook is fine)
 bad = subprocess.run(["bash", str(ROOT / "install.sh"), "--with", "nope"], capture_output=True, text=True, env=env)
@@ -136,14 +136,14 @@ denv = {"CLAUDE_HOME": str(D / "c"), "CODEX_HOME": str(D / "x"), "AGY_HOME": str
 run("--core-only", "--codex", extra=denv)
 rc, out = run_rc("--check", extra=denv)
 assert rc == 0 and "no drift" in out and "DRIFT" not in out, out
-stale = D / "x/hooks/done-gate.py"
+stale = D / "x/hooks/_aodd_paths.py"
 stale.write_text("old copy")
 rc, out = run_rc("--check", extra=denv)
 assert rc == 1 and f"DRIFT   {stale}" in out and str(D / "c") not in out.split("DRIFT")[1], out
 assert stale.read_text() == "old copy"                                         # --check copies nothing
 out = run("--core-only", extra=denv)                                           # no --codex, not a terminal
 assert "Codex: existing install found, updating it" in out, out
-assert stale.read_text() == (ROOT / "hooks/done-gate.py").read_text()
+assert stale.read_text() == (ROOT / "hooks/_aodd_paths.py").read_text()
 assert run_rc("--check", extra=denv)[0] == 0
 E = T / "drift-none"; (E / "x").mkdir(parents=True); (E / "x/AGENTS.md").write_text("# mine\n")
 out = run("--core-only", extra={"CLAUDE_HOME": str(E / "c"), "CODEX_HOME": str(E / "x"), "AGY_HOME": str(E / "g/antigravity-cli")})
@@ -194,9 +194,9 @@ assert {p: p.read_bytes() for p in (T / "claude").rglob("*") if p.is_file()} == 
 
 settings = (alpha / ".claude/settings.json").read_text()
 ours = [h["command"] for ev in json.loads(settings)["hooks"].values() for g in ev for h in g["hooks"] if "$CLAUDE_PROJECT_DIR" in h["command"]]
-assert len(ours) == 17 and all('CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude"' in c for c in ours), ours   # core (13) + subagent-rules + agent-memory (3): the same set in every repo
+assert len(ours) == 7 and all('CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude"' in c for c in ours), ours   # dispatch (4) + agent-memory (3): the same set in every repo
 assert "skill-trigger.py" in settings                                                                    # the repo's own hook stays
-assert "done-gate" in settings and "coding-rules-gate" in settings
+assert "aodd-hooks" in settings and "dispatch PreToolUse" in settings
 assert str(T) not in settings                                                                            # committable: no machine path
 smoke = next(c for c in ours if "memory-recall.py" in c)
 assert subprocess.run(["sh", "-c", smoke], env={**env, "CLAUDE_PROJECT_DIR": str(gamma)}, input="{}", capture_output=True, text=True).returncode == 0
@@ -204,7 +204,7 @@ no_dir = {k: v for k, v in env.items() if k != "CLAUDE_PROJECT_DIR"}
 assert subprocess.run(["sh", "-c", smoke], env=no_dir, input="{}", capture_output=True, text=True).returncode == 0, "no project dir: fail-open"
 
 assert (beta / ".claude/aidlc.json").read_text() == '{"artifactPath": "agent-memory/plans"}\n'         # a repo's own files are not touched
-assert (beta / ".claude/hooks/done-gate.py").is_file() and (gamma / ".claude/skills/ai-sdlc/SKILL.md").is_file()
+assert (beta / ".claude/hooks/aodd-hooks").is_file() and (gamma / ".claude/skills/ai-sdlc/SKILL.md").is_file()
 assert (gamma / "CLAUDE.md").read_text() == "# guidelines\n@AGENTS.md\n"          # the import is appended, the guidelines kept
 assert (alpha / "CLAUDE.md").read_text() == "@AGENTS.md\n" and (beta / "CLAUDE.md").read_text() == "@AGENTS.md\n"   # already imported / created
 ag = (alpha / "AGENTS.md").read_text()
@@ -232,7 +232,7 @@ assert tree(fresh) == {fresh / "AGENTS.md": b"# fresh\n"} and not (fresh / ".cla
 
 lite = repo("lite", {})
 run("--project", str(lite), "--core-only")
-assert not (lite / ".claude/hooks/memory-recall.py").exists() and (lite / ".claude/hooks/done-gate.py").is_file()
+assert not (lite / ".claude/hooks/memory-recall.py").exists() and (lite / ".claude/hooks/aodd-hooks").is_file()
 out = run("--project", str(lite), "--with", "schedules", extra=LA)
 assert "skip    schedules" in out and not (lite / ".claude/scripts/install-schedules.py").exists() and not list((T / "la-proj").glob("*"))
 
@@ -243,7 +243,7 @@ COMPANY = {"AODD_COMPANY_PATHS": str((home / "work").resolve()) + "/*"}
 company = subprocess.run(["bash", str(ROOT / "install.sh"), "--project", str(home / "work/acme")], capture_output=True, text=True, env={**env, **COMPANY})
 assert company.returncode == 2 and "company work" in company.stderr and not (home / "work/acme/.claude").exists()
 run("--project", str(home / "work/acme"), extra={**COMPANY, "AODD_ALLOW_COMPANY": "1"})   # explicit override
-assert (home / "work/acme/.claude/hooks/done-gate.py").is_file()
+assert (home / "work/acme/.claude/hooks/aodd-hooks").is_file()
 plain = T / "plain"
 plain.mkdir()
 notgit = subprocess.run(["bash", str(ROOT / "install.sh"), "--project", str(plain)], capture_output=True, text=True, env=env)
@@ -293,15 +293,16 @@ run("--core-only", extra={"CLAUDE_HOME": str(G)})
 cmds = hook_cmds(G / "settings.json")
 mine_ok = [c for c in cmds if c == "echo mine"]
 ours = [c for c in cmds if c != "echo mine"]
-assert len(mine_ok) == 1 and ours and all('[ -f "$f" ] || exit 0' in c for c in ours), [c for c in ours if "[ -f" not in c]
-assert sum("code-search-guard.py" in c and c.rstrip().endswith(" pre") for c in cmds) == 1  # registered once, not duplicated
-assert sum("done-gate.py" in c for c in cmds) == 1
+assert len(mine_ok) == 1 and ours and all('[ -x "$f" ] || exit 0' in c for c in ours), [c for c in ours if "[ -x" not in c]
+assert sum("dispatch PreToolUse" in c for c in cmds) == 1
+assert sum("dispatch Stop" in c for c in cmds) == 1
+assert sum("done-gate.py" in c for c in cmds) == 0
 snap = (G / "settings.json").read_text()
 run("--core-only", extra={"CLAUDE_HOME": str(G)})
 assert (G / "settings.json").read_text() == snap                                            # idempotent
 fresh = W / "guard-fresh"; fresh.mkdir()
 run("--core-only", extra={"CLAUDE_HOME": str(fresh)})
-assert all('[ -f "$f" ] || exit 0' in c for c in hook_cmds(fresh / "settings.json"))
+assert all('[ -x "$f" ] || exit 0' in c for c in hook_cmds(fresh / "settings.json"))
 print("ok - single-rule install checks passed")
 
 # [TS-0102] [BE-IT] a project upgrade retires legacy rules and inherits active global hooks.

@@ -1,0 +1,23 @@
+AGENTS.md
+  s_11366ff9f8478d::t_f18a22f17d91e6 10
+README.md
+  s_11366ff9f8478d::t_3cd0fffc264cef 155,182,184,212
+docs/antigravity.md
+  s_11366ff9f8478d::t_bb0c98ecc63854 16-20,38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "febb7494a72f714430697b3daf8d6b282b54621f",
+  "prompts": {},
+  "sessions": {
+    "s_11366ff9f8478d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3c81b9d-b23f-47c6-b4b8-efa9b7a94ecf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

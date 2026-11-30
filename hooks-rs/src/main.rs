@@ -11,6 +11,8 @@ mod secret_read_guard;
 mod secrets;
 mod skill_capture_nudge;
 mod subagent_rules;
+#[cfg(test)]
+mod tests;
 mod work_log;
 
 use std::env;

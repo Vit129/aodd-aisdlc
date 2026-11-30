@@ -198,7 +198,7 @@ assert len(ours) == 7 and all('CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude"' in c f
 assert "skill-trigger.py" in settings                                                                    # the repo's own hook stays
 assert "aodd-hooks" in settings and "dispatch PreToolUse" in settings
 assert str(T) not in settings                                                                            # committable: no machine path
-smoke = next(c for c in ours if "memory-recall.py" in c)
+smoke = next(c for c in ours if "memory-recall.py" in c or "memory recall" in c)  # Python fallback or the Rust binary
 assert subprocess.run(["sh", "-c", smoke], env={**env, "CLAUDE_PROJECT_DIR": str(gamma)}, input="{}", capture_output=True, text=True).returncode == 0
 no_dir = {k: v for k, v in env.items() if k != "CLAUDE_PROJECT_DIR"}
 assert subprocess.run(["sh", "-c", smoke], env=no_dir, input="{}", capture_output=True, text=True).returncode == 0, "no project dir: fail-open"

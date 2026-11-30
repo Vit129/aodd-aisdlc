@@ -8,6 +8,7 @@ mod delegation_nudge;
 mod dirty_branch_switch_guard;
 mod dispatch;
 mod done_gate;
+mod memory;
 mod paths;
 mod secret_read_guard;
 mod secrets;
@@ -43,6 +44,7 @@ fn main() {
         "work-log" => work_log::run(rest),
         "check-agy-proposal" => process::exit(cli::check_agy_proposal::run(rest)),
         "rea-check" => process::exit(cli::rea_check::run_cli(rest)),
+        "memory" => process::exit(memory::run(rest)),
         other => {
             eprintln!("aodd-hooks: unknown subcommand '{other}'");
             process::exit(1);

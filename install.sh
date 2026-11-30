@@ -271,6 +271,7 @@ RUST_HOOKS = {
     "dirty-branch-switch-guard.py", "code-search-guard.py", "skill-capture-nudge.py",
     "done-gate.py", "work-log.py", "delegation-nudge.py", "subagent-rules.py",
 }
+MEMORY_PY = {"memory-recall.py", "memory-write-scan.py", "session-start-recent.py"}  # agent-memory, retired when chosen
 
 
 def cmd(script, *args):
@@ -313,8 +314,12 @@ DISPATCH_CORE = [
     ("PostToolUse", "*", "aodd-hooks", ("dispatch", "PostToolUse")),
     ("Stop", "*", "aodd-hooks", ("dispatch", "Stop")),
 ]
-MODULE = {
+MODULE = {  # the Rust binary when it is built; the Python hooks are the fallback when there is no binary
     "agent-memory": [
+        ("UserPromptSubmit", "*", "aodd-hooks", ("memory", "recall")),
+        ("PreToolUse", "Write|Edit", "aodd-hooks", ("memory", "write-scan")),
+        ("SessionStart", "startup|resume|clear", "aodd-hooks", ("memory", "session-start")),
+    ] if RUST_ON else [
         ("UserPromptSubmit", "*", "memory-recall.py", ()),
         ("PreToolUse", "Write|Edit", "memory-write-scan.py", ()),
         ("SessionStart", "startup|resume|clear", "session-start-recent.py", ()),
@@ -333,11 +338,11 @@ if not isinstance(data, dict):
 
 def registered_args(c, script):
     """The arguments a registered command passes to `script`, or None if it is not that script."""
-    if script == "aodd-hooks":
-        if "aodd-hooks" not in c or " dispatch " not in c:
+    if script == "aodd-hooks":  # `exec "$f" <args>`: dispatch <event>, or memory <name>
+        if "aodd-hooks" not in c or 'exec "$f" ' not in c:
             return None
-        rest = c.rstrip().split(" dispatch ", 1)[1]
-        return ("dispatch", *rest.replace('"', " ").split())
+        rest = c.rstrip().split('exec "$f" ', 1)[1]
+        return tuple(rest.replace('"', " ").split())
     sub = script[:-3]
     if "aodd-hooks" in c and f" {sub}" in c and " dispatch " not in c:
         rest = c.rstrip().split(f" {sub}", 1)[1]
@@ -357,12 +362,13 @@ if PROJECT:
         pass  # A missing or invalid global config cannot replace working project hooks.
 hooks = data.setdefault("hooks", {})
 changed = 0
-if RUST_ON:  # retire individual core hook registrations now handled by `aodd-hooks dispatch <event>`
-    for event in ("PreToolUse", "PostToolUse", "Stop", "SubagentStart"):
+if RUST_ON:  # retire individual hook registrations now handled by `aodd-hooks dispatch <event>` / `memory <name>`
+    retired = RUST_HOOKS | (MEMORY_PY if "agent-memory" in mods else set())
+    for event in ("PreToolUse", "PostToolUse", "Stop", "SubagentStart", "UserPromptSubmit", "SessionStart"):
         groups = hooks.get(event, [])
         for group in groups:
             old = group.get("hooks", [])
-            group["hooks"] = [h for h in old if not any(registered_args(h.get("command", ""), s) is not None for s in RUST_HOOKS)]
+            group["hooks"] = [h for h in old if not any(registered_args(h.get("command", ""), s) is not None for s in retired)]
             changed += len(old) - len(group["hooks"])
         if groups:
             hooks[event] = [g for g in groups if g.get("hooks")]

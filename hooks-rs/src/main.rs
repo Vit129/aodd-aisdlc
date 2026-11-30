@@ -1,4 +1,5 @@
 mod auditor_readonly;
+mod cli;
 mod code_search_guard;
 mod coding_rules_gate;
 mod common;
@@ -38,6 +39,8 @@ fn main() {
         "secret-read-guard" => process::exit(secret_read_guard::run(rest)),
         "skill-capture-nudge" => skill_capture_nudge::run(rest),
         "work-log" => work_log::run(rest),
+        "check-agy-proposal" => process::exit(cli::check_agy_proposal::run(rest)),
+        "rea-check" => process::exit(cli::rea_check::run_cli(rest)),
         other => {
             eprintln!("aodd-hooks: unknown subcommand '{other}'");
             process::exit(1);

@@ -92,7 +92,7 @@ In a terminal the installer asks about each optional module (one line each, defa
 
 | Flag | Effect |
 |---|---|
-| `--with agent-memory,schedules` | install exactly these modules (core is always installed) |
+| `--with memory,schedules` | install exactly these modules (core is always installed) |
 | `--all` / `--core-only` | every module / none |
 | `--yes` | ask nothing: core only unless `--with`/`--all` is given; schedules use their default times |
 | `--dry-run` | print everything, write nothing (also previews the schedule entries) |
@@ -110,7 +110,7 @@ Modules are additive: add one later with `./install.sh --with <module>`; modules
 - `AGENTS.md` gets a short block between `aodd:begin`/`aodd:end` markers (created if missing; hand-written content is kept) that points at `.claude/rules/ai-sdlc-workflow.md`, so the contract is not loaded twice (Claude Code auto-loads that rule file; the Codex home install still inlines it). Codex and Antigravity read the pointer; `CLAUDE.md` gets an `@AGENTS.md` line (created, or appended if missing; the rest of the file is kept). An older inlined block is replaced in place. With a global workflow installed, the duplicate project workflow and managed block are retired instead;
 - `.gitignore` gets `__pycache__/`; no backups for routine copies (git is the backup); explicitly retired legacy rules are preserved as `.aodd-bak` files, so review with `git -C <repo> status && git -C <repo> diff`. Nothing is committed.
 
-Full by default: every module that works per repository (agent-memory). `--core-only` skips modules. Skipped with a printed reason: `schedules` (crontab / LaunchAgents are per machine), `rea setup` (per machine), Codex and Antigravity (their homes are global). Paths matching `AODD_COMPANY_PATHS` (colon-separated globs, set in your shell, e.g. `AODD_COMPANY_PATHS="$HOME/work/*"`; the package ships none) are refused unless `AODD_ALLOW_COMPANY=1`, and a path that is not a git repository is refused. `--dry-run` shows the plan and writes nothing.
+Full by default: every module that works per repository (memory). `--core-only` skips modules. Skipped with a printed reason: `schedules` (crontab / LaunchAgents are per machine), `rea setup` (per machine), Codex and Antigravity (their homes are global). Paths matching `AODD_COMPANY_PATHS` (colon-separated globs, set in your shell, e.g. `AODD_COMPANY_PATHS="$HOME/work/*"`; the package ships none) are refused unless `AODD_ALLOW_COMPANY=1`, and a path that is not a git repository is refused. `--dry-run` shows the plan and writes nothing.
 
 - Target is `~/.claude`; set `CLAUDE_HOME` for another location.
 - Existing files that differ are printed as `UPDATE` and the old content is kept as `<file>.aodd-bak`. Nothing is deleted. `--no-backup` (or `AODD_NO_BACKUP=1`, e.g. when another tool already mirrors these files) makes no `.aodd-bak` files at all.
@@ -125,8 +125,8 @@ Full by default: every module that works per repository (agent-memory). `--core-
   | `AODD_PLANS` | `$AODD_HOME/plans` | `<feature>/` briefs, `ai-sdlc-task-progress.md`, handoffs. May contain `{project}`, the git repo folder name of the session's working directory, e.g. `/notes/{project}/plans` |
   | `AODD_WORKLOG` | `$AODD_HOME/work-log` | Work Log, one `<YYYY-MM>.jsonl` per month; if you set it and its parent folder is missing, entries go to `$AODD_STATE/work-log/` with a `note` field |
   | `AODD_WORKLOG_SKIP` | empty | path globs (`:`-separated) of session folders the Work Log must not record |
-  | `AODD_MEMORY` | `$AODD_HOME/memory` | agent-memory module: `knowledge/*.md`, `<project>/SESSION-TOPICS.md`; may be a `:`-separated list of roots (the first is where notes are written, all are searched) |
-  | `AODD_WORKSPACE` | the Claude home | agent-memory module: folders (`:`-separated) where the report queue is shown at session start |
+  | `AODD_MEMORY` | `$AODD_HOME/memory` | memory module: `knowledge/*.md`, `<project>/SESSION-TOPICS.md`; may be a `:`-separated list of roots (the first is where notes are written, all are searched) |
+  | `AODD_WORKSPACE` | the Claude home | memory module: folders (`:`-separated) where the report queue is shown at session start |
   | `AODD_RECALL_EXTRA` | empty | memory-recall: `:`-separated globs under each memory root of extra files to search (e.g. `*/PLAYBOOK.md`); a repo's own `agent-memory/` is searched when present |
   | `AODD_DIGEST` | `$AODD_MEMORY/{project}/SESSION-TOPICS.md` | session-start: path template (with `{project}`) of the last-session digest |
   | `AODD_PROJECT_ALIASES` | empty | session-start: `name=alias,...`, a project folder `name` also reads the digest stored under `alias` |
@@ -152,10 +152,10 @@ Core works alone. Each module is a folder `optional/<module>/` with its own `ski
 
 | Module | Gives you | Details |
 |---|---|---|
-| `agent-memory` | agents recall past decisions and lessons across sessions and projects | with the Rust binary these are `aodd-hooks memory recall|write-scan|session-start` (same behaviour; the `.py` hooks are the fallback when there is no binary); `memory-recall.py` (UserPromptSubmit) adds up to 5 pointers + a one-line gist from `knowledge/*.md` under `$AODD_MEMORY` and from Claude's auto-memory notes; `memory-write-scan.py` (PreToolUse) refuses to store a real credential in a memory file and only advises (once per session) on an injection phrase or invisible unicode; `session-start-recent.py` (SessionStart) shows the project's last session digest and, in the workspace only, new reports, agent proposals and audits that need you |
+| `memory` | agents recall past decisions and lessons across sessions and projects | with the Rust binary these are `aodd-hooks memory recall|write-scan|session-start` (same behaviour; the `.py` hooks are the fallback when there is no binary); `memory-recall.py` (UserPromptSubmit) adds up to 5 pointers + a one-line gist from `knowledge/*.md` under `$AODD_MEMORY` and from Claude's auto-memory notes; `memory-write-scan.py` (PreToolUse) refuses to store a real credential in a memory file and only advises (once per session) on an injection phrase or invisible unicode; `session-start-recent.py` (SessionStart) shows the project's last session digest and, in the workspace only, new reports, agent proposals and audits that need you |
 | `schedules` | weekly team review, cleanup report and backups run by themselves at times you pick | `scripts/install-schedules.py` writes cron lines (Linux) or launchd agents (macOS) with absolute paths resolved at install time; jobs run `scripts/aodd_job.py` |
 
-Add one later: `./install.sh --with agent-memory` (or `--with agent-memory,schedules`).
+Add one later: `./install.sh --with memory` (or `--with memory,schedules`).
 
 Not included: cross-session full-text search (`session_search`) and the unified `recall.py`. The indexer reads five tools' private transcript formats and the unified query needs a code-search backend and an embedding model; neither is self-contained enough to ship neutral.
 
@@ -166,10 +166,10 @@ Not included: cross-session full-text search (`session_search`) and the unified 
 | `agent-ops` | Monday 09:00 | `agent-ops-<date>.md` in `$AODD_REPORTS`: at most 5 proposed team changes, each with its evidence (Haiku writes it from the gathered Work Log, skill usage and curator output) |
 | `housekeeping` | Monday 09:15 | `housekeeping-<date>.md`: old transcripts, stale hook state and `.aodd-bak` files that could be cleared; it deletes nothing |
 | `pending-work` | daily 08:45 | `pending-work-<date>.md`: uncommitted work, unpushed commits and unmerged branches in the repos under `$AODD_REPOS`; written only when something is pending, no model |
-| `memory-backup` | daily 22:00 | a git commit (and a push when a remote is set) of `$AODD_MEMORY`; needs the `agent-memory` module; skipped when the folder is not a git repo |
+| `memory-backup` | daily 22:00 | a git commit (and a push when a remote is set) of `$AODD_MEMORY`; needs the `memory` module; skipped when the folder is not a git repo |
 
 - Model jobs run `claude -p --model haiku --tools ""` with the prompt on stdin: the model sees only the gathered data and has no permission to write. The wrapper writes the report; a failed or empty model answer writes nothing and exits 1, so the log shows it and the next run retries.
-- Logs: `$AODD_STATE/logs/<job>.log`. Reports show up once at the next session start in the workspace (agent-memory module).
+- Logs: `$AODD_STATE/logs/<job>.log`. Reports show up once at the next session start in the workspace (memory module).
 - Change times by re-running: `python3 <claude home>/scripts/install-schedules.py --set agent-ops="fri 17:30" --set housekeeping=off` (`HH:MM`, optionally `daily` or a weekday first). Entries are replaced in place, so it is safe to repeat. `--dry-run` prints what would be written; `--list` shows jobs and defaults.
 - Run a job by hand through the same wrapper: `python3 <claude home>/scripts/aodd_job.py agent-ops`.
 
@@ -180,7 +180,7 @@ Hooks add one line of context (PreToolUse `additionalContext`, Stop `systemMessa
 | Hook | Denies exactly | Why |
 |---|---|---|
 | `secret-read-guard.py` | printing a secret file into the session: the Read tool, or `cat`/`head`/`sed`/`grep`/`jq`/`git diff`/`show`/`blame`/`grep`/`cat-file`/`log` on `.env*`, `*.pem`/`*.key`/`*.p12`/`*.keystore`, `.netrc`/`.npmrc`/`.pypirc`, a non-code file named `*secret*`/`*credential*`, or a config file holding a real token shape. Edits, key-name-only matches and recursive grep only advise; `cp`/`mv`/`git add` are not reads | the value lands in the transcript and at the model provider; the key must then be rotated |
-| `aodd-hooks memory write-scan` (agent-memory) | writing a real token shape into a memory `.md` | memory auto-loads into every later session and is pushed to a git remote |
+| `aodd-hooks memory write-scan` (memory) | writing a real token shape into a memory `.md` | memory auto-loads into every later session and is pushed to a git remote |
 | `auditor-readonly.py` | writes, only in a process started with `AODD_AUDITOR=1` by `scripts/audit.py` | the auditor's read-only sandbox; a writing auditor voids its own audit |
 
 ## How the audit works
@@ -210,7 +210,7 @@ Tests point `AODD_HOME` at a temp directory and use stub models; no network, no 
 Delete the files this repo copied (for Codex: from `$CODEX_HOME`, also the block between the `aodd:begin` and `aodd:end` markers in `AGENTS.md` and the hook entries in `hooks.json`) from your Claude home, remove the matching hook entries from `settings.json` (or restore `settings.json.aodd-bak`) and the `@rules/ai-sdlc-workflow.md` line from `CLAUDE.md`, and optionally delete `~/.aodd`. Because the hook commands are fail-open, deleting only the hook files already makes them inert.
 
 - **Core**: `skills/{chief-of-staff,ai-sdlc,agent-ops,reverse-engineer-anything}`, `agents/{auditor,advisor}.md`, `rules/ai-sdlc-workflow.md`, `rules/ai-sdlc/`, `rules/effort/`, `hooks/{done-gate,auditor-readonly,skill-capture-nudge,secret-read-guard,coding-rules-gate,dirty-branch-switch-guard,code-search-guard,work-log,delegation-nudge,_aodd_paths,_aodd_secrets}.py`, `scripts/{audit,check_agy_proposal,skill_learning_report,skill_trigger_eval,agent_ops_gather}.py`, `docs/skill-learning.md`, plus the [standalone phase skills](skills/ai-sdlc/references/phase-skills.md) and the `env` keys you had it write.
-- **agent-memory**: the `aodd-hooks memory recall|write-scan|session-start` entries and the three entries (`UserPromptSubmit`, `SessionStart`, and `memory-write-scan` under `PreToolUse`) in `settings.json`. Your `$AODD_MEMORY` notes are yours; the installer never touches them.
+- **memory**: the `aodd-hooks memory recall|write-scan|session-start` entries and the three entries (`UserPromptSubmit`, `SessionStart`, and `memory-write-scan` under `PreToolUse`) in `settings.json`. Your `$AODD_MEMORY` notes are yours; the installer never touches them.
 - **schedules**: first `python3 <claude home>/scripts/install-schedules.py --uninstall` (removes the `# aodd:begin` ... `# aodd:end` cron block or the `com.aodd.*` launch agents; `--dry-run` previews), then delete `scripts/{install-schedules,aodd_job}.py` and `schedules/`.
 
 ## Contributors

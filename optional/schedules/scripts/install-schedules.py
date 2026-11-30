@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install (or remove) the AODD scheduled jobs as cron lines (Linux) or launchd agents (macOS).
 
-  install-schedules.py [--dry-run] [--set JOB="mon 09:00" ...] [--only JOB,JOB] [--modules agent-memory,...]
+  install-schedules.py [--dry-run] [--set JOB="mon 09:00" ...] [--only JOB,JOB] [--modules memory,...]
   install-schedules.py --uninstall [--dry-run]
   install-schedules.py --list                      job<TAB>default time<TAB>what it produces
 
@@ -149,7 +149,7 @@ def main(a=None):
     sets = dict(s.split("=", 1) for s in args.set if "=" in s)
     only = {x for x in args.only.split(",") if x}
     mods = set(args.modules.split(",")) if args.modules is not None else \
-        ({"agent-memory"} if (paths.claude_home() / "skills/agent-memory/SKILL.md").is_file() else set())
+        ({"memory"} if any((paths.claude_home() / p).is_file() for p in ("skills/memory/SKILL.md", "skills/agent-memory/SKILL.md")) else set())
     claude = os.environ.get("CLAUDE_BIN") or shutil.which("claude")
     python = shutil.which("python3") or sys.executable
     entries = []

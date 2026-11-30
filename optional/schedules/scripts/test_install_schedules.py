@@ -18,8 +18,8 @@ for bad in ("25:00", "9", "funday 09:00"):
     except ValueError: pass
 
 # launchd: dry run writes nothing; real run writes absolute-path plists; second run is a no-op
-assert s.main(["--platform", "launchd", "--dry-run", "--modules", "agent-memory"]) == 0 and not (T / "la").exists()
-assert s.main(["--platform", "launchd", "--modules", "agent-memory", "--set", "agent-ops=tue 10:30", "--set", "housekeeping=off"]) == 0
+assert s.main(["--platform", "launchd", "--dry-run", "--modules", "memory"]) == 0 and not (T / "la").exists()
+assert s.main(["--platform", "launchd", "--modules", "memory", "--set", "agent-ops=tue 10:30", "--set", "housekeeping=off"]) == 0
 plists = sorted((T / "la").glob("*.plist"))
 assert [p.name for p in plists] == ["com.aodd.agent-ops.plist", "com.aodd.memory-backup.plist", "com.aodd.pending-work.plist"], plists
 p = plistlib.loads(plists[0].read_bytes())
@@ -28,7 +28,7 @@ assert os.path.isabs(p["ProgramArguments"][0]) and p["ProgramArguments"][2] == "
 assert p["EnvironmentVariables"]["CLAUDE_BIN"] == str(claude) and p["EnvironmentVariables"]["AODD_HOME"] == str(T / "aodd")
 assert "AODD_REPORTS" not in p["EnvironmentVariables"] and p["StandardOutPath"].endswith("logs/agent-ops.log")
 before = {q: q.stat().st_mtime_ns for q in plists}
-assert s.main(["--platform", "launchd", "--modules", "agent-memory", "--set", "agent-ops=tue 10:30", "--set", "housekeeping=off"]) == 0
+assert s.main(["--platform", "launchd", "--modules", "memory", "--set", "agent-ops=tue 10:30", "--set", "housekeeping=off"]) == 0
 assert before == {q: q.stat().st_mtime_ns for q in plists}
 # AODD_* from the Claude settings.json "env" is baked, with $HOME expanded
 os.environ.pop("AODD_MEMORY", None)
@@ -37,7 +37,7 @@ os.environ.pop("AODD_MEMORY", None)
 e = s.baked_env(str(claude))
 assert e["AODD_MEMORY"] == os.path.expanduser("~/mem") and e["AODD_HOME"] == str(T / "aodd"), e
 (T / "ch/settings.json").unlink()
-# without the agent-memory module the backup job is skipped
+# without the memory module the backup job is skipped
 assert s.main(["--platform", "launchd", "--modules", "", "--only", "memory-backup", "--dry-run"]) == 0
 assert s.main(["--platform", "launchd", "--uninstall"]) == 0 and not list((T / "la").glob("*.plist"))
 
@@ -46,12 +46,12 @@ tab = T / "tab"; tab.write_text("MAILTO=me\n0 1 * * * mine\n")
 fake = T / "bin/crontab"
 fake.write_text(f'#!/bin/sh\nif [ "$1" = "-l" ]; then cat {tab}; else cat > {tab}; fi\n'); fake.chmod(0o755)
 os.environ["AODD_CRONTAB"] = str(fake)
-assert s.main(["--platform", "cron", "--modules", "agent-memory"]) == 0
+assert s.main(["--platform", "cron", "--modules", "memory"]) == 0
 txt = tab.read_text()
 assert "0 1 * * * mine" in txt and txt.count("# aodd:begin") == 1 and "0 9 * * 1 env" in txt and "45 8 * * * env" in txt
 assert f"CLAUDE_BIN={claude}" in txt and "/aodd_job.py agent-ops" in txt and "logs/agent-ops.log" in txt
-assert s.main(["--platform", "cron", "--modules", "agent-memory"]) == 0 and tab.read_text() == txt   # idempotent
-assert s.main(["--platform", "cron", "--modules", "agent-memory", "--set", "agent-ops=wed 06:00"]) == 0
+assert s.main(["--platform", "cron", "--modules", "memory"]) == 0 and tab.read_text() == txt   # idempotent
+assert s.main(["--platform", "cron", "--modules", "memory", "--set", "agent-ops=wed 06:00"]) == 0
 assert tab.read_text().count("# aodd:begin") == 1 and "0 6 * * 3 env" in tab.read_text()
 assert s.main(["--platform", "cron", "--uninstall"]) == 0 and tab.read_text() == "MAILTO=me\n0 1 * * * mine\n"
 

@@ -36,7 +36,7 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
 | 4 Dev | `skills/ai-sdlc/phases/phase4-dev-implement.md` | `/implement` |
 | 5 QA-Verify | `skills/ai-sdlc/phases/phase5-qa-verify.md` | `/quality` |
 
-## Read before each phase (memory dir from the `agent-memory` skill; open only matching sections)
+## Read before each phase (memory dir from the `memory` skill; open only matching sections)
 
 | Before | Read first |
 |---|---|

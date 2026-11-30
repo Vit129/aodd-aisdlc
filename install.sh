@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Install aodd-aisdlc into a Claude Code home (default ~/.claude, override with CLAUDE_HOME).
 #   ./install.sh --check   # copies nothing: DRIFT <file> for each installed file that differs from this checkout; exit 1 on drift
-#   ./install.sh [--dry-run] [--detect] [--no-backup] [--claude-md] [--codex] [--agy] [--with agent-memory,schedules | --all | --core-only] [--yes]
-#   ./install.sh --project <repo> [--project <repo> ...] [--dry-run] [--with agent-memory | --core-only]   # per repository, see below
+#   ./install.sh [--dry-run] [--detect] [--no-backup] [--claude-md] [--codex] [--agy] [--with memory,schedules | --all | --core-only] [--yes]
+#   ./install.sh --project <repo> [--project <repo> ...] [--dry-run] [--with memory | --core-only]   # per repository, see below
 # Project mode: the same files go into <repo>/.claude/, hooks are registered in its settings.json with paths
 # relative to $CLAUDE_PROJECT_DIR (committable), AGENTS.md gets the aodd block (Codex / Antigravity read it), and
 # the machine-wide parts (schedules, rea, Codex, Antigravity) are skipped. Every repo gets the same files, hooks and
 # block, so the result is identical wherever it runs. Paths matching AODD_COMPANY_PATHS are refused unless AODD_ALLOW_COMPANY=1. Backups are off (git is the backup).
 # Core (always): skills, agents, rules, hooks, scripts, docs; hooks registered in settings.json (additive,
-# idempotent, fail-open). Optional modules (optional/<name>/): agent-memory, schedules. Asked one by one
+# idempotent, fail-open). Optional modules (optional/<name>/): memory, schedules. Asked one by one
 # when run in a terminal; --with / --all / --core-only answer for you, --yes asks nothing (default: core only,
 # default schedule times). Add a module later by re-running with --with <name>.
 # Agents: the coding agents on this machine are detected (binary on PATH, or its home dir) and listed. In a
@@ -24,7 +24,7 @@
 set -euo pipefail
 
 DRY=0; CHECK=0; DRIFT=0; DETECT=0; AGENTS_SET=0; CLAUDE_MD=1; CODEX_ON=0; AGY_ON=0; YES=0; MODS_SET=0; MODS=""
-ALL_MODULES="agent-memory schedules"
+ALL_MODULES="memory schedules"
 ORIG=("$@"); PROJECTS=()
 add_mod() { case " $MODS " in *" $1 "*) ;; *) MODS="${MODS:+$MODS }$1" ;; esac; }
 while [ $# -gt 0 ]; do
@@ -43,6 +43,7 @@ while [ $# -gt 0 ]; do
     --core-only) MODS_SET=1 ;;
     --with) [ $# -gt 0 ] || { echo "--with needs a list" >&2; exit 2; }; MODS_SET=1
       for m in $(echo "$1" | tr ',' ' '); do
+        [ "$m" = agent-memory ] && { echo "note    --with agent-memory is now memory (the old name works for one more minor release)" >&2; m=memory; }
         case " $ALL_MODULES " in *" $m "*) add_mod "$m" ;; *) echo "unknown module: $m (modules: $ALL_MODULES)" >&2; exit 2 ;; esac
       done; shift ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
@@ -76,7 +77,7 @@ fi
 PROJECT_ROOT="${AODD_PROJECT_ROOT:-}"
 if [ -n "$PROJECT_ROOT" ]; then
   export AODD_NO_BACKUP=1   # git is the backup
-  [ "$MODS_SET" = 1 ] || add_mod agent-memory   # full by default: every module that works per repository
+  [ "$MODS_SET" = 1 ] || add_mod memory   # full by default: every module that works per repository
   MODS=$(for m in $MODS; do [ "$m" = schedules ] || printf '%s ' "$m"; done); MODS="${MODS% }"
   MODS_SET=1; AGENTS_SET=1; CODEX_ON=0; AGY_ON=0   # Codex, Antigravity and the schedules/rea steps are machine-wide
   [ "$CLAUDE_MD" = 1 ] && echo "note    --claude-md has no effect in project mode (AGENTS.md is written instead)"
@@ -159,7 +160,7 @@ if [ "$CHECK" = 1 ]; then
     [ -f "$h/hooks/_aodd_paths.py" ] || return 0
     echo "check   $h"
     for d in skills agents rules hooks scripts docs; do copy_tree "$d" "$h"; done
-    [ -f "$h/skills/agent-memory/SKILL.md" ] && copy_module agent-memory "$h"
+    { [ -f "$h/skills/memory/SKILL.md" ] || [ -f "$h/skills/memory/SKILL.md" ]; } && copy_module memory "$h"
     [ -f "$h/scripts/install-schedules.py" ] && copy_module schedules "$h"
     return 0
   }
@@ -183,7 +184,7 @@ ask() {  # ask <question>: y/N, default no; --yes never asks
 }
 if [ "$MODS_SET" = 0 ] && [ "$YES" = 0 ] && [ -t 0 ]; then
   echo "Core installs always. Optional modules (add later with ./install.sh --with <name>):"
-  ask "  agent-memory: agents recall past decisions and lessons across sessions and projects. Install?" && add_mod agent-memory
+  ask "  memory: agents recall past decisions and lessons across sessions and projects. Install?" && add_mod memory
   ask "  schedules: weekly team review, cleanup report and backups run by themselves at times you pick. Install?" && add_mod schedules
 fi
 if [ "$AGENTS_SET" = 0 ] && [ "$YES" = 0 ] && [ -t 0 ]; then
@@ -197,7 +198,7 @@ elif [ "$AGENTS_SET" = 0 ]; then
   else found agy && echo "note    Antigravity found: add --agy to install into it"; fi
 fi
 if [ "$MODS_SET" = 0 ] && [ "$YES" = 0 ] && [ ! -t 0 ]; then
-  echo "note    not a terminal: installing core only (use --with agent-memory,schedules or --all for modules)"
+  echo "note    not a terminal: installing core only (use --with memory,schedules or --all for modules)"
 fi
 has_mod() { case " $MODS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 echo "modules core${MODS:+ $MODS}"
@@ -209,7 +210,7 @@ if has_mod schedules; then
   if [ "$YES" = 0 ] && [ "$MODS_SET" = 0 ] && [ -t 0 ]; then
     echo "Schedule times (24h HH:MM, optionally preceded by daily|mon..sun; Enter keeps the default; 'off' skips a job):"
     while IFS=$'\t' read -r -u 3 job def what; do
-      [ "$job" = memory-backup ] && ! has_mod agent-memory && continue
+      [ "$job" = memory-backup ] && ! has_mod memory && continue
       read -r -p "  $job (${what%%:*}) [$def]: " t || t=""
       SCHED_ARGS+=(--set "$job=${t:-$def}")
     done 3< <(python3 "$SRC/optional/schedules/scripts/install-schedules.py" --list)
@@ -270,7 +271,7 @@ RUST_HOOKS = {
     "dirty-branch-switch-guard.py", "code-search-guard.py", "skill-capture-nudge.py",
     "done-gate.py", "work-log.py", "delegation-nudge.py", "subagent-rules.py",
 }
-MEMORY_PY = {"memory-recall.py", "memory-write-scan.py", "session-start-recent.py"}  # agent-memory, retired when chosen
+MEMORY_PY = {"memory-recall.py", "memory-write-scan.py", "session-start-recent.py"}  # memory, retired when chosen
 
 
 def cmd(script, *args):  # every registered hook is an `aodd-hooks` subcommand (see the binary check above)
@@ -286,8 +287,8 @@ DISPATCH_CORE = [
     ("PostToolUse", "*", "aodd-hooks", ("dispatch", "PostToolUse")),
     ("Stop", "*", "aodd-hooks", ("dispatch", "Stop")),
 ]
-MODULE = {  # agent-memory: the aodd-hooks memory subcommands
-    "agent-memory": [
+MODULE = {  # memory: the aodd-hooks memory subcommands
+    "memory": [
         ("UserPromptSubmit", "*", "aodd-hooks", ("memory", "recall")),
         ("PreToolUse", "Write|Edit", "aodd-hooks", ("memory", "write-scan")),
         ("SessionStart", "startup|resume|clear", "aodd-hooks", ("memory", "session-start")),
@@ -335,7 +336,7 @@ if PROJECT:
 hooks = data.setdefault("hooks", {})
 changed = 0
 if RUST_ON:  # retire individual hook registrations now handled by `aodd-hooks dispatch <event>` / `memory <name>`
-    retired = RUST_HOOKS | (MEMORY_PY if "agent-memory" in mods else set())
+    retired = RUST_HOOKS | (MEMORY_PY if "memory" in mods else set())
     for event in ("PreToolUse", "PostToolUse", "Stop", "SubagentStart", "UserPromptSubmit", "SessionStart"):
         groups = hooks.get(event, [])
         for group in groups:

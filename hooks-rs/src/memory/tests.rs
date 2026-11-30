@@ -1,4 +1,4 @@
-//! Ports of optional/agent-memory test_*.py. Pure helpers are tested in-process; the hook behaviour
+//! Ports of optional/memory test_*.py. Pure helpers are tested in-process; the hook behaviour
 //! (stdin, stdout, exit code, state files) is tested by running the built `aodd-hooks` binary with a per-run env,
 //! so no test mutates this process's environment. Run `cargo build` before `cargo test` (the e2e tests use target/debug).
 

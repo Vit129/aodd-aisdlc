@@ -1,6 +1,6 @@
 # Agent Memory Subagent Patterns
 
-Use `agent-memory` as a utility-style subagent, not as the main reasoning agent.
+Use `memory` as a utility-style subagent, not as the main reasoning agent.
 
 ## Why This Skill Fits Subagents
 
@@ -117,7 +117,7 @@ Poor value:
 ## Suggested Prompt Skeleton
 
 ```text
-You are a utility subagent for the agent-memory system.
+You are a utility subagent for the memory system.
 
 Task:
 - Curate/update the memory files for this completed task/session.

@@ -3,6 +3,24 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.11.0] - 2026-11-30
+
+### Added
+- Port core hooks to single aodd-hooks Rust binary with event dispatch (`11ca302`)
+- Port check-agy-proposal and rea-check into aodd-hooks (`5ede778`)
+- Port the Antigravity adapter to aodd-hooks agy <pre|post|stop> (`9c1d2c8`)
+- Port agent-memory hooks to aodd-hooks memory subcommands (`341e8e1`)
+
+### Changed
+- Rename the agent-memory optional module to memory (`7be2e1b`)
+
+### Documentation
+- Describe the Rust aodd-hooks hooks, not the retired Python files (`febb749`)
+
+### Fixed
+- Repair rule links and parity env after Python hook retirement (`f1d0e7e`)
+- Build aodd-hooks before make start (`4daad27`)
+
 ## [0.10.4] - 2026-11-30
 
 ### Fixed

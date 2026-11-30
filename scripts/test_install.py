@@ -99,8 +99,7 @@ assert bad.returncode == 2 and "unknown module" in bad.stderr
 M = T / "m"
 menv = {"CLAUDE_HOME": str(M / "c"), "AODD_HOME": str(M / "a"), "AODD_LAUNCHAGENTS_DIR": str(M / "la")}
 out = run("--with", "agent-memory", extra=menv)
-for f in ("hooks/memory-recall.py", "hooks/memory-write-scan.py", "hooks/session-start-recent.py"):
-    assert (M / "c" / f).is_file(), f
+assert (M / "c/skills/agent-memory/SKILL.md").is_file() and not (M / "c/hooks/memory-recall.py").exists()   # the module ships its skill; its hooks are the binary
 assert not (M / "c/scripts/install-schedules.py").exists()                       # schedules not chosen -> not installed
 st = json.loads((M / "c/settings.json").read_text())
 assert {"UserPromptSubmit", "SessionStart"} <= set(st["hooks"]) and st["env"] == {"AODD_HOME": str(M / "a")}
@@ -148,6 +147,9 @@ assert run_rc("--check", extra=denv)[0] == 0
 E = T / "drift-none"; (E / "x").mkdir(parents=True); (E / "x/AGENTS.md").write_text("# mine\n")
 out = run("--core-only", extra={"CLAUDE_HOME": str(E / "c"), "CODEX_HOME": str(E / "x"), "AGY_HOME": str(E / "g/antigravity-cli")})
 assert "updating it" not in out and not (E / "x/hooks").exists() and (E / "x/AGENTS.md").read_text() == "# mine\n"   # never installed: not added
+G = T / "agy-detect"; (G / "g/antigravity-cli/hooks").mkdir(parents=True); (G / "g/antigravity-cli/hooks/_aodd_paths.py").write_text("# old\n")
+out = run("--core-only", extra={"CLAUDE_HOME": str(G / "c"), "CODEX_HOME": str(G / "x"), "AGY_HOME": str(G / "g/antigravity-cli")})
+assert "Antigravity: existing install found, updating it" in out, out   # detected by the marker every agy install writes
 print("ok - drift fix and --check")
 
 # agent detection: a fake PATH and HOME decide what is found; a non-terminal run never adds a target by itself
@@ -198,7 +200,7 @@ assert len(ours) == 7 and all('CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude"' in c f
 assert "skill-trigger.py" in settings                                                                    # the repo's own hook stays
 assert "aodd-hooks" in settings and "dispatch PreToolUse" in settings
 assert str(T) not in settings                                                                            # committable: no machine path
-smoke = next(c for c in ours if "memory-recall.py" in c or "memory recall" in c)  # Python fallback or the Rust binary
+smoke = next(c for c in ours if "memory recall" in c)  # the Rust binary
 assert subprocess.run(["sh", "-c", smoke], env={**env, "CLAUDE_PROJECT_DIR": str(gamma)}, input="{}", capture_output=True, text=True).returncode == 0
 no_dir = {k: v for k, v in env.items() if k != "CLAUDE_PROJECT_DIR"}
 assert subprocess.run(["sh", "-c", smoke], env=no_dir, input="{}", capture_output=True, text=True).returncode == 0, "no project dir: fail-open"

@@ -2,7 +2,7 @@
 
   capture yield   sessions where hooks/skill-capture-nudge.py fired, and what the session did next
                   (wrote/patched a skill, or declined); test sessions with no transcript are skipped
-  recall use      hooks/memory-recall.py hits (recall-hits.jsonl, agent-memory module) that were then opened
+  recall use      aodd-hooks memory recall hits (recall-hits.jsonl, agent-memory module) that were then opened
                   with Read in the same session
   per skill       each `origin: auto-captured` skill (Claude home and $AODD_REPOS/*/.claude/skills): created
                   date, Skill-tool invocations since then

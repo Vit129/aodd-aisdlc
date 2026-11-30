@@ -149,7 +149,7 @@ def main(a=None):
     sets = dict(s.split("=", 1) for s in args.set if "=" in s)
     only = {x for x in args.only.split(",") if x}
     mods = set(args.modules.split(",")) if args.modules is not None else \
-        ({"agent-memory"} if (paths.claude_home() / "hooks/memory-recall.py").is_file() else set())
+        ({"agent-memory"} if (paths.claude_home() / "skills/agent-memory/SKILL.md").is_file() else set())
     claude = os.environ.get("CLAUDE_BIN") or shutil.which("claude")
     python = shutil.which("python3") or sys.executable
     entries = []

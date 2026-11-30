@@ -8,8 +8,8 @@ This repo is an installable package for Claude Code and OpenAI Codex: AODD (an o
 - `skills/` chief-of-staff, ai-sdlc (+ `references/`), agent-ops, reverse-engineer-anything (REA; install.sh also runs `rea setup` per client, core not a module)
 - `agents/` auditor and advisor subagent definitions
 - `hooks/` core hooks (they advise; only the hard-safety set in the README denies): done-gate, auditor-readonly, skill-capture-nudge, secret-read-guard, coding-rules-gate, dirty-branch-switch-guard, code-search-guard, work-log, delegation-nudge, subagent-rules (Claude only); `_aodd_paths.py` (path resolver) and `_aodd_secrets.py` (credential shapes) are imported by the others
-- `scripts/` `audit.py` (cross-family audit), `check_agy_proposal.py`, `skill_learning_report.py` (curator), `skill_trigger_eval.py` (does a model open a model-invoked skill on its own), `agent_ops_gather.py`, `rea_check.py` (REA version/registration check, `--update` to fix), install test
-- `optional/<module>/{skills,rules,hooks,scripts,schedules}/` modules the installer adds only when chosen: `agent-memory` (memory-recall, memory-write-scan, session-start-recent) and `schedules` (`aodd_job.py` runner, `install-schedules.py`, `schedules/jobs.json` + prompt templates). Everything under a module is installed flat into the same top-level folder as core (`optional/schedules/scripts/x.py` -> `<home>/scripts/x.py`); a module hook finds `_aodd_paths.py` next to itself when installed and in the repo's `hooks/` when run from here
+- `scripts/` `audit.py` (cross-family audit), `check_agy_proposal.py`, `skill_learning_report.py` (curator), `skill_trigger_eval.py` (does a model open a model-invoked skill on its own), `agent_ops_gather.py`, REA version and registration check is `aodd-hooks rea-check` (`--update` to fix), install test
+- `optional/<module>/{skills,rules,hooks,scripts,schedules}/` modules the installer adds only when chosen: `agent-memory` (its hooks are `aodd-hooks memory` subcommands) and `schedules` (`aodd_job.py` runner, `install-schedules.py`, `schedules/jobs.json` + prompt templates). Everything under a module is installed flat into the same top-level folder as core (`optional/schedules/scripts/x.py` -> `<home>/scripts/x.py`); a module hook finds `_aodd_paths.py` next to itself when installed and in the repo's `hooks/` when run from here
 - `docs/` skill-learning procedure, audit procedure, Codex and Antigravity notes
 - `scripts/git-hooks/` `pre-commit` (neutrality scan) and an optional `post-merge` (re-install after main changes, then `AODD_POST_INSTALL`; active only when `core.hooksPath` points here AND `AODD_AUTO_INSTALL=1`)
 - `install.sh` installer (`--dry-run`, `--check` drift report, `--detect`, `--claude-md`, `--codex`, `--agy`, `--with <modules>`, `--all`, `--core-only`, `--yes`; `--project <repo>` deploys the same files into that repo's `.claude/` instead, see README)
@@ -17,8 +17,8 @@ This repo is an installable package for Claude Code and OpenAI Codex: AODD (an o
 ## Check your change
 
 ```bash
-for t in hooks/test_*.py scripts/test_*.py adapters/test_*.py optional/*/hooks/test_*.py optional/*/scripts/test_*.py; do python3 "$t"; done    # each prints "ok"
-python3 -m py_compile hooks/*.py scripts/*.py adapters/*.py optional/*/hooks/*.py optional/*/scripts/*.py && bash -n install.sh install-agy.sh
+for t in hooks/test_*.py scripts/test_*.py optional/*/scripts/test_*.py; do python3 "$t"; done    # each prints "ok"
+python3 -m py_compile hooks/*.py scripts/*.py optional/*/scripts/*.py && bash -n install.sh install-agy.sh
 T=$(mktemp -d); CLAUDE_HOME=$T/c AODD_HOME=$T/a CODEX_HOME=$T/x ./install.sh --dry-run --all --codex   # install preview, writes nothing
 ```
 

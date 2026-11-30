@@ -1,0 +1,21 @@
+hooks-rs/src/tests.rs
+  s_03a47cbe16709b::t_5b7eb7d38bc1d3 1-102
+scripts/agent_ops_gather.py
+  s_03a47cbe16709b::t_9e4d578e153da8 130-131,133-134,137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4ef35564dd92b53586553d677a282e6e30981499",
+  "prompts": {},
+  "sessions": {
+    "s_03a47cbe16709b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b1f4cb49-5287-438b-9a41-6e4e5c1fe52a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

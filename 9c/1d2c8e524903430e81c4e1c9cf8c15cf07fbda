@@ -1,0 +1,32 @@
+hooks-rs/src/skill_capture_nudge.rs
+  s_11366ff9f8478d::t_10379642e4033f 12-13,16,20,23,26,30,36,55
+install-agy.sh
+  s_11366ff9f8478d::t_cacf02202517b4 197-199
+  s_11366ff9f8478d::t_03d2bd9fc6f963 76-82,133,135,142-150,159,171,180
+hooks-rs/src/main.rs
+  s_11366ff9f8478d::t_10379642e4033f 1,33
+docs/antigravity.md
+  s_11366ff9f8478d::t_f42dcf33388eb2 12
+hooks-rs/src/tests.rs
+  s_11366ff9f8478d::t_f42dcf33388eb2 103-127
+hooks-rs/src/agy.rs
+  s_11366ff9f8478d::t_10a1ac35d45db4 1-379
+adapters/test_antigravity_hook_adapter.py
+  s_11366ff9f8478d::t_03d2bd9fc6f963 10-26,34,36-39,204,218-219
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9c1d2c8e524903430e81c4e1c9cf8c15cf07fbda",
+  "prompts": {},
+  "sessions": {
+    "s_11366ff9f8478d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3c81b9d-b23f-47c6-b4b8-efa9b7a94ecf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

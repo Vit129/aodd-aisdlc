@@ -77,6 +77,9 @@ copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_HOME/hooks/_aodd_paths.py"  # standa
 RUST_BIN="$SRC/hooks-rs/target/release/aodd-hooks"
 if [ -f "$SRC/hooks-rs/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
   if [ "$DRY" = 1 ]; then echo "BUILD   $RUST_BIN (would build)"; else cargo build --release --manifest-path "$SRC/hooks-rs/Cargo.toml" >&2 || true; fi
+elif [ ! -x "$RUST_BIN" ]; then  # no cargo: the prebuilt binary of this VERSION, checked by SHA-256
+  if [ "$DRY" = 1 ]; then echo "FETCH   $RUST_BIN (would download the prebuilt binary)"
+  elif ! "$SRC/scripts/fetch-hooks-binary.sh" "$SRC" "$RUST_BIN" >&2; then echo "warn    no aodd-hooks binary (cargo missing, prebuilt download failed): agy hooks not registered"; fi
 fi
 if [ -x "$RUST_BIN" ]; then copy_file "$RUST_BIN" "$AGY_HOME/hooks/aodd-hooks"; fi
 

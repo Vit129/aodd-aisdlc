@@ -1,0 +1,48 @@
+name: release-binaries
+
+# On a v* tag, build aodd-hooks for the three supported machines and attach the binaries
+# (each with a SHA-256 file) to the GitHub Release for that tag. scripts/fetch-hooks-binary.sh downloads them.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: macos-14
+            target: aarch64-apple-darwin
+            asset: aodd-hooks-darwin-arm64
+          - os: macos-13
+            target: x86_64-apple-darwin
+            asset: aodd-hooks-darwin-x86_64
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset: aodd-hooks-linux-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: hooks-rs
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }} --manifest-path hooks-rs/Cargo.toml
+      - name: Package with checksum
+        run: |
+          cp "hooks-rs/target/${{ matrix.target }}/release/aodd-hooks" "${{ matrix.asset }}"
+          shasum -a 256 "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "aodd-hooks binaries"
+          gh release upload "$GITHUB_REF_NAME" "${{ matrix.asset }}" "${{ matrix.asset }}.sha256" --clobber

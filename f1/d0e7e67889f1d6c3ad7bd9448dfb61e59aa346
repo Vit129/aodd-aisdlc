@@ -1,0 +1,33 @@
+hooks/test_rust_parity.py
+  s_11366ff9f8478d::t_e3d8731c2e6a72 14-17,19-20
+AGENTS.md
+  s_11366ff9f8478d::t_0297c65cd421f6 44
+README.md
+  s_11366ff9f8478d::t_dc182da60a0505 53-61
+docs/audit.md
+  s_11366ff9f8478d::t_0729c8a03df0ca 20,25
+docs/codex.md
+  s_11366ff9f8478d::t_8f94d8eee5084f 16
+docs/skill-learning.md
+  s_11366ff9f8478d::t_4823ed206d4b1f 4
+rules/ai-sdlc/delegation.md
+  s_11366ff9f8478d::t_cf1bf0699c4920 51
+skills/ai-sdlc/SKILL.md
+  s_11366ff9f8478d::t_dbfb32e98619c2 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f1d0e7e67889f1d6c3ad7bd9448dfb61e59aa346",
+  "prompts": {},
+  "sessions": {
+    "s_11366ff9f8478d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3c81b9d-b23f-47c6-b4b8-efa9b7a94ecf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

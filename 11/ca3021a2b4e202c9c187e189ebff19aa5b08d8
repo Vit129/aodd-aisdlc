@@ -1,0 +1,52 @@
+.gitignore
+  h_c47042854e26db 7
+hooks-rs/Cargo.lock
+  h_c47042854e26db 1-516
+hooks-rs/Cargo.toml
+  h_c47042854e26db 1-16
+hooks-rs/src/auditor_readonly.rs
+  h_c47042854e26db 1-61
+hooks-rs/src/code_search_guard.rs
+  h_c47042854e26db 1-489
+hooks-rs/src/coding_rules_gate.rs
+  h_c47042854e26db 1-327
+hooks-rs/src/common.rs
+  h_c47042854e26db 1-148
+hooks-rs/src/delegation_nudge.rs
+  h_c47042854e26db 1-159
+hooks-rs/src/dirty_branch_switch_guard.rs
+  h_c47042854e26db 1-182
+hooks-rs/src/dispatch.rs
+  h_c47042854e26db 1-179
+hooks-rs/src/done_gate.rs
+  h_c47042854e26db 1-290
+hooks-rs/src/main.rs
+  h_c47042854e26db 1-44
+hooks-rs/src/paths.rs
+  h_c47042854e26db 1-204
+hooks-rs/src/secret_read_guard.rs
+  h_c47042854e26db 1-484
+hooks-rs/src/secrets.rs
+  h_c47042854e26db 1-17
+hooks-rs/src/skill_capture_nudge.rs
+  h_c47042854e26db 1-310
+hooks-rs/src/subagent_rules.rs
+  h_c47042854e26db 1-52
+hooks-rs/src/work_log.rs
+  h_c47042854e26db 1-289
+hooks/test_rust_parity.py
+  h_c47042854e26db 1-196
+install.sh
+  h_c47042854e26db 243-253,257,268-273,278-288,311-315,323-324,336-344,360-368,385-387,391,503-505
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "11ca3021a2b4e202c9c187e189ebff19aa5b08d8",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

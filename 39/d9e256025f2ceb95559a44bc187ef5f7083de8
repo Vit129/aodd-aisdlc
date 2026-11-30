@@ -1,0 +1,21 @@
+hooks/test_work_log.py
+  s_093f767c178e66::t_00257b9aa54222 35-53
+hooks/work-log.py
+  s_093f767c178e66::t_06deb3e52770a4 107-108,110-111,113-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "39d9e256025f2ceb95559a44bc187ef5f7083de8",
+  "prompts": {},
+  "sessions": {
+    "s_093f767c178e66": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6b6570a4-5aa1-43e0-8931-ac739d9cbe4a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

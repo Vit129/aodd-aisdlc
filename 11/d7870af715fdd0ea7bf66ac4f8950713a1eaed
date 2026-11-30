@@ -1,0 +1,50 @@
+hooks-rs/src/main.rs
+  s_11366ff9f8478d::t_c2b839f67ca45f 9,42
+scripts/test_install.py
+  s_11366ff9f8478d::t_d5cd75d7600cbb 201
+hooks-rs/src/memory/proposal.rs
+  s_11366ff9f8478d::t_14dcfc2d9f2e4f 1-10,12-54,57-60,62-102
+  s_11366ff9f8478d::t_3745a521ea0ac1 11,55-56,61
+hooks-rs/src/memory/mod.rs
+  s_11366ff9f8478d::t_e671cb7f402465 67-78
+  s_11366ff9f8478d::t_511c83953f6efa 1-66,79-123
+README.md
+  s_11366ff9f8478d::t_e323dfa00db2ca 154,212
+hooks-rs/src/memory/recall.rs
+  s_11366ff9f8478d::t_e671cb7f402465 212,222,324,340,354,419
+  s_11366ff9f8478d::t_c8f859168966bb 246,321,424
+  s_11366ff9f8478d::t_75e79debde5de8 1-211,213-221,223-245,247-320,322-323,325-339,341-353,355-418,420-423,425-455
+hooks-rs/src/memory/session_start.rs
+  s_11366ff9f8478d::t_d53d6e728387a4 11,133-138,156,187-193,196,226
+  s_11366ff9f8478d::t_e671cb7f402465 19,236
+  s_11366ff9f8478d::t_75c6a40825ca67 1-10,12-18,20-132,139-155,157-178,180-186,194-195,197-225,227-235,237-251
+  s_11366ff9f8478d::t_d37329980e7eac 179
+hooks-rs/src/memory/write_scan.rs
+  s_11366ff9f8478d::t_e671cb7f402465 46,54
+  s_11366ff9f8478d::t_ce57e051d9d0ce 1-45,47-53,55-129
+hooks-rs/src/memory/index.rs
+  s_11366ff9f8478d::t_2487bf9e5731ef 1-93
+install.sh
+  s_11366ff9f8478d::t_ea98d530c9ae69 274,317,319-322,341-342,344-345,365-367,371
+hooks-rs/src/memory/tests.rs
+  s_11366ff9f8478d::t_96e567c8e1c2c7 1-185,187-313,315-322,324-381
+  s_11366ff9f8478d::t_4ed1d9f6dd8e39 186,314,323
+hooks-rs/src/paths.rs
+  s_11366ff9f8478d::t_1ea0482d574ea1 95-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "11d7870af715fdd0ea7bf66ac4f8950713a1eaed",
+  "prompts": {},
+  "sessions": {
+    "s_11366ff9f8478d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3c81b9d-b23f-47c6-b4b8-efa9b7a94ecf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

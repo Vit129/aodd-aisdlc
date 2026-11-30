@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Security hooks behave the same for every provider and for main and subagent sessions: Claude main,
-Claude subagent (agent_id / agent_type), Codex (extra turn fields) and Antigravity (via the adapter).
+Claude subagent (agent_id / agent_type), Codex (extra turn fields) and Antigravity (via aodd-hooks agy).
 Run: python3 hooks/test_provider_payloads.py"""
-import importlib.util, json, os, subprocess, tempfile
+import json, os, subprocess, tempfile
 from pathlib import Path
 
 HOOKS = Path(__file__).resolve().parent
@@ -20,9 +20,10 @@ def run(subcmd, payload, *args):
     return json.loads(p.stdout) if p.stdout.strip() else None
 
 
-def load_adapter():
-    spec = importlib.util.spec_from_file_location("ad", HOOKS.parent / "adapters" / "antigravity-hook-adapter.py")
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+def run_agy(event, payload):  # Antigravity goes through the binary's agy adapter, not a Claude-shaped hook
+    p = subprocess.run([str(BIN), "agy", event], input=json.dumps(payload), capture_output=True, text=True, env=ENV, timeout=30)
+    assert p.returncode == 0, p.stderr
+    return json.loads(p.stdout)
 
 
 base = {"cwd": str(T), "tool_name": "Bash", "tool_input": {"command": f"cat {env}"}}
@@ -31,10 +32,6 @@ shapes = {
     "claude-subagent": {**base, "session_id": "m2", "agent_id": "a1", "agent_type": "general-purpose"},
     "codex": {**base, "session_id": "m3", "turn_id": "t1", "model": "gpt-5", "hook_event_name": "PreToolUse"},
 }
-agy = load_adapter().to_claude_payload({"session_id": "m4", "workspacePaths": [str(T)],
-                                        "toolCall": {"name": "run_command", "args": {"CommandLine": f"cat {env}"}}})
-assert agy["tool_name"] == "Bash"
-shapes["agy"] = agy
 
 for name, pl in shapes.items():
     out = run("secret-read-guard", pl)
@@ -45,4 +42,7 @@ for name, pl in shapes.items():
     out = run("code-search-guard", raw, "pre")
     assert out and "permissionDecision" not in out["hookSpecificOutput"], name
     assert run("code-search-guard", raw, "pre") is None, name
+agy = {"session_id": "m4", "workspacePaths": [str(T)], "toolCall": {"name": "run_command", "args": {"CommandLine": f"cat {env}"}}}
+assert run_agy("pre", agy)["decision"] == "deny"
+assert run_agy("pre", {**agy, "session_id": "m4x", "toolCall": {"name": "run_command", "args": {"CommandLine": "ls"}}})["decision"] == "allow"
 print("ok")

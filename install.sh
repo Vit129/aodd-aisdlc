@@ -159,16 +159,16 @@ if [ "$CHECK" = 1 ]; then
     [ -f "$h/hooks/_aodd_paths.py" ] || return 0
     echo "check   $h"
     for d in skills agents rules hooks scripts docs; do copy_tree "$d" "$h"; done
-    [ -f "$h/hooks/memory-recall.py" ] && copy_module agent-memory "$h"
+    [ -f "$h/skills/agent-memory/SKILL.md" ] && copy_module agent-memory "$h"
     [ -f "$h/scripts/install-schedules.py" ] && copy_module schedules "$h"
     return 0
   }
   check_home "$DEST"
   [ -n "$PROJECT_ROOT" ] || check_home "${CODEX_HOME:-$HOME/.codex}"
   AGY_CHECK="${AGY_HOME:-$HOME/.gemini/antigravity-cli}"
-  if [ -z "$PROJECT_ROOT" ] && [ -f "$AGY_CHECK/adapters/antigravity-hook-adapter.py" ]; then
+  if [ -z "$PROJECT_ROOT" ] && [ -f "$AGY_CHECK/hooks/_aodd_paths.py" ]; then
     echo "check   $AGY_CHECK"
-    for d in skills agents adapters rules docs; do copy_tree "$d" "$AGY_CHECK"; done
+    for d in skills agents rules docs; do copy_tree "$d" "$AGY_CHECK"; done
     copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_CHECK/hooks/_aodd_paths.py"
   fi
   [ "$DRIFT" = 0 ] && echo "ok      no drift"
@@ -193,7 +193,7 @@ elif [ "$AGENTS_SET" = 0 ]; then
   # not a terminal: never add a new target, but keep one that already has an aodd install up to date
   if [ -f "${CODEX_HOME:-$HOME/.codex}/hooks/_aodd_paths.py" ]; then CODEX_ON=1; echo "note    Codex: existing install found, updating it"
   else found codex && echo "note    Codex found: add --codex to install into it"; fi
-  if [ -f "${AGY_HOME:-$HOME/.gemini/antigravity-cli}/adapters/antigravity-hook-adapter.py" ]; then AGY_ON=1; echo "note    Antigravity: existing install found, updating it"
+  if [ -f "${AGY_HOME:-$HOME/.gemini/antigravity-cli}/hooks/_aodd_paths.py" ]; then AGY_ON=1; echo "note    Antigravity: existing install found, updating it"
   else found agy && echo "note    Antigravity found: add --agy to install into it"; fi
 fi
 if [ "$MODS_SET" = 0 ] && [ "$YES" = 0 ] && [ ! -t 0 ]; then
@@ -274,59 +274,32 @@ RUST_HOOKS = {
 MEMORY_PY = {"memory-recall.py", "memory-write-scan.py", "session-start-recent.py"}  # agent-memory, retired when chosen
 
 
-def cmd(script, *args):
+def cmd(script, *args):  # every registered hook is an `aodd-hooks` subcommand (see the binary check above)
     tail = f" {' '.join(args)}" if args else ""
-    if script == "aodd-hooks":
-        if PROJECT:
-            return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/aodd-hooks"; [ -x "$f" ] || exit 0; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec "$f"{tail}'
-        f = dest / "hooks" / "aodd-hooks"
-        return f'f="{f}"; [ -x "$f" ] || exit 0; exec "$f"{tail}'
-    if RUST_ON and script in RUST_HOOKS:
-        sub = script[:-3]
-        if PROJECT:
-            return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/aodd-hooks"; [ -x "$f" ] || exit 0; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec "$f" {sub}{tail}'
-        f = dest / "hooks" / "aodd-hooks"
-        return f'f="{f}"; [ -x "$f" ] || exit 0; exec "$f" {sub}{tail}'
-    if PROJECT:  # committed with the repo, so no machine path; CLAUDE_HOME points the hooks at the repo's own rules
-        return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/{script}"; [ -f "$f" ] || exit 0; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec python3 "$f"{tail}'
-    f = dest / "hooks" / script
-    return f'f="{f}"; [ -f "$f" ] || exit 0; exec python3 "$f"{tail}'
+    if PROJECT:
+        return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/aodd-hooks"; [ -x "$f" ] || exit 0; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec "$f"{tail}'
+    f = dest / "hooks" / "aodd-hooks"
+    return f'f="{f}"; [ -x "$f" ] || exit 0; exec "$f"{tail}'
 
 
-EDIT = "Edit|Write|MultiEdit|NotebookEdit"
-CORE = [  # (event, matcher, script, args)
-    ("PreToolUse", "Bash|" + EDIT + "|apply_patch", "auditor-readonly.py", ()),
-    ("PreToolUse", "Read|Bash|Edit|Write|MultiEdit", "secret-read-guard.py", ()),
-    ("PreToolUse", EDIT + "|Bash", "coding-rules-gate.py", ("pre",)),
-    ("PostToolUse", "Read|Bash", "coding-rules-gate.py", ("post",)),
-    ("PreToolUse", "Bash", "dirty-branch-switch-guard.py", ()),
-    ("PreToolUse", "Bash|Grep|Read|Glob", "code-search-guard.py", ("pre",)),
-    ("PostToolUse", "Bash|mcp__.*__project_search", "code-search-guard.py", ("post",)),
-    ("Stop", "*", "code-search-guard.py", ("stop",)),
-    ("Stop", "*", "skill-capture-nudge.py", ()),
-    ("Stop", "*", "done-gate.py", ()),
-    ("Stop", "*", "work-log.py", ()),
-    ("PostToolUse", "Bash", "skill-capture-nudge.py", ("post",)),
-    ("PostToolUse", "Read|Grep|Glob|Bash|Agent|Task|exec|spawn_agent|followup_task", "delegation-nudge.py", ()),
-]
 DISPATCH_CORE = [
     ("PreToolUse", "*", "aodd-hooks", ("dispatch", "PreToolUse")),
     ("PostToolUse", "*", "aodd-hooks", ("dispatch", "PostToolUse")),
     ("Stop", "*", "aodd-hooks", ("dispatch", "Stop")),
 ]
-MODULE = {  # the Rust binary when it is built; the Python hooks are the fallback when there is no binary
+MODULE = {  # agent-memory: the aodd-hooks memory subcommands
     "agent-memory": [
         ("UserPromptSubmit", "*", "aodd-hooks", ("memory", "recall")),
         ("PreToolUse", "Write|Edit", "aodd-hooks", ("memory", "write-scan")),
         ("SessionStart", "startup|resume|clear", "aodd-hooks", ("memory", "session-start")),
-    ] if RUST_ON else [
-        ("UserPromptSubmit", "*", "memory-recall.py", ()),
-        ("PreToolUse", "Write|Edit", "memory-write-scan.py", ()),
-        ("SessionStart", "startup|resume|clear", "session-start-recent.py", ()),
     ],
 }
-CLAUDE_ONLY = [("SubagentStart", "*", "aodd-hooks", ("dispatch", "SubagentStart"))] if RUST_ON else [("SubagentStart", "*", "subagent-rules.py", ())]
-WANT = (DISPATCH_CORE if RUST_ON else CORE) + (CLAUDE_ONLY if settings.name == "settings.json" else []) + [w for m in mods for w in MODULE.get(m, [])]
+CLAUDE_ONLY = [("SubagentStart", "*", "aodd-hooks", ("dispatch", "SubagentStart"))]
+if RUST_ON:
+    WANT = DISPATCH_CORE + (CLAUDE_ONLY if settings.name == "settings.json" else []) + [w for m in mods for w in MODULE.get(m, [])]
+else:
+    WANT = []
+    print(f"warn    no aodd-hooks binary (install cargo): no hooks registered in {settings.name}")
 
 try:
     data = json.loads(settings.read_text()) if settings.is_file() else {}
@@ -388,9 +361,7 @@ for event, matcher, script, args in WANT:
         continue
     mine = [h for g in groups for h in g.get("hooks", []) if registered_args(h.get("command", ""), script) == args]
     if mine:
-        want_rust = RUST_ON and script in RUST_HOOKS
-        old = [h for h in mine if ("[ -f" not in h.get("command", "") and "[ -x" not in h.get("command", ""))
-               or (want_rust and "aodd-hooks" not in h.get("command", ""))]
+        old = [h for h in mine if h.get("command") != cmd(script, *args)]
         for h in old:
             h["command"] = cmd(script, *args)
         changed += bool(old)
@@ -566,7 +537,7 @@ if [ -z "$PROJECT_ROOT" ]; then  # core, not a module: REA's own `rea setup` reg
     done
   fi
 fi
-if [ "$AGY_ON" = 1 ]; then  # Antigravity: its own installer (skills, agents, AGENTS.md block, hook adapter)
+if [ "$AGY_ON" = 1 ]; then  # Antigravity: its own installer (skills, agents, AGENTS.md block, agy hooks)
   if [ "$DRY" = 1 ]; then bash "$SRC/install-agy.sh" --dry-run; else bash "$SRC/install-agy.sh"; fi
 fi
 echo "state   reports, plans and hook state live under \${AODD_HOME:-~/.aodd} (override: AODD_REPORTS, AODD_STATE, AODD_PLANS, AODD_WORKLOG, AODD_MEMORY; see README)"

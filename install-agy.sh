@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Install aodd-aisdlc into an Antigravity environment (default ~/.gemini/antigravity-cli, override with AGY_HOME).
 #   ./install-agy.sh [--dry-run] [--no-backup]
-# Copies skills, agents, and adapters; writes AODD rules into the Antigravity instruction file
-# (AGENTS.md) between <!-- aodd:begin --> and <!-- aodd:end --> markers; registers the lifecycle hook
-# adapter in Antigravity's config/hooks.json (additive, idempotent, fail-open).
+# Copies skills, agents and rules, and writes AODD rules into the Antigravity instruction file
+# (AGENTS.md) between <!-- aodd:begin --> and <!-- aodd:end --> markers; registers `aodd-hooks agy <pre|post|stop>`
+# in Antigravity's config/hooks.json (additive, idempotent, fail-open; needs the binary).
 # An existing file that differs is printed as UPDATE and its old content is kept next to it as <file>.aodd-bak
 # (--no-backup or AODD_NO_BACKUP=1: no .aodd-bak files at all).
 # Nothing is ever deleted. Never chmods files it did not install.
@@ -70,10 +70,10 @@ copy_tree() {  # copy_tree <relative dir> [dest root]: every file except tests a
 }
 
 # Ship all standalone skills and their references. AGENTS.md points to rules and docs by path.
-for d in skills agents adapters rules docs; do copy_tree "$d"; done
+for d in skills agents rules docs; do copy_tree "$d"; done
 copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_HOME/hooks/_aodd_paths.py"  # standalone skills resolve plans without Claude
 
-# Hook binary: the Rust `aodd-hooks` (built here when cargo is present); without it the Python adapter stays registered.
+# Hook binary: the Rust `aodd-hooks` (built here when cargo is present). Without it no agy hook is registered.
 RUST_BIN="$SRC/hooks-rs/target/release/aodd-hooks"
 if [ -f "$SRC/hooks-rs/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
   if [ "$DRY" = 1 ]; then echo "BUILD   $RUST_BIN (would build)"; else cargo build --release --manifest-path "$SRC/hooks-rs/Cargo.toml" >&2 || true; fi
@@ -129,24 +129,21 @@ PYALT
 fi
 
 # Hooks config (config/hooks.json)
-ADAPTER_PATH="$AGY_HOME/adapters/antigravity-hook-adapter.py"
 HOOK_BIN=""; [ -x "$RUST_BIN" ] && HOOK_BIN="$AGY_HOME/hooks/aodd-hooks"
 register_hooks() {
-  HOOK_BIN="$HOOK_BIN" DRY="$DRY" HFILE="$HFILE" ADAPTER_PATH="$ADAPTER_PATH" python3 - <<'PY'
+  if [ -z "$HOOK_BIN" ] && [ "$DRY" != 1 ]; then echo "warn    no aodd-hooks binary (install cargo): agy hooks not registered in $HFILE"; return 0; fi
+  HOOK_BIN="$HOOK_BIN" DRY="$DRY" HFILE="$HFILE" python3 - <<'PY'
 import json, os, sys
 from pathlib import Path
 
 hfile = Path(os.environ["HFILE"])
-adapter = os.environ["ADAPTER_PATH"]
 dry = os.environ["DRY"] == "1"
-hook_bin = os.environ.get("HOOK_BIN", "")
+hook_bin = os.environ.get("HOOK_BIN", "") or "aodd-hooks"
 
 
-def cmd(event):  # the Rust binary when installed, else the Python adapter
-    if hook_bin:
-        q = f'"{hook_bin}"' if " " in hook_bin else hook_bin
-        return f"{q} agy {event}"
-    return f'python3 "{adapter}" {event}' if " " in adapter else f"python3 {adapter} {event}"
+def cmd(event):  # the Rust binary: `aodd-hooks agy <pre|post|stop>`
+    q = f'"{hook_bin}"' if " " in hook_bin else hook_bin
+    return f"{q} agy {event}"
 
 
 want_block = {

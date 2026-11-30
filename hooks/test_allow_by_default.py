@@ -5,7 +5,6 @@ Run: python3 hooks/test_allow_by_default.py"""
 import json
 import os
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
@@ -23,11 +22,9 @@ RUST_CLI = [
     ("delegation-nudge", [""]),
     ("work-log", [""]),
     ("dispatch", ["PreToolUse", "PostToolUse", "Stop", "SubagentStart"]),
+    ("agy", ["pre", "post", "stop"]),
+    ("memory", ["recall", "write-scan", "session-start"]),
 ]
-PY_CLI = [
-    (ROOT / "optional/agent-memory/hooks/memory-write-scan.py", [""]),
-]
-ADAPTER = ROOT / "adapters/antigravity-hook-adapter.py"
 T = tempfile.mkdtemp()
 ENV = {k: v for k, v in os.environ.items() if not k.startswith("AODD_") and k not in ("AODD_AUDITOR", "CLAUDE_SKILL_CAPTURE", "DONE_GATE_AUDIT")}
 ENV.update(AODD_HOME=T, HOME=T)
@@ -52,16 +49,4 @@ for sub, modes in RUST_CLI:
             assert r.returncode == 0, (sub, mode, text[:20], r.returncode, r.stderr[-200:])
             assert not r.stdout.strip() or not blocks(r.stdout), (sub, mode, text[:20], r.stdout[:200])
 
-for script, modes in PY_CLI:
-    for mode in modes:
-        for text in INPUTS:
-            r = subprocess.run([sys.executable, str(script), *([mode] if mode else [])], input=text, capture_output=True, text=True,
-                               env=ENV, cwd=T)
-            assert r.returncode == 0, (script.name, mode, text[:20], r.returncode, r.stderr[-200:])
-            assert not r.stdout.strip() or not blocks(r.stdout), (script.name, mode, text[:20], r.stdout[:200])
-
-for mode in ("pre", "post", "stop"):
-    for text in INPUTS:
-        r = subprocess.run([sys.executable, str(ADAPTER), mode], input=text, capture_output=True, text=True, env=ENV, cwd=T)
-        assert r.returncode == 0 and not blocks(r.stdout), (mode, text[:20], r.stdout[:200])
 print("ok - every hook allows by default")

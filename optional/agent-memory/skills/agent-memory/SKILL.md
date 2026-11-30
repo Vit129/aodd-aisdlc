@@ -47,7 +47,7 @@ Never skip silently when it is missing: create it, then continue.
 
 - **Skills** hold every reusable procedure, pitfall and correction. Procedure: `docs/skill-learning.md` (the Stop hook `skill-capture-nudge.py` asks for it).
 - `knowledge/` holds reference facts that are not a procedure (a domain note, a decision record): flat topic files, no taxonomy.
-- `INDEX.md` lists every `knowledge/` and `plans/` file. Do not maintain it by hand: run `python3 scripts/memory_index.py <memory dir>` (installed next to the other scripts) after adding, moving or finishing files; it rebuilds only its marked block, so hand-written notes stay.
+- `INDEX.md` lists every `knowledge/` and `plans/` file. Do not maintain it by hand: run `aodd-hooks memory index <memory dir>` after adding, moving or finishing files; it rebuilds only its marked block, so hand-written notes stay.
 
 ### Promotion flow
 
@@ -83,7 +83,7 @@ When a session passes ~50 turns without resolution: summarize, do not truncate (
 ## Verification
 
 - [ ] No secrets/credentials stored in any memory file
-- [ ] `memory_index.py` ran after adding or finishing knowledge/plans files
+- [ ] `aodd-hooks memory index` ran after adding or finishing knowledge/plans files
 
 ## Self-update
 

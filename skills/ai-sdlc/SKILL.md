@@ -14,7 +14,7 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
   (`AODD_PLANS` defaults to `~/.aodd/plans`; `python3 hooks/_aodd_paths.py plans` prints the resolved dir). Use the template in `references/ai-sdlc-progress-spec.md` and
   share the same file with the [standalone skills](references/phase-skills.md).
 - The 3 approval gates are real stops even in auto mode — the user opted in by invoking this.
-- `hooks/done-gate.py` tells the user once when that progress file still has `- [ ]` boxes at stop,
+- `aodd-hooks done-gate` tells the user once when that progress file still has `- [ ]` boxes at stop,
   so keep checkboxes current as you go, not at the end.
 - Runs as `chief-of-staff` full: Phase 1 starts `plan-<slug>.md`. The applicable design and QA
   phases refine it through their approvals, with `brief.md` handed off per the phase guidance.

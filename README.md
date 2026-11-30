@@ -50,15 +50,15 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 | `skills/chief-of-staff`, `skills/ai-sdlc` (+ `references/`), `skills/agent-ops` | orchestrator, workflow, monthly team review |
 | `skills/reverse-engineer-anything` | [REA](https://github.com/morluto/rea) skill for shipped binaries, Electron/JS apps, Android, firmware; the installer also runs `rea setup --client <claude_code, codex, antigravity> --yes` for each agent you install into (`rea` on PATH, else `npx -y rea-agents@6.8.0`, needs Node; `--dry-run` passes `--dry-run`). Later, no reinstall needed: `python3 scripts/rea_check.py` reports installed vs latest and `rea doctor` per agent, `--update` upgrades `rea-agents` and re-registers what is stale |
 | `agents/auditor.md`, `agents/advisor.md` | independent auditor, second-opinion expert |
-| `hooks/done-gate.py` | Stop hook: one note to the user (`systemMessage`, never a block) when a progress file still has open checkboxes or the audit is not PASS |
-| `hooks/auditor-readonly.py` | PreToolUse hook: an auditor run (`AODD_AUDITOR=1`) cannot write; the sandbox of the independent auditor, never fires in a normal session |
-| `hooks/skill-capture-nudge.py` | Stop/PostToolUse hook: after a user correction or fix commit, one note per session that a skill patch may be worth it |
-| `hooks/secret-read-guard.py` | PreToolUse hook: printing a secret file (`.env`, keys, configs with a real token shape) is denied and `--show <file>` gives a masked view; edits and key-name-only matches get one line of advice |
-| `hooks/coding-rules-gate.py` | PreToolUse/PostToolUse hook: the first code edit of a session gets one reminder to read `rules/coding.md` (if you have one) and the project's `ARCHITECTURE.md`; the edit always goes through |
-| `hooks/delegation-nudge.py` | PostToolUse hook: one reminder per session to hand lookups and big outputs to a Haiku subagent (`AODD_DELEGATION_NUDGE=0` turns it off) |
-| `hooks/dirty-branch-switch-guard.py` | PreToolUse hook: one reminder per session before a branch switch or new worktree while earlier work is uncommitted; the command still runs |
-| `hooks/code-search-guard.py` | tool-neutral code-search guard (replaces an older, tool-named hook; the installer drops the old registration): one `project_search` reminder per session before the first raw search, and, only with `AODD_INDEX_ON_STOP=1`, an index refresh at Stop when code changed; a silent no-op unless a search backend is configured (`AODD_INDEX_CMD`) |
-| `hooks/work-log.py` | Stop hook: one record per session (tokens, tool calls, rework signals); `--report YYYY-MM` |
+| `aodd-hooks done-gate` | Stop hook: one note to the user (`systemMessage`, never a block) when a progress file still has open checkboxes or the audit is not PASS |
+| `aodd-hooks auditor-readonly` | PreToolUse hook: an auditor run (`AODD_AUDITOR=1`) cannot write; the sandbox of the independent auditor, never fires in a normal session |
+| `aodd-hooks skill-capture-nudge` | Stop/PostToolUse hook: after a user correction or fix commit, one note per session that a skill patch may be worth it |
+| `aodd-hooks secret-read-guard` | PreToolUse hook: printing a secret file (`.env`, keys, configs with a real token shape) is denied and `--show <file>` gives a masked view; edits and key-name-only matches get one line of advice |
+| `aodd-hooks coding-rules-gate` | PreToolUse/PostToolUse hook: the first code edit of a session gets one reminder to read `rules/coding.md` (if you have one) and the project's `ARCHITECTURE.md`; the edit always goes through |
+| `aodd-hooks delegation-nudge` | PostToolUse hook: one reminder per session to hand lookups and big outputs to a Haiku subagent (`AODD_DELEGATION_NUDGE=0` turns it off) |
+| `aodd-hooks dirty-branch-switch-guard` | PreToolUse hook: one reminder per session before a branch switch or new worktree while earlier work is uncommitted; the command still runs |
+| `aodd-hooks code-search-guard` | tool-neutral code-search guard (replaces an older, tool-named hook; the installer drops the old registration): one `project_search` reminder per session before the first raw search, and, only with `AODD_INDEX_ON_STOP=1`, an index refresh at Stop when code changed; a silent no-op unless a search backend is configured (`AODD_INDEX_CMD`) |
+| `aodd-hooks work-log` | Stop hook: one record per session (tokens, tool calls, rework signals); `--report YYYY-MM` |
 | `scripts/skill_learning_report.py`, `scripts/agent_ops_gather.py` | the curator (stale/archive/merge candidates, capture yield) and the agent-ops input gatherer |
 | `scripts/skill_trigger_eval.py` | measures whether a model opens a model-invoked skill on its own, from unseen user phrasings; under half → make it user-invoked |
 | `optional/` | the modules below, each in `optional/<module>/{skills,rules,hooks,scripts,schedules}/` |

@@ -1,0 +1,44 @@
+mod auditor_readonly;
+mod code_search_guard;
+mod coding_rules_gate;
+mod common;
+mod delegation_nudge;
+mod dirty_branch_switch_guard;
+mod dispatch;
+mod done_gate;
+mod paths;
+mod secret_read_guard;
+mod secrets;
+mod skill_capture_nudge;
+mod subagent_rules;
+mod work_log;
+
+use std::env;
+use std::process;
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    let Some(cmd) = args.get(1).map(String::as_str) else {
+        eprintln!("usage: aodd-hooks <hook-name> [args...]");
+        process::exit(1);
+    };
+    let rest = &args[2..];
+    match cmd {
+        "paths" | "_aodd_paths" => process::exit(paths::cli(rest)),
+        "dispatch" => dispatch::run(rest),
+        "auditor-readonly" => auditor_readonly::run(),
+        "subagent-rules" => subagent_rules::run(),
+        "delegation-nudge" => delegation_nudge::run(),
+        "dirty-branch-switch-guard" => dirty_branch_switch_guard::run(),
+        "coding-rules-gate" => coding_rules_gate::run(rest),
+        "code-search-guard" => code_search_guard::run(rest),
+        "done-gate" => done_gate::run(),
+        "secret-read-guard" => process::exit(secret_read_guard::run(rest)),
+        "skill-capture-nudge" => skill_capture_nudge::run(rest),
+        "work-log" => work_log::run(rest),
+        other => {
+            eprintln!("aodd-hooks: unknown subcommand '{other}'");
+            process::exit(1);
+        }
+    }
+}

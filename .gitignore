@@ -4,3 +4,4 @@ __pycache__/
 .kouen-worktrees/
 .tmp/
 code-index-out/
+hooks-rs/target/

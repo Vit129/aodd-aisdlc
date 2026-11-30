@@ -240,10 +240,21 @@ for path in paths:
 PYRETIRE
 for d in skills agents rules hooks scripts docs; do copy_tree "$d"; done
 for m in $MODS; do copy_module "$m" "$DEST"; done
+RUST_HOOKS_ON=0
+RUST_BIN="$SRC/hooks-rs/target/release/aodd-hooks"
+if [ -f "$SRC/hooks-rs/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
+  RUST_HOOKS_ON=1
+  if [ "$DRY" = 1 ]; then
+    echo "BUILD   $RUST_BIN (would build)"
+  else
+    cargo build --release --manifest-path "$SRC/hooks-rs/Cargo.toml"
+    copy_file "$RUST_BIN" "$DEST/hooks/aodd-hooks"
+  fi
+fi
 
 # Register hooks in settings.json / hooks.json (python3 stdlib; refuses to touch an unparsable file)
 register_hooks() {  # register_hooks <dest> <settings file name> [write env: 1]
-DRY="$DRY" DEST="$1" HFILE="$2" WRITE_ENV="${3:-0}" MODS="$MODS" python3 - <<'PY'
+DRY="$DRY" DEST="$1" HFILE="$2" WRITE_ENV="${3:-0}" MODS="$MODS" RUST_HOOKS_ON="$RUST_HOOKS_ON" python3 - <<'PY'
 import json, os, sys
 from pathlib import Path
 
@@ -254,10 +265,27 @@ mods = os.environ["MODS"].split()
 
 
 PROJECT = os.environ.get("AODD_PROJECT_ROOT", "")
+RUST_ON = os.environ.get("RUST_HOOKS_ON") == "1"
+RUST_HOOKS = {
+    "auditor-readonly.py", "secret-read-guard.py", "coding-rules-gate.py",
+    "dirty-branch-switch-guard.py", "code-search-guard.py", "skill-capture-nudge.py",
+    "done-gate.py", "work-log.py", "delegation-nudge.py", "subagent-rules.py",
+}
 
 
 def cmd(script, *args):
     tail = f" {' '.join(args)}" if args else ""
+    if script == "aodd-hooks":
+        if PROJECT:
+            return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/aodd-hooks"; [ -x "$f" ] || exit 0; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec "$f"{tail}'
+        f = dest / "hooks" / "aodd-hooks"
+        return f'f="{f}"; [ -x "$f" ] || exit 0; exec "$f"{tail}'
+    if RUST_ON and script in RUST_HOOKS:
+        sub = script[:-3]
+        if PROJECT:
+            return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/aodd-hooks"; [ -x "$f" ] || exit 0; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec "$f" {sub}{tail}'
+        f = dest / "hooks" / "aodd-hooks"
+        return f'f="{f}"; [ -x "$f" ] || exit 0; exec "$f" {sub}{tail}'
     if PROJECT:  # committed with the repo, so no machine path; CLAUDE_HOME points the hooks at the repo's own rules
         return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/{script}"; [ -f "$f" ] || exit 0; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec python3 "$f"{tail}'
     f = dest / "hooks" / script
@@ -280,6 +308,11 @@ CORE = [  # (event, matcher, script, args)
     ("PostToolUse", "Bash", "skill-capture-nudge.py", ("post",)),
     ("PostToolUse", "Read|Grep|Glob|Bash|Agent|Task|exec|spawn_agent|followup_task", "delegation-nudge.py", ()),
 ]
+DISPATCH_CORE = [
+    ("PreToolUse", "*", "aodd-hooks", ("dispatch", "PreToolUse")),
+    ("PostToolUse", "*", "aodd-hooks", ("dispatch", "PostToolUse")),
+    ("Stop", "*", "aodd-hooks", ("dispatch", "Stop")),
+]
 MODULE = {
     "agent-memory": [
         ("UserPromptSubmit", "*", "memory-recall.py", ()),
@@ -287,8 +320,8 @@ MODULE = {
         ("SessionStart", "startup|resume|clear", "session-start-recent.py", ()),
     ],
 }
-CLAUDE_ONLY = [("SubagentStart", "*", "subagent-rules.py", ())]  # Codex hooks.json has no SubagentStart
-WANT = CORE + (CLAUDE_ONLY if settings.name == "settings.json" else []) + [w for m in mods for w in MODULE.get(m, [])]
+CLAUDE_ONLY = [("SubagentStart", "*", "aodd-hooks", ("dispatch", "SubagentStart"))] if RUST_ON else [("SubagentStart", "*", "subagent-rules.py", ())]
+WANT = (DISPATCH_CORE if RUST_ON else CORE) + (CLAUDE_ONLY if settings.name == "settings.json" else []) + [w for m in mods for w in MODULE.get(m, [])]
 
 try:
     data = json.loads(settings.read_text()) if settings.is_file() else {}
@@ -300,6 +333,15 @@ if not isinstance(data, dict):
 
 def registered_args(c, script):
     """The arguments a registered command passes to `script`, or None if it is not that script."""
+    if script == "aodd-hooks":
+        if "aodd-hooks" not in c or " dispatch " not in c:
+            return None
+        rest = c.rstrip().split(" dispatch ", 1)[1]
+        return ("dispatch", *rest.replace('"', " ").split())
+    sub = script[:-3]
+    if "aodd-hooks" in c and f" {sub}" in c and " dispatch " not in c:
+        rest = c.rstrip().split(f" {sub}", 1)[1]
+        return tuple(rest.replace('"', " ").split())
     if script not in c:
         return None
     rest = c.rstrip().rsplit('"$f"', 1)[1] if '"$f"' in c else c.rsplit(script, 1)[1]
@@ -315,6 +357,15 @@ if PROJECT:
         pass  # A missing or invalid global config cannot replace working project hooks.
 hooks = data.setdefault("hooks", {})
 changed = 0
+if RUST_ON:  # retire individual core hook registrations now handled by `aodd-hooks dispatch <event>`
+    for event in ("PreToolUse", "PostToolUse", "Stop", "SubagentStart"):
+        groups = hooks.get(event, [])
+        for group in groups:
+            old = group.get("hooks", [])
+            group["hooks"] = [h for h in old if not any(registered_args(h.get("command", ""), s) is not None for s in RUST_HOOKS)]
+            changed += len(old) - len(group["hooks"])
+        if groups:
+            hooks[event] = [g for g in groups if g.get("hooks")]
 for event, matcher, script, args in WANT:
     groups = hooks.setdefault(event, [])
     label = f"{script} {' '.join(args)}".strip()
@@ -331,11 +382,13 @@ for event, matcher, script, args in WANT:
         continue
     mine = [h for g in groups for h in g.get("hooks", []) if registered_args(h.get("command", ""), script) == args]
     if mine:
-        old = [h for h in mine if "[ -f" not in h.get("command", "")]   # an older install wrote no guard: upgrade it in place
+        want_rust = RUST_ON and script in RUST_HOOKS
+        old = [h for h in mine if ("[ -f" not in h.get("command", "") and "[ -x" not in h.get("command", ""))
+               or (want_rust and "aodd-hooks" not in h.get("command", ""))]
         for h in old:
             h["command"] = cmd(script, *args)
         changed += bool(old)
-        print(f"hook    {event:<16} {label}: " + (f"guard {'would add' if dry else 'added'}" if old else "already registered"))
+        print(f"hook    {event:<16} {label}: " + (f"upgraded ({'would write' if dry else 'written'})" if old else "already registered"))
         continue
     groups.append({"matcher": matcher, "hooks": [{"type": "command", "command": cmd(script, *args)}]})
     changed += 1
@@ -447,6 +500,9 @@ if [ "$CODEX_ON" = 1 ]; then
   # Ship all skill entries and their references. AGENTS.md points to rules by path.
   for d in skills agents rules hooks scripts docs; do copy_tree "$d" "$CDEST"; done
   for m in $MODS; do copy_module "$m" "$CDEST"; done
+  if [ "$RUST_HOOKS_ON" = 1 ] && [ "$DRY" != 1 ]; then
+    copy_file "$RUST_BIN" "$CDEST/hooks/aodd-hooks"
+  fi
   register_hooks "$CDEST" hooks.json
   write_aodd_block "$CDEST/AGENTS.md" "> The rules/, docs/ and skills/ paths named below live under $CDEST; read rules/ai-sdlc/*.md there when the contract says so."
 fi

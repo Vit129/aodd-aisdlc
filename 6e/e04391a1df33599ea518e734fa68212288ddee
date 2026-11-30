@@ -1,0 +1,59 @@
+AGENTS.md
+  s_11366ff9f8478d::t_fd620937b458c7 12
+README.md
+  s_11366ff9f8478d::t_8befb00ca5318a 94,112,127-128,154,157,168,171,182,212
+hooks-rs/src/memory/index.rs
+  s_11366ff9f8478d::t_1c867556fef4fd 2
+hooks-rs/src/memory/mod.rs
+  s_11366ff9f8478d::t_3077c8ab971281 1
+hooks-rs/src/memory/tests.rs
+  s_11366ff9f8478d::t_6f7fc339a3477c 1
+hooks/_aodd_paths.py
+  s_11366ff9f8478d::t_fd2a7b031b2319 8,10
+hooks/_aodd_secrets.py
+  s_11366ff9f8478d::t_ae3b5f6c28e548 1
+hooks/test_allow_by_default.py
+  s_11366ff9f8478d::t_39e8565a12a02e 28
+install.sh
+  s_11366ff9f8478d::t_39d6a4e763cbc5 4-5,11,27,46,80,163,187,201,213,275,319,367
+optional/memory/hooks/session-start-recent.py
+  s_11366ff9f8478d::t_45f8c41175fa68 2
+optional/memory/hooks/test_memory_recall.py
+  s_11366ff9f8478d::t_3cd5de01bfe2fb 2
+optional/memory/scripts/test_memory_index.py
+  s_11366ff9f8478d::t_86770dfbfb1726 2
+optional/memory/skills/memory/SKILL.md
+  s_11366ff9f8478d::t_870a5a7381724e 2
+optional/memory/skills/memory/references/subagent-patterns.md
+  s_11366ff9f8478d::t_7ea66de7515c55 3,120
+optional/schedules/schedules/jobs.json
+  s_11366ff9f8478d::t_0427109afbc292 12
+optional/schedules/scripts/install-schedules.py
+  s_11366ff9f8478d::t_78fb5358a802d5 4,152
+optional/schedules/scripts/test_install_schedules.py
+  s_11366ff9f8478d::t_acaa984663d63e 21-22,31,40,49,53-54
+scripts/skill_learning_report.py
+  s_11366ff9f8478d::t_d60c6a81ecd36f 5
+scripts/test_install.py
+  s_11366ff9f8478d::t_4cc872b7591ad4 96,101-104,200
+skills/ai-sdlc/SKILL.md
+  s_11366ff9f8478d::t_09eba84cd9ed4a 39
+skills/playwright-testing/references/postman-migration.md
+  s_11366ff9f8478d::t_c4ea8f3e5f189b 293
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6ee04391a1df33599ea518e734fa68212288ddee",
+  "prompts": {},
+  "sessions": {
+    "s_11366ff9f8478d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3c81b9d-b23f-47c6-b4b8-efa9b7a94ecf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

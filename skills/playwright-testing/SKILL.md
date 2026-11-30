@@ -2,7 +2,8 @@
 name: playwright-testing
 description: >
   Playwright test work: "write Playwright tests", "เขียน Playwright tests", "review test code", "run tests", "fix failing tests", "heal failures", "visual regression", "accessibility test", "axe-core", "component test", "Playwright rules", "convert Postman to Playwright". Covers write, review, run and auto-heal.
-version: 1.2.1
+version: 1.2.2
+last_improved: 2026-11-30
 ---
 
 # Playwright Testing
@@ -53,6 +54,7 @@ Selector/wait/`waitForTimeout` rules live in `rules/playwright/` (loaded via Req
 - **Screenshot baseline mismatch on CI** — macOS vs Linux font rendering differs. Always generate baselines on CI, not locally.
 - **DB seed not cleaned up** — data written via db-writer persists and pollutes later tests. Always teardown in `afterEach` or use transaction rollback.
 - **Automated visit wipes real data** — a dev server wired to production backends will happily save from a headless run. Before any automated visit, stub every write (`page.route('**/*', r => r.request().method() === 'POST' ? r.fulfill(...) : r.continue())`) and GET-snapshot the remote data first.
+- **Generated report shows as modified after a run** — `git status` lists `playwright-report/` or `test-results/` files: they were committed before the `.gitignore` entry (ignore does not apply to tracked files). Check `git ls-files <report-dir>`; untrack with `git rm --cached <file>` and commit, never restore-and-forget. A tracked report dirties the tree on every run and voids audits that check for writes.
 - **`Executable doesn't exist … chromium-NNNN`** — browsers not installed for this project: `npx playwright install chromium`. A CLI proxy (RTK) may hide this behind a generic error; read its raw log.
 
 ## Anti-Rationalization

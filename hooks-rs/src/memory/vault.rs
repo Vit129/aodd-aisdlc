@@ -1,0 +1,206 @@
+//! Central project-memory vault layout (port of scripts/lib/memory_root.py + project_memory.target/context).
+//!
+//!   <personal>/<proj>            -> <vault>/memory-vault/<proj>
+//!   ~/.claude, ~/.agents         -> <vault>/memory-vault/claude-workspace
+//!   ~/.codex / ~/.gemini         -> codex-workspace / antigravity-workspace
+//!   Company and unknown paths    -> never the vault
+//!
+//! Opt-in by layout: the vault hooks are inert unless `AODD_VAULT_REPO` is set or the default checkout
+//! (`<personal>/unified-memory-vault`) exists. Overrides: `AODD_PERSONAL_ROOT` (default ~/Git/Personal),
+//! `AODD_VAULT_REPO`, `AODD_VAULT_REMOTE` (only for the clone hint), `AODD_COMPANY_ROOTS` (path list).
+
+use std::env;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use super::resolve;
+use crate::paths::{expand_tilde, user_home};
+
+pub const VAULT_ROOT_NAME: &str = "memory-vault";
+const CURATED: [&str; 6] = ["PLAYBOOK.md", "SKILL-LOG.md", "INDEX.md", "SESSION-TOPICS.md", "knowledge", "plans"];
+const MAX_CONTEXT: usize = 6000;
+
+fn env_path(key: &str) -> Option<PathBuf> {
+    env::var(key).ok().filter(|v| !v.is_empty()).map(|v| expand_tilde(&v))
+}
+
+pub fn personal() -> PathBuf {
+    env_path("AODD_PERSONAL_ROOT").unwrap_or_else(|| user_home().join("Git").join("Personal"))
+}
+
+pub fn repo() -> PathBuf {
+    env_path("AODD_VAULT_REPO").unwrap_or_else(|| personal().join("unified-memory-vault"))
+}
+
+pub fn central() -> PathBuf {
+    repo().join(VAULT_ROOT_NAME)
+}
+
+pub fn enabled() -> bool {
+    env_path("AODD_VAULT_REPO").is_some() || repo().is_dir()
+}
+
+pub fn clone_hint() -> String {
+    let remote = env::var("AODD_VAULT_REMOTE").unwrap_or_else(|_| "<vault remote url>".into());
+    format!("git clone \"{remote}\" \"{}\"", repo().display())
+}
+
+/// The agent tool homes and the vault workspace each one maps to.
+fn workspace_homes() -> [(PathBuf, &'static str); 4] {
+    let h = user_home();
+    [
+        (resolve(&h.join(".claude")), "claude-workspace"),
+        (resolve(&h.join(".agents")), "claude-workspace"),
+        (resolve(&h.join(".codex")), "codex-workspace"),
+        (resolve(&h.join(".gemini")), "antigravity-workspace"),
+    ]
+}
+
+/// Machine-local agent-memory dirs whose curated items live in the vault now.
+fn local_dirs() -> Vec<PathBuf> {
+    [".claude", ".codex", ".gemini", ".agents"].iter().map(|d| user_home().join(d).join("agent-memory")).collect()
+}
+
+fn company_roots() -> Vec<PathBuf> {
+    match env::var_os("AODD_COMPANY_ROOTS").filter(|v| !v.is_empty()) {
+        Some(raw) => env::split_paths(&raw).map(|p| expand_tilde(&p.to_string_lossy())).collect(),
+        None => {
+            let h = user_home();
+            vec![h.join("Git").join("Company"), h.join(".copilot"), h.join(".kiro")]
+        }
+    }
+}
+
+fn abs(p: &Path) -> PathBuf {
+    if p.is_absolute() { p.to_path_buf() } else { env::current_dir().unwrap_or_default().join(p) }
+}
+
+/// Lexical normalisation (Python `os.path.abspath`): no symlink resolution, `.`/`..` folded.
+pub fn abspath(p: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for c in abs(p).components() {
+        match c {
+            std::path::Component::ParentDir => {
+                out.pop();
+            }
+            std::path::Component::CurDir => {}
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
+}
+
+pub fn checkout_root(path: &Path) -> PathBuf {
+    let p = resolve(&abs(path));
+    p.ancestors().find(|d| d.join(".git").exists()).map(Path::to_path_buf).unwrap_or(p)
+}
+
+/// A linked worktree's `.git` file points back to the main repo; every worktree shares its memory.
+fn main_worktree(d: &Path) -> PathBuf {
+    let Ok(text) = fs::read_to_string(d.join(".git")) else { return d.to_path_buf() };
+    let Some(gd) = text.trim().strip_prefix("gitdir:") else { return d.to_path_buf() };
+    let gd = resolve(&d.join(gd.trim()));
+    let Ok(common) = fs::read_to_string(gd.join("commondir")) else { return d.to_path_buf() };
+    let common = resolve(&gd.join(common.trim()));
+    match common.parent() {
+        Some(p) if common.file_name().is_some_and(|n| n == ".git") && common.is_dir() => p.to_path_buf(),
+        _ => d.to_path_buf(),
+    }
+}
+
+pub fn project_root(path: &Path) -> PathBuf {
+    let d = checkout_root(path);
+    if d.join(".git").is_file() { main_worktree(&d) } else { d }
+}
+
+fn name_of(p: &Path) -> String {
+    p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
+/// (kind, name): personal/<proj>, workspace/<ws>, company/<repo>, central, unknown.
+pub fn classify(path: &Path) -> (&'static str, Option<String>) {
+    let root = project_root(path);
+    if let Some((_, ws)) = workspace_homes().iter().find(|(h, _)| *h == root) {
+        return ("workspace", Some((*ws).to_string()));
+    }
+    if root.parent() == Some(resolve(&personal()).as_path()) {
+        return if name_of(&root) == name_of(&repo()) { ("central", None) } else { ("personal", Some(name_of(&root))) };
+    }
+    for c in company_roots() {
+        let c = resolve(&c);
+        let hidden = name_of(&c).starts_with('.');
+        if root == c || (root.starts_with(&c) && hidden) {
+            return ("company", Some(name_of(&c)));
+        }
+        if let Ok(rel) = root.strip_prefix(&c) {
+            return ("company", rel.components().next().map(|x| x.as_os_str().to_string_lossy().into_owned()));
+        }
+    }
+    ("unknown", None)
+}
+
+/// `<Personal>/<proj>/agent-memory/...` (the retired per-repo location) -> (proj, path under agent-memory).
+pub fn personal_project_of(file: &Path) -> Option<(String, PathBuf)> {
+    let rel = abspath(file).strip_prefix(abspath(&personal())).ok()?.to_path_buf();
+    let parts: Vec<_> = rel.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
+    if parts.len() >= 3 && parts[1] == "agent-memory" && parts[0] != name_of(&repo()) {
+        let inner: PathBuf = parts[2..].iter().collect();
+        return Some((parts[0].clone(), inner));
+    }
+    None
+}
+
+/// A curated item (PLAYBOOK, knowledge/, plans/ ...) under a tool's local agent-memory dir.
+pub fn curated_local_rel(file: &Path) -> Option<PathBuf> {
+    let real = resolve(&abs(file));
+    local_dirs().iter().find_map(|ld| {
+        let rel = real.strip_prefix(resolve(ld)).ok()?;
+        let first = rel.components().next()?.as_os_str().to_string_lossy().into_owned();
+        CURATED.contains(&first.as_str()).then(|| rel.to_path_buf())
+    })
+}
+
+pub fn workspace_of(file: &Path) -> &'static str {
+    let real = resolve(&abs(file));
+    workspace_homes().iter().find(|(h, _)| real.starts_with(h)).map_or("claude-workspace", |(_, n)| n)
+}
+
+/// (name, central dir) for a Personal project or tool workspace; Company/unknown/central are refused.
+pub fn target(cwd: &str) -> Result<(String, PathBuf), String> {
+    let p = expand_tilde(cwd);
+    if cwd.is_empty() || !p.is_absolute() {
+        return Err("cwd must be the absolute path of the project you are working in".into());
+    }
+    let name = match classify(&p) {
+        ("company", _) => return Err("Company project: its memory stays inside the Company repo; nothing is read or written centrally".into()),
+        ("central", _) => return Err("this is the memory repo itself; pass project=<vault folder> instead of cwd".into()),
+        ("personal" | "workspace", Some(n)) => n,
+        _ => return Err("not a Personal project (~/Git/Personal/<project>) or tool workspace; central memory is not used here".into()),
+    };
+    if !repo().is_dir() {
+        return Err(format!("central memory repo is not cloned: {}", clone_hint()));
+    }
+    let d = central().join(&name);
+    if resolve(&d).parent() != Some(resolve(&central()).as_path()) {
+        return Err("project memory dir resolves outside the central repo".into());
+    }
+    Ok((name, d))
+}
+
+const TOOL_HINT: &str = "Shared project memory (same notes for Claude, Codex and agy; MCP server `memory`): the whole unified-memory-vault vault is readable and writable like a notes app: memory_list browses it, memory_find (scope='all' for every project) / memory_read look things up, memory_write(cwd, topic, kind, text, source_ai, status, evidence) to record a distilled decision, fact, issue, fix or open item. Never store chat text or prompts.";
+
+/// Startup context: where the memory is, the project's INDEX and how to read/write it.
+pub fn context(cwd: &str) -> Result<String, String> {
+    let (name, d) = target(cwd)?;
+    let head = format!("# Project memory: {name}\nDir: {}\n{TOOL_HINT}\n", d.display());
+    let idx = d.join("INDEX.md");
+    let Some(body) = super::read_lossy(&idx).filter(|_| idx.is_file()) else {
+        return Ok(format!("{head}\n(no notes yet for this project)"));
+    };
+    let body = if super::clen(&body) > MAX_CONTEXT {
+        format!("{}\n… (INDEX truncated; use memory_read with path INDEX.md)", super::clip(&body, MAX_CONTEXT))
+    } else {
+        body
+    };
+    Ok(format!("{head}\n{body}"))
+}

@@ -2,9 +2,22 @@ use serde_json::{Value, json};
 
 use crate::{
     auditor_readonly, code_search_guard, coding_rules_gate, common, delegation_nudge,
-    dirty_branch_switch_guard, done_gate, paths, secret_read_guard, skill_capture_nudge,
+    dirty_branch_switch_guard, done_gate, memory, paths, secret_read_guard, skill_capture_nudge,
     subagent_rules, work_log,
 };
+
+fn deny(reason: &str) {
+    println!(
+        "{}",
+        json!({
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": reason
+            }
+        })
+    );
+}
 
 fn dispatch_pre(payload: &Value) {
     let tool = payload.get("tool_name").and_then(Value::as_str).unwrap_or("");
@@ -25,6 +38,20 @@ fn dispatch_pre(payload: &Value) {
                     }
                 })
             );
+            return;
+        }
+    }
+
+    if matches!(tool, "Agent" | "Task") {
+        if let Some(reason) = delegation_nudge::decide_ops_model(payload) {
+            deny(&reason);
+            return;
+        }
+    }
+
+    if matches!(tool, "Write" | "Edit") {
+        if let Some(reason) = memory::agent_memory_guard::decide(payload) {
+            deny(&reason);
             return;
         }
     }
@@ -169,6 +196,14 @@ pub fn run(args: &[String]) {
         "PreToolUse" | "pre" => dispatch_pre(&payload),
         "PostToolUse" | "post" => dispatch_post(&payload),
         "Stop" | "stop" => dispatch_stop(&payload),
+        "SessionStart" | "start" => {
+            if let Some(ctx) = memory::project_memory::start_context(&payload, "claude") {
+                println!(
+                    "{}",
+                    json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}})
+                );
+            }
+        }
         "SubagentStart" | "subagent" => {
             if let Some(out) = subagent_rules::decide(&payload) {
                 println!("{out}");

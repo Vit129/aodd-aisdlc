@@ -141,6 +141,43 @@ pub fn decide(payload: &Value) -> Option<String> {
     })
 }
 
+const OPS_MARKERS: [&str; 8] = [
+    "git push",
+    "git tag",
+    "git commit",
+    "gh pr create",
+    "gh pr merge",
+    "gh release",
+    "npm run release",
+    "release.sh",
+];
+const OPS_DENY: &str = "git/release ops go to Haiku (rules/ai-sdlc/git-ops.md). Split code work (Sonnet) from ops (Haiku), or add [model-override: user] when the user named the model.";
+
+/// PreToolUse Agent/Task: a main-session subagent prompt that carries git/release ops must run on Haiku.
+/// Returns the deny reason. Fails open (None) on anything unexpected.
+pub fn decide_ops_model(payload: &Value) -> Option<String> {
+    if payload
+        .get("agent_id")
+        .is_some_and(|v| !v.is_null() && v.as_str() != Some(""))
+    {
+        return None;
+    }
+    if !matches!(payload.get("tool_name").and_then(Value::as_str)?, "Agent" | "Task") {
+        return None;
+    }
+    let ti = payload.get("tool_input")?;
+    let prompt = ti.get("prompt").and_then(Value::as_str)?;
+    let model = ti.get("model").and_then(Value::as_str).unwrap_or("").to_lowercase();
+    if model.contains("haiku") || prompt.contains("[model-override: user]") {
+        return None;
+    }
+    let lower = prompt.to_lowercase();
+    OPS_MARKERS
+        .iter()
+        .any(|m| lower.contains(m))
+        .then(|| OPS_DENY.to_string())
+}
+
 pub fn run() {
     let Some(payload) = common::read_stdin_json() else {
         return;

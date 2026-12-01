@@ -1,0 +1,61 @@
+.github/workflows/check.yml
+  s_3418470ca574e6::t_fcf5127fdc8503 27-28
+CHANGELOG.md
+  s_3418470ca574e6::t_2f8b9f8e61aa00 12,15,350,352
+Makefile
+  s_3418470ca574e6::t_d634d3c61c8eb4 22
+README.md
+  s_76298e3caa9768::t_80b8218b02df42 131-134,188
+hooks-rs/src/memory/index.rs
+  s_3418470ca574e6::t_265d0e9bb5cc24 85
+hooks-rs/src/memory/mod.rs
+  s_3418470ca574e6::t_d5e5be8224a38f 27-28
+hooks-rs/src/memory/project_memory.rs
+  s_3418470ca574e6::t_df6201f21b564d 10,25-27,54-58,78-79,93,107-108,149
+hooks-rs/src/memory/recall.rs
+  s_3418470ca574e6::t_8d7bf81514a338 425-427
+hooks-rs/src/memory/tests.rs
+  s_3418470ca574e6::t_c626630c630892 110,385-395,397-400,406-409,436-437,445-446,453,459,462,464,470-471,474,508,518,520,523-524
+hooks-rs/src/memory/unified_memory_guard.rs
+  s_3418470ca574e6::t_1c1d187015e377 18,20,23,26
+hooks-rs/src/memory/vault.rs
+  s_3418470ca574e6::t_acc9e3444f5350 8-11,28-30,33-35,38-39,42,44,49-50,69,73,77-81,134-141,158,160,192,194-195,197-199,205
+hooks/test_rust_parity.py
+  s_3418470ca574e6::t_affeb633eeb978 30-109,218-220
+install.sh
+  s_3418470ca574e6::t_6f6d7b085220a2 46,205-222,397
+optional/memory/skills/memory/SKILL.md
+  s_3418470ca574e6::t_25deea03364d0f 4,8
+optional/memory/skills/memory/references/subagent-patterns.md
+  s_3418470ca574e6::t_25a5de54a3db90 1
+optional/memory/skills/memory/references/templates/INDEX.md
+  s_3418470ca574e6::t_5c68a58d9b901b 1
+optional/schedules/scripts/install-schedules.py
+  s_3418470ca574e6::t_290617675315e3 151
+scripts/test_install.py
+  s_76298e3caa9768::t_4f7c6fc3c9e51f 95-107,117-119,123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0e9a3181c7ac936ba4f56ffe545ed7c20279251b",
+  "prompts": {},
+  "sessions": {
+    "s_3418470ca574e6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "08d84fe8-3bdd-4ff6-9d96-18f5f2abbd90",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    },
+    "s_76298e3caa9768": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5f461495-a3ce-4c51-99c8-12ec1d8f236f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

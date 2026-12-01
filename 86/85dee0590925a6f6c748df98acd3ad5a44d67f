@@ -1,0 +1,21 @@
+docs/antigravity.md
+  s_1d723996553b64::t_f6ce40f26f5d2d 19
+hooks-rs/src/agy.rs
+  s_1d723996553b64::t_3f5df25c002dcf 339,341-350,356-361
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8685dee0590925a6f6c748df98acd3ad5a44d67f",
+  "prompts": {},
+  "sessions": {
+    "s_1d723996553b64": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d7b70d90-b1ae-4ca1-8a51-0bde318b3252",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

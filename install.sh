@@ -270,7 +270,7 @@ RUST_HOOKS = {
     "auditor-readonly.py", "secret-read-guard.py", "coding-rules-gate.py",
     "dirty-branch-switch-guard.py", "code-search-guard.py", "skill-capture-nudge.py",
     "done-gate.py", "work-log.py", "delegation-nudge.py", "subagent-rules.py",
-    "agent-memory-guard.py",  # now in `dispatch PreToolUse` (inert without the vault layout)
+    "agent-memory-guard.py", "unified-memory-guard.py",  # now in `dispatch PreToolUse` (inert without the vault layout); old name kept for cleanup
 }
 MEMORY_PY = {"memory-recall.py", "memory-write-scan.py", "session-start-recent.py", "project-memory.py"}  # memory, retired when chosen
 

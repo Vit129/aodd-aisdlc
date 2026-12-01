@@ -50,7 +50,7 @@ fn dispatch_pre(payload: &Value) {
     }
 
     if matches!(tool, "Write" | "Edit") {
-        if let Some(reason) = memory::agent_memory_guard::decide(payload) {
+        if let Some(reason) = memory::unified_memory_guard::decide(payload) {
             deny(&reason);
             return;
         }

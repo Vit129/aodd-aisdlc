@@ -336,16 +336,29 @@ fn decide_skill_capture(cp: &Value) -> Result<Option<String>, ()> {
 }
 
 pub fn handle_stop(agy: &Value) -> Value {
+    let mut notes: Vec<String> = Vec::new();
     let cp = to_claude_payload(agy);
-    let step = || -> Result<(), ()> {
-        let _ = run_hook("done-gate", &cp, &[]);
-        let _ = decide_skill_capture(&cp)?;
+    let mut step = || -> Result<(), ()> {
+        if let Some(m) = run_hook("done-gate", &cp, &[])
+            .and_then(|r| r.get("systemMessage").cloned())
+            .filter(truthy)
+        {
+            notes.push(m.as_str().map(str::to_string).unwrap_or_else(|| m.to_string()));
+        }
+        if let Some(n) = decide_skill_capture(&cp)? {
+            notes.push(n);
+        }
         run_hook("code-search-guard", &cp, &["stop"]);
         run_hook("work-log", &cp, &[]);
         Ok(())
     };
     let _ = step();
-    json!({"decision": "allow"})
+    notes.retain(|n| !n.is_empty());
+    if notes.is_empty() {
+        json!({"decision": "allow"})
+    } else {
+        json!({"decision": "allow", "systemMessage": notes.join("\n")})
+    }
 }
 
 pub fn run(args: &[String]) {

@@ -1,0 +1,29 @@
+hooks-rs/src/memory/mod.rs
+  s_f2efe8f78cfcd3::t_2ab0840b01371c 1,4,27,30
+install.sh
+  s_f2efe8f78cfcd3::t_44458ac4367705 273
+hooks-rs/src/memory/tests.rs
+  s_f2efe8f78cfcd3::t_280361d57ff475 383,416,421,428,437-438,445
+hooks-rs/src/dispatch.rs
+  s_f2efe8f78cfcd3::t_7d42887fc15136 53
+README.md
+  s_f2efe8f78cfcd3::t_51ed477a1132e5 59,184
+hooks-rs/src/memory/unified_memory_guard.rs
+  s_f2efe8f78cfcd3::t_92d7964dd535d3 3-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fc3dff0ac025e6b0f833c7723bc71893f0b0b642",
+  "prompts": {},
+  "sessions": {
+    "s_f2efe8f78cfcd3": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "783b1d77-5b93-4b3e-a942-db3fb32149f8",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

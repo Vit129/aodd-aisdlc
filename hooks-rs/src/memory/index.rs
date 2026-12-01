@@ -82,7 +82,7 @@ fn rel(p: &Path, base: &Path) -> String {
 /// Replace the generated block in INDEX.md (or append one). Returns the INDEX.md path.
 pub fn rebuild(m: &Path) -> io::Result<PathBuf> {
     let idx = m.join("INDEX.md");
-    let old = if idx.is_file() { fs::read_to_string(&idx)? } else { "# Agent Memory Index\n".to_string() };
+    let old = if idx.is_file() { fs::read_to_string(&idx)? } else { "# Unified Memory Index\n".to_string() };
     let (s, e) = (old.find(START), old.find(END));
     let new = match (s, e) {
         (Some(s), Some(e)) if e > s => format!("{}{}{}", &old[..s], block(m), &old[e + END.len()..]),

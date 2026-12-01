@@ -107,7 +107,7 @@ fn index_rebuild_keeps_text_and_is_idempotent() {
     write(&m.join("knowledge/auth.md"), "# Auth modes\nSSO vs form\n");
     write(&m.join("plans/login/ai-sdlc-task-progress.md"), "- [x] design\n- [ ] write tests\n");
     write(&m.join("plans/old/ai-sdlc-task-progress.md"), "- [x] a\n");
-    write(&m.join("INDEX.md"), "# Agent Memory Index\nhand-written note\n");
+    write(&m.join("INDEX.md"), "# Unified Memory Index\nhand-written note\n");
 
     let s = fs::read_to_string(index::rebuild(&m).unwrap()).unwrap();
     assert!(s.contains("hand-written note"));
@@ -382,13 +382,31 @@ fn e2e_memory_session_start() {
 
 // ---- vault hooks (unified-memory-guard.py, project-memory.py): run the binary with HOME = a scratch dir ----
 
+/// Vault config under `home` (set explicitly, nothing is assumed): Personal projects in home/code,
+/// the vault checkout in home/my-memory, Company folders in home/company.
+fn vault_env(home: &Path) -> Vec<(&'static str, String)> {
+    vec![
+        ("AODD_PERSONAL_ROOT", home.join("code").to_string_lossy().into_owned()),
+        ("AODD_VAULT_REPO", home.join("my-memory").to_string_lossy().into_owned()),
+        ("AODD_COMPANY_ROOTS", home.join("company").to_string_lossy().into_owned()),
+        ("AODD_VAULT_REMOTE", "https://example.invalid/vault.git".into()),
+    ]
+}
+
 fn mem_hook(args: &[&str], stdin: &str, home: &Path) -> String {
+    mem_hook_env(args, stdin, home, &vault_env(home))
+}
+
+fn mem_hook_env(args: &[&str], stdin: &str, home: &Path, env: &[(&str, String)]) -> String {
     let mut cmd = Command::new(hook_bin());
     cmd.args(["memory"]).args(args);
     for k in ["AODD_VAULT_REPO", "AODD_PERSONAL_ROOT", "AODD_COMPANY_ROOTS", "AODD_VAULT_REMOTE", "CLAUDE_PROJECT_MEMORY"] {
         cmd.env_remove(k);
     }
-    cmd.env("HOME", home).env("AODD_VAULT_REMOTE", "https://example.invalid/vault.git");
+    cmd.env("HOME", home);
+    for (k, v) in env {
+        cmd.env(k, v);
+    }
     let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     child.stdin.take().unwrap().write_all(stdin.as_bytes()).unwrap();
     let out = child.wait_with_output().unwrap();
@@ -415,8 +433,8 @@ fn init_repo(dir: &Path) {
 #[test]
 fn e2e_unified_memory_guard() {
     let home = fs::canonicalize(scratch("amg")).unwrap();
-    let personal = home.join("Git/Personal");
-    fs::create_dir_all(personal.join("unified-memory-vault/memory-vault")).unwrap();
+    let personal = home.join("code");
+    fs::create_dir_all(home.join("my-memory/memory-vault")).unwrap();
     let call = |tool: &str, fp: &str| {
         mem_hook(&["unified-memory-guard"], &serde_json::json!({"tool_name": tool, "tool_input": {"file_path": fp}}).to_string(), &home)
     };
@@ -424,35 +442,36 @@ fn e2e_unified_memory_guard() {
     let out = call("Write", &personal.join("proj/agent-memory/knowledge/x.md").to_string_lossy());
     let reason = ctx_of(&out, "permissionDecisionReason");
     assert_eq!(ctx_of(&out, "permissionDecision"), "deny");
-    assert!(reason.contains(&personal.join("unified-memory-vault/memory-vault/proj/knowledge/x.md").to_string_lossy().into_owned()), "{reason}");
-    assert!(reason.starts_with("unified-memory-guard: per-project memory lives only in unified-memory-vault."));
+    assert!(reason.contains(&home.join("my-memory/memory-vault/proj/knowledge/x.md").to_string_lossy().into_owned()), "{reason}");
+    assert!(reason.starts_with("unified-memory-guard: per-project memory lives only in the shared memory vault."));
     assert!(reason.contains("git clone \"https://example.invalid/vault.git\""));
     // curated item of a tool's local agent-memory -> central workspace path
     let out = call("Edit", &home.join(".codex/agent-memory/plans/p.md").to_string_lossy());
     assert!(ctx_of(&out, "permissionDecisionReason").contains("memory-vault/codex-workspace/plans/p.md"));
     // machine-local state, the vault itself, other paths, no file_path: untouched
     assert_eq!(call("Write", &home.join(".claude/agent-memory/.state/x.json").to_string_lossy()), "");
-    assert_eq!(call("Write", &personal.join("unified-memory-vault/agent-memory/x.md").to_string_lossy()), "");
+    assert_eq!(call("Write", &home.join("my-memory/agent-memory/x.md").to_string_lossy()), "");
     assert_eq!(call("Write", &personal.join("proj/src/main.rs").to_string_lossy()), "");
     assert_eq!(mem_hook(&["unified-memory-guard"], "{}", &home), "");
     assert_eq!(mem_hook(&["unified-memory-guard"], "garbage", &home), "");
     // no vault layout: inert
     let bare = fs::canonicalize(scratch("amg-bare")).unwrap();
-    assert_eq!(call_in(&bare, &bare.join("Git/Personal/proj/agent-memory/x.md")), "");
+    assert_eq!(call_in(&bare, &bare.join("code/proj/agent-memory/x.md")), "");
 }
 
+/// No vault config at all: the guard must stay inert.
 fn call_in(home: &Path, fp: &Path) -> String {
-    mem_hook(&["unified-memory-guard"], &serde_json::json!({"tool_name": "Write", "tool_input": {"file_path": fp}}).to_string(), home)
+    mem_hook_env(&["unified-memory-guard"], &serde_json::json!({"tool_name": "Write", "tool_input": {"file_path": fp}}).to_string(), home, &[])
 }
 
 #[test]
 fn e2e_project_memory() {
     let home = fs::canonicalize(scratch("pm")).unwrap();
-    let (proj, corp) = (home.join("Git/Personal/proj"), home.join("Git/Company/corp"));
-    let central = home.join("Git/Personal/unified-memory-vault/memory-vault");
+    let (proj, corp) = (home.join("code/proj"), home.join("company/corp"));
+    let central = home.join("my-memory/memory-vault");
     init_repo(&proj);
     init_repo(&corp);
-    fs::create_dir_all(home.join("Git/Personal/unified-memory-vault/.git")).unwrap();
+    fs::create_dir_all(home.join("my-memory/.git")).unwrap();
     write(&central.join("proj/INDEX.md"), "# Proj index\n- knowledge/x.md\n");
     let pm = |mode: &str, p: serde_json::Value, rt: &str| mem_hook(&["project-memory", mode, "--runtime", rt], &p.to_string(), &home);
 
@@ -486,7 +505,7 @@ fn e2e_project_memory() {
     assert_eq!(pm("stop", serde_json::json!({"session_id": "s-codex", "cwd": proj}), "codex"), "");
     assert_eq!(pm("stop", serde_json::json!({"session_id": "c1", "cwd": corp}), "claude"), "");
 
-    let log = fs::read_to_string(home.join(".claude/agent-memory/.state/project-memory/decisions.log")).unwrap();
+    let log = fs::read_to_string(home.join("my-memory/.state/project-memory/decisions.log")).unwrap();
     for why in ["no repo change", "already asked once", "already updated this session", "company path", "malformed payload"] {
         assert!(log.contains(why), "{why}: {log}");
     }
@@ -496,12 +515,13 @@ fn e2e_project_memory() {
 #[test]
 fn e2e_dispatch_routes_vault_hooks() {
     let home = fs::canonicalize(scratch("dispatch")).unwrap();
-    let proj = home.join("Git/Personal/proj");
+    let proj = home.join("code/proj");
     init_repo(&proj);
-    fs::create_dir_all(home.join("Git/Personal/unified-memory-vault/memory-vault/proj")).unwrap();
+    fs::create_dir_all(home.join("my-memory/memory-vault/proj")).unwrap();
     let run = |ev: &str, p: serde_json::Value| {
         let mut cmd = Command::new(hook_bin());
-        cmd.args(["dispatch", ev]).env("HOME", &home).env("AODD_STATE", home.join("st")).env_remove("AODD_VAULT_REPO").env_remove("AODD_PERSONAL_ROOT");
+        cmd.args(["dispatch", ev]).env("HOME", &home).env("AODD_STATE", home.join("st"))
+            .env("AODD_VAULT_REPO", home.join("my-memory")).env("AODD_PERSONAL_ROOT", home.join("code")).env("AODD_COMPANY_ROOTS", home.join("company"));
         let mut c = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
         c.stdin.take().unwrap().write_all(p.to_string().as_bytes()).unwrap();
         String::from_utf8_lossy(&c.wait_with_output().unwrap().stdout).into_owned()

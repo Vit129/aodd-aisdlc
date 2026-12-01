@@ -92,6 +92,19 @@ assert not (T / "claude/scripts/git-hooks").exists(), "repo git hooks are never 
 # --- optional modules --------------------------------------------------------------------------
 assert not (T / "claude/hooks/memory-recall.py").exists() and not (T / "claude/scripts/install-schedules.py").exists()   # core only by default
 assert (T / "claude/hooks/aodd-hooks").is_file() and (T / "claude/hooks/_aodd_secrets.py").is_file()
+# memory vault: AODD_VAULT_REPO / AODD_COMPANY_ROOTS set in the shell are written to settings.json env; none = inert
+vault_dir = T / "vault-repo"; vault_dir.mkdir()
+mv = T / "mv"
+mvenv = {"CLAUDE_HOME": str(mv / "c"), "AODD_HOME": str(mv / "a"), "AODD_LAUNCHAGENTS_DIR": str(mv / "la"),
+         "AODD_VAULT_REPO": str(vault_dir), "AODD_COMPANY_ROOTS": str(T / "co"), "AODD_PERSONAL_ROOT": ""}
+out_v = run("--with", "memory", extra=mvenv)
+assert "vault repo:" in out_v, out_v
+st_v = json.loads((mv / "c/settings.json").read_text())["env"]
+assert st_v["AODD_VAULT_REPO"] == str(vault_dir) and st_v["AODD_COMPANY_ROOTS"] == str(T / "co") and "AODD_PERSONAL_ROOT" not in st_v
+mi = T / "mi"
+out_i = run("--with", "memory", extra={**mvenv, "AODD_VAULT_REPO": "", "AODD_COMPANY_ROOTS": "", "CLAUDE_HOME": str(mi / "c"), "AODD_HOME": str(mi / "a")})
+assert "inert" in out_i and "AODD_VAULT_REPO" not in json.loads((mi / "c/settings.json").read_text()).get("env", {})
+
 out = run("--dry-run", "--all")
 assert "modules core memory schedules" in out and "rea     setup --client claude_code --dry-run" in out and "schedule agent-ops" in out and "delegation" not in next(l for l in out.splitlines() if l.startswith("modules"))   # no delegation module (the core delegation-nudge hook is fine)
 bad = subprocess.run(["bash", str(ROOT / "install.sh"), "--with", "nope"], capture_output=True, text=True, env=env)
@@ -101,12 +114,13 @@ menv = {"CLAUDE_HOME": str(M / "c"), "AODD_HOME": str(M / "a"), "AODD_LAUNCHAGEN
 out = run("--with", "memory", extra=menv)
 assert (M / "c/skills/memory/SKILL.md").is_file() and not (M / "c/hooks/memory-recall.py").exists()   # the module ships its skill; its hooks are the binary
 old = subprocess.run(["bash", str(ROOT / "install.sh"), "--with", "agent-memory"], capture_output=True, text=True, stdin=subprocess.DEVNULL,
-                      env={**env, **menv})   # the old module name still works, with a notice on stderr
-assert old.returncode == 0 and "now memory" in old.stderr, old.stderr
+                      env={**env, **menv})   # the old module name still works, silently
+assert old.returncode == 0 and "agent-memory" not in old.stdout + old.stderr, old.stderr
+assert (M / "c/skills/memory/SKILL.md").is_file()
 assert not (M / "c/scripts/install-schedules.py").exists()                       # schedules not chosen -> not installed
 st = json.loads((M / "c/settings.json").read_text())
 assert {"UserPromptSubmit", "SessionStart"} <= set(st["hooks"]) and st["env"] == {"AODD_HOME": str(M / "a")}
-run("--with", "agent-memory,schedules", extra=menv)                            # add a module later
+run("--with", "agent-memory,schedules", extra=menv)                            # old name = alias; add a module later
 assert (M / "c/scripts/install-schedules.py").is_file() and (M / "c/schedules/jobs.json").is_file() and (M / "c/scripts/aodd_job.py").is_file()
 snap = {p: p.read_bytes() for p in (M / "c").rglob("*") if p.is_file()}
 second = run("--all", extra=menv)                                                # idempotent: nothing changes, no new .aodd-bak

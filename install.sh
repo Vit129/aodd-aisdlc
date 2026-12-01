@@ -43,7 +43,7 @@ while [ $# -gt 0 ]; do
     --core-only) MODS_SET=1 ;;
     --with) [ $# -gt 0 ] || { echo "--with needs a list" >&2; exit 2; }; MODS_SET=1
       for m in $(echo "$1" | tr ',' ' '); do
-        [ "$m" = agent-memory ] && { echo "note    --with agent-memory is now memory (the old name works for one more minor release)" >&2; m=memory; }
+        [ "$m" = agent-memory ] && m=memory  # old module name, accepted silently for one more minor release
         case " $ALL_MODULES " in *" $m "*) add_mod "$m" ;; *) echo "unknown module: $m (modules: $ALL_MODULES)" >&2; exit 2 ;; esac
       done; shift ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
@@ -202,6 +202,24 @@ if [ "$MODS_SET" = 0 ] && [ "$YES" = 0 ] && [ ! -t 0 ]; then
 fi
 has_mod() { case " $MODS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 echo "modules core${MODS:+ $MODS}"
+# memory vault: optional. Asked only in a terminal without --yes, and only when the memory module is chosen.
+# Empty answer = the module is installed but inert (nothing is read or written centrally). Values go to settings.json env.
+if has_mod memory; then
+  if [ "$YES" = 0 ] && [ "$DRY" = 0 ] && [ -t 0 ] && [ -z "${AODD_VAULT_REPO:-}" ]; then
+    read -r -p "  memory vault repo folder (AODD_VAULT_REPO, empty = inert): " v || v=""
+    if [ -n "$v" ]; then
+      export AODD_VAULT_REPO="${v/#\~/$HOME}"
+      read -r -p "  vault remote URL, for the clone hint (AODD_VAULT_REMOTE, optional): " r || r=""
+      [ -n "$r" ] && export AODD_VAULT_REMOTE="$r"
+      read -r -p "  folder that holds your Personal projects (AODD_PERSONAL_ROOT, optional): " pr || pr=""
+      [ -n "$pr" ] && export AODD_PERSONAL_ROOT="${pr/#\~/$HOME}"
+      read -r -p "  Company folders, colon-separated (AODD_COMPANY_ROOTS, optional): " cr || cr=""
+      [ -n "$cr" ] && export AODD_COMPANY_ROOTS="$cr"
+    fi
+  fi
+  if [ -n "${AODD_VAULT_REPO:-}" ]; then echo "memory  vault repo: $AODD_VAULT_REPO (active once that folder exists)"
+  else echo "memory  no vault repo set (AODD_VAULT_REPO): the memory module is installed but inert"; fi
+fi
 
 # schedule times: asked in a terminal, defaults otherwise
 SCHED_ARGS=()
@@ -376,6 +394,7 @@ for event, matcher, script, args in WANT:
 # AODD_* paths: written only for variables the user has set; an existing different value is kept
 if os.environ["WRITE_ENV"] == "1":
     PATHVARS = ("AODD_HOME", "AODD_REPORTS", "AODD_STATE", "AODD_PLANS", "AODD_WORKLOG", "AODD_MEMORY",
+                "AODD_VAULT_REPO", "AODD_VAULT_REMOTE", "AODD_PERSONAL_ROOT", "AODD_COMPANY_ROOTS",
                 "AODD_WORKSPACE", "AODD_WORKLOG_SKIP", "AODD_REPOS", "AODD_RECALL_EXTRA", "AODD_DIGEST",
                 "AODD_PROJECT_ALIASES", "AODD_REPORT_KINDS", "AODD_AGY_TRANSCRIPTS")
     want = {k: os.environ[k] for k in PATHVARS if os.environ.get(k)}

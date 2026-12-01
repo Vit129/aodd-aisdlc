@@ -1,4 +1,4 @@
-# Agent Memory Subagent Patterns
+# Unified Memory Subagent Patterns
 
 Use `memory` as a utility-style subagent, not as the main reasoning agent.
 

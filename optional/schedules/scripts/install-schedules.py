@@ -148,6 +148,7 @@ def main(a=None):
 
     sets = dict(s.split("=", 1) for s in args.set if "=" in s)
     only = {x for x in args.only.split(",") if x}
+    # skills/agent-memory: installs made before the rename still have that folder (install.sh never removes it)
     mods = set(args.modules.split(",")) if args.modules is not None else \
         ({"memory"} if any((paths.claude_home() / p).is_file() for p in ("skills/memory/SKILL.md", "skills/agent-memory/SKILL.md")) else set())
     claude = os.environ.get("CLAUDE_BIN") or shutil.which("claude")

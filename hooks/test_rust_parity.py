@@ -27,6 +27,86 @@ def run_rs(subcmd, payload=None, args=(), env=None):
     )
 
 
+def check_memory_no_vault():
+    """Memory hooks with no vault layout (empty HOME, no vault checkout, no vault env) are inert: exit 0, no stdout,
+    nothing written under HOME. Each run gets a cleared environment (PATH and HOME only)."""
+    with tempfile.TemporaryDirectory() as td:
+        home = Path(td)
+        proj = home / "code/proj"  # looks like a Personal project, but no vault and no AODD_PERSONAL_ROOT are set
+        proj.mkdir(parents=True)
+        # GIT_CONFIG_NOSYSTEM + empty HOME: a developer's global trace2/hook config would write .git/ai into the repo
+        subprocess.run(["git", "-C", str(proj), "init", "-q", "-b", "main"], check=True, env={"PATH": os.environ.get("PATH", ""), "HOME": str(home), "GIT_CONFIG_NOSYSTEM": "1"})
+        (proj / "a.txt").write_text("2\n")  # dirty repo: a configured vault would ask for a memory note on Stop
+        legacy = str(proj / "agent-memory/knowledge/x.md")
+        before = sorted(home.rglob("*"))
+        env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home)}
+        cases = [
+            (["recall"], {"prompt": "marmotwhistle burrow depth", "cwd": str(proj), "session_id": "n1"}),
+            (["write-scan"], {"tool_name": "Write", "session_id": "n1", "tool_input": {"file_path": legacy, "content": "# x\n\nA plain note.\n"}}),
+            (["session-start"], {"cwd": str(proj), "session_id": "n1"}),
+            (["unified-memory-guard"], {"tool_name": "Write", "tool_input": {"file_path": legacy}}),
+            (["agent-memory-guard"], {"tool_name": "Write", "tool_input": {"file_path": legacy}}),
+            (["project-memory", "start", "--runtime", "claude"], {"cwd": str(proj), "session_id": "n1"}),
+            (["project-memory", "stop", "--runtime", "codex"], {"cwd": str(proj), "session_id": "n1"}),
+            (["project-memory", "start"], "not json"),
+            (["project-memory", "stop"], ""),
+            (["unified-memory-guard"], "garbage"),
+            (["recall"], ""),
+        ]
+        for args, payload in cases:
+            text = payload if isinstance(payload, str) else json.dumps(payload)
+            r = subprocess.run([str(BIN), "memory", *args], input=text, text=True, capture_output=True, env=env)
+            assert r.returncode == 0 and r.stdout == "", f"memory {args}: rc={r.returncode} out={r.stdout!r} err={r.stderr!r}"
+        assert sorted(home.rglob("*")) == before, "a no-vault memory hook wrote files"
+
+    # the deprecated agent-memory-guard name denies exactly like unified-memory-guard when the vault exists
+    with tempfile.TemporaryDirectory() as td:
+        home = Path(td)
+        vault = home / "my-memory"
+        vault.mkdir(parents=True)
+        env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "AODD_VAULT_REPO": str(vault), "AODD_PERSONAL_ROOT": str(home / "code")}
+        payload = json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(home / "code/proj/agent-memory/knowledge/x.md")}})
+        outs = [subprocess.run([str(BIN), "memory", sub], input=payload, text=True, capture_output=True, env=env).stdout
+                for sub in ("unified-memory-guard", "agent-memory-guard")]
+        assert json.loads(outs[0])["hookSpecificOutput"]["permissionDecision"] == "deny", outs[0]
+        assert outs[0] == outs[1], (outs[0], outs[1])
+
+
+def check_memory_vault_set():
+    """AODD_VAULT_REPO = an empty temp dir and AODD_PERSONAL_ROOT = its sibling: the vault hooks work, and they only
+    write the vault's gitignored .state/ (never a memory-vault/<project> folder on their own)."""
+    with tempfile.TemporaryDirectory() as td:
+        home = Path(td)
+        personal, vault = home / "code", home / "my-memory"
+        proj = personal / "proj"
+        proj.mkdir(parents=True)
+        vault.mkdir()
+        git_env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "GIT_CONFIG_NOSYSTEM": "1"}
+        subprocess.run(["git", "-C", str(proj), "init", "-q", "-b", "main"], check=True, env=git_env)
+        (proj / "a.txt").write_text("1\n")
+        subprocess.run(["git", "-C", str(proj), "add", "a.txt"], check=True, env=git_env)
+        subprocess.run(["git", "-C", str(proj), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "i"], check=True, env=git_env)
+        env = {**git_env, "AODD_VAULT_REPO": str(vault), "AODD_PERSONAL_ROOT": str(personal)}
+
+        def hook(args, payload):
+            r = subprocess.run([str(BIN), "memory", *args], input=json.dumps(payload), text=True, capture_output=True, env=env)
+            assert r.returncode == 0, f"memory {args}: {r.stderr}"
+            return r.stdout
+
+        before = {p for p in home.rglob("*")}
+        start = json.loads(hook(["project-memory", "start", "--runtime", "claude"], {"cwd": str(proj), "session_id": "v1"}))
+        assert "# Project memory: proj" in start["hookSpecificOutput"]["additionalContext"]
+        (proj / "a.txt").write_text("2\n")  # a change after the snapshot: Stop should ask once for a memory note
+        stop = json.loads(hook(["project-memory", "stop", "--runtime", "claude"], {"cwd": str(proj), "session_id": "v1"}))
+        assert stop["decision"] == "block", stop
+        guard = json.loads(hook(["unified-memory-guard"], {"tool_name": "Write", "tool_input": {"file_path": str(proj / "agent-memory/knowledge/x.md")}}))
+        assert guard["hookSpecificOutput"]["permissionDecision"] == "deny", guard
+        assert (vault / ".state/project-memory/decisions.log").is_file()
+        assert not (vault / "memory-vault").exists(), "a hook created a memory-vault folder on its own"
+        changed = {p for p in home.rglob("*") if p not in before and vault / ".state" not in p.parents and p != vault / ".state"}
+        assert not changed, f"hooks wrote outside the vault state folder: {sorted(map(str, changed))}"
+
+
 def main():
     assert BIN.is_file(), f"Missing Rust binary: {BIN}"
     with tempfile.TemporaryDirectory() as td:
@@ -134,6 +214,9 @@ def main():
 
         d_sub = json.loads(run_rs("dispatch", '{"agent_type":"Explore"}', args=["SubagentStart"], env=d_pre_env).stdout)
         assert "AODD rules for this subagent" in d_sub["hookSpecificOutput"]["additionalContext"]
+
+    check_memory_no_vault()
+    check_memory_vault_set()
 
     print("ok - all 10 Rust hooks + dispatch + paths verified")
 

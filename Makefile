@@ -19,6 +19,7 @@ start:
 check:
 	for t in hooks/test_*.py scripts/test_*.py optional/*/scripts/test_*.py; do python3 "$$t" || exit 1; done
 	python3 -m py_compile hooks/*.py scripts/*.py optional/*/scripts/*.py && bash -n install.sh install-agy.sh
+	cargo build --manifest-path hooks-rs/Cargo.toml && cargo test --manifest-path hooks-rs/Cargo.toml  # e2e tests run the built debug binary
 	T=$$(mktemp -d); CLAUDE_HOME=$$T/c AODD_HOME=$$T/a CODEX_HOME=$$T/x ./install.sh --dry-run --all --codex
 
 patch minor major:

@@ -1,4 +1,4 @@
-# Agent Memory Index
+# Unified Memory Index
 
 <!-- Catalog of knowledge/ and plans/. Update when adding or archiving files. -->
 <!-- Format: append a row; never delete rows — mark Status as archived instead. -->

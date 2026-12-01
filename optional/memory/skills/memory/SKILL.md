@@ -1,11 +1,11 @@
 ---
 name: memory
 description: >
-  Agent memory setup: "bootstrap agent memory", "setup memory", "สร้าง agent memory", "reset memory", "memory template", "initialize memory files"; also the memory file structure, session flow and knowledge capture, for coding and non-coding tasks.
+  Unified memory setup: "bootstrap unified memory", "setup memory", "สร้าง unified memory", "reset memory", "memory template", "initialize memory files"; also the memory file structure, session flow and knowledge capture, for coding and non-coding tasks.
 version: 4.0.1
 ---
 
-# Agent Memory
+# Unified Memory
 
 Set up and use a small, file-based memory for a project. It is agent-driven during a live session; no hook automates any of it
 (the only hooks involved are the optional `skill-capture-nudge` Stop hook and your own).

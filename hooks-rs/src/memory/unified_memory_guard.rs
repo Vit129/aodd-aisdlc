@@ -15,14 +15,15 @@ pub fn decide(payload: &Value) -> Option<String> {
     }
     let fp = payload.get("tool_input")?.get("file_path")?.as_str().filter(|s| !s.is_empty())?;
     let fp = Path::new(fp);
+    let central = vault::central()?;
     let target = if let Some((proj, rel)) = vault::personal_project_of(fp) {
-        vault::central().join(proj).join(rel)
+        central.join(proj).join(rel)
     } else {
         let rel = vault::curated_local_rel(fp)?;
-        vault::central().join(vault::workspace_of(fp)).join(rel)
+        central.join(vault::workspace_of(fp)).join(rel)
     };
     Some(format!(
-        "unified-memory-guard: per-project memory lives only in unified-memory-vault. Write to {} instead (clone if missing: {}).",
+        "unified-memory-guard: per-project memory lives only in the shared memory vault. Write to {} instead (clone if missing: {}).",
         target.display(),
         vault::clone_hint()
     ))

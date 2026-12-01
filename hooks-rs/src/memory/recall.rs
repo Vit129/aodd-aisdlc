@@ -422,6 +422,9 @@ fn hit_key(h: &Hit) -> String {
 
 /// Hits not yet shown in this session (state file per session). Unavailable state never blocks recall.
 pub fn unseen_hits(hits: Vec<Hit>, session_id: Option<&str>) -> Vec<Hit> {
+    if hits.is_empty() {
+        return hits; // no hit: no seen-state file to write (keeps a no-vault prompt write-free)
+    }
     let Some(sid) = session_id.filter(|s| !s.is_empty()) else {
         return hits.into_iter().take(MAX_HITS).collect();
     };

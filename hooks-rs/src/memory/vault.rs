@@ -5,9 +5,10 @@
 //!   ~/.codex / ~/.gemini         -> codex-workspace / antigravity-workspace
 //!   Company and unknown paths    -> never the vault
 //!
-//! Opt-in by layout: the vault hooks are inert unless `AODD_VAULT_REPO` is set or the default checkout
-//! (`<personal>/unified-memory-vault`) exists. Overrides: `AODD_PERSONAL_ROOT` (default ~/Git/Personal),
-//! `AODD_VAULT_REPO`, `AODD_VAULT_REMOTE` (only for the clone hint), `AODD_COMPANY_ROOTS` (path list).
+//! Opt-in by config: nothing is set by default. The hooks are inert unless `AODD_VAULT_REPO` is set and that
+//! directory exists. `AODD_PERSONAL_ROOT` (the folder holding your Personal projects) enables the per-project
+//! mapping; without it only tool workspaces map. `AODD_VAULT_REMOTE` is used only for the clone hint.
+//! `AODD_COMPANY_ROOTS` (path list) names Company folders that are never read or written centrally.
 
 use std::env;
 use std::fs;
@@ -24,25 +25,29 @@ fn env_path(key: &str) -> Option<PathBuf> {
     env::var(key).ok().filter(|v| !v.is_empty()).map(|v| expand_tilde(&v))
 }
 
-pub fn personal() -> PathBuf {
-    env_path("AODD_PERSONAL_ROOT").unwrap_or_else(|| user_home().join("Git").join("Personal"))
+/// The folder that holds Personal projects. None unless `AODD_PERSONAL_ROOT` is set.
+pub fn personal() -> Option<PathBuf> {
+    env_path("AODD_PERSONAL_ROOT")
 }
 
-pub fn repo() -> PathBuf {
-    env_path("AODD_VAULT_REPO").unwrap_or_else(|| personal().join("unified-memory-vault"))
+/// The vault repo checkout. None unless `AODD_VAULT_REPO` is set.
+pub fn repo() -> Option<PathBuf> {
+    env_path("AODD_VAULT_REPO")
 }
 
-pub fn central() -> PathBuf {
-    repo().join(VAULT_ROOT_NAME)
+pub fn central() -> Option<PathBuf> {
+    repo().map(|r| r.join(VAULT_ROOT_NAME))
 }
 
+/// True only when `AODD_VAULT_REPO` is set and that directory exists.
 pub fn enabled() -> bool {
-    env_path("AODD_VAULT_REPO").is_some() || repo().is_dir()
+    repo().is_some_and(|r| r.is_dir())
 }
 
 pub fn clone_hint() -> String {
     let remote = env::var("AODD_VAULT_REMOTE").unwrap_or_else(|_| "<vault remote url>".into());
-    format!("git clone \"{remote}\" \"{}\"", repo().display())
+    let dir = repo().map_or_else(|| "<AODD_VAULT_REPO>".to_string(), |r| r.display().to_string());
+    format!("git clone \"{remote}\" \"{dir}\"")
 }
 
 /// The agent tool homes and the vault workspace each one maps to.
@@ -61,14 +66,17 @@ fn local_dirs() -> Vec<PathBuf> {
     [".claude", ".codex", ".gemini", ".agents"].iter().map(|d| user_home().join(d).join("agent-memory")).collect()
 }
 
+/// Company folders from `AODD_COMPANY_ROOTS` only. Empty when unset: nothing is treated as Company by default.
 fn company_roots() -> Vec<PathBuf> {
     match env::var_os("AODD_COMPANY_ROOTS").filter(|v| !v.is_empty()) {
         Some(raw) => env::split_paths(&raw).map(|p| expand_tilde(&p.to_string_lossy())).collect(),
-        None => {
-            let h = user_home();
-            vec![h.join("Git").join("Company"), h.join(".copilot"), h.join(".kiro")]
-        }
+        None => Vec::new(),
     }
+}
+
+/// The vault repo's own folder name, when a vault is configured.
+fn repo_name() -> Option<String> {
+    repo().map(|r| name_of(&r))
 }
 
 fn abs(p: &Path) -> PathBuf {
@@ -123,8 +131,14 @@ pub fn classify(path: &Path) -> (&'static str, Option<String>) {
     if let Some((_, ws)) = workspace_homes().iter().find(|(h, _)| *h == root) {
         return ("workspace", Some((*ws).to_string()));
     }
-    if root.parent() == Some(resolve(&personal()).as_path()) {
-        return if name_of(&root) == name_of(&repo()) { ("central", None) } else { ("personal", Some(name_of(&root))) };
+    if let Some(pers) = personal() {
+        if root.parent() == Some(resolve(&pers).as_path()) {
+            return if repo_name().as_deref() == Some(name_of(&root).as_str()) {
+                ("central", None)
+            } else {
+                ("personal", Some(name_of(&root)))
+            };
+        }
     }
     for c in company_roots() {
         let c = resolve(&c);
@@ -141,9 +155,9 @@ pub fn classify(path: &Path) -> (&'static str, Option<String>) {
 
 /// `<Personal>/<proj>/agent-memory/...` (the retired per-repo location) -> (proj, path under agent-memory).
 pub fn personal_project_of(file: &Path) -> Option<(String, PathBuf)> {
-    let rel = abspath(file).strip_prefix(abspath(&personal())).ok()?.to_path_buf();
+    let rel = abspath(file).strip_prefix(abspath(&personal()?)).ok()?.to_path_buf();
     let parts: Vec<_> = rel.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
-    if parts.len() >= 3 && parts[1] == "agent-memory" && parts[0] != name_of(&repo()) {
+    if parts.len() >= 3 && parts[1] == "agent-memory" && repo_name().as_deref() != Some(parts[0].as_str()) {
         let inner: PathBuf = parts[2..].iter().collect();
         return Some((parts[0].clone(), inner));
     }
@@ -175,19 +189,20 @@ pub fn target(cwd: &str) -> Result<(String, PathBuf), String> {
         ("company", _) => return Err("Company project: its memory stays inside the Company repo; nothing is read or written centrally".into()),
         ("central", _) => return Err("this is the memory repo itself; pass project=<vault folder> instead of cwd".into()),
         ("personal" | "workspace", Some(n)) => n,
-        _ => return Err("not a Personal project (~/Git/Personal/<project>) or tool workspace; central memory is not used here".into()),
+        _ => return Err("not a Personal project (AODD_PERSONAL_ROOT/<project>) or tool workspace; central memory is not used here".into()),
     };
-    if !repo().is_dir() {
-        return Err(format!("central memory repo is not cloned: {}", clone_hint()));
+    if !enabled() {
+        return Err(format!("central memory repo is not configured or not cloned (set AODD_VAULT_REPO): {}", clone_hint()));
     }
-    let d = central().join(&name);
-    if resolve(&d).parent() != Some(resolve(&central()).as_path()) {
+    let central = central().ok_or("central memory repo is not configured (set AODD_VAULT_REPO)")?;
+    let d = central.join(&name);
+    if resolve(&d).parent() != Some(resolve(&central).as_path()) {
         return Err("project memory dir resolves outside the central repo".into());
     }
     Ok((name, d))
 }
 
-const TOOL_HINT: &str = "Shared project memory (same notes for Claude, Codex and agy; MCP server `memory`): the whole unified-memory-vault vault is readable and writable like a notes app: memory_list browses it, memory_find (scope='all' for every project) / memory_read look things up, memory_write(cwd, topic, kind, text, source_ai, status, evidence) to record a distilled decision, fact, issue, fix or open item. Never store chat text or prompts.";
+const TOOL_HINT: &str = "Shared project memory (same notes for Claude, Codex and agy; MCP server `memory`): the whole shared vault is readable and writable like a notes app: memory_list browses it, memory_find (scope='all' for every project) / memory_read look things up, memory_write(cwd, topic, kind, text, source_ai, status, evidence) to record a distilled decision, fact, issue, fix or open item. Never store chat text or prompts.";
 
 /// Startup context: where the memory is, the project's INDEX and how to read/write it.
 pub fn context(cwd: &str) -> Result<String, String> {

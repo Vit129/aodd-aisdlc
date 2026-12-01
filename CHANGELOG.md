@@ -9,10 +9,10 @@ All notable changes to aodd-aisdlc are documented here. The format is based on
 - Port core hooks to single aodd-hooks Rust binary with event dispatch (`11ca302`)
 - Port check-agy-proposal and rea-check into aodd-hooks (`5ede778`)
 - Port the Antigravity adapter to aodd-hooks agy <pre|post|stop> (`9c1d2c8`)
-- Port agent-memory hooks to aodd-hooks memory subcommands (`341e8e1`)
+- Port unified-memory hooks to aodd-hooks memory subcommands (`341e8e1`)
 
 ### Changed
-- Rename the agent-memory optional module to memory (`7be2e1b`)
+- Rename the unified-memory optional module to memory (`7be2e1b`)
 
 ### Documentation
 - Describe the Rust aodd-hooks hooks, not the retired Python files (`febb749`)
@@ -347,9 +347,9 @@ All notable changes to aodd-aisdlc are documented here. The format is based on
 
 ### Added
 - Add coding, product-design, gui, testing rules and link them from aodd/ai-sdlc (`077d5c4`)
-- Add dev, QA, design, safety skills and the optional agent-memory module (`39f3d38`)
+- Add dev, QA, design, safety skills and the optional unified-memory module (`39f3d38`)
 - Neutral guard hooks, work log and curator scripts (`16195f9`)
-- Optional modules agent-memory and schedules (`f1e3c3a`)
+- Optional modules unified-memory and schedules (`f1e3c3a`)
 - Add Antigravity adapter, installer, tests, and documentation (`7ef258a`)
 - --agy runs install-agy.sh (Antigravity) (`db30138`)
 

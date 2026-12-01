@@ -128,6 +128,10 @@ Full by default: every module that works per repository (memory). `--core-only` 
   | `AODD_WORKLOG_SKIP` | empty | path globs (`:`-separated) of session folders the Work Log must not record |
   | `AODD_MEMORY` | `$AODD_HOME/memory` | memory module: `knowledge/*.md`, `<project>/SESSION-TOPICS.md`; may be a `:`-separated list of roots (the first is where notes are written, all are searched) |
   | `AODD_WORKSPACE` | the Claude home | memory module: folders (`:`-separated) where the report queue is shown at session start |
+  | `AODD_VAULT_REPO` | empty | memory vault: the checkout of your shared memory repo (a folder with `memory-vault/` inside). Vault hooks are inert unless this is set and the folder exists. The installer asks for it when you choose the memory module |
+  | `AODD_PERSONAL_ROOT` | empty | memory vault: the folder that holds your Personal projects. Without it only tool workspaces map to the vault; the per-project mapping is off |
+  | `AODD_VAULT_REMOTE` | empty | memory vault: remote URL, used only in the "clone it" hint when the checkout is missing |
+  | `AODD_COMPANY_ROOTS` | empty | memory vault: `:`-separated Company folders that are never read or written centrally |
   | `AODD_RECALL_EXTRA` | empty | memory-recall: `:`-separated globs under each memory root of extra files to search (e.g. `*/PLAYBOOK.md`); a repo's own `agent-memory/` is searched when present |
   | `AODD_DIGEST` | `$AODD_MEMORY/{project}/SESSION-TOPICS.md` | session-start: path template (with `{project}`) of the last-session digest |
   | `AODD_PROJECT_ALIASES` | empty | session-start: `name=alias,...`, a project folder `name` also reads the digest stored under `alias` |
@@ -181,7 +185,7 @@ Hooks add one line of context (PreToolUse `additionalContext`, Stop `systemMessa
 | Hook | Denies exactly | Why |
 |---|---|---|
 | `aodd-hooks secret-read-guard` | printing a secret file into the session: the Read tool, or `cat`/`head`/`sed`/`grep`/`jq`/`git diff`/`show`/`blame`/`grep`/`cat-file`/`log` on `.env*`, `*.pem`/`*.key`/`*.p12`/`*.keystore`, `.netrc`/`.npmrc`/`.pypirc`, a non-code file named `*secret*`/`*credential*`, or a config file holding a real token shape. Edits, key-name-only matches and recursive grep only advise; `cp`/`mv`/`git add` are not reads | the value lands in the transcript and at the model provider; the key must then be rotated |
-| `aodd-hooks memory unified-memory-guard` (in `dispatch PreToolUse`) | a Write/Edit to `<personal>/<proj>/agent-memory/` or a curated item of `~/.<tool>/agent-memory/` | it would recreate a second copy of memory that lives only in the central vault; denied with the vault path. Inert unless `AODD_VAULT_REPO` is set or the configured central vault directory exists (`AODD_PERSONAL_ROOT`, `AODD_VAULT_REMOTE`, `AODD_COMPANY_ROOTS` adjust it) |
+| `aodd-hooks memory unified-memory-guard` (in `dispatch PreToolUse`) | a Write/Edit to `<personal>/<proj>/agent-memory/` or a curated item of `~/.<tool>/agent-memory/` | it would recreate a second copy of memory that lives only in the central vault; denied with the vault path. Inert unless `AODD_VAULT_REPO` is set and that folder exists; the per-project part needs `AODD_PERSONAL_ROOT` (see the env table) |
 | `aodd-hooks memory write-scan` (memory) | writing a real token shape into a memory `.md` | memory auto-loads into every later session and is pushed to a git remote |
 | `aodd-hooks auditor-readonly` | writes, only in a process started with `AODD_AUDITOR=1` by `scripts/audit.py` | the auditor's read-only sandbox; a writing auditor voids its own audit |
 

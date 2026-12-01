@@ -7,7 +7,7 @@
 //! The hook never reads transcript text: it snapshots git state (HEAD + status hash) and file mtimes, then asks
 //! the model to call the `memory_write` MCP tool. Stop fires only when the repo changed since the snapshot AND
 //! no note in the project's memory dir was written since; the per-session marker is written before the block is
-//! returned, so it cannot loop. Decisions go to ~/.claude/agent-memory/.state/project-memory/decisions.log.
+//! returned, so it cannot loop. Decisions and per-session markers go to <vault>/.state/project-memory/ (gitignored).
 //! Disable with CLAUDE_PROJECT_MEMORY=0 (stop only, as before). Fails open.
 
 use serde_json::{Value, json};
@@ -22,8 +22,9 @@ use crate::{common, paths};
 
 const KEEP_DAYS: u64 = 14;
 
-fn state_dir() -> PathBuf {
-    paths::user_home().join(".claude/agent-memory/.state/project-memory")
+/// Gitignored state at the vault repo root, next to `memory-vault/`. None without a configured vault.
+fn state_dir() -> Option<PathBuf> {
+    vault::repo().map(|r| r.join(".state").join("project-memory"))
 }
 
 fn now() -> f64 {
@@ -50,7 +51,11 @@ fn cwd(p: &Value) -> String {
 }
 
 fn log(runtime: &str, mode: &str, sid: &str, decision: &str, why: &str) {
-    let dir = state_dir();
+    // No vault layout: the hook is inert, so it writes nothing, not even this log (no agent-memory/ dir on a fresh machine).
+    if !vault::enabled() {
+        return;
+    }
+    let Some(dir) = state_dir() else { return };
     let _ = fs::create_dir_all(&dir);
     let short: String = sid.chars().take(12).collect();
     let line = format!(
@@ -70,8 +75,8 @@ fn git_state(root: &Path) -> (String, String) {
     (head, digest.iter().map(|b| format!("{b:02x}")).collect())
 }
 
-fn session_file(sid: &str) -> PathBuf {
-    state_dir().join("sessions").join(format!("{sid}.json"))
+fn session_file(sid: &str) -> Option<PathBuf> {
+    state_dir().map(|d| d.join("sessions").join(format!("{sid}.json")))
 }
 
 fn personal_root(cwd: &str) -> Result<PathBuf, String> {
@@ -85,7 +90,7 @@ fn personal_root(cwd: &str) -> Result<PathBuf, String> {
 fn snapshot(p: &Value) {
     let s = sid(p);
     let Ok(root) = personal_root(&cwd(p)) else { return };
-    let f = session_file(&s);
+    let Some(f) = session_file(&s) else { return };
     if s.is_empty() || f.exists() {
         return;
     }
@@ -99,7 +104,8 @@ fn snapshot(p: &Value) {
 
 fn prune() {
     let cutoff = SystemTime::now() - std::time::Duration::from_secs(KEEP_DAYS * 86400);
-    for f in files_under(&state_dir().join("sessions")) {
+    let Some(dir) = state_dir() else { return };
+    for f in files_under(&dir.join("sessions")) {
         if f.extension().is_some_and(|e| e == "json")
             && fs::metadata(&f).and_then(|m| m.modified()).is_ok_and(|t| t < cutoff)
         {
@@ -140,7 +146,7 @@ pub fn stop_reason(p: &Value, runtime: &str) -> Option<String> {
         log(runtime, "stop", &s, "allow", "no session id");
         return None;
     }
-    let f = session_file(&s);
+    let Some(f) = session_file(&s) else { return None };
     let Some(mut st) = fs::read_to_string(&f).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) else {
         log(runtime, "stop", &s, "allow", "no session snapshot (not a Personal project, or started before the hook)");
         return None;

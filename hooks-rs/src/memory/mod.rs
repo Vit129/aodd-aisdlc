@@ -24,7 +24,8 @@ pub fn run(args: &[String]) -> i32 {
         Some("write-scan") => write_scan::run(),
         Some("session-start") => session_start::run(),
         Some("index") => index::run(&args[1..]),
-        Some("unified-memory-guard") => unified_memory_guard::run(),
+        // agent-memory-guard: deprecated alias of unified-memory-guard (renamed 2026-12-01); silent, drop one release later.
+        Some("unified-memory-guard" | "agent-memory-guard") => unified_memory_guard::run(),
         Some("project-memory") => project_memory::run(&args[1..]),
         _ => {
             eprintln!("usage: aodd-hooks memory <recall|write-scan|session-start|index|unified-memory-guard|project-memory> [memory dir]");

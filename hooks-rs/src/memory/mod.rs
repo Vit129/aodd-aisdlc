@@ -1,7 +1,7 @@
-//! Port of the optional `memory` module: `aodd-hooks memory <recall|write-scan|session-start|index|agent-memory-guard|project-memory>`.
+//! Port of the optional `memory` module: `aodd-hooks memory <recall|write-scan|session-start|index|unified-memory-guard|project-memory>`.
 //! Replaces the retired optional/memory/hooks/*.py and scripts/memory_index.py.
 
-pub mod agent_memory_guard;
+pub mod unified_memory_guard;
 pub mod index;
 pub mod recall;
 pub mod project_memory;
@@ -24,10 +24,10 @@ pub fn run(args: &[String]) -> i32 {
         Some("write-scan") => write_scan::run(),
         Some("session-start") => session_start::run(),
         Some("index") => index::run(&args[1..]),
-        Some("agent-memory-guard") => agent_memory_guard::run(),
+        Some("unified-memory-guard") => unified_memory_guard::run(),
         Some("project-memory") => project_memory::run(&args[1..]),
         _ => {
-            eprintln!("usage: aodd-hooks memory <recall|write-scan|session-start|index|agent-memory-guard|project-memory> [memory dir]");
+            eprintln!("usage: aodd-hooks memory <recall|write-scan|session-start|index|unified-memory-guard|project-memory> [memory dir]");
             1
         }
     }

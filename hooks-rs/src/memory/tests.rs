@@ -380,7 +380,7 @@ fn e2e_memory_session_start() {
     assert!(!run(&proj, &[]).contains("pbi-7"));
 }
 
-// ---- vault hooks (agent-memory-guard.py, project-memory.py): run the binary with HOME = a scratch dir ----
+// ---- vault hooks (unified-memory-guard.py, project-memory.py): run the binary with HOME = a scratch dir ----
 
 fn mem_hook(args: &[&str], stdin: &str, home: &Path) -> String {
     let mut cmd = Command::new(hook_bin());
@@ -413,19 +413,19 @@ fn init_repo(dir: &Path) {
 }
 
 #[test]
-fn e2e_agent_memory_guard() {
+fn e2e_unified_memory_guard() {
     let home = fs::canonicalize(scratch("amg")).unwrap();
     let personal = home.join("Git/Personal");
     fs::create_dir_all(personal.join("unified-memory-vault/memory-vault")).unwrap();
     let call = |tool: &str, fp: &str| {
-        mem_hook(&["agent-memory-guard"], &serde_json::json!({"tool_name": tool, "tool_input": {"file_path": fp}}).to_string(), &home)
+        mem_hook(&["unified-memory-guard"], &serde_json::json!({"tool_name": tool, "tool_input": {"file_path": fp}}).to_string(), &home)
     };
     // old per-repo location -> deny, naming the central path
     let out = call("Write", &personal.join("proj/agent-memory/knowledge/x.md").to_string_lossy());
     let reason = ctx_of(&out, "permissionDecisionReason");
     assert_eq!(ctx_of(&out, "permissionDecision"), "deny");
     assert!(reason.contains(&personal.join("unified-memory-vault/memory-vault/proj/knowledge/x.md").to_string_lossy().into_owned()), "{reason}");
-    assert!(reason.starts_with("agent-memory-guard: per-project memory lives only in unified-memory-vault."));
+    assert!(reason.starts_with("unified-memory-guard: per-project memory lives only in unified-memory-vault."));
     assert!(reason.contains("git clone \"https://example.invalid/vault.git\""));
     // curated item of a tool's local agent-memory -> central workspace path
     let out = call("Edit", &home.join(".codex/agent-memory/plans/p.md").to_string_lossy());
@@ -434,15 +434,15 @@ fn e2e_agent_memory_guard() {
     assert_eq!(call("Write", &home.join(".claude/agent-memory/.state/x.json").to_string_lossy()), "");
     assert_eq!(call("Write", &personal.join("unified-memory-vault/agent-memory/x.md").to_string_lossy()), "");
     assert_eq!(call("Write", &personal.join("proj/src/main.rs").to_string_lossy()), "");
-    assert_eq!(mem_hook(&["agent-memory-guard"], "{}", &home), "");
-    assert_eq!(mem_hook(&["agent-memory-guard"], "garbage", &home), "");
+    assert_eq!(mem_hook(&["unified-memory-guard"], "{}", &home), "");
+    assert_eq!(mem_hook(&["unified-memory-guard"], "garbage", &home), "");
     // no vault layout: inert
     let bare = fs::canonicalize(scratch("amg-bare")).unwrap();
     assert_eq!(call_in(&bare, &bare.join("Git/Personal/proj/agent-memory/x.md")), "");
 }
 
 fn call_in(home: &Path, fp: &Path) -> String {
-    mem_hook(&["agent-memory-guard"], &serde_json::json!({"tool_name": "Write", "tool_input": {"file_path": fp}}).to_string(), home)
+    mem_hook(&["unified-memory-guard"], &serde_json::json!({"tool_name": "Write", "tool_input": {"file_path": fp}}).to_string(), home)
 }
 
 #[test]

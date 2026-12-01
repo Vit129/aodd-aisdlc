@@ -1,6 +1,6 @@
 //! PreToolUse (Write|Edit): per-project agent-memory lives only in the central vault. Writing to
 //! `<Personal>/<proj>/agent-memory/...` or to the curated items of `~/.<tool>/agent-memory/` would silently
-//! re-create a second copy, so it is denied with the central path. Port of agent-memory-guard.py.
+//! re-create a second copy, so it is denied with the central path. Port of unified-memory-guard.py.
 //! Inert unless the vault layout exists (see `vault::enabled`). Fails open. Bash writes are not seen.
 
 use serde_json::Value;
@@ -22,7 +22,7 @@ pub fn decide(payload: &Value) -> Option<String> {
         vault::central().join(vault::workspace_of(fp)).join(rel)
     };
     Some(format!(
-        "agent-memory-guard: per-project memory lives only in unified-memory-vault. Write to {} instead (clone if missing: {}).",
+        "unified-memory-guard: per-project memory lives only in unified-memory-vault. Write to {} instead (clone if missing: {}).",
         target.display(),
         vault::clone_hint()
     ))

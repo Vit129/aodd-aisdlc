@@ -126,6 +126,33 @@ fn agy_payload_translation_and_scan() {
     assert_eq!(signals, vec!["1 user correction(s)".to_string()]);
 }
 
+#[test]
+fn agy_pre_response_drops_additional_context() {
+    let advice = json!({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "additionalContext": "dirty-branch-switch-guard (advice, not a block): uncommitted files"
+        }
+    });
+    let out = crate::agy::pre_response(Some(&advice));
+    assert_eq!(out, json!({"decision": "allow"}));
+    assert!(out.get("additionalContext").is_none());
+    assert!(out.get("systemMessage").is_none());
+
+    let deny = json!({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": "secret access denied"
+        }
+    });
+    assert_eq!(
+        crate::agy::pre_response(Some(&deny)),
+        json!({"decision": "deny", "reason": "secret access denied"})
+    );
+    assert_eq!(crate::agy::pre_response(None), json!({"decision": "allow"}));
+}
+
 fn agent_call(model: Option<&str>, prompt: &str, agent_id: Option<&str>) -> serde_json::Value {
     let mut ti = json!({"prompt": prompt});
     if let Some(m) = model {

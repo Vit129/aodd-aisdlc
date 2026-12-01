@@ -155,11 +155,11 @@ fn run_hook(subcmd: &str, payload: &Value, args: &[&str]) -> Option<Value> {
     serde_json::from_str::<Value>(out.trim()).ok().filter(Value::is_object)
 }
 
-pub fn handle_pre(agy: &Value) -> Value {
-    let cp = to_claude_payload(agy);
-    let res = run_hook("dispatch", &cp, &["PreToolUse"]);
+/// Translate a Claude `dispatch PreToolUse` output into Antigravity's accepted shape.
+/// Antigravity's protojson schema only accepts `decision` (and `reason` on deny);
+/// advice-only `additionalContext` is dropped so agy never aborts on unknown fields.
+pub fn pre_response(res: Option<&Value>) -> Value {
     let hso = res
-        .as_ref()
         .and_then(|r| r.get("hookSpecificOutput"))
         .filter(|h| h.is_object());
     if let Some(h) = hso {
@@ -170,12 +170,14 @@ pub fn handle_pre(agy: &Value) -> Value {
                 .unwrap_or_else(|| json!("denied"));
             return json!({"decision": "deny", "reason": reason});
         }
-        if let Some(ctx) = h.get("additionalContext").filter(|v| truthy(v)) {
-            let ctx = ctx.as_str().map(str::to_string).unwrap_or_else(|| ctx.to_string());
-            return json!({"decision": "allow", "additionalContext": ctx});
-        }
     }
     json!({"decision": "allow"})
+}
+
+pub fn handle_pre(agy: &Value) -> Value {
+    let cp = to_claude_payload(agy);
+    let res = run_hook("dispatch", &cp, &["PreToolUse"]);
+    pre_response(res.as_ref())
 }
 
 pub fn handle_post(agy: &Value) -> Value {

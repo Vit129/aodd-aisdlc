@@ -1,0 +1,18 @@
+docs/antigravity.md
+  h_c47042854e26db 17,19
+hooks-rs/src/agy.rs
+  h_c47042854e26db 158-161,177-182,340-342,348
+hooks-rs/src/tests.rs
+  h_c47042854e26db 129-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a59f5e8bab303a0f33e4b43c82b93f4302659f32",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

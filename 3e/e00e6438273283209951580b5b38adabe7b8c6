@@ -1,0 +1,45 @@
+README.md
+  s_aad06609e3d19d::t_ca9d213e46fc42 58-59,156,184
+hooks-rs/Cargo.lock
+  s_aad06609e3d19d::t_ba57a869275828 32,358-368
+hooks-rs/Cargo.toml
+  s_aad06609e3d19d::t_c8ce04e9985246 12
+hooks-rs/src/delegation_nudge.rs
+  s_aad06609e3d19d::t_df931153345303 144-180
+hooks-rs/src/dispatch.rs
+  s_aad06609e3d19d::t_d0f979b2d0f0de 5,9-21,45-58,199-206
+hooks-rs/src/memory/agent_memory_guard.rs
+  s_aad06609e3d19d::t_4ee9d66f8f4c7c 1-43
+hooks-rs/src/memory/mod.rs
+  s_aad06609e3d19d::t_751ce796bf8ce2 1,4,7,9,27-28,30
+hooks-rs/src/memory/project_memory.rs
+  s_aad06609e3d19d::t_7f8c29799186d9 1-210
+hooks-rs/src/memory/tests.rs
+  s_aad06609e3d19d::t_bf47ccf1115bd8 382-515
+hooks-rs/src/memory/vault.rs
+  s_aad06609e3d19d::t_69228c05ae100c 1-206
+hooks-rs/src/tests.rs
+  s_aad06609e3d19d::t_d11b8da70ce753 128-152
+install.sh
+  s_aad06609e3d19d::t_2f8d818b07fd2c 273,275,296
+rules/ai-sdlc/git-ops.md
+  s_aad06609e3d19d::t_c8c32a90aa347c 3
+scripts/test_install.py
+  s_aad06609e3d19d::t_3a7a088adc8f0e 202
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3ee00e6438273283209951580b5b38adabe7b8c6",
+  "prompts": {},
+  "sessions": {
+    "s_aad06609e3d19d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ddee9cf3-4fc6-4f0e-ad25-8a8382f0a919",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -270,8 +270,9 @@ RUST_HOOKS = {
     "auditor-readonly.py", "secret-read-guard.py", "coding-rules-gate.py",
     "dirty-branch-switch-guard.py", "code-search-guard.py", "skill-capture-nudge.py",
     "done-gate.py", "work-log.py", "delegation-nudge.py", "subagent-rules.py",
+    "agent-memory-guard.py",  # now in `dispatch PreToolUse` (inert without the vault layout)
 }
-MEMORY_PY = {"memory-recall.py", "memory-write-scan.py", "session-start-recent.py"}  # memory, retired when chosen
+MEMORY_PY = {"memory-recall.py", "memory-write-scan.py", "session-start-recent.py", "project-memory.py"}  # memory, retired when chosen
 
 
 def cmd(script, *args):  # every registered hook is an `aodd-hooks` subcommand (see the binary check above)
@@ -292,6 +293,7 @@ MODULE = {  # memory: the aodd-hooks memory subcommands
         ("UserPromptSubmit", "*", "aodd-hooks", ("memory", "recall")),
         ("PreToolUse", "Write|Edit", "aodd-hooks", ("memory", "write-scan")),
         ("SessionStart", "startup|resume|clear", "aodd-hooks", ("memory", "session-start")),
+        ("SessionStart", "*", "aodd-hooks", ("dispatch", "SessionStart")),  # project-memory start (vault layout only)
     ],
 }
 CLAUDE_ONLY = [("SubagentStart", "*", "aodd-hooks", ("dispatch", "SubagentStart"))]

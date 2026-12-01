@@ -379,3 +379,137 @@ fn e2e_memory_session_start() {
     write(&local, "Moved to: 2026SP22/pbi-7\n- [ ] Phase 2.1\n");
     assert!(!run(&proj, &[]).contains("pbi-7"));
 }
+
+// ---- vault hooks (agent-memory-guard.py, project-memory.py): run the binary with HOME = a scratch dir ----
+
+fn mem_hook(args: &[&str], stdin: &str, home: &Path) -> String {
+    let mut cmd = Command::new(hook_bin());
+    cmd.args(["memory"]).args(args);
+    for k in ["AODD_VAULT_REPO", "AODD_PERSONAL_ROOT", "AODD_COMPANY_ROOTS", "AODD_VAULT_REMOTE", "CLAUDE_PROJECT_MEMORY"] {
+        cmd.env_remove(k);
+    }
+    cmd.env("HOME", home).env("AODD_VAULT_REMOTE", "https://example.invalid/vault.git");
+    let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(stdin.as_bytes()).unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert_eq!(out.status.code(), Some(0), "{}", String::from_utf8_lossy(&out.stderr));
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+fn git(dir: &Path, args: &[&str]) {
+    let ok = Command::new("git")
+        .arg("-C").arg(dir)
+        .args(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"])
+        .args(args).output().unwrap().status.success();
+    assert!(ok, "git {args:?}");
+}
+
+fn init_repo(dir: &Path) {
+    fs::create_dir_all(dir).unwrap();
+    git(dir, &["init", "-q", "-b", "main"]);
+    write(&dir.join("a.txt"), "1\n");
+    git(dir, &["add", "a.txt"]);
+    git(dir, &["commit", "-qm", "i"]);
+}
+
+#[test]
+fn e2e_agent_memory_guard() {
+    let home = fs::canonicalize(scratch("amg")).unwrap();
+    let personal = home.join("Git/Personal");
+    fs::create_dir_all(personal.join("unified-memory-vault/memory-vault")).unwrap();
+    let call = |tool: &str, fp: &str| {
+        mem_hook(&["agent-memory-guard"], &serde_json::json!({"tool_name": tool, "tool_input": {"file_path": fp}}).to_string(), &home)
+    };
+    // old per-repo location -> deny, naming the central path
+    let out = call("Write", &personal.join("proj/agent-memory/knowledge/x.md").to_string_lossy());
+    let reason = ctx_of(&out, "permissionDecisionReason");
+    assert_eq!(ctx_of(&out, "permissionDecision"), "deny");
+    assert!(reason.contains(&personal.join("unified-memory-vault/memory-vault/proj/knowledge/x.md").to_string_lossy().into_owned()), "{reason}");
+    assert!(reason.starts_with("agent-memory-guard: per-project memory lives only in unified-memory-vault."));
+    assert!(reason.contains("git clone \"https://example.invalid/vault.git\""));
+    // curated item of a tool's local agent-memory -> central workspace path
+    let out = call("Edit", &home.join(".codex/agent-memory/plans/p.md").to_string_lossy());
+    assert!(ctx_of(&out, "permissionDecisionReason").contains("memory-vault/codex-workspace/plans/p.md"));
+    // machine-local state, the vault itself, other paths, no file_path: untouched
+    assert_eq!(call("Write", &home.join(".claude/agent-memory/.state/x.json").to_string_lossy()), "");
+    assert_eq!(call("Write", &personal.join("unified-memory-vault/agent-memory/x.md").to_string_lossy()), "");
+    assert_eq!(call("Write", &personal.join("proj/src/main.rs").to_string_lossy()), "");
+    assert_eq!(mem_hook(&["agent-memory-guard"], "{}", &home), "");
+    assert_eq!(mem_hook(&["agent-memory-guard"], "garbage", &home), "");
+    // no vault layout: inert
+    let bare = fs::canonicalize(scratch("amg-bare")).unwrap();
+    assert_eq!(call_in(&bare, &bare.join("Git/Personal/proj/agent-memory/x.md")), "");
+}
+
+fn call_in(home: &Path, fp: &Path) -> String {
+    mem_hook(&["agent-memory-guard"], &serde_json::json!({"tool_name": "Write", "tool_input": {"file_path": fp}}).to_string(), home)
+}
+
+#[test]
+fn e2e_project_memory() {
+    let home = fs::canonicalize(scratch("pm")).unwrap();
+    let (proj, corp) = (home.join("Git/Personal/proj"), home.join("Git/Company/corp"));
+    let central = home.join("Git/Personal/unified-memory-vault/memory-vault");
+    init_repo(&proj);
+    init_repo(&corp);
+    fs::create_dir_all(home.join("Git/Personal/unified-memory-vault/.git")).unwrap();
+    write(&central.join("proj/INDEX.md"), "# Proj index\n- knowledge/x.md\n");
+    let pm = |mode: &str, p: serde_json::Value, rt: &str| mem_hook(&["project-memory", mode, "--runtime", rt], &p.to_string(), &home);
+
+    for rt in ["claude", "codex"] {
+        let out = pm("start", serde_json::json!({"session_id": format!("s-{rt}"), "cwd": proj}), rt);
+        let ctx = ctx_of(&out, "additionalContext");
+        assert_eq!(ctx_of(&out, "hookEventName"), "SessionStart");
+        assert!(ctx.contains("# Proj index") && ctx.contains("memory_write"), "{ctx}");
+    }
+    // Company / unknown / malformed: nothing injected, nothing written centrally
+    assert_eq!(pm("start", serde_json::json!({"session_id": "c1", "cwd": corp}), "claude"), "");
+    assert_eq!(pm("start", serde_json::json!({"session_id": "u1", "cwd": home}), "claude"), "");
+    for bad in ["not json", "[1,2]", ""] {
+        assert_eq!(mem_hook(&["project-memory", "start"], bad, &home), "");
+        assert_eq!(mem_hook(&["project-memory", "stop"], bad, &home), "");
+    }
+    assert!(!corp.join("agent-memory").exists());
+
+    // stop: no change -> allowed; change + no note -> block exactly once
+    assert_eq!(pm("stop", serde_json::json!({"session_id": "s-claude", "cwd": proj}), "claude"), "");
+    write(&proj.join("a.txt"), "2\n");
+    let out = pm("stop", serde_json::json!({"session_id": "s-claude", "cwd": proj}), "claude");
+    let v: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v["decision"], "block");
+    let reason = v["reason"].as_str().unwrap();
+    assert!(reason.contains("memory_write") && reason.contains("source_ai=\"claude\""), "{reason}");
+    assert_eq!(pm("stop", serde_json::json!({"session_id": "s-claude", "cwd": proj}), "claude"), "");
+    assert_eq!(pm("stop", serde_json::json!({"session_id": "s-claude", "cwd": proj, "stop_hook_active": true}), "claude"), "");
+    // a note written this session -> allowed without asking
+    write(&central.join("proj/knowledge/x.md"), "# x\n");
+    assert_eq!(pm("stop", serde_json::json!({"session_id": "s-codex", "cwd": proj}), "codex"), "");
+    assert_eq!(pm("stop", serde_json::json!({"session_id": "c1", "cwd": corp}), "claude"), "");
+
+    let log = fs::read_to_string(home.join(".claude/agent-memory/.state/project-memory/decisions.log")).unwrap();
+    for why in ["no repo change", "already asked once", "already updated this session", "company path", "malformed payload"] {
+        assert!(log.contains(why), "{why}: {log}");
+    }
+    assert!(!log.contains("a.txt"));
+}
+
+#[test]
+fn e2e_dispatch_routes_vault_hooks() {
+    let home = fs::canonicalize(scratch("dispatch")).unwrap();
+    let proj = home.join("Git/Personal/proj");
+    init_repo(&proj);
+    fs::create_dir_all(home.join("Git/Personal/unified-memory-vault/memory-vault/proj")).unwrap();
+    let run = |ev: &str, p: serde_json::Value| {
+        let mut cmd = Command::new(hook_bin());
+        cmd.args(["dispatch", ev]).env("HOME", &home).env("AODD_STATE", home.join("st")).env_remove("AODD_VAULT_REPO").env_remove("AODD_PERSONAL_ROOT");
+        let mut c = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        c.stdin.take().unwrap().write_all(p.to_string().as_bytes()).unwrap();
+        String::from_utf8_lossy(&c.wait_with_output().unwrap().stdout).into_owned()
+    };
+    let out = run("SessionStart", serde_json::json!({"session_id": "d1", "cwd": proj}));
+    assert!(ctx_of(&out, "additionalContext").contains("# Project memory: proj"));
+    let out = run("PreToolUse", serde_json::json!({"session_id": "d1", "tool_name": "Write", "tool_input": {"file_path": proj.join("agent-memory/knowledge/n.md")}}));
+    assert_eq!(ctx_of(&out, "permissionDecision"), "deny");
+    let out = run("PreToolUse", serde_json::json!({"session_id": "d1", "tool_name": "Agent", "tool_input": {"model": "sonnet", "prompt": "gh release create v1"}}));
+    assert_eq!(ctx_of(&out, "permissionDecision"), "deny");
+}

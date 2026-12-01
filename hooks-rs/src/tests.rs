@@ -125,3 +125,28 @@ fn agy_payload_translation_and_scan() {
     assert_eq!((n, written), (3, false));
     assert_eq!(signals, vec!["1 user correction(s)".to_string()]);
 }
+
+fn agent_call(model: Option<&str>, prompt: &str, agent_id: Option<&str>) -> serde_json::Value {
+    let mut ti = json!({"prompt": prompt});
+    if let Some(m) = model {
+        ti["model"] = json!(m);
+    }
+    let mut p = json!({"tool_name": "Agent", "tool_input": ti});
+    if let Some(a) = agent_id {
+        p["agent_id"] = json!(a);
+    }
+    p
+}
+
+#[test]
+fn ops_model_guard() {
+    use crate::delegation_nudge::decide_ops_model as d;
+    assert!(d(&agent_call(Some("sonnet"), "bump version then gh release create v1", None)).is_some());
+    assert!(d(&agent_call(None, "run git push origin main", None)).is_some());
+    assert!(d(&agent_call(Some("opus"), "npm run release", None)).is_some());
+    assert!(d(&agent_call(Some("haiku"), "gh release create v1", None)).is_none());
+    assert!(d(&agent_call(Some("sonnet"), "gh pr merge 5 [model-override: user]", None)).is_none());
+    assert!(d(&agent_call(Some("sonnet"), "refactor the parser and add tests", None)).is_none());
+    assert!(d(&agent_call(Some("sonnet"), "gh release create v1", Some("sub-1"))).is_none());
+    assert!(d(&json!({"tool_name": "Bash", "tool_input": {"prompt": "git push"}})).is_none());
+}

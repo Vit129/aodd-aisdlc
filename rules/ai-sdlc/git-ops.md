@@ -1,6 +1,6 @@
 # Git ops: the Haiku ops runner and commit preparation
 
-Read this before commit, push, PR or merge. Haiku (the cheap model) does the git and ops mechanics end to end.
+Read this before commit, push, PR or merge. Haiku (the cheap model) does the git and ops mechanics end to end. Enforced by the `aodd-hooks` delegation-nudge PreToolUse check: an Agent/Task prompt with git/release ops on a non-Haiku model is denied unless it carries `[model-override: user]`.
 
 ## Haiku ops runner
 

@@ -1,0 +1,20 @@
+hooks-rs/src/memory/tests.rs
+  s_6246be7af89c44::t_dcf5caf072de55 3-4
+  s_6246be7af89c44::t_67304b6a2ac304 137-140,142-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "64b31b34b484b46830a17de8b5e2104985618b16",
+  "prompts": {},
+  "sessions": {
+    "s_6246be7af89c44": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "25833e09-a4f7-45dd-b92a-5abc69011f8c",
+        "model": "deepseek"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -14,7 +14,7 @@ This document describes how `aodd-aisdlc` integrates with Google Antigravity (th
 ### Lifecycle Hook Adapter details
 
 The adapter is the `agy` subcommand of the Rust `aodd-hooks` binary (`hooks-rs/src/agy.rs`). It translates Antigravity's JSON to the Claude hook payload, runs the matching `aodd-hooks` subcommand on that payload, and answers in Antigravity's shape. There is no Python adapter.
-- **`pre`** (PreToolUse): maps tool names (`run_command` -> `Bash`, `view_file` -> `Read`, `write_to_file` -> `Write`, `replace_file_content` -> `Edit`) and runs `aodd-hooks dispatch PreToolUse`. Advice-only `additionalContext` is dropped and it answers `{"decision": "allow"}` because Antigravity's protojson schema rejects `additionalContext` as an unknown field. Only a hook's `permissionDecision: deny` (the hard-safety set: `auditor-readonly` while `AODD_AUDITOR=1`, and `secret-read-guard` when a secret file would be printed) returns `{"decision": "deny", "reason": "..."}`.
+- **`pre`** (PreToolUse): maps tool names (`run_command` -> `Bash`, `view_file`/`read_file` -> `Read`, `write_to_file`/`write_file` -> `Write`, `replace_file_content`/`edit_file` -> `Edit`) and runs `aodd-hooks dispatch PreToolUse`. Advice-only `additionalContext` is dropped and it answers `{"decision": "allow"}` because Antigravity's protojson schema rejects `additionalContext` as an unknown field. Only a hook's `permissionDecision: deny` (the hard-safety set: `auditor-readonly` while `AODD_AUDITOR=1`, and `secret-read-guard` when a secret file would be printed) returns `{"decision": "deny", "reason": "..."}`.
 - **`post`** (PostToolUse): maps the same way and runs `aodd-hooks dispatch PostToolUse`; it answers `{}`.
 - **`stop`** (Stop): runs the `done-gate` check (open `[ ]` boxes in a touched `ai-sdlc-task-progress.md`, or an audit verdict that is not PASS) and the skill-capture nudge (after >= 20 tool calls with a learning signal, one note per session). Both are advice: the answer is `{"decision": "allow", "systemMessage": "..."}`; the Stop is never blocked. Whether agy renders `systemMessage` beside `allow` is not verified against a live agy.
 - **Fail-open**: a malformed input, a missing subcommand result, or a run longer than 15 seconds answers `{"decision": "allow"}`. If the binary is not installed, `install-agy.sh` registers no hooks.
@@ -37,6 +37,8 @@ Run the Antigravity installer from this repository:
 | `CLAUDE_HOME` | `~/.claude` | Fallback location for installed Claude hooks. |
 | `AODD_HOOKS_DIR` | retired | Formerly the directory of the Python hooks. The adapter now runs the copied binary `$AGY_HOME/hooks/aodd-hooks`; no code reads this variable. |
 | `AODD_HOME` | `~/.aodd` | Root directory for state, task progress, and audit reports. |
+
+Exporting `AODD_MEMORY`, `AODD_PLANS`, `AODD_REPORTS`, `AODD_WORKLOG`, and `AODD_STATE` in your shell (for example `~/.zshenv`) lets Antigravity share the same vault and state paths as Claude Code instead of falling back to `~/.aodd`.
 
 ### Safety and Idempotency
 

@@ -105,6 +105,11 @@ pub fn memory_dirs() -> Vec<PathBuf> {
     if dirs.is_empty() { vec![home().join("memory")] } else { dirs }
 }
 
+/// First memory root: where new notes are written. Mirrors `_aodd_paths.memory`.
+pub fn memory() -> PathBuf {
+    memory_dirs().into_iter().next().unwrap_or_else(|| home().join("memory"))
+}
+
 /// Workspace dirs (where the session queue shows). Mirrors `_aodd_paths.workspace_dirs`.
 pub fn workspace_dirs() -> Vec<PathBuf> {
     let dirs: Vec<PathBuf> = match env::var_os("AODD_WORKSPACE").filter(|v| !v.is_empty()) {
@@ -208,6 +213,12 @@ pub fn sanitize_id(sid: &str) -> String {
         .collect()
 }
 
+fn print_lines(paths: &[PathBuf]) {
+    for p in paths {
+        println!("{}", p.display());
+    }
+}
+
 pub fn cli(args: &[String]) -> i32 {
     let what = args.first().map(String::as_str).unwrap_or("");
     match what {
@@ -216,9 +227,20 @@ pub fn cli(args: &[String]) -> i32 {
         "state" => println!("{}", state().display()),
         "worklog" => println!("{}", worklog().display()),
         "claude_home" => println!("{}", claude_home().display()),
+        "memory" => println!("{}", memory().display()),
+        "memory_dirs" => print_lines(&memory_dirs()),
+        "workspace_dirs" => print_lines(&workspace_dirs()),
+        "project" => println!("{}", project(args.get(1).map(Path::new))),
+        "session_id" => match args.get(1) {
+            Some(t) => println!("{}", session_id(Path::new(t))),
+            None => {
+                eprintln!("usage: aodd-hooks paths session_id <transcript>");
+                return 1;
+            }
+        },
         "plans" => println!("{}", plans(args.get(1).map(Path::new)).display()),
         _ => {
-            eprintln!("usage: aodd-hooks paths home|reports|state|worklog|claude_home|plans [cwd]");
+            eprintln!("usage: aodd-hooks paths home|reports|state|worklog|claude_home|memory|memory_dirs|workspace_dirs|project|session_id|plans [cwd]");
             return 1;
         }
     }

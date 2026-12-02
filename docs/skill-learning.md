@@ -4,7 +4,7 @@ Lessons live **inside skills**, not in a separate lessons file. The Stop hook
 `aodd-hooks skill-capture-nudge` runs this procedure for Claude Code. Other agents (Antigravity
 `agy`, Codex) never patch their synced copies of a skill: they raise the same patch as an
 `agy-proposal-*.md` in `$AODD_REPORTS/` and Claude decides. A proposal must carry the
-evidence fields below; `scripts/check_agy_proposal.py` auto-rejects one without them.
+evidence fields below; `aodd-hooks check-agy-proposal` auto-rejects one without them.
 
 ```
 - **Project:** <project name>

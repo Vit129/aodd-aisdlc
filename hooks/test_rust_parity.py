@@ -122,10 +122,29 @@ def main():
         (t / "claude" / "rules" / "coding.md").write_text("# coding\n")
 
         # 1. paths vs _aodd_paths.py
-        for what in ("home", "reports", "state", "worklog", "claude_home", "plans"):
-            p = subprocess.run(["python3", str(HOOKS / "_aodd_paths.py"), what], capture_output=True, text=True, env={**os.environ, **base_env})
-            r = run_rs("paths", args=[what], env=base_env)
-            assert p.stdout.strip() == r.stdout.strip(), f"paths {what}: py={p.stdout} rs={r.stdout}"
+        repo = t / "pathsrepo"
+        repo.mkdir()
+        (repo / ".git").mkdir()
+        transcript = t / "sess" / "abcdef12-3456.jsonl"
+        transcript.parent.mkdir()
+        transcript.write_text("")
+        paths_env = {
+            **base_env,
+            "AODD_MEMORY": os.pathsep.join([str(t / "m1"), str(t / "m2")]),
+            "AODD_WORKSPACE": os.pathsep.join([str(t / "claude"), str(t / "claude" / "rules")]),
+        }
+
+        def py_paths(*argv):
+            return subprocess.run(["python3", str(HOOKS / "_aodd_paths.py"), *argv], capture_output=True, text=True, env={**os.environ, **paths_env})
+
+        for what in ("home", "reports", "state", "worklog", "claude_home", "memory", "memory_dirs", "workspace_dirs", "plans"):
+            p = py_paths(what)
+            r = run_rs("paths", args=[what], env=paths_env)
+            assert p.stdout.strip() == r.stdout.strip(), f"paths {what}: py={p.stdout!r} rs={r.stdout!r}"
+        for what, val in (("project", str(repo)), ("session_id", str(transcript))):
+            p = py_paths(what, val)
+            r = run_rs("paths", args=[what, val], env=paths_env)
+            assert p.stdout.strip() == r.stdout.strip(), f"paths {what}: py={p.stdout!r} rs={r.stdout!r}"
 
         # 2. auditor-readonly
         assert run_rs("auditor-readonly", '{"tool_name":"Edit"}', env={**base_env, "AODD_AUDITOR": "0"}).stdout.strip() == ""

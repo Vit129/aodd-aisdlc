@@ -52,4 +52,4 @@ Exporting `AODD_MEMORY`, `AODD_PLANS`, `AODD_REPORTS`, `AODD_WORKLOG`, and `AODD
 
 - **Tool errors as learning signals**: Ordinary tool errors in Antigravity sessions are counted but not treated as skill-learning signals. Only explicit user corrections or fix commits trigger a skill-capture nudge.
 - **Shell file modifications**: Files modified indirectly through shell commands in `run_command` are intercepted by the read-only auditor regex, but are not counted toward the 5-file threshold for the done-gate heuristic.
-- **Evidence verification**: Skill proposals created from Antigravity sessions must contain all required evidence sections (commit hash, failing command, passing verification command); incomplete proposals are rejected by `scripts/check_agy_proposal.py`.
+- **Evidence verification**: Skill proposals created from Antigravity sessions must contain all required evidence sections (commit hash, failing command, passing verification command); incomplete proposals are rejected by `aodd-hooks check-agy-proposal`.

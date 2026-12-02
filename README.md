@@ -64,7 +64,7 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 | `scripts/skill_trigger_eval.py` | measures whether a model opens a model-invoked skill on its own, from unseen user phrasings; under half → make it user-invoked |
 | `optional/` | the modules below, each in `optional/<module>/{skills,rules,hooks,scripts,schedules}/` |
 | `scripts/audit.py` | runs the cross-family audit and writes the report |
-| `scripts/check_agy_proposal.py` | rejects another agent's skill proposal that lacks evidence |
+| `aodd-hooks check-agy-proposal` | rejects another agent's skill proposal that lacks evidence (retired the earlier Python script) |
 | `docs/skill-learning.md` | how skills improve themselves |
 | `install.sh` | installs into Claude Code (and Codex with `--codex`, Antigravity CLI with `--agy`; see `docs/antigravity.md`) |
 | `AGENTS.md`, `CLAUDE.md` | guide for working on this repo itself (`CLAUDE.md` is one line: `@AGENTS.md`) |
@@ -215,7 +215,7 @@ Tests point `AODD_HOME` at a temp directory and use stub models; no network, no 
 
 Delete the files this repo copied (for Codex: from `$CODEX_HOME`, also the block between the `aodd:begin` and `aodd:end` markers in `AGENTS.md` and the hook entries in `hooks.json`) from your Claude home, remove the matching hook entries from `settings.json` (or restore `settings.json.aodd-bak`) and the `@rules/ai-sdlc-workflow.md` line from `CLAUDE.md`, and optionally delete `~/.aodd`. Because the hook commands are fail-open, deleting only the hook files already makes them inert.
 
-- **Core**: `skills/{chief-of-staff,ai-sdlc,agent-ops,reverse-engineer-anything}`, `agents/{auditor,advisor}.md`, `rules/ai-sdlc-workflow.md`, `rules/ai-sdlc/`, `rules/effort/`, `hooks/{_aodd_paths,_aodd_secrets}.py` plus the `aodd-hooks` binary (`hooks/aodd-hooks`), which runs the core hooks as subcommands, `scripts/{audit,check_agy_proposal,skill_learning_report,skill_trigger_eval,agent_ops_gather}.py`, `docs/skill-learning.md`, plus the [standalone phase skills](skills/ai-sdlc/references/phase-skills.md) and the `env` keys you had it write.
+- **Core**: `skills/{chief-of-staff,ai-sdlc,agent-ops,reverse-engineer-anything}`, `agents/{auditor,advisor}.md`, `rules/ai-sdlc-workflow.md`, `rules/ai-sdlc/`, `rules/effort/`, `hooks/_aodd_paths.py` plus the `aodd-hooks` binary (`hooks/aodd-hooks`), which runs the core hooks as subcommands, `scripts/{audit,skill_learning_report,skill_trigger_eval,agent_ops_gather}.py`, `docs/skill-learning.md`, plus the [standalone phase skills](skills/ai-sdlc/references/phase-skills.md) and the `env` keys you had it write.
 - **memory**: the `aodd-hooks memory recall|write-scan|session-start` entries and the three entries (`UserPromptSubmit`, `SessionStart`, and `memory-write-scan` under `PreToolUse`) in `settings.json`. Your `$AODD_MEMORY` notes are yours; the installer never touches them.
 - **schedules**: first `python3 <claude home>/scripts/install-schedules.py --uninstall` (removes the `# aodd:begin` ... `# aodd:end` cron block or the `com.aodd.*` launch agents; `--dry-run` previews), then delete `scripts/{install-schedules,aodd_job}.py` and `schedules/`.
 

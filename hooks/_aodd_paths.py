@@ -91,7 +91,18 @@ if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what in ("home", "reports", "state", "worklog", "memory", "claude_home"):
         print(globals()[what]())
+    elif what in ("memory_dirs", "workspace_dirs"):
+        print("\n".join(str(d) for d in globals()[what]()))
+    elif what == "project":
+        print(project(sys.argv[2] if len(sys.argv) > 2 else None))
+    elif what == "session_id":
+        if len(sys.argv) < 3:
+            sys.exit("usage: _aodd_paths.py session_id <transcript>")
+        print(session_id(sys.argv[2]))
     elif what == "plans":
         print(plans(sys.argv[2] if len(sys.argv) > 2 else None))
     else:
-        sys.exit("usage: _aodd_paths.py home|reports|state|worklog|memory|claude_home|plans [cwd]")
+        sys.exit(
+            "usage: _aodd_paths.py home|reports|state|worklog|memory|memory_dirs|workspace_dirs"
+            "|project|session_id|claude_home|plans [cwd]"
+        )

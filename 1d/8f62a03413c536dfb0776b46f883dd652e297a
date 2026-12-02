@@ -1,0 +1,42 @@
+docs/skill-learning.md
+  s_6246be7af89c44::t_d75a885ea08ff1 7
+scripts/test_install.py
+  s_6246be7af89c44::t_ea993af33a44d4 94
+README.md
+  s_6246be7af89c44::t_8b9f2860dbbd43 218
+  s_6246be7af89c44::t_3168561c6d5345 67
+hooks/_aodd_paths.py
+  s_6246be7af89c44::t_4a178fd888beae 94-101,105-108
+hooks/test_rust_parity.py
+  s_6246be7af89c44::t_5342c8d0d81d8d 125-147
+docs/antigravity.md
+  s_6246be7af89c44::t_4b0fdc2e95e41d 55
+hooks/test_public_api.py
+  s_6246be7af89c44::t_4e8ad2a4689def 1-2
+  s_6246be7af89c44::t_06fa685cb56312 23
+hooks-rs/src/paths.rs
+  s_6246be7af89c44::t_2378a83bd0800e 108-112,230-240,243
+  s_6246be7af89c44::t_a9b0d53aa94f42 216-221
+AGENTS.md
+  s_6246be7af89c44::t_452e61ee0d9fae 44
+  s_6246be7af89c44::t_6f249c369c722b 11
+  s_6246be7af89c44::t_6ba066479a1bd0 10
+skills/agent-ops/SKILL.md
+  s_6246be7af89c44::t_7190c6388ed9da 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1d8f62a03413c536dfb0776b46f883dd652e297a",
+  "prompts": {},
+  "sessions": {
+    "s_6246be7af89c44": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "25833e09-a4f7-45dd-b92a-5abc69011f8c",
+        "model": "deepseek"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

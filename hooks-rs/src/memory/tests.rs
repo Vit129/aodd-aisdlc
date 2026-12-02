@@ -1,6 +1,7 @@
 //! Ports of optional/memory test_*.py. Pure helpers are tested in-process; the hook behaviour
 //! (stdin, stdout, exit code, state files) is tested by running the built `aodd-hooks` binary with a per-run env,
-//! so no test mutates this process's environment. Run `cargo build` before `cargo test` (the e2e tests use target/debug).
+//! so no test mutates this process's environment. `hook_bin` locates the binary across cargo layouts (fresh
+//! `cargo test` builds only the test harness); CI builds `target/debug/aodd-hooks` before running the tests.
 
 use std::fs;
 use std::io::Write as _;
@@ -133,13 +134,32 @@ fn proposal_without_evidence_is_rejected() {
 
 // ---- end-to-end: the built binary, one env per run ----
 
+fn bin_path(dir: &Path) -> PathBuf {
+    dir.join(if cfg!(windows) { "aodd-hooks.exe" } else { "aodd-hooks" })
+}
+
 fn hook_bin() -> PathBuf {
-    let mut p = std::env::current_exe().expect("test exe");
-    p.pop();
-    p.pop();
-    p.push("aodd-hooks");
-    assert!(p.is_file(), "build the binary first: cargo build ({})", p.display());
-    p
+    // The harness path varies: plain `cargo test` runs it under `target/<profile>/deps`, while
+    // CI runs it under a build-script `out` directory. So scan every ancestor of the harness
+    // for the CLI binary instead of assuming a fixed depth.
+    let exe = std::env::current_exe().expect("test exe");
+    if let Some(p) = exe.ancestors().skip(1).map(bin_path).find(|p| p.is_file()) {
+        return p;
+    }
+    let mut bases: Vec<PathBuf> = Vec::new();
+    if let Ok(t) = std::env::var("CARGO_TARGET_DIR") {
+        bases.push(PathBuf::from(t));
+    }
+    bases.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target"));
+    for base in bases {
+        for profile in ["debug", "release"] {
+            let p = bin_path(&base.join(profile));
+            if p.is_file() {
+                return p;
+            }
+        }
+    }
+    panic!("build the binary first: cargo build --manifest-path hooks-rs/Cargo.toml");
 }
 
 /// Run `aodd-hooks memory <sub>` with `stdin`; returns (exit code, stdout). AODD_* vars come only from `env`.

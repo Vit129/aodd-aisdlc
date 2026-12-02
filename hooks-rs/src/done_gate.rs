@@ -16,7 +16,9 @@ const EDIT_TOOLS: &[&str] = &[
     "Write",
     "MultiEdit",
     "write_to_file",
+    "write_file",
     "replace_file_content",
+    "edit_file",
     "multi_replace_file_content",
 ];
 

@@ -152,7 +152,7 @@ def cmd(event):  # the Rust binary: `aodd-hooks agy <pre|post|stop>`
 want_block = {
     "PreToolUse": [
         {
-            "matcher": "run_command|view_file|write_to_file|replace_file_content",
+            "matcher": "run_command|view_file|read_file|write_to_file|write_file|replace_file_content|edit_file",
             "hooks": [
                 {
                     "type": "command",
@@ -164,7 +164,7 @@ want_block = {
     ],
     "PostToolUse": [
         {
-            "matcher": "run_command|view_file",
+            "matcher": "run_command|view_file|read_file",
             "hooks": [
                 {
                     "type": "command",

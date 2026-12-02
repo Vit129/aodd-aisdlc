@@ -1,0 +1,27 @@
+skills/reverse-engineer-anything/SKILL.md
+  s_1d172672a6237c::t_fbfa1457a5727c 6,38-43,59,67,202-291,302-305
+skills/reverse-engineer-anything/references/android-applications.md
+  s_1d172672a6237c::t_2e8e41e621af1d 37
+skills/reverse-engineer-anything/references/connection-and-recovery.md
+  s_1d172672a6237c::t_efb398ef9f90e3 18-26,63-66,163-164
+skills/reverse-engineer-anything/references/native-and-artifacts.md
+  s_1d172672a6237c::t_7124d20c6e1b40 212-257,422-435,463-509,513-514,564-571,950-961,965,967-976,981-994,1006,1081-1090,1107-1201,1209-1244
+skills/reverse-engineer-anything/references/runtime-observation.md
+  s_1d172672a6237c::t_369a9cf5577c64 23-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fbbcf74c6b7399375424fdb92383577d239d28cd",
+  "prompts": {},
+  "sessions": {
+    "s_1d172672a6237c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "427b38fc-1ca0-4c52-9372-e45ded697bee",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

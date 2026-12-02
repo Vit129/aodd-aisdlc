@@ -14,9 +14,11 @@ use crate::skill_capture_nudge::{
     SKILL_MD_RE, extract_text, first_n_chars,
 };
 
-const EDIT_TOOLS: [&str; 6] = [
+const EDIT_TOOLS: [&str; 8] = [
     "write_to_file",
+    "write_file",
     "replace_file_content",
+    "edit_file",
     "multi_replace_file_content",
     "Write",
     "Edit",
@@ -74,17 +76,20 @@ pub fn to_claude_payload(agy: &Value) -> Value {
             tool_name = json!("Bash");
             tool_input = json!({"command": arg("CommandLine")});
         }
-        "view_file" => {
+        "view_file" | "read_file" => {
             tool_name = json!("Read");
-            tool_input = json!({"file_path": arg("AbsolutePath")});
+            tool_input = json!({"file_path": first_truthy(&args, &["AbsolutePath", "Path"], json!(""))});
         }
-        "write_to_file" => {
+        "write_to_file" | "write_file" => {
             tool_name = json!("Write");
-            tool_input = json!({"file_path": arg("TargetFile"), "content": arg("CodeContent")});
+            tool_input = json!({
+                "file_path": first_truthy(&args, &["TargetFile", "Path"], json!("")),
+                "content": first_truthy(&args, &["CodeContent", "Content"], json!("")),
+            });
         }
-        "replace_file_content" => {
+        "replace_file_content" | "edit_file" => {
             tool_name = json!("Edit");
-            tool_input = json!({"file_path": arg("TargetFile")});
+            tool_input = json!({"file_path": first_truthy(&args, &["TargetFile", "Path"], json!(""))});
         }
         _ => {}
     }
@@ -271,7 +276,7 @@ pub fn scan_transcript(transcript: &Path) -> (usize, bool, Vec<String>, Vec<Stri
             n += 1;
             let name = tc.get("name").and_then(Value::as_str).unwrap_or("");
             let args = get_or(tc, "args", json!({}));
-            let fp = first_str(&args, &["TargetFile", "AbsolutePath", "file_path"]);
+            let fp = first_str(&args, &["TargetFile", "AbsolutePath", "Path", "file_path"]);
             let cmd = first_str(&args, &["CommandLine", "command"]);
             if name == "Skill" {
                 if let Some(sk) = args.get("skill").and_then(Value::as_str).filter(|s| !s.is_empty()) {
@@ -378,4 +383,32 @@ pub fn run(args: &[String]) {
         json!({"decision": "allow"})
     };
     println!("{out}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::to_claude_payload;
+    use serde_json::json;
+
+    #[test]
+    fn maps_agy_cli_file_tools() {
+        let r = to_claude_payload(&json!({
+            "toolCall": {"name": "read_file", "args": {"Path": "/tmp/a.txt"}}
+        }));
+        assert_eq!(r["tool_name"], "Read");
+        assert_eq!(r["tool_input"]["file_path"], "/tmp/a.txt");
+
+        let w = to_claude_payload(&json!({
+            "toolCall": {"name": "write_file", "args": {"Path": "/tmp/b.txt", "Content": "hi"}}
+        }));
+        assert_eq!(w["tool_name"], "Write");
+        assert_eq!(w["tool_input"]["file_path"], "/tmp/b.txt");
+        assert_eq!(w["tool_input"]["content"], "hi");
+
+        let e = to_claude_payload(&json!({
+            "toolCall": {"name": "edit_file", "args": {"Path": "/tmp/c.txt"}}
+        }));
+        assert_eq!(e["tool_name"], "Edit");
+        assert_eq!(e["tool_input"]["file_path"], "/tmp/c.txt");
+    }
 }

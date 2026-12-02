@@ -1,0 +1,18 @@
+hooks-rs/src/agy.rs
+  h_c47042854e26db 17,19,21,79,81,83,85-88,90,92,279,387-414
+hooks-rs/src/done_gate.rs
+  h_c47042854e26db 19,21
+install-agy.sh
+  h_c47042854e26db 155,167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6a55caae4b0c64ed1bdbb809e29dfea28b529f62",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

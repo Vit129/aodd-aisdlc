@@ -91,7 +91,7 @@ assert not (T / "claude/scripts/git-hooks").exists(), "repo git hooks are never 
 
 # --- optional modules --------------------------------------------------------------------------
 assert not (T / "claude/hooks/memory-recall.py").exists() and not (T / "claude/scripts/install-schedules.py").exists()   # core only by default
-assert (T / "claude/hooks/aodd-hooks").is_file() and (T / "claude/hooks/_aodd_secrets.py").is_file()
+assert (T / "claude/hooks/aodd-hooks").is_file() and not (T / "claude/hooks/_aodd_secrets.py").exists()   # dead duplicate dropped
 # memory vault: AODD_VAULT_REPO / AODD_COMPANY_ROOTS set in the shell are written to settings.json env; none = inert
 vault_dir = T / "vault-repo"; vault_dir.mkdir()
 mv = T / "mv"

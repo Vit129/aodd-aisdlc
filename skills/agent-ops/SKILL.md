@@ -36,7 +36,7 @@ Extension: if `$AODD_HOME/extensions/agent-ops.md` exists, also follow it (extra
 
 On-demand usage check ("is this worth it", before adding or comparing a skill): decide from the counts above, not impressions. Before calling something a gap, grep `scripts/`, `hooks/` and `git log` for an existing or retired implementation. Verdict per item: used → keep; unused for months → archive or make opt-in; always loaded but rarely used → move behind a skill; must never be skipped → a hook, not prose.
 
-Proposals from other agents (`agy-proposal-*.md` in `$AODD_REPORTS/`) are triaged the same way: run `python3 scripts/check_agy_proposal.py <file>` first (it auto-rejects one without the evidence fields), then accept or reject each with a reason. Decided files move to `$AODD_REPORTS/done/` with the decision noted.
+Proposals from other agents (`agy-proposal-*.md` in `$AODD_REPORTS/`) are triaged the same way: run `aodd-hooks check-agy-proposal <file>` first (it auto-rejects one without the evidence fields), then accept or reject each with a reason. Decided files move to `$AODD_REPORTS/done/` with the decision noted.
 
 ## Pitfalls (verified)
 

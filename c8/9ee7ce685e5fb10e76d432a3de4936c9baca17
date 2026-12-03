@@ -1,0 +1,20 @@
+docs/antigravity.md
+  h_c47042854e26db 12,17-18,20
+hooks-rs/src/agy.rs
+  h_c47042854e26db 1,182-223,225-227,231-234,390-393,397,406-413,425-428,436-438,452-457,480-604
+install-agy.sh
+  h_c47042854e26db 5,150,158-164,209
+scripts/test_install.py
+  h_c47042854e26db 369-371
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c89ee7ce685e5fb10e76d432a3de4936c9baca17",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

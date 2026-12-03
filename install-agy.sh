@@ -2,7 +2,7 @@
 # Install aodd-aisdlc into an Antigravity environment (default ~/.gemini/antigravity-cli, override with AGY_HOME).
 #   ./install-agy.sh [--dry-run] [--no-backup]
 # Copies skills, agents and rules, and writes AODD rules into the Antigravity instruction file
-# (AGENTS.md) between <!-- aodd:begin --> and <!-- aodd:end --> markers; registers `aodd-hooks agy <pre|post|stop>`
+# (AGENTS.md) between <!-- aodd:begin --> and <!-- aodd:end --> markers; registers `aodd-hooks agy <start|pre|post|stop>`
 # in Antigravity's config/hooks.json (additive, idempotent, fail-open; needs the binary).
 # An existing file that differs is printed as UPDATE and its old content is kept next to it as <file>.aodd-bak
 # (--no-backup or AODD_NO_BACKUP=1: no .aodd-bak files at all).
@@ -147,7 +147,7 @@ hook_bin = os.environ.get("HOOK_BIN", "") or "aodd-hooks"
 VAULT_VARS = ("AODD_VAULT_REPO", "AODD_VAULT_REMOTE", "AODD_PERSONAL_ROOT", "AODD_COMPANY_ROOTS")
 
 
-def cmd(event):  # the Rust binary: `aodd-hooks agy <pre|post|stop>`
+def cmd(event):  # the Rust binary: `aodd-hooks agy <start|pre|post|stop>`
     q = f'"{hook_bin}"' if " " in hook_bin else hook_bin
     prefix = " ".join(f"{k}={shlex.quote(os.environ[k])}" for k in VAULT_VARS if os.environ.get(k))
     exec_part = f"{prefix} exec {q}" if prefix else q
@@ -155,6 +155,13 @@ def cmd(event):  # the Rust binary: `aodd-hooks agy <pre|post|stop>`
 
 
 want_block = {
+    "SessionStart": [
+        {
+            "type": "command",
+            "command": cmd("start"),
+            "timeout": 10
+        }
+    ],
     "PreToolUse": [
         {
             "matcher": "run_command|view_file|read_file|write_to_file|write_file|replace_file_content|edit_file",
@@ -199,6 +206,7 @@ current = data.get("aodd-guardrails")
 if current == want_block:
     print(f"hook    aodd-guardrails: already registered in {hfile}")
 else:
+    print(f"hook    SessionStart {cmd('start')}: {'would register' if dry else 'registered'}")
     print(f"hook    PreToolUse   {cmd('pre')}: {'would register' if dry else 'registered'}")
     print(f"hook    PostToolUse  {cmd('post')}: {'would register' if dry else 'registered'}")
     print(f"hook    Stop         {cmd('stop')}: {'would register' if dry else 'registered'}")

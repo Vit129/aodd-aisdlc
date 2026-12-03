@@ -499,7 +499,7 @@ fn e2e_project_memory() {
         let out = pm("start", serde_json::json!({"session_id": format!("s-{rt}"), "cwd": proj}), rt);
         let ctx = ctx_of(&out, "additionalContext");
         assert_eq!(ctx_of(&out, "hookEventName"), "SessionStart");
-        assert!(ctx.contains("# Proj index") && ctx.contains("memory_write"), "{ctx}");
+        assert!(ctx.contains("# Proj index") && ctx.contains("memory_write") && ctx.contains("$AODD_VAULT_REPO/memory-vault/<project>/knowledge/<topic>.md"), "{ctx}");
     }
     // Company / unknown / malformed: nothing injected, nothing written centrally
     assert_eq!(pm("start", serde_json::json!({"session_id": "c1", "cwd": corp}), "claude"), "");
@@ -517,7 +517,7 @@ fn e2e_project_memory() {
     let v: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!(v["decision"], "block");
     let reason = v["reason"].as_str().unwrap();
-    assert!(reason.contains("memory_write") && reason.contains("source_ai=\"claude\""), "{reason}");
+    assert!(reason.contains("memory_write") && reason.contains("source_ai=\"claude\"") && reason.contains("$AODD_VAULT_REPO/memory-vault/proj/knowledge/<topic>.md"), "{reason}");
     assert_eq!(pm("stop", serde_json::json!({"session_id": "s-claude", "cwd": proj}), "claude"), "");
     assert_eq!(pm("stop", serde_json::json!({"session_id": "s-claude", "cwd": proj, "stop_hook_active": true}), "claude"), "");
     // a note written this session -> allowed without asking

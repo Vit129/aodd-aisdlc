@@ -342,3 +342,34 @@ snap = tree(upgrade)
 run("--project", str(upgrade), "--core-only", extra={"CLAUDE_HOME": str(shared)})
 assert tree(upgrade) == snap
 print("ok - global/project cleanup regression")
+
+# --- Codex and agy hook commands inline set vault env vars and omit unset ones ---
+V = T / "vault-env"
+def agy_cmds(path):
+    block = json.loads(Path(path).read_text())["aodd-guardrails"]
+    return [
+        h["command"]
+        for ev in block.values()
+        for g in ev
+        for h in (g["hooks"] if "hooks" in g else [g])
+    ]
+
+venv_unset = {"GEMINI_HOME": str(V / "u-g"), "CLAUDE_HOME": str(V / "u-c"), "CODEX_HOME": str(V / "u-x"), "AGY_HOME": str(V / "u-g/antigravity-cli")}
+run("--core-only", "--codex", "--agy", extra=venv_unset)
+for cmds in (hook_cmds(V / "u-x/hooks.json"), agy_cmds(V / "u-g/config/hooks.json")):
+    assert cmds and all("AODD_VAULT_REPO=" not in c and "AODD_PERSONAL_ROOT=" not in c for c in cmds), cmds
+
+venv_set = {
+    "GEMINI_HOME": str(V / "s-g"),
+    "CLAUDE_HOME": str(V / "s-c"), "CODEX_HOME": str(V / "s-x"), "AGY_HOME": str(V / "s-g/antigravity-cli"),
+    "AODD_VAULT_REPO": "/tmp/my vault", "AODD_VAULT_REMOTE": "git@example.com:vault.git",
+    "AODD_PERSONAL_ROOT": "/tmp/personal", "AODD_COMPANY_ROOTS": "/tmp/corp1:/tmp/corp2",
+}
+run("--core-only", "--codex", "--agy", extra=venv_set)
+for cmds in (hook_cmds(V / "s-x/hooks.json"), agy_cmds(V / "s-g/config/hooks.json")):
+    assert cmds, "no hook commands"
+    for c in cmds:
+        for k in ("AODD_VAULT_REPO=", "AODD_VAULT_REMOTE=", "AODD_PERSONAL_ROOT=", "AODD_COMPANY_ROOTS="):
+            assert k in c, f"missing {k} in {c}"
+        assert "'/tmp/my vault'" in c, c
+print("ok - codex and agy vault env forwarding")

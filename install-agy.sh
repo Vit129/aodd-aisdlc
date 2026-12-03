@@ -136,7 +136,7 @@ HOOK_BIN=""; [ -x "$RUST_BIN" ] && HOOK_BIN="$AGY_HOME/hooks/aodd-hooks"
 register_hooks() {
   if [ -z "$HOOK_BIN" ] && [ "$DRY" != 1 ]; then echo "warn    no aodd-hooks binary (install cargo): agy hooks not registered in $HFILE"; return 0; fi
   HOOK_BIN="$HOOK_BIN" DRY="$DRY" HFILE="$HFILE" python3 - <<'PY'
-import json, os, sys
+import json, os, shlex, sys
 from pathlib import Path
 
 hfile = Path(os.environ["HFILE"])
@@ -144,9 +144,14 @@ dry = os.environ["DRY"] == "1"
 hook_bin = os.environ.get("HOOK_BIN", "") or "aodd-hooks"
 
 
+VAULT_VARS = ("AODD_VAULT_REPO", "AODD_VAULT_REMOTE", "AODD_PERSONAL_ROOT", "AODD_COMPANY_ROOTS")
+
+
 def cmd(event):  # the Rust binary: `aodd-hooks agy <pre|post|stop>`
     q = f'"{hook_bin}"' if " " in hook_bin else hook_bin
-    return f"{q} agy {event}"
+    prefix = " ".join(f"{k}={shlex.quote(os.environ[k])}" for k in VAULT_VARS if os.environ.get(k))
+    exec_part = f"{prefix} exec {q}" if prefix else q
+    return f"{exec_part} agy {event}"
 
 
 want_block = {

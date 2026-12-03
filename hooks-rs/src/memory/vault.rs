@@ -202,7 +202,7 @@ pub fn target(cwd: &str) -> Result<(String, PathBuf), String> {
     Ok((name, d))
 }
 
-const TOOL_HINT: &str = "Shared project memory (same notes for Claude, Codex and agy; MCP server `memory`): the whole shared vault is readable and writable like a notes app: memory_list browses it, memory_find (scope='all' for every project) / memory_read look things up, memory_write(cwd, topic, kind, text, source_ai, status, evidence) to record a distilled decision, fact, issue, fix or open item. Never store chat text or prompts.";
+const TOOL_HINT: &str = "Shared project memory (same notes for Claude, Codex and agy): use the `memory` MCP tools if available (`memory_list`, `memory_find`, `memory_read`, `memory_write`), otherwise read and write distilled notes directly as markdown under $AODD_VAULT_REPO/memory-vault/<project>/knowledge/<topic>.md (one distilled decision, fact, issue, fix or open item with status and evidence). Never store chat text or prompts.";
 
 /// Startup context: where the memory is, the project's INDEX and how to read/write it.
 pub fn context(cwd: &str) -> Result<String, String> {

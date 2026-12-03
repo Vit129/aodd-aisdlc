@@ -273,7 +273,7 @@ if [ "$RUST_HOOKS_ON" = 1 ] && [ "$DRY" != 1 ]; then copy_file "$RUST_BIN" "$DES
 # Register hooks in settings.json / hooks.json (python3 stdlib; refuses to touch an unparsable file)
 register_hooks() {  # register_hooks <dest> <settings file name> [write env: 1]
 DRY="$DRY" DEST="$1" HFILE="$2" WRITE_ENV="${3:-0}" MODS="$MODS" RUST_HOOKS_ON="$RUST_HOOKS_ON" python3 - <<'PY'
-import json, os, sys
+import json, os, shlex, sys
 from pathlib import Path
 
 dest = Path(os.environ["DEST"])
@@ -293,12 +293,17 @@ RUST_HOOKS = {
 MEMORY_PY = {"memory-recall.py", "memory-write-scan.py", "session-start-recent.py", "project-memory.py"}  # memory, retired when chosen
 
 
+VAULT_VARS = ("AODD_VAULT_REPO", "AODD_VAULT_REMOTE", "AODD_PERSONAL_ROOT", "AODD_COMPANY_ROOTS")
+
+
 def cmd(script, *args):  # every registered hook is an `aodd-hooks` subcommand (see the binary check above)
     tail = f" {' '.join(args)}" if args else ""
     if PROJECT:
         return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/aodd-hooks"; [ -x "$f" ] || exit 0; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec "$f"{tail}'
     f = dest / "hooks" / "aodd-hooks"
-    return f'f="{f}"; [ -x "$f" ] || exit 0; exec "$f"{tail}'
+    prefix = " ".join(f"{k}={shlex.quote(os.environ[k])}" for k in VAULT_VARS if os.environ.get(k)) if os.environ["WRITE_ENV"] == "0" else ""
+    exec_prefix = f"{prefix} " if prefix else ""
+    return f'f="{f}"; [ -x "$f" ] || exit 0; {exec_prefix}exec "$f"{tail}'
 
 
 DISPATCH_CORE = [

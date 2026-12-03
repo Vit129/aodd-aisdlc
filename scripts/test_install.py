@@ -366,6 +366,9 @@ venv_set = {
     "AODD_PERSONAL_ROOT": "/tmp/personal", "AODD_COMPANY_ROOTS": "/tmp/corp1:/tmp/corp2",
 }
 run("--core-only", "--codex", "--agy", extra=venv_set)
+agy_block = json.loads((V / "s-g/config/hooks.json").read_text())["aodd-guardrails"]
+assert {"SessionStart", "PreToolUse", "PostToolUse", "Stop"} <= set(agy_block), agy_block.keys()
+assert any("agy start" in h["command"] for h in agy_block["SessionStart"]), agy_block["SessionStart"]
 for cmds in (hook_cmds(V / "s-x/hooks.json"), agy_cmds(V / "s-g/config/hooks.json")):
     assert cmds, "no hook commands"
     for c in cmds:

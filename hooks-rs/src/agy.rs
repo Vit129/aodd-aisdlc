@@ -1,4 +1,4 @@
-//! Antigravity lifecycle adapter: `aodd-hooks agy <pre|post|stop>`.
+//! Antigravity lifecycle adapter: `aodd-hooks agy <start|pre|post|stop>`.
 //! Translates Antigravity's JSON contract to the Claude hook payload, runs the matching
 //! `aodd-hooks` subcommand (this same binary) and answers in Antigravity's shape. Fails open.
 use serde_json::{Map, Value, json};
@@ -179,10 +179,57 @@ pub fn pre_response(res: Option<&Value>) -> Value {
     json!({"decision": "allow"})
 }
 
-pub fn handle_pre(agy: &Value) -> Value {
+/// Translate a Claude `SessionStart` output into Antigravity's `injectSteps` shape.
+pub fn start_response(res: Option<&Value>) -> Value {
+    let ctx = res
+        .and_then(|r| r.get("hookSpecificOutput"))
+        .and_then(|h| h.get("additionalContext"))
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty());
+    match ctx {
+        Some(c) => json!({"injectSteps": [{"systemMessage": {"systemMessage": c}}]}),
+        None => json!({}),
+    }
+}
+
+/// Extract `reason` from `memory project-memory stop` when `decision == "block"`.
+pub fn stop_memory_note(res: Option<&Value>) -> Option<String> {
+    let r = res?;
+    if r.get("decision").and_then(Value::as_str) != Some("block") {
+        return None;
+    }
+    r.get("reason")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+}
+
+fn handle_start_with(
+    agy: &Value,
+    runner: impl Fn(&str, &Value, &[&str]) -> Option<Value>,
+) -> Value {
     let cp = to_claude_payload(agy);
-    let res = run_hook("dispatch", &cp, &["PreToolUse"]);
+    let res = runner("memory", &cp, &["project-memory", "start", "--runtime", "antigravity"]);
+    start_response(res.as_ref())
+}
+
+pub fn handle_start(agy: &Value) -> Value {
+    handle_start_with(agy, run_hook)
+}
+
+fn handle_pre_with(
+    agy: &Value,
+    runner: impl Fn(&str, &Value, &[&str]) -> Option<Value>,
+) -> Value {
+    let cp = to_claude_payload(agy);
+    // Backup snapshot at the first tool call when SessionStart did not run (fail-open, never blocks).
+    let _ = runner("memory", &cp, &["project-memory", "start", "--runtime", "antigravity"]);
+    let res = runner("dispatch", &cp, &["PreToolUse"]);
     pre_response(res.as_ref())
+}
+
+pub fn handle_pre(agy: &Value) -> Value {
+    handle_pre_with(agy, run_hook)
 }
 
 pub fn handle_post(agy: &Value) -> Value {
@@ -340,11 +387,14 @@ fn decide_skill_capture(cp: &Value) -> Result<Option<String>, ()> {
     )))
 }
 
-pub fn handle_stop(agy: &Value) -> Value {
+fn handle_stop_with(
+    agy: &Value,
+    runner: impl Fn(&str, &Value, &[&str]) -> Option<Value>,
+) -> Value {
     let mut notes: Vec<String> = Vec::new();
     let cp = to_claude_payload(agy);
     let mut step = || -> Result<(), ()> {
-        if let Some(m) = run_hook("done-gate", &cp, &[])
+        if let Some(m) = runner("done-gate", &cp, &[])
             .and_then(|r| r.get("systemMessage").cloned())
             .filter(truthy)
         {
@@ -353,8 +403,14 @@ pub fn handle_stop(agy: &Value) -> Value {
         if let Some(n) = decide_skill_capture(&cp)? {
             notes.push(n);
         }
-        run_hook("code-search-guard", &cp, &["stop"]);
-        run_hook("work-log", &cp, &[]);
+        if !cp.get("stop_hook_active").is_some_and(truthy) {
+            let res = runner("memory", &cp, &["project-memory", "stop", "--runtime", "antigravity"]);
+            if let Some(reason) = stop_memory_note(res.as_ref()) {
+                notes.push(reason);
+            }
+        }
+        runner("code-search-guard", &cp, &["stop"]);
+        runner("work-log", &cp, &[]);
         Ok(())
     };
     let _ = step();
@@ -366,6 +422,10 @@ pub fn handle_stop(agy: &Value) -> Value {
     }
 }
 
+pub fn handle_stop(agy: &Value) -> Value {
+    handle_stop_with(agy, run_hook)
+}
+
 pub fn run(args: &[String]) {
     let event = args.first().map(|s| s.to_lowercase()).unwrap_or_else(|| "pre".into());
     let mut raw = String::new();
@@ -373,7 +433,9 @@ pub fn run(args: &[String]) {
     let data =
         serde_json::from_str::<Value>(raw.trim()).unwrap_or_else(|_| Value::Object(Map::new()));
     let ok = data.is_object(); // a non-object payload fails open, as the Python adapter did
-    let out = if event.contains("pre") {
+    let out = if event.contains("start") {
+        if ok { handle_start(&data) } else { json!({}) }
+    } else if event.contains("pre") {
         if ok { handle_pre(&data) } else { json!({"decision": "allow"}) }
     } else if event.contains("post") {
         if ok { handle_post(&data) } else { json!({}) }
@@ -387,8 +449,12 @@ pub fn run(args: &[String]) {
 
 #[cfg(test)]
 mod tests {
-    use super::to_claude_payload;
-    use serde_json::json;
+    use super::{
+        handle_pre_with, handle_start_with, handle_stop_with, start_response, stop_memory_note,
+        to_claude_payload,
+    };
+    use serde_json::{Value, json};
+    use std::cell::RefCell;
 
     #[test]
     fn maps_agy_cli_file_tools() {
@@ -410,5 +476,130 @@ mod tests {
         }));
         assert_eq!(e["tool_name"], "Edit");
         assert_eq!(e["tool_input"]["file_path"], "/tmp/c.txt");
+    }
+
+    #[test]
+    fn start_translates_context_or_empty() {
+        let calls: RefCell<Vec<(String, Vec<String>, Value)>> = RefCell::new(Vec::new());
+        let out = handle_start_with(
+            &json!({"conversationId": "c-start", "workspacePaths": ["/tmp/proj"]}),
+            |sub, cp, args| {
+                calls.borrow_mut().push((
+                    sub.to_string(),
+                    args.iter().map(|s| (*s).to_string()).collect(),
+                    cp.clone(),
+                ));
+                Some(json!({
+                    "hookSpecificOutput": {
+                        "hookEventName": "SessionStart",
+                        "additionalContext": "project index"
+                    }
+                }))
+            },
+        );
+        assert_eq!(
+            out,
+            json!({"injectSteps": [{"systemMessage": {"systemMessage": "project index"}}]})
+        );
+        let calls = calls.borrow();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].0, "memory");
+        assert_eq!(calls[0].1, vec!["project-memory", "start", "--runtime", "antigravity"]);
+        assert_eq!(calls[0].2["session_id"], "c-start");
+        assert_eq!(calls[0].2["cwd"], "/tmp/proj");
+
+        assert_eq!(
+            start_response(Some(&json!({"hookSpecificOutput": {"additionalContext": ""}}))),
+            json!({})
+        );
+        assert_eq!(start_response(None), json!({}));
+    }
+
+    #[test]
+    fn pre_runs_backup_project_memory_start_and_never_blocks() {
+        let calls: RefCell<Vec<(String, Vec<String>)>> = RefCell::new(Vec::new());
+        let out = handle_pre_with(
+            &json!({
+                "conversationId": "c-pre",
+                "workspacePaths": ["/tmp/proj"],
+                "toolCall": {"name": "run_command", "args": {"CommandLine": "ls"}}
+            }),
+            |sub, _cp, args| {
+                calls.borrow_mut().push((
+                    sub.to_string(),
+                    args.iter().map(|s| (*s).to_string()).collect(),
+                ));
+                if sub == "memory" {
+                    // Even if memory returns a non-allow payload or fails, pre must never block from it.
+                    Some(json!({"hookSpecificOutput": {"permissionDecision": "deny", "additionalContext": "idx"}}))
+                } else {
+                    Some(json!({"hookSpecificOutput": {"hookEventName": "PreToolUse"}}))
+                }
+            },
+        );
+        assert_eq!(out, json!({"decision": "allow"}));
+        let calls = calls.borrow();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0].0, "memory");
+        assert_eq!(calls[0].1, vec!["project-memory", "start", "--runtime", "antigravity"]);
+        assert_eq!(calls[1].0, "dispatch");
+        assert_eq!(calls[1].1, vec!["PreToolUse"]);
+
+        // If memory fails (None), dispatch deny still takes effect.
+        let out_deny = handle_pre_with(&json!({"conversationId": "c-pre2"}), |sub, _cp, _args| {
+            if sub == "memory" {
+                None
+            } else {
+                Some(json!({"hookSpecificOutput": {"permissionDecision": "deny", "permissionDecisionReason": "nope"}}))
+            }
+        });
+        assert_eq!(out_deny, json!({"decision": "deny", "reason": "nope"}));
+    }
+
+    #[test]
+    fn stop_runs_project_memory_unless_stop_hook_active() {
+        let calls: RefCell<Vec<(String, Vec<String>)>> = RefCell::new(Vec::new());
+        let out = handle_stop_with(
+            &json!({"conversationId": "c-stop", "workspacePaths": ["/tmp/proj"], "stop_hook_active": false}),
+            |sub, _cp, args| {
+                calls.borrow_mut().push((
+                    sub.to_string(),
+                    args.iter().map(|s| (*s).to_string()).collect(),
+                ));
+                if sub == "memory" {
+                    Some(json!({"decision": "block", "reason": "[project-memory] record note"}))
+                } else {
+                    None
+                }
+            },
+        );
+        assert_eq!(
+            out,
+            json!({"decision": "allow", "systemMessage": "[project-memory] record note"})
+        );
+        assert!(calls.borrow().iter().any(|(s, a)| {
+            s == "memory" && a == &vec!["project-memory", "stop", "--runtime", "antigravity"]
+        }));
+
+        // stop_hook_active == true skips memory project-memory stop completely.
+        let calls_active: RefCell<Vec<String>> = RefCell::new(Vec::new());
+        let out_active = handle_stop_with(
+            &json!({"conversationId": "c-stop2", "stop_hook_active": true}),
+            |sub, _cp, _args| {
+                calls_active.borrow_mut().push(sub.to_string());
+                Some(json!({"decision": "block", "reason": "should not run"}))
+            },
+        );
+        assert_eq!(out_active, json!({"decision": "allow"}));
+        assert!(!calls_active.borrow().iter().any(|s| s == "memory"));
+
+        assert_eq!(
+            stop_memory_note(Some(&json!({"decision": "allow", "reason": "ignored"}))),
+            None
+        );
+        assert_eq!(
+            stop_memory_note(Some(&json!({"decision": "block", "reason": ""}))),
+            None
+        );
     }
 }

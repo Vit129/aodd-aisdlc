@@ -1,0 +1,24 @@
+hooks-rs/src/memory/project_memory.rs
+  h_c47042854e26db 190
+hooks-rs/src/memory/tests.rs
+  h_c47042854e26db 502,520
+hooks-rs/src/memory/vault.rs
+  h_c47042854e26db 205
+install-agy.sh
+  h_c47042854e26db 139,147-149,152-154
+install.sh
+  h_c47042854e26db 276,296-298,304-306
+scripts/test_install.py
+  h_c47042854e26db 345-375
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a80bde42bb5927feae29a059891e1b0daa1e90db",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

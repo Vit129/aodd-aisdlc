@@ -3,6 +3,18 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.12.1] - 2026-12-03
+
+### Added
+- Add SessionStart and project-memory parity in Rust adapter (`c89ee7c`)
+
+### Changed
+- Retire dead Python twins and close hooks paths drift (`1d8f62a`)
+
+### Fixed
+- Locate aodd-hooks binary across cargo layouts in e2e tests (`64b31b3`)
+- Forward vault env vars to hook commands and add markdown fallback (`a80bde4`)
+
 ## [0.12.0] - 2026-12-02
 
 ### Added

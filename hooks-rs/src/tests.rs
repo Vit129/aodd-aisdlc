@@ -28,6 +28,74 @@ fn paths_sanitize_and_sha1() {
     );
 }
 
+struct TestDir(std::path::PathBuf);
+impl TestDir {
+    fn new(tag: &str) -> Self {
+        let p = std::env::temp_dir().join(format!("aodd-test-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&p);
+        std::fs::create_dir_all(&p).unwrap();
+        Self(p)
+    }
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn paths_project_resolves_linked_worktree_via_commondir() {
+    let t = TestDir::new("wt-commondir");
+    let repo = t.path().join("myrepo");
+    std::fs::create_dir_all(repo.join(".git/worktrees/feat-x")).unwrap();
+    std::fs::write(repo.join(".git/worktrees/feat-x/commondir"), "../..\n").unwrap();
+    let wt = repo.join(".kouen-worktrees/feat-x");
+    std::fs::create_dir_all(wt.join("sub/dir")).unwrap();
+    std::fs::write(wt.join(".git"), "gitdir: ../../.git/worktrees/feat-x\n").unwrap();
+    assert_eq!(paths::project(Some(&wt.join("sub/dir"))), "myrepo");
+}
+
+#[test]
+fn paths_project_resolves_external_worktree_without_commondir() {
+    let t = TestDir::new("wt-external");
+    let repo = t.path().join("myrepo");
+    std::fs::create_dir_all(repo.join(".git/worktrees/ext")).unwrap();
+    let wt = t.path().join("ext-wt");
+    std::fs::create_dir_all(&wt).unwrap();
+    std::fs::write(
+        wt.join(".git"),
+        format!("gitdir: {}/.git/worktrees/ext\r\n", repo.display()),
+    )
+    .unwrap();
+    assert_eq!(paths::project(Some(&wt)), "myrepo");
+}
+
+#[test]
+fn paths_project_keeps_submodule_name() {
+    let t = TestDir::new("wt-submodule");
+    let repo = t.path().join("myrepo");
+    std::fs::create_dir_all(repo.join(".git/modules/mysub")).unwrap();
+    let sub = repo.join("vendor/mysub");
+    std::fs::create_dir_all(sub.join("src")).unwrap();
+    std::fs::write(sub.join(".git"), "gitdir: ../../.git/modules/mysub\n").unwrap();
+    assert_eq!(paths::project(Some(&sub)), "mysub");
+    assert_eq!(paths::project(Some(&sub.join("src"))), "mysub");
+}
+
+#[test]
+fn paths_project_falls_back_on_malformed_git_file() {
+    let t = TestDir::new("wt-malformed");
+    let bad = t.path().join("badwt");
+    std::fs::create_dir_all(&bad).unwrap();
+    std::fs::write(bad.join(".git"), "not-gitdir\n").unwrap();
+    assert_eq!(paths::project(Some(&bad)), "badwt");
+    std::fs::write(bad.join(".git"), "").unwrap();
+    assert_eq!(paths::project(Some(&bad)), "badwt");
+}
+
 #[test]
 fn auditor_readonly_rules() {
     unsafe {

@@ -62,11 +62,42 @@ def workspace_dirs() -> list:
     return [Path(d).expanduser().resolve() for d in dirs]
 
 
+def _worktree_repo_root(d: Path, git_file: Path) -> Path:
+    """Resolve a linked worktree's .git file back to its primary repository root; keep submodules/malformed files as d."""
+    try:
+        raw = git_file.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return d
+    first = next((ln.strip() for ln in raw.splitlines() if ln.strip()), "")
+    if not first.startswith("gitdir:"):
+        return d
+    raw_gd = first[len("gitdir:"):].strip()
+    if not raw_gd:
+        return d
+    gd = (d / raw_gd).resolve()
+    common_file = gd / "commondir"
+    if common_file.is_file():
+        try:
+            common_raw = common_file.read_text(encoding="utf-8", errors="replace").strip()
+        except OSError:
+            common_raw = ""
+        if common_raw:
+            common = (gd / common_raw).resolve()
+            if common.name == ".git" and common.parent.name:
+                return common.parent
+    if gd.parent.name == "worktrees" and gd.parent.parent.name == ".git" and gd.parent.parent.parent.name:
+        return gd.parent.parent.parent
+    return d
+
+
 def project(cwd=None) -> str:
     start = Path(cwd or os.getcwd()).expanduser().resolve()
     for d in (start, *start.parents):
-        if (d / ".git").exists():
+        dot_git = d / ".git"
+        if dot_git.is_dir():
             return d.name
+        if dot_git.is_file():
+            return _worktree_repo_root(d, dot_git).name
     return start.name
 
 

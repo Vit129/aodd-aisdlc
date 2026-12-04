@@ -59,7 +59,7 @@ Save it as `$AODD_PLANS/<feature>/brief.md` when the work spans sessions.
 - Mechanical pieces → Haiku (`rules/ai-sdlc/delegation.md`).
 - Each subagent gets a mini-brief (goal, done, scope, limits) — it sees none of this conversation.
 - Cross-team handoff goes through a file (`$AODD_PLANS/<feature>/handoff.md`), not through your memory.
-- **Parallel worktree teams (`1 worktree per 1 agent`):** when running Feature Dev and QA/Bug-find in parallel, isolate each agent in its own git worktree (`rules/ai-sdlc/delegation.md` § Parallel worktree teams) and pass the primary repo's resolved `<resolved-plans>/<slug>/` path. After test scenarios are ready, run a `small`-tier (`low` effort) testing + bug-find + report pass on existing/committed suites to produce `<resolved-plans>/<slug>/bug-report.md` for Dev to fix, saving `big`/`middle` tokens.
+- **Parallel worktree teams (`1 worktree per 1 agent`):** only when clearing the fan-out gate in `rules/ai-sdlc/delegation.md` § Parallel worktree teams (skip 1–2 file edits; require 3+ non-overlapping files or decoupled streams). Isolate each stream in its own checkout, sync via checkpoint commits, and run a `small`-tier (`low` effort) QA/bug-find pass on committed suites to produce `<resolved-plans>/<slug>/bug-report.md` for Dev to fix.
 - No skill fits → do it yourself; propose a new team only if the same gap shows up again (add teams when work needs them, not to fill the chart).
 
 ## 3. Stop and ask the CEO (never decide these yourself)

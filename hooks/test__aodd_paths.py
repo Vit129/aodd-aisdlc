@@ -18,6 +18,25 @@ repo = t / "myrepo"; (repo / ".git").mkdir(parents=True); (repo / "a/b").mkdir(p
 assert p.project(repo / "a/b") == "myrepo" and p.project(t / "plain") == "plain"
 os.environ["AODD_PLANS"] = str(t / "{project}/plans")
 assert p.plans(repo / "a/b") == t / "myrepo/plans" and p.plans(t / "plain") == t / "plain/plans"
+# Linked worktrees resolve to primary repo name; submodules and malformed .git files keep their own folder name
+wt_in = repo / ".kouen-worktrees/feat-x"; (wt_in / "sub/dir").mkdir(parents=True)
+(repo / ".git/worktrees/feat-x").mkdir(parents=True)
+(repo / ".git/worktrees/feat-x/commondir").write_text("../..\n")
+(wt_in / ".git").write_text("gitdir: ../../.git/worktrees/feat-x\n")
+assert p.project(wt_in / "sub/dir") == "myrepo" and p.plans(wt_in / "sub/dir") == t / "myrepo/plans"
+wt_ext = t / "ext-wt"; wt_ext.mkdir()
+(repo / ".git/worktrees/ext").mkdir(parents=True)
+(wt_ext / ".git").write_text(f"gitdir: {repo}/.git/worktrees/ext\r\n")
+assert p.project(wt_ext) == "myrepo"
+sub = repo / "vendor/mysub"; (sub / "src").mkdir(parents=True)
+(repo / ".git/modules/mysub").mkdir(parents=True)
+(sub / ".git").write_text("gitdir: ../../.git/modules/mysub\n")
+assert p.project(sub) == "mysub" and p.project(sub / "src") == "mysub"
+badwt = t / "badwt"; badwt.mkdir()
+(badwt / ".git").write_text("not-gitdir\n")
+assert p.project(badwt) == "badwt"
+(badwt / ".git").write_text("")
+assert p.project(badwt) == "badwt"
 os.environ["AODD_PLANS"] = str(t / "fixed")
 assert p.plans(repo) == t / "fixed"
 os.environ.pop("AODD_REPORTS"); os.environ.pop("AODD_STATE")

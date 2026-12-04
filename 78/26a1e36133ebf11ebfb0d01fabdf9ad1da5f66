@@ -1,0 +1,26 @@
+hooks-rs/src/paths.rs
+  h_c47042854e26db 126-203,212-213,219-224
+hooks-rs/src/tests.rs
+  h_c47042854e26db 31-98
+hooks/_aodd_paths.py
+  h_c47042854e26db 65-92,96-97,99-100
+hooks/test__aodd_paths.py
+  h_c47042854e26db 21-39
+hooks/test_rust_parity.py
+  h_c47042854e26db 149-171
+rules/ai-sdlc/delegation.md
+  h_c47042854e26db 26,30-37
+skills/chief-of-staff/SKILL.md
+  h_c47042854e26db 62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7826a1e36133ebf11ebfb0d01fabdf9ad1da5f66",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

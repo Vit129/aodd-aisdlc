@@ -3,6 +3,15 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.12.2] - 2026-12-04
+
+### Added
+- Add 1-worktree-per-agent parallel teams and post-scenario bug-find loop (`65b3c1b`)
+- Resolve primary repo in aodd-hooks and harden parallel team rules (`7826a1e`)
+
+### Fixed
+- Resolve PR #138 review findings for parallel worktree teams (`d741fa7`)
+
 ## [0.12.1] - 2026-12-03
 
 ### Added

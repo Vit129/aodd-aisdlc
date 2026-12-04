@@ -48,3 +48,5 @@ approval is needed. A manual-only plan needs no automated skeleton, but still ne
 
 **Update `ai-sdlc-task-progress.md` now** — mark Approval Gate 3's seam agreement recorded,
 mark each skeleton file `[ ]` (RED, not yet green) as it's stubbed (§ Incremental Update Rule, `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`).
+
+**Optional post-scenario bug-find & report pass (cheap tier):** once scenarios are stubbed or when verifying an existing suite before/alongside coding, dispatch a `small`-tier runner (`medium` effort) in an isolated worktree (`1 worktree per agent`) to run the suite, hunt for bugs/regressions, and write `$AODD_PLANS/<slug>/bug-report.md` (failing scenario ID, repro, `file:line`, error excerpt) for Phase 4 Dev to fix directly (`rules/ai-sdlc/delegation.md` § Parallel worktree teams).

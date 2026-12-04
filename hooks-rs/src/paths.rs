@@ -123,6 +123,84 @@ pub fn resolve_path(p: &Path) -> PathBuf {
     fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
+fn resolve_non_strict(p: &Path) -> PathBuf {
+    use std::path::Component;
+    let abs = if p.is_absolute() {
+        p.to_path_buf()
+    } else {
+        env::current_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .join(p)
+    };
+    let mut acc = PathBuf::new();
+    for comp in abs.components() {
+        match comp {
+            Component::Prefix(pre) => acc.push(pre.as_os_str()),
+            Component::RootDir => acc.push(comp.as_os_str()),
+            Component::CurDir => {}
+            Component::ParentDir => {
+                acc.pop();
+            }
+            Component::Normal(seg) => {
+                acc.push(seg);
+                if let Ok(canon) = fs::canonicalize(&acc) {
+                    acc = canon;
+                }
+            }
+        }
+    }
+    acc
+}
+
+fn worktree_repo_root(d: &Path, git_file: &Path) -> PathBuf {
+    let Ok(bytes) = fs::read(git_file) else {
+        return d.to_path_buf();
+    };
+    let raw = String::from_utf8_lossy(&bytes);
+    let Some(first) = raw.lines().map(str::trim).find(|l| !l.is_empty()) else {
+        return d.to_path_buf();
+    };
+    let Some(rest) = first.strip_prefix("gitdir:") else {
+        return d.to_path_buf();
+    };
+    let raw_gd = rest.trim();
+    if raw_gd.is_empty() {
+        return d.to_path_buf();
+    }
+    let gd = resolve_non_strict(&d.join(raw_gd));
+    let common_file = gd.join("commondir");
+    if common_file.is_file() {
+        if let Ok(cbytes) = fs::read(&common_file) {
+            let craw = String::from_utf8_lossy(&cbytes);
+            let common_trimmed = craw.trim();
+            if !common_trimmed.is_empty() {
+                let common = resolve_non_strict(&gd.join(common_trimmed));
+                if common.file_name().and_then(|n| n.to_str()) == Some(".git") {
+                    if let Some(parent) = common.parent() {
+                        if parent.file_name().is_some_and(|n| !n.is_empty()) {
+                            return parent.to_path_buf();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if let Some(p1) = gd.parent() {
+        if p1.file_name().and_then(|n| n.to_str()) == Some("worktrees") {
+            if let Some(p2) = p1.parent() {
+                if p2.file_name().and_then(|n| n.to_str()) == Some(".git") {
+                    if let Some(p3) = p2.parent() {
+                        if p3.file_name().is_some_and(|n| !n.is_empty()) {
+                            return p3.to_path_buf();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    d.to_path_buf()
+}
+
 pub fn project(cwd: Option<&Path>) -> String {
     let base = match cwd {
         Some(c) => expand_tilde(&c.to_string_lossy()),
@@ -131,8 +209,15 @@ pub fn project(cwd: Option<&Path>) -> String {
     let start = resolve_path(&base);
     let mut cur = Some(start.as_path());
     while let Some(d) = cur {
-        if d.join(".git").exists() {
+        let dot_git = d.join(".git");
+        if dot_git.is_dir() {
             return d
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
+        }
+        if dot_git.is_file() {
+            return worktree_repo_root(d, &dot_git)
                 .file_name()
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_default();

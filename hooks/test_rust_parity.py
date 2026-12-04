@@ -146,6 +146,29 @@ def main():
             r = run_rs("paths", args=[what, val], env=paths_env)
             assert p.stdout.strip() == r.stdout.strip(), f"paths {what}: py={p.stdout!r} rs={r.stdout!r}"
 
+        # 1b. paths parity for linked worktrees and submodules
+        wt_in = repo / ".kouen-worktrees" / "feat-a"
+        (wt_in / "src").mkdir(parents=True)
+        (repo / ".git" / "worktrees" / "feat-a").mkdir(parents=True)
+        (repo / ".git" / "worktrees" / "feat-a" / "commondir").write_text("../..\n")
+        (wt_in / ".git").write_text("gitdir: ../../.git/worktrees/feat-a\n")
+        wt_ext = t / "ext-wt"
+        wt_ext.mkdir()
+        (repo / ".git" / "worktrees" / "ext").mkdir(parents=True)
+        (wt_ext / ".git").write_text(f"gitdir: {repo}/.git/worktrees/ext\n")
+        sub = repo / "vendor" / "mysub"
+        sub.mkdir(parents=True)
+        (repo / ".git" / "modules" / "mysub").mkdir(parents=True)
+        (sub / ".git").write_text("gitdir: ../../.git/modules/mysub\n")
+        wt_plans_env = {**paths_env, "AODD_PLANS": str(t / "{project}/plans")}
+        for target_dir, expected_proj in ((wt_in / "src", "pathsrepo"), (wt_ext, "pathsrepo"), (sub, "mysub")):
+            p_proj = subprocess.run(["python3", str(HOOKS / "_aodd_paths.py"), "project", str(target_dir)], capture_output=True, text=True, env={**os.environ, **wt_plans_env})
+            r_proj = run_rs("paths", args=["project", str(target_dir)], env=wt_plans_env)
+            assert p_proj.stdout.strip() == expected_proj and p_proj.stdout.strip() == r_proj.stdout.strip(), (target_dir, p_proj.stdout, r_proj.stdout)
+            p_pl = subprocess.run(["python3", str(HOOKS / "_aodd_paths.py"), "plans", str(target_dir)], capture_output=True, text=True, env={**os.environ, **wt_plans_env})
+            r_pl = run_rs("paths", args=["plans", str(target_dir)], env=wt_plans_env)
+            assert p_pl.stdout.strip() == r_pl.stdout.strip(), (target_dir, p_pl.stdout, r_pl.stdout)
+
         # 2. auditor-readonly
         assert run_rs("auditor-readonly", '{"tool_name":"Edit"}', env={**base_env, "AODD_AUDITOR": "0"}).stdout.strip() == ""
         deny_ed = json.loads(run_rs("auditor-readonly", '{"tool_name":"Edit"}', env={**base_env, "AODD_AUDITOR": "1"}).stdout)

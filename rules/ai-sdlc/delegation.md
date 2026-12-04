@@ -23,16 +23,18 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 - **Announce before every piece of work.** Before any step starts, tell the user which model does what (model, effort, number of runs). Nothing runs before that line is shown.
 - Requirement-path design still uses 2 subagents in parallel (Dev view + QA view, `rules/ai-sdlc-workflow.md`); their merged
   plan is step 1, then steps 2-3 apply.
-- Multi-file executions: one executor per disjoint file set, each with its own explicit scope, in its own worktree.
+- Multi-file executions: default to one executor; fan out to separate worktrees only when the task clears the threshold below.
 
 ## Parallel worktree teams (1 worktree per agent)
 
-When a job splits into independent streams (for example, **Worktree 1**: new feature implementation, **Worktree 2**: regression testing and bug-finding, or an independent bugfix on its own branch), assign **1 isolated git worktree per agent** so edits, builds, and test runs never collide:
-
-- Agree on shared interfaces/seams before fanning out. Separate worktrees do not share uncommitted edits: Worktree 2 tests against a committed branch/commit (never an unmerged/dirty Worktree 1).
-- Resolve `$AODD_PLANS/<slug>` from the **primary repo root** (and pass that explicit path in the subagent brief), because linked worktrees have their own `.git` file and `{project}` would otherwise resolve to the worktree directory name.
-- Hand off findings across worktrees through `<resolved-plans>/<slug>/handoff.md` or `<resolved-plans>/<slug>/bug-report.md` (failing ID, repro steps, `file:line`, error excerpt — never raw log dumps); delete or archive on closeout.
-- **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist (targeting existing suites/regressions, excluding unimplemented RED stubs), announce the run (§ Model split) and dispatch **1** `small`-tier runner at `low` effort (§ Effort ladder) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` for Phase 4 Dev to fix (QA never patches product code to pass a test). Fan out multiple `small`-tier runners only across **disjoint test suites, each in its own worktree** (never duplicate models on the same suite), and cap at 1 report-fix cycle before escalating to Dev/main.
+- **Small-task guard:** skip parallel worktrees for 1–2 file tasks or tightly coupled sequential edits (worktree setup, cold reads, and merge reconciliation cost more tokens than one executor). Fan out only for **`>= 3` disjoint files** across non-overlapping ownership sets, or clearly independent streams (e.g., Feature Dev + a slow E2E/regression QA suite).
+- **Disjoint ownership & single-writer files:** freeze and commit shared interfaces/seams/schemas on the base branch before branching. Record an explicit `Allowed files` manifest per worktree in each brief and `<resolved-plans>/<slug>/handoff.md`. Leave shared barrels/manifests/registries (`Package.swift`, `Cargo.toml`, `index.ts`, `mod.rs`, `CHANGELOG.md`) owned by the main session post-merge, never edited in parallel.
+- **Worktree visibility & 3-step sync:** linked worktrees share `.git` objects and `refs/heads/*`, not uncommitted edits or staging index.
+  1. Worktree 1 makes a checkpoint commit (`feat/<slug>`) and records `<branch>@<short-sha>` in `<resolved-plans>/<slug>/handoff.md`.
+  2. Worktree 2 verifies a clean working tree (`git status --porcelain`), runs `git fetch` if remote-backed, and syncs via `git rebase feat/<slug>` (or `merge --ff-only` / `checkout --detach` for read-only test runners).
+  3. Worktree 2 logs the tested `git rev-parse --short HEAD` in `<resolved-plans>/<slug>/bug-report.md`.
+- **Plan path & sequential integration:** pass the primary repo's resolved `<resolved-plans>/<slug>/` path in subagent briefs (both `hooks/_aodd_paths.py` and `aodd-hooks paths` resolve linked worktrees back to the primary repo name). Before merging, run an overlap/dry-run merge check, merge branches sequentially, and run a full post-merge build + test check on the integrated tree.
+- **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist (targeting existing suites/regressions, excluding unimplemented RED stubs), announce the run (§ Model split) and assign one `small`-tier worker starting at `low` effort (§ Effort ladder) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` (failing ID, repro, `file:line`, error excerpt — delete/archive on closeout) for Phase 4 Dev to fix (QA never patches product code to pass a test). Fan out multiple `small`-tier runners only across **disjoint test suites, each in its own worktree** (never duplicate models on the same suite), and cap at 1 report-fix cycle before escalating to Dev/main.
 - Tier names per tool: `rules/effort/<tool>.md` § Tier mapping; same pipeline everywhere.
 - If the CEO explicitly names Luna as the implementer, honor that assignment for the
   requested implementation work (code, tests, rules, docs, configuration or other artifacts).

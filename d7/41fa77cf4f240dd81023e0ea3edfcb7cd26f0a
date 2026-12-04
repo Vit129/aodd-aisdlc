@@ -1,0 +1,20 @@
+rules/ai-sdlc/delegation.md
+  h_c47042854e26db 30,32-35
+skills/ai-sdlc/phases/phase3-test-plan.md
+  h_c47042854e26db 52
+skills/ai-sdlc/phases/phase4-dev-implement.md
+  h_c47042854e26db 14
+skills/chief-of-staff/SKILL.md
+  h_c47042854e26db 62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d741fa77cf4f240dd81023e0ea3edfcb7cd26f0a",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

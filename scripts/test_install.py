@@ -376,3 +376,23 @@ for cmds in (hook_cmds(V / "s-x/hooks.json"), agy_cmds(V / "s-g/config/hooks.jso
             assert k in c, f"missing {k} in {c}"
         assert "'/tmp/my vault'" in c, c
 print("ok - codex and agy vault env forwarding")
+
+
+# Manifest pruning: only files an earlier install of this package placed, and only when no longer shipped.
+P = T / "prune"
+pe = {"CLAUDE_HOME": str(P)}
+run("--core-only", extra=pe)
+assert (P / ".aodd-installed-files").is_file()
+(P / "rules/legacy-user.md").write_text("mine")           # (c) no manifest listing it: never pruned
+gone = P / "rules/gone-upstream.md"; gone.write_text("old")
+with open(P / ".aodd-installed-files", "a") as m:         # (a) shipped by an earlier install, removed upstream since
+    m.write("rules/gone-upstream.md\n")
+out = run("--core-only", extra=pe)
+assert not gone.exists() and "PRUNE" in out, out
+assert (P / "rules/legacy-user.md").read_text() == "mine"  # (b) user file in the same dir kept
+assert "rules/gone-upstream.md" not in (P / ".aodd-installed-files").read_text()
+Q = T / "prune-first"                                      # (c) first run without a manifest prunes nothing
+(Q / "rules").mkdir(parents=True); (Q / "rules/stale.md").write_text("x")
+assert "PRUNE" not in run("--core-only", extra={"CLAUDE_HOME": str(Q)}) and (Q / "rules/stale.md").exists()
+assert (Q / ".aodd-installed-files").is_file()
+print("ok - installer manifest pruning")

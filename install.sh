@@ -145,6 +145,7 @@ copy_tree() {  # copy_tree <relative dir> [dest root] [source root]: every file 
   while IFS= read -r f; do
     if [ "$INHERIT_WORKFLOW" = 1 ] && [ "$f" = rules/ai-sdlc-workflow.md ]; then continue; fi
     copy_file "$SRC/$f" "$DEST/$f"
+    [ "$CHECK" = 1 ] || [ "$DRY" = 1 ] || { mkdir -p "$DEST"; echo "$f" >> "$DEST/.aodd-installed-files.new"; }
   done < <(cd "$SRC" && find "$rel" -type f ! -name 'test_*.py' ! -name '*.pyc' ! -path '*/__pycache__/*' ! -path '*/git-hooks/*' | sort)
 }
 
@@ -237,6 +238,23 @@ if has_mod schedules; then
   fi
 fi
 
+finish_manifest() {  # finish_manifest <dest root>: prune files an earlier install of this package placed and the package no longer ships (listed in .aodd-installed-files, never user files); no old manifest = prune nothing
+  local root="$1" f old="$1/.aodd-installed-files" new="$1/.aodd-installed-files.new"
+  { [ "$CHECK" != 1 ] && [ "$DRY" != 1 ] && [ -f "$new" ]; } || return 0
+  sort -u "$new" -o "$new"
+  if [ -f "$old" ]; then
+    while IFS= read -r f; do
+      case "$f" in ""|/*|*..*) continue ;; esac
+      grep -qxF -- "$f" "$new" && continue
+      if [ -f "$root/$f" ]; then
+        echo "PRUNE   $root/$f (no longer shipped)"
+        rm -f "$root/$f"; rmdir -p "$(dirname "$root/$f")" 2>/dev/null || true
+      fi
+    done < "$old"
+  fi
+  mv "$new" "$old"
+}
+
 # Retire only the explicitly obsolete contracts, preserving the previous contents.
 DEST="$DEST" DRY="$DRY" INHERIT_WORKFLOW="$INHERIT_WORKFLOW" python3 - <<'PYRETIRE'
 import os
@@ -259,6 +277,7 @@ for path in paths:
 PYRETIRE
 for d in skills agents rules hooks scripts docs; do copy_tree "$d"; done
 for m in $MODS; do copy_module "$m" "$DEST"; done
+finish_manifest "$DEST"
 RUST_HOOKS_ON=0
 RUST_BIN="$SRC/hooks-rs/target/release/aodd-hooks"
 if [ -f "$SRC/hooks-rs/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
@@ -503,6 +522,7 @@ if [ "$CODEX_ON" = 1 ]; then
   # Ship all skill entries and their references. AGENTS.md points to rules by path.
   for d in skills agents rules hooks scripts docs; do copy_tree "$d" "$CDEST"; done
   for m in $MODS; do copy_module "$m" "$CDEST"; done
+  finish_manifest "$CDEST"
   if [ "$RUST_HOOKS_ON" = 1 ] && [ "$DRY" != 1 ]; then
     copy_file "$RUST_BIN" "$CDEST/hooks/aodd-hooks"
   fi

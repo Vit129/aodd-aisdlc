@@ -24,6 +24,14 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 - Requirement-path design still uses 2 subagents in parallel (Dev view + QA view, `rules/ai-sdlc-workflow.md`); their merged
   plan is step 1, then steps 2-3 apply.
 - Multi-file executions: one executor per disjoint file set, each with its own explicit scope, in its own worktree.
+
+## Parallel worktree teams (1 worktree per agent)
+
+When a job splits into independent streams (for example, **Worktree 1**: new feature implementation, **Worktree 2**: testing, bug-finding, and bugfix), assign **1 isolated git worktree per agent** so edits, builds, and test runs never collide:
+
+- Agree on shared interfaces/seams before fanning out.
+- Hand off findings across worktrees through `$AODD_PLANS/<slug>/handoff.md` or `$AODD_PLANS/<slug>/bug-report.md` (failing ID, repro steps, `file:line`, error excerpt), never raw log dumps.
+- **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist, dispatch **1** `small`-tier runner (`medium` effort, e.g. Claude Haiku or Gemini Hydrogen) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` for the `implement` dev to fix. Fan out multiple `small`-tier runners in parallel only when splitting across disjoint test suites or separate worktrees (never run duplicate models on the same suite).
 - Tier names per tool: `rules/effort/<tool>.md` § Tier mapping; same pipeline everywhere.
 - If the CEO explicitly names Luna as the implementer, honor that assignment for the
   requested implementation work (code, tests, rules, docs, configuration or other artifacts).

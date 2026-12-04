@@ -11,7 +11,7 @@ Implement against the Phase 3 skeleton(s) until they pass, one vertical slice at
 with the unit-level loop below. If code structure gets cluttered, refactor toward deep
 modules (small interface, real logic behind it) at the seams Phase 2/3 agreed, with tests green.
 
-**One implementation subagent** runs the whole loop below, tests and code together, so no two agents edit the same or a shared file. Split across more subagents only when the parts touch disjoint files; give each its file list and the interface it must meet, and keep shared files with one owner. When running a parallel **1-worktree-per-agent** team (e.g., Worktree 1 implementing a feature while Worktree 2 runs tests/bug-finding), read `$AODD_PLANS/<slug>/bug-report.md` if present and fix reported bugs against the agreed seams before marking the slice GREEN.
+**One implementation subagent** runs the whole loop below, tests and code together, so no two agents edit the same or a shared file. Split across more subagents only when the parts touch disjoint files; give each its file list and the interface it must meet, and keep shared files with one owner. When running a parallel **1-worktree-per-agent** team (e.g., Worktree 1 implementing a feature while Worktree 2 tests a committed branch/baseline), read the primary repo's resolved `<resolved-plans>/<slug>/bug-report.md` if present and fix reported bugs against the agreed seams before marking the slice GREEN.
 
 **Unit loop (red → green → refactor):**
 1. Write one failing test for the next behaviour, through the public seam (not internals). Run it; see it fail for the right reason.

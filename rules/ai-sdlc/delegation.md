@@ -27,11 +27,12 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 
 ## Parallel worktree teams (1 worktree per agent)
 
-When a job splits into independent streams (for example, **Worktree 1**: new feature implementation, **Worktree 2**: testing, bug-finding, and bugfix), assign **1 isolated git worktree per agent** so edits, builds, and test runs never collide:
+When a job splits into independent streams (for example, **Worktree 1**: new feature implementation, **Worktree 2**: regression testing and bug-finding, or an independent bugfix on its own branch), assign **1 isolated git worktree per agent** so edits, builds, and test runs never collide:
 
-- Agree on shared interfaces/seams before fanning out.
-- Hand off findings across worktrees through `$AODD_PLANS/<slug>/handoff.md` or `$AODD_PLANS/<slug>/bug-report.md` (failing ID, repro steps, `file:line`, error excerpt), never raw log dumps.
-- **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist, dispatch **1** `small`-tier runner (`medium` effort, e.g. Claude Haiku or Gemini Hydrogen) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` for the `implement` dev to fix. Fan out multiple `small`-tier runners in parallel only when splitting across disjoint test suites or separate worktrees (never run duplicate models on the same suite).
+- Agree on shared interfaces/seams before fanning out. Separate worktrees do not share uncommitted edits: Worktree 2 tests against a committed branch/commit (never an unmerged/dirty Worktree 1).
+- Resolve `$AODD_PLANS/<slug>` from the **primary repo root** (and pass that explicit path in the subagent brief), because linked worktrees have their own `.git` file and `{project}` would otherwise resolve to the worktree directory name.
+- Hand off findings across worktrees through `<resolved-plans>/<slug>/handoff.md` or `<resolved-plans>/<slug>/bug-report.md` (failing ID, repro steps, `file:line`, error excerpt — never raw log dumps); delete or archive on closeout.
+- **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist (targeting existing suites/regressions, excluding unimplemented RED stubs), announce the run (§ Model split) and dispatch **1** `small`-tier runner at `low` effort (§ Effort ladder) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` for Phase 4 Dev to fix (QA never patches product code to pass a test). Fan out multiple `small`-tier runners only across **disjoint test suites, each in its own worktree** (never duplicate models on the same suite), and cap at 1 report-fix cycle before escalating to Dev/main.
 - Tier names per tool: `rules/effort/<tool>.md` § Tier mapping; same pipeline everywhere.
 - If the CEO explicitly names Luna as the implementer, honor that assignment for the
   requested implementation work (code, tests, rules, docs, configuration or other artifacts).

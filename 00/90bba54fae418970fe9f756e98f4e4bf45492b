@@ -1,0 +1,20 @@
+rules/ai-sdlc-workflow.md
+  h_c47042854e26db 5
+rules/compact.md
+  h_c47042854e26db 3
+scripts/test_install.py
+  h_c47042854e26db 294
+skills/ai-sdlc/references/dev-qa-pattern.md
+  h_c47042854e26db 73,210,227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0090bba54fae418970fe9f756e98f4e4bf45492b",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

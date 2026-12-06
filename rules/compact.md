@@ -1,6 +1,6 @@
 # Context Compaction Rules
 
-On-demand rule (excluded from auto-load). Read **only** when running `/compact` or preparing a context compaction summary. Shared across all AI tools.
+On-demand rule (excluded from auto-load). Read **only** when preparing a context compaction summary. Shared across all AI tools.
 
 ## Must Preserve
 

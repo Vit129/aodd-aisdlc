@@ -3,6 +3,20 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.12.3] - 2026-12-06
+
+### Added
+- Feat: installer prunes files the package no longer ships (manifest) (`8ab3c03`)
+
+### Documentation
+- Docs: overlap check and post-merge cleanup for parallel worktrees (`8537d90`)
+- Docs: agy --model needs the full model id (`f6d2736`)
+- Add cross-stack role analysis and guard guidance to dev-qa-pattern (`4b8ae09`)
+- Add on-demand compact.md rule and exclude from auto-load (`5f5b1e5`)
+
+### Fixed
+- Avoid unresolved /compact slash-command token in rule link check (`9bf7326`)
+
 ## [0.12.2] - 2026-12-04
 
 ### Added

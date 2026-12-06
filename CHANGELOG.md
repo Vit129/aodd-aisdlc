@@ -3,6 +3,17 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+- Scope `done-gate` unchecked-item checks to the current project (`#147`: items in files outside `cwd`/repo root or another project's plans are ignored)
+
+### Fixed
+- Keep unchecked items in the default `$AODD_HOME/plans` directory when `AODD_PLANS` is unset in `done-gate`
+- Preserve non-ASCII UTF-8 characters when expanding env paths in `aodd-hooks`
+- Align `dev-qa-pattern.md` DoD Pure Core checklist item with BE-domain / FE-view-logic split
+
 ## [0.12.4] - 2026-12-06
 
 ### Fixed

@@ -70,7 +70,7 @@ A bug that recurs gets a guard, not a reminder in prose: add a lint rule, guard 
 ## 3. Dev Implementation Invariants & Rules
 
 1. **The Headless Domain Core:**
-   - Rules live in the BE layer; FE calls them and never computes a rule itself.
+   - Business/domain rules live in the BE layer; FE calls them and never computes a domain rule itself. Pure client-side view-logic cores (`core.js` / `*.ts`) are headless modules tested via `[FE-UT]`.
    - *Placement Test:* Can this function run in a plain Node/Python process without a browser, DOM, React context, or network mocks? If yes → belongs in Core.
    - *Language Decoupling:* Core logic must NEVER hardcode human language strings. If a calculation produces labeled output, it accepts an optional `labels` parameter with defaults imported from a string module.
    - *Formula Parsing:* User formula inputs (e.g. `"65000+2500"`) must be evaluated through a safe arithmetic parser (`evalExpression`) in Core, never raw `eval()`.
@@ -207,7 +207,7 @@ describe('Architecture Guard (Logic / UI / Translator / Tokens)', () => {
 
 A feature adhering to this pattern is only **Done** when:
 - [ ] **Pure Core:** All business calculations and validation formulas live in headless modules with 100% unit test coverage.
-- [ ] **Zero Language Literals:** All UI text, error alerts, and aria-labels are declared in translation files.
+- [ ] **Zero Language Literals:** All UI text, error alerts, and aria-labels are declared in translation files (see Section 8 for the documented-scope exception for small single-language tools).
 - [ ] **Zero Rogue Hex:** All color styles resolve through semantic tokens or CSS variables.
 - [ ] **Zero Rogue Fonts:** All font sizes and stacks resolve through typography tokens.
 - [ ] **Automated Guard Green:** `tests/architectureGuard.test.*` executes and passes cleanly with 0 violations.
@@ -224,7 +224,7 @@ Repositories span multiple stacks and styles — for example **Swift**, **JS/TS*
    - Read the repo's `ARCHITECTURE.md` first and classify every target file by **role** (`core`, `io`/`storage`, `state`, `tokens`, `strings`, `ui`, `composition root`, `tests & guard`), not by file extension or folder name alone.
    - Apply the placement test: if a rule runs without DOM, UI framework, filesystem, network, or environment state, it belongs in `core` (whether `*.py`, `*.js`, `*.ts`, or a Swift `*Core` target).
 2. **Test Every Pure `core` Layer Directly (`[BE-UT]` / `[FE-UT]`):**
-   - Static architecture guards alone do not verify behavior. Every pure `core` module (backend *and* frontend `core.js`/`*.ts`) must have headless unit tests in its native test runner (`unittest`/`pytest`, `node --test`/`Vitest`, or `XCTest`).
+   - Static architecture guards alone do not verify behavior. Business/domain rules live in BE (`[BE-UT]`), while pure client-side view-logic cores (`core.js`/`*.ts`) are headless modules tested via `[FE-UT]`. Every pure `core` module must have headless unit tests in its native test runner (`unittest`/`pytest`, `node --test`/`Vitest`, or `XCTest`).
 3. **Enforce Stack-Accurate Guards & Explicit Policy Scope:**
    - Guards must inspect the language's real import forms — including **relative imports** (e.g., Python `from ..storage import ...` via AST `node.level > 0`, JS/TS `../io/...`) — and pair every guard with a **negative-control** fixture that fails all rules.
    - Where a small single-language tool intentionally omits a full Translator/i18n layer, document that scope explicitly in `ARCHITECTURE.md` rather than silently bypassing the pattern.

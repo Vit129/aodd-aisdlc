@@ -1,0 +1,16 @@
+README.md
+  h_c47042854e26db 152
+skills/housekeeping/SKILL.md
+  h_c47042854e26db 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a69c18c5a980cf6a429e195ce7c61aef59555ffe",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+install.sh
+  h_c47042854e26db 440
+rules/ai-sdlc-workflow.md
+  h_c47042854e26db 5
+rules/compact.md
+  h_c47042854e26db 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5f5b1e58f89dea35f566b720484fa001f95c810f",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -21,7 +21,7 @@ description: >
 ## SOP
 
 0. Needs a cleanup script that supports a dry-run and an `--apply` mode (build caches, merged worktrees, old session logs). The package does not ship one; write it for your machine first, guarded against anything not clearly disposable.
-1. Run your cleanup script in dry-run (e.g. `bash scripts/housekeeping.sh`). It is mechanical — hand it to a Haiku subagent if the output is long, asking for: per-step counts + any path that looks NOT disposable.
+1. Run your own local cleanup script in dry-run (e.g. `bash scripts/housekeeping.sh` in your workspace — not shipped by this package). It is mechanical — hand it to a Haiku subagent if the output is long, asking for: per-step counts + any path that looks NOT disposable.
 2. Judge the list: flag anything that isn't clearly a cache/merged branch/old log (e.g. an unmerged branch, a recent session, a dir with uncommitted work).
 3. Show the human: per-step summary, flagged items, estimated MB. Ask once: apply?
 4. Approved → run the script with `--apply`, report MB freed + failed steps.

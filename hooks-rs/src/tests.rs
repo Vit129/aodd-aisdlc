@@ -360,3 +360,94 @@ fn done_gate_scopes_items_to_current_project() {
         .is_none()
     );
 }
+
+#[test]
+fn board_changes_filters_project_and_tracks_cursor() {
+    let t = TestDir::new("board-changes");
+    let root = t.path();
+    let state = root.join("state");
+    std::fs::create_dir_all(&state).unwrap();
+
+    let proj_a = root.join("proj-a");
+    let dot_claude = root.join(".claude");
+    std::fs::create_dir_all(proj_a.join(".git")).unwrap();
+    std::fs::create_dir_all(dot_claude.join(".git")).unwrap();
+
+    let log = state.join("board-events.jsonl");
+    let ev1 = json!({
+        "ts": "2026-12-06T04:00:00Z",
+        "action": "update",
+        "project": "proj-a",
+        "feature": "feat-1",
+        "filePath": "proj-a/plans/feat-1/ai-sdlc-task-progress.md",
+        "changes": [{"field": "status", "from": "backlog", "to": "in_progress"}]
+    });
+    let ev2 = json!({
+        "ts": "2026-12-06T04:01:00Z",
+        "action": "update",
+        "project": "proj-b",
+        "feature": "feat-2",
+        "filePath": "proj-b/plans/feat-2/ai-sdlc-task-progress.md",
+        "changes": [{"field": "priority", "from": "", "to": "High"}]
+    });
+    let ev3 = json!({
+        "ts": "2026-12-06T04:02:00Z",
+        "action": "create",
+        "project": "claude-workspace",
+        "feature": "feat-3",
+        "filePath": "claude-workspace/plans/feat-3/ai-sdlc-task-progress.md",
+        "changes": [{"field": "created", "from": null, "to": {"status": "backlog", "priority": "Very High"}}]
+    });
+    std::fs::write(&log, format!("{ev1}\n{ev2}\n{ev3}\n")).unwrap();
+
+    unsafe {
+        std::env::set_var("AODD_STATE", &state);
+        std::env::set_var("AODD_PROJECT_ALIASES", ".claude=claude-workspace");
+        std::env::remove_var("BOARD_CHANGE_HOOK");
+    }
+
+    let p_a = json!({"cwd": proj_a});
+    // 1. proj-a sees only ev1
+    let msg1 = crate::board_changes::check(&p_a, "claude").expect("expected alert for proj-a");
+    assert!(msg1.contains("feat-1: status backlog -> in_progress"));
+    assert!(!msg1.contains("feat-2"));
+    assert!(!msg1.contains("feat-3"));
+
+    // 2. Second call with no new events -> None
+    assert!(crate::board_changes::check(&p_a, "claude").is_none());
+
+    // 3. Append new proj-a event -> only new event shown
+    let ev4 = json!({
+        "ts": "2026-12-06T04:03:00Z",
+        "action": "update",
+        "project": "proj-a",
+        "feature": "feat-1",
+        "filePath": "proj-a/plans/feat-1/ai-sdlc-task-progress.md",
+        "changes": [{"field": "priority", "from": "", "to": "High"}]
+    });
+    use std::io::Write;
+    let mut f = std::fs::OpenOptions::new().append(true).open(&log).unwrap();
+    writeln!(f, "{ev4}").unwrap();
+    let msg2 = crate::board_changes::check(&p_a, "claude").expect("expected alert for new proj-a event");
+    assert!(msg2.contains("priority \"\" -> High"));
+    assert!(!msg2.contains("backlog -> in_progress"));
+
+    // 4. agy runtime has independent cursor -> sees both ev1 and ev4
+    let msg_agy = crate::board_changes::check(&p_a, "agy").expect("expected alert for agy");
+    assert!(msg_agy.contains("backlog -> in_progress"));
+    assert!(msg_agy.contains("priority \"\" -> High"));
+
+    // 5. Aliased project (.claude -> claude-workspace) sees ev3
+    let p_cw = json!({"cwd": dot_claude});
+    let msg_cw = crate::board_changes::check(&p_cw, "claude").expect("expected alert for .claude alias");
+    assert!(msg_cw.contains("feat-3: created (status=backlog, priority=Very High)"));
+
+    // 6. Disabled via BOARD_CHANGE_HOOK=0
+    unsafe {
+        std::env::set_var("BOARD_CHANGE_HOOK", "0");
+    }
+    assert!(crate::board_changes::check(&p_cw, "agy").is_none());
+    unsafe {
+        std::env::remove_var("BOARD_CHANGE_HOOK");
+    }
+}

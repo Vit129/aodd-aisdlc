@@ -58,35 +58,44 @@ pub struct Hit {
 }
 
 pub fn run() -> i32 {
-    if env::var("MEMORY_RECALL").as_deref() == Ok("0") {
-        return 0;
-    }
     let Some(data) = stdin_json() else { return 0 };
-    let prompt = data.get("prompt").and_then(Value::as_str).unwrap_or("");
-    let cwd = data
-        .get("cwd")
-        .and_then(Value::as_str)
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(|| env::current_dir().unwrap_or_default());
-    let sid = data.get("session_id").and_then(Value::as_str);
-    let hits = unseen_hits(recall(prompt, &cwd, None), sid);
-    if hits.is_empty() {
+    let board_note = crate::board_changes::check(&data, "claude");
+    let mut parts: Vec<String> = Vec::new();
+
+    if env::var("MEMORY_RECALL").as_deref() != Ok("0") {
+        let prompt = data.get("prompt").and_then(Value::as_str).unwrap_or("");
+        let cwd = data
+            .get("cwd")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| env::current_dir().unwrap_or_default());
+        let sid = data.get("session_id").and_then(Value::as_str);
+        let hits = unseen_hits(recall(prompt, &cwd, None), sid);
+        if !hits.is_empty() {
+            log_hits(&hits, sid.unwrap_or(""));
+            let lines: Vec<String> = hits
+                .iter()
+                .map(|h| {
+                    let shown = h.path.to_string_lossy().replace(&paths::user_home().to_string_lossy().into_owned(), "~");
+                    let anchor = if h.anchor.is_empty() { String::new() } else { format!("#{}", h.anchor) };
+                    format!("- {shown}{anchor}: {}", h.line)
+                })
+                .collect();
+            parts.push(format!(
+                "Possibly relevant memory (gist inline; apply it if it fits, open the file only for detail; ignore if not):\n{}",
+                lines.join("\n")
+            ));
+        }
+    }
+
+    if let Some(bn) = board_note {
+        parts.push(bn);
+    }
+    if parts.is_empty() {
         return 0;
     }
-    log_hits(&hits, sid.unwrap_or(""));
-    let lines: Vec<String> = hits
-        .iter()
-        .map(|h| {
-            let shown = h.path.to_string_lossy().replace(&paths::user_home().to_string_lossy().into_owned(), "~");
-            let anchor = if h.anchor.is_empty() { String::new() } else { format!("#{}", h.anchor) };
-            format!("- {shown}{anchor}: {}", h.line)
-        })
-        .collect();
-    let ctx = format!(
-        "Possibly relevant memory (gist inline; apply it if it fits, open the file only for detail; ignore if not):\n{}",
-        lines.join("\n")
-    );
+    let ctx = parts.join("\n\n");
     println!(
         "{{\"hookSpecificOutput\": {{\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": {}}}}}",
         py_str(&ctx, true)

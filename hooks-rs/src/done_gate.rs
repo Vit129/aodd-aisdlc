@@ -231,6 +231,7 @@ fn belongs_to_project(progress_file: &Path, cwd: &Path) -> bool {
             allowed_plan_dirs.push(paths::resolve_path(&mem.join(&name).join("plans")));
         }
     }
+    allowed_plan_dirs.push(paths::resolve_path(&paths::plans(Some(cwd))));
     if allowed_plan_dirs.iter().any(|d| canon_p.starts_with(d)) {
         return true;
     }

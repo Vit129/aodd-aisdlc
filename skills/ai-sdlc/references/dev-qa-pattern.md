@@ -206,7 +206,7 @@ describe('Architecture Guard (Logic / UI / Translator / Tokens)', () => {
 ## 7. Definition of Done Checklist (Dev & QA)
 
 A feature adhering to this pattern is only **Done** when:
-- [ ] **Pure Core:** All business calculations and validation formulas live in headless modules with 100% unit test coverage.
+- [ ] **Pure Core:** Business/domain rules live in BE (`[BE-UT]`) and pure client-side view-logic cores live in headless modules (`[FE-UT]`), both with 100% unit test coverage.
 - [ ] **Zero Language Literals:** All UI text, error alerts, and aria-labels are declared in translation files (see Section 8 for the documented-scope exception for small single-language tools).
 - [ ] **Zero Rogue Hex:** All color styles resolve through semantic tokens or CSS variables.
 - [ ] **Zero Rogue Fonts:** All font sizes and stacks resolve through typography tokens.

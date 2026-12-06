@@ -246,8 +246,11 @@ fn ops_model_guard() {
     assert!(d(&json!({"tool_name": "Bash", "tool_input": {"prompt": "git push"}})).is_none());
 }
 
+static DONE_GATE_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[test]
 fn done_gate_scopes_items_to_current_project() {
+    let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let t = TestDir::new("done-gate-scope");
     let root = t.path();
     let mem = root.join("unified-memory-vault").join("memory-vault");
@@ -359,4 +362,69 @@ fn done_gate_scopes_items_to_current_project() {
         )
         .is_none()
     );
+}
+
+#[test]
+fn done_gate_keeps_default_plans_when_aodd_plans_unset() {
+    let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let t = TestDir::new("done-gate-default-plans");
+    let root = t.path();
+    let aodd_home = root.join(".aodd");
+    let state = root.join("state");
+    let reports = root.join("reports");
+    std::fs::create_dir_all(&reports).unwrap();
+
+    let proj = root.join("proj");
+    std::fs::create_dir_all(proj.join(".git")).unwrap();
+    let prog = aodd_home.join("plans/feat-default/ai-sdlc-task-progress.md");
+    std::fs::create_dir_all(prog.parent().unwrap()).unwrap();
+    std::fs::write(&prog, "- [ ] default plan task\n").unwrap();
+
+    unsafe {
+        std::env::set_var("AODD_HOME", &aodd_home);
+        std::env::remove_var("AODD_PLANS");
+        std::env::remove_var("AODD_MEMORY");
+        std::env::set_var("AODD_STATE", &state);
+        std::env::remove_var("DONE_GATE_ITEMS");
+        std::env::set_var("DONE_GATE_AUDIT", "0");
+    }
+
+    let tr = root.join("sess.jsonl");
+    std::fs::write(
+        &tr,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Read", "input": {"file_path": prog}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+
+    let msg = crate::done_gate::decide(
+        &json!({"cwd": proj, "transcript_path": tr, "stop_hook_active": false}),
+        &reports,
+    )
+    .expect("expected done-gate message when AODD_PLANS is unset");
+    assert!(
+        msg.contains("default plan task"),
+        "expected default plan task in: {msg}"
+    );
+}
+
+#[test]
+fn paths_expand_env_path_preserves_utf8() {
+    let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    unsafe {
+        std::env::set_var("AODD_UTF8_TEST", "/tmp/งาน");
+    }
+    assert_eq!(
+        paths::expand_env_path("/tmp/แผน/ไฟล์.md"),
+        Path::new("/tmp/แผน/ไฟล์.md")
+    );
+    assert_eq!(
+        paths::expand_env_path("$AODD_UTF8_TEST/แผน/${AODD_UTF8_TEST}/ไฟล์.md"),
+        Path::new("/tmp/งาน/แผน//tmp/งาน/ไฟล์.md")
+    );
+    unsafe {
+        std::env::remove_var("AODD_UTF8_TEST");
+    }
 }

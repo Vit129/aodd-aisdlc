@@ -5,22 +5,24 @@ use std::path::{Path, PathBuf};
 
 /// Expand leading `~` and `$VAR` / `${VAR}` in `AODD_*` and `CLAUDE_HOME` env values.
 pub fn expand_env_path(raw: &str) -> PathBuf {
-    let mut s = raw.to_string();
     // Expand ${VAR} and $VAR
-    let mut out = String::with_capacity(s.len());
-    let bytes = s.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'$' {
-            if i + 1 < bytes.len() && bytes[i + 1] == b'{' {
-                if let Some(end) = s[i + 2..].find('}') {
-                    let var = &s[i + 2..i + 2 + end];
+    let mut out = String::with_capacity(raw.len());
+    let bytes = raw.as_bytes();
+    let mut skip_until = 0;
+    for (i, ch) in raw.char_indices() {
+        if i < skip_until {
+            continue;
+        }
+        if ch == '$' {
+            if bytes.get(i + 1) == Some(&b'{') {
+                if let Some(end) = raw[i + 2..].find('}') {
+                    let var = &raw[i + 2..i + 2 + end];
                     if let Ok(val) = env::var(var) {
                         out.push_str(&val);
                     } else {
-                        out.push_str(&s[i..i + 3 + end]);
+                        out.push_str(&raw[i..i + 3 + end]);
                     }
-                    i += 3 + end;
+                    skip_until = i + 3 + end;
                     continue;
                 }
             } else {
@@ -31,22 +33,20 @@ pub fn expand_env_path(raw: &str) -> PathBuf {
                     end += 1;
                 }
                 if end > start {
-                    let var = &s[start..end];
+                    let var = &raw[start..end];
                     if let Ok(val) = env::var(var) {
                         out.push_str(&val);
                     } else {
-                        out.push_str(&s[i..end]);
+                        out.push_str(&raw[i..end]);
                     }
-                    i = end;
+                    skip_until = end;
                     continue;
                 }
             }
         }
-        out.push(bytes[i] as char);
-        i += 1;
+        out.push(ch);
     }
-    s = out;
-    expand_tilde(&s)
+    expand_tilde(&out)
 }
 
 pub fn expand_tilde(raw: &str) -> PathBuf {

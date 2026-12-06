@@ -201,7 +201,7 @@ fn worktree_repo_root(d: &Path, git_file: &Path) -> PathBuf {
     d.to_path_buf()
 }
 
-pub fn project(cwd: Option<&Path>) -> String {
+pub fn repo_root(cwd: Option<&Path>) -> PathBuf {
     let base = match cwd {
         Some(c) => expand_tilde(&c.to_string_lossy()),
         None => env::current_dir().unwrap_or_else(|_| PathBuf::from(".")),
@@ -211,23 +211,40 @@ pub fn project(cwd: Option<&Path>) -> String {
     while let Some(d) = cur {
         let dot_git = d.join(".git");
         if dot_git.is_dir() {
-            return d
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
+            return d.to_path_buf();
         }
         if dot_git.is_file() {
-            return worktree_repo_root(d, &dot_git)
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
+            return worktree_repo_root(d, &dot_git);
         }
         cur = d.parent();
     }
     start
+}
+
+pub fn project(cwd: Option<&Path>) -> String {
+    repo_root(cwd)
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default()
+}
+
+pub fn project_names(cwd: Option<&Path>) -> Vec<String> {
+    let name = project(cwd);
+    let mut out = Vec::new();
+    if !name.is_empty() {
+        out.push(name.clone());
+    }
+    let alias = env::var("AODD_PROJECT_ALIASES")
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(|a| a.split_once('='))
+        .find(|(k, _)| k.trim() == name)
+        .map(|(_, v)| v.trim().to_string())
+        .unwrap_or_default();
+    if !alias.is_empty() && !out.contains(&alias) {
+        out.push(alias);
+    }
+    out
 }
 
 pub fn plans(cwd: Option<&Path>) -> PathBuf {

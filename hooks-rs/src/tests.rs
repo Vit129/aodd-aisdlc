@@ -245,3 +245,118 @@ fn ops_model_guard() {
     assert!(d(&agent_call(Some("sonnet"), "gh release create v1", Some("sub-1"))).is_none());
     assert!(d(&json!({"tool_name": "Bash", "tool_input": {"prompt": "git push"}})).is_none());
 }
+
+#[test]
+fn done_gate_scopes_items_to_current_project() {
+    let t = TestDir::new("done-gate-scope");
+    let root = t.path();
+    let mem = root.join("unified-memory-vault").join("memory-vault");
+    let state = root.join("state");
+    let reports = root.join("reports");
+    std::fs::create_dir_all(&reports).unwrap();
+
+    // 1. Current project vs another project in vault
+    let proj_a = root.join("proj-a");
+    std::fs::create_dir_all(proj_a.join(".git")).unwrap();
+    let prog_a = mem.join("proj-a/plans/feat-a/ai-sdlc-task-progress.md");
+    let prog_b = mem.join("proj-b/plans/feat-b/ai-sdlc-task-progress.md");
+    std::fs::create_dir_all(prog_a.parent().unwrap()).unwrap();
+    std::fs::create_dir_all(prog_b.parent().unwrap()).unwrap();
+    std::fs::write(&prog_a, "- [ ] task A\n").unwrap();
+    std::fs::write(&prog_b, "- [ ] task B\n").unwrap();
+
+    // 2. Vault repo itself: its own plans included, other project's plans excluded
+    let vault_repo = root.join("unified-memory-vault");
+    std::fs::create_dir_all(vault_repo.join(".git")).unwrap();
+    let prog_vault = mem.join("unified-memory-vault/plans/feat-v/ai-sdlc-task-progress.md");
+    std::fs::create_dir_all(prog_vault.parent().unwrap()).unwrap();
+    std::fs::write(&prog_vault, "- [ ] task V\n").unwrap();
+
+    // 3. Aliased project (.claude -> claude-workspace)
+    let dot_claude = root.join(".claude");
+    std::fs::create_dir_all(dot_claude.join(".git")).unwrap();
+    let prog_cw = mem.join("claude-workspace/plans/feat-cw/ai-sdlc-task-progress.md");
+    std::fs::create_dir_all(prog_cw.parent().unwrap()).unwrap();
+    std::fs::write(&prog_cw, "- [ ] task CW\n").unwrap();
+
+    unsafe {
+        std::env::set_var("AODD_MEMORY", &mem);
+        std::env::set_var("AODD_PLANS", format!("{}/{{project}}/plans", mem.display()));
+        std::env::set_var("AODD_PROJECT_ALIASES", ".claude=claude-workspace");
+        std::env::set_var("AODD_STATE", &state);
+        std::env::remove_var("DONE_GATE_ITEMS");
+        std::env::set_var("DONE_GATE_AUDIT", "0");
+    }
+
+    // Case 1: proj-a session touches both prog_a and prog_b -> only task A
+    let tr1 = root.join("sess1.jsonl");
+    let tr1_lines = [
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Read", "input": {"file_path": prog_a}},
+            {"type": "tool_use", "name": "Read", "input": {"file_path": prog_b}}
+        ]}})
+        .to_string(),
+    ];
+    std::fs::write(&tr1, tr1_lines.join("\n")).unwrap();
+    let msg1 = crate::done_gate::decide(
+        &json!({"cwd": proj_a, "transcript_path": tr1, "stop_hook_active": false}),
+        &reports,
+    )
+    .expect("expected done-gate message for proj-a");
+    assert!(msg1.contains("task A"), "expected task A in: {msg1}");
+    assert!(!msg1.contains("task B"), "unexpected task B in: {msg1}");
+
+    // Case 2: vault repo session touches prog_b (another project) and prog_vault -> only task V
+    let tr2 = root.join("sess2.jsonl");
+    let tr2_lines = [
+        json!({"tool_calls": [
+            {"name": "read_file", "args": {"Path": prog_b}},
+            {"name": "read_file", "args": {"Path": prog_vault}}
+        ]})
+        .to_string(),
+    ];
+    std::fs::write(&tr2, tr2_lines.join("\n")).unwrap();
+    let msg2 = crate::done_gate::decide(
+        &json!({"cwd": vault_repo, "transcript_path": tr2, "stop_hook_active": false}),
+        &reports,
+    )
+    .expect("expected done-gate message for vault repo");
+    assert!(msg2.contains("task V"), "expected task V in: {msg2}");
+    assert!(!msg2.contains("task B"), "unexpected task B in: {msg2}");
+
+    // Case 3: .claude session touches prog_cw and prog_b -> only task CW
+    let tr3 = root.join("sess3.jsonl");
+    let tr3_lines = [
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Edit", "input": {"file_path": prog_cw}},
+            {"type": "tool_use", "name": "Read", "input": {"file_path": prog_b}}
+        ]}})
+        .to_string(),
+    ];
+    std::fs::write(&tr3, tr3_lines.join("\n")).unwrap();
+    let msg3 = crate::done_gate::decide(
+        &json!({"cwd": dot_claude, "transcript_path": tr3, "stop_hook_active": false}),
+        &reports,
+    )
+    .expect("expected done-gate message for .claude alias");
+    assert!(msg3.contains("task CW"), "expected task CW in: {msg3}");
+    assert!(!msg3.contains("task B"), "unexpected task B in: {msg3}");
+
+    // Case 4: proj-a session touches ONLY prog_b -> None
+    let tr4 = root.join("sess4.jsonl");
+    std::fs::write(
+        &tr4,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Read", "input": {"file_path": prog_b}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+    assert!(
+        crate::done_gate::decide(
+            &json!({"cwd": proj_a, "transcript_path": tr4, "stop_hook_active": false}),
+            &reports,
+        )
+        .is_none()
+    );
+}

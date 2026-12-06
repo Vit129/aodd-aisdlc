@@ -1,0 +1,18 @@
+hooks-rs/src/done_gate.rs
+  h_c47042854e26db 121-122,217-247,271-281
+hooks-rs/src/paths.rs
+  h_c47042854e26db 204,214,217,222-225,231-249
+hooks-rs/src/tests.rs
+  h_c47042854e26db 248-362
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c806bcd43bc888038818da7827e450458fd8e5e6",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -118,6 +118,8 @@ fn scan(transcript: &Path) -> (HashSet<PathBuf>, bool, HashMap<String, String>) 
                 let fp = args
                     .get("TargetFile")
                     .or_else(|| args.get("AbsolutePath"))
+                    .or_else(|| args.get("Path"))
+                    .or_else(|| args.get("file_path"))
                     .and_then(Value::as_str)
                     .unwrap_or("");
                 if EDIT_TOOLS.contains(&name)
@@ -212,6 +214,37 @@ fn already_raised(transcript: &Path, report: Option<&Path>, kind: &str, text: &s
     false
 }
 
+fn belongs_to_project(progress_file: &Path, cwd: &Path) -> bool {
+    let canon_p = paths::resolve_path(progress_file);
+    let mut allowed_plan_dirs: Vec<PathBuf> = Vec::new();
+    let tpl = env::var("AODD_PLANS").ok().filter(|v| !v.is_empty());
+    let mem_dirs = paths::memory_dirs();
+    for name in paths::project_names(Some(cwd)) {
+        if let Some(ref t) = tpl {
+            if t.contains("{project}") {
+                allowed_plan_dirs.push(paths::resolve_path(&paths::expand_env_path(
+                    &t.replace("{project}", &name),
+                )));
+            }
+        }
+        for mem in &mem_dirs {
+            allowed_plan_dirs.push(paths::resolve_path(&mem.join(&name).join("plans")));
+        }
+    }
+    if allowed_plan_dirs.iter().any(|d| canon_p.starts_with(d)) {
+        return true;
+    }
+    if mem_dirs
+        .iter()
+        .any(|m| canon_p.starts_with(paths::resolve_path(m)))
+    {
+        return false;
+    }
+    let canon_cwd = paths::resolve_path(cwd);
+    let canon_root = paths::resolve_path(&paths::repo_root(Some(cwd)));
+    canon_p.starts_with(&canon_cwd) || canon_p.starts_with(&canon_root)
+}
+
 pub fn decide(payload: &Value, reports: &Path) -> Option<String> {
     if payload
         .get("stop_hook_active")
@@ -235,7 +268,17 @@ pub fn decide(payload: &Value, reports: &Path) -> Option<String> {
     let medium_session = edited.len() >= MEDIUM_FILES;
     let audit_on = env::var("DONE_GATE_AUDIT").ok().as_deref() != Some("0");
 
-    let mut sorted_paths: Vec<PathBuf> = paths_set.into_iter().filter(|p| p.is_file()).collect();
+    let cwd_path = payload
+        .get("cwd")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .map(paths::expand_tilde)
+        .unwrap_or_else(|| env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+
+    let mut sorted_paths: Vec<PathBuf> = paths_set
+        .into_iter()
+        .filter(|p| p.is_file() && belongs_to_project(p, &cwd_path))
+        .collect();
     sorted_paths.sort();
 
     let mut open_items = Vec::new();

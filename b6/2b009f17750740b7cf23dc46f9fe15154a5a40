@@ -1,0 +1,14 @@
+rules/gemini-prompting.md
+  h_c47042854e26db 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b62b009f17750740b7cf23dc46f9fe15154a5a40",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

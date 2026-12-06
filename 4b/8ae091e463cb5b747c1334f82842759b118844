@@ -1,0 +1,14 @@
+skills/ai-sdlc/references/dev-qa-pattern.md
+  h_c47042854e26db 216-230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4b8ae091e463cb5b747c1334f82842759b118844",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -213,3 +213,18 @@ A feature adhering to this pattern is only **Done** when:
 - [ ] **Automated Guard Green:** `tests/architectureGuard.test.*` executes and passes cleanly with 0 violations.
 - [ ] **Decoupled Tests:** Headless matrix tests exist in `tests-api/`, Web E2E flows use Page Objects in `tests-web/`, and scenarios reside in `fixtures/`.
 - [ ] **Per-Project Mapping:** Each project specifies which folders are BE and FE in its own docs (`ARCHITECTURE.md` or `DEV_QA_PATTERN.md`).
+
+---
+
+## 8. Cross-Stack Analysis Before Implementation
+
+Repositories span multiple stacks and styles — for example **Swift**, **JS/TS**, **Python**, and **Python + Vanilla JS** hybrids. Syntax and folder names differ, **but the underlying separation principle is identical**:
+
+1. **Analyze Role Before Writing or Moving Code:**
+   - Read the repo's `ARCHITECTURE.md` first and classify every target file by **role** (`core`, `io`/`storage`, `state`, `tokens`, `strings`, `ui`, `composition root`, `tests & guard`), not by file extension or folder name alone.
+   - Apply the placement test: if a rule runs without DOM, UI framework, filesystem, network, or environment state, it belongs in `core` (whether `*.py`, `*.js`, `*.ts`, or a Swift `*Core` target).
+2. **Test Every Pure `core` Layer Directly (`[BE-UT]` / `[FE-UT]`):**
+   - Static architecture guards alone do not verify behavior. Every pure `core` module (backend *and* frontend `core.js`/`*.ts`) must have headless unit tests in its native test runner (`unittest`/`pytest`, `node --test`/`Vitest`, or `XCTest`).
+3. **Enforce Stack-Accurate Guards & Explicit Policy Scope:**
+   - Guards must inspect the language's real import forms — including **relative imports** (e.g., Python `from ..storage import ...` via AST `node.level > 0`, JS/TS `../io/...`) — and pair every guard with a **negative-control** fixture that fails all rules.
+   - Where a small single-language tool intentionally omits a full Translator/i18n layer, document that scope explicitly in `ARCHITECTURE.md` rather than silently bypassing the pattern.

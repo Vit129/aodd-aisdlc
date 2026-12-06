@@ -1,0 +1,24 @@
+hooks-rs/src/agy.rs
+  h_c47042854e26db 213-230,428-430
+hooks-rs/src/board_changes.rs
+  h_c47042854e26db 1-149
+hooks-rs/src/dispatch.rs
+  h_c47042854e26db 4-6,200,202-207,210
+hooks-rs/src/main.rs
+  h_c47042854e26db 3
+hooks-rs/src/memory/recall.rs
+  h_c47042854e26db 62-95,98
+hooks-rs/src/tests.rs
+  h_c47042854e26db 363-453
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4a4254b4d7834c2672deb894c8d0adde4e785fbc",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -210,7 +210,24 @@ fn handle_start_with(
 ) -> Value {
     let cp = to_claude_payload(agy);
     let res = runner("memory", &cp, &["project-memory", "start", "--runtime", "antigravity"]);
-    start_response(res.as_ref())
+    let board = crate::board_changes::check(&cp, "agy");
+    let base_ctx = res
+        .as_ref()
+        .and_then(|r| r.get("hookSpecificOutput"))
+        .and_then(|h| h.get("additionalContext"))
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
+    let combined = match (base_ctx, board) {
+        (Some(c), Some(b)) => Some(format!("{c}\n\n{b}")),
+        (Some(c), None) => Some(c),
+        (None, Some(b)) => Some(b),
+        (None, None) => None,
+    };
+    match combined {
+        Some(c) => json!({"injectSteps": [{"systemMessage": {"systemMessage": c}}]}),
+        None => json!({}),
+    }
 }
 
 pub fn handle_start(agy: &Value) -> Value {
@@ -407,6 +424,9 @@ fn handle_stop_with(
             let res = runner("memory", &cp, &["project-memory", "stop", "--runtime", "antigravity"]);
             if let Some(reason) = stop_memory_note(res.as_ref()) {
                 notes.push(reason);
+            }
+            if let Some(board) = crate::board_changes::check(&cp, "agy") {
+                notes.push(board);
             }
         }
         runner("code-search-guard", &cp, &["stop"]);

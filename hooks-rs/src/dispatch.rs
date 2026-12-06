@@ -1,9 +1,9 @@
 use serde_json::{Value, json};
 
 use crate::{
-    auditor_readonly, code_search_guard, coding_rules_gate, common, delegation_nudge,
-    dirty_branch_switch_guard, done_gate, memory, paths, secret_read_guard, skill_capture_nudge,
-    subagent_rules, work_log,
+    auditor_readonly, board_changes, code_search_guard, coding_rules_gate, common,
+    delegation_nudge, dirty_branch_switch_guard, done_gate, memory, paths, secret_read_guard,
+    skill_capture_nudge, subagent_rules, work_log,
 };
 
 fn deny(reason: &str) {
@@ -197,10 +197,17 @@ pub fn run(args: &[String]) {
         "PostToolUse" | "post" => dispatch_post(&payload),
         "Stop" | "stop" => dispatch_stop(&payload),
         "SessionStart" | "start" => {
+            let mut parts = Vec::new();
             if let Some(ctx) = memory::project_memory::start_context(&payload, "claude") {
+                parts.push(ctx);
+            }
+            if let Some(board) = board_changes::check(&payload, "claude") {
+                parts.push(board);
+            }
+            if !parts.is_empty() {
                 println!(
                     "{}",
-                    json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}})
+                    json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": parts.join("\n\n")}})
                 );
             }
         }

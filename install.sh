@@ -437,7 +437,7 @@ if os.environ["WRITE_ENV"] == "1":
 # Preserve all user excludes, including an explicit workflow exclusion used by conditional routers.
 if settings.name == "settings.json":
     EXCLUDES = ["**/rules/ai-sdlc/**", "**/rules/effort/**", "**/rules/coding/**", "**/rules/playwright/**", "**/rules/robot/**",
-                "**/rules/product-design.md", "**/rules/gui-fixes.md", "**/rules/data-testid-mapping.md", "**/rules/gemini-prompting.md"]
+                "**/rules/product-design.md", "**/rules/gui-fixes.md", "**/rules/data-testid-mapping.md", "**/rules/gemini-prompting.md", "**/rules/compact.md"]
     cur = data.get("claudeMdExcludes", [])
     if isinstance(cur, list):
         new = list(cur)

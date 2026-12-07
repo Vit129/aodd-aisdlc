@@ -1,0 +1,21 @@
+rules/ai-sdlc/delegation.md
+  s_c590e695292991::t_62f35757a46147 23
+rules/coding.md
+  s_c590e695292991::t_4f50b75e697e69 116,186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8dc3834f85d1ef9ee970187ec4844ca5b04a5a25",
+  "prompts": {},
+  "sessions": {
+    "s_c590e695292991": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "213f02c9-3e3f-4b21-9938-1265ad3b47c4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

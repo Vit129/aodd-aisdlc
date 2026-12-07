@@ -1,0 +1,19 @@
+rules/coding.md
+  s_c590e695292991::t_1d505d98dc227d 116,146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0bb2e83b5800de48ff553350ef24603ae3a8f442",
+  "prompts": {},
+  "sessions": {
+    "s_c590e695292991": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "213f02c9-3e3f-4b21-9938-1265ad3b47c4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

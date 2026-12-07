@@ -20,6 +20,7 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 | Search, lookup, research, summaries, and every command run: build, test, lint, install, git/ops, release, deploy, migrations, health checks | small tier | always; reports pass/fail + output excerpt; in parallel when independent, ≤9 items per batch; publish/irreversible steps still need the CEO's approval first |
 | Review | big tier | reviews every diff and every piece of verification evidence before anything is reported |
 
+- **Brief writer:** a brief names every reference by path (and its writer has read it), states what the user will see, restates every required format in full (never "as before"), and pins any baseline to the base commit, never a live checkout.
 - **Announce before every piece of work.** Before any step starts, tell the user which model does what (model, effort, number of runs). Nothing runs before that line is shown.
 - Requirement-path design still uses 2 subagents in parallel (Dev view + QA view, `rules/ai-sdlc-workflow.md`); their merged
   plan is step 1, then steps 2-3 apply.

@@ -113,7 +113,7 @@ Transform tasks into verifiable goals:
 - "Add validation" → "Write tests for invalid inputs, then make them pass"
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
-- **Spec-to-test mapping:** each behaviour bullet in the spec gets at least one test, and the final report maps each bullet to its covering test or screen check; an unmapped bullet is reported as not done. A removal is proven by a search showing the name is gone. When code parses another program's output or stored data, run it once and test against that real output (shapes and values), not only the spec's sample; a chart of stored snapshots checks its latest point against the live figure shown beside it.
+- **Spec-to-test mapping:** each behaviour bullet in the spec gets at least one test, and the final report maps each bullet to its covering test or screen check; an unmapped bullet is reported as not done. A removal is proven by a search showing the name is gone from shipped code (tests asserting its absence may still name it). When code parses another program's output or stored data, run it once and test against that real output (shapes and values), not only the spec's sample; a chart of stored snapshots checks its latest point against the live figure shown beside it.
 
 For multi-step tasks, state a brief plan:
 ```
@@ -143,7 +143,7 @@ The folder names follow the project (blueprint §1 aliases, or the repo's own la
 
 - **Placement test:** could this function run in a unit test with no browser, no network and no app state? Yes → logic. No → view/integration.
 - **When editing a view:** a new calculation or rule goes into the logic file and the view calls it. Never grow logic inside a render function. An existing view that mixes them is split only when the task touches that view, one view per branch/PR, with `ARCHITECTURE.md` updated in the same PR.
-- **New I/O placement:** a new I/O source (filesystem, network, subprocess) goes in the I/O layer named by the architecture doc, and that doc gets a row for it in the same change.
+- **New I/O placement:** a new I/O source (filesystem, network, subprocess) goes in the I/O layer named by the architecture doc, and that doc gets a row for it in the same change; no lock is held across a slow subprocess or network call, and concurrent first calls share one run instead of racing to spawn.
 - **Proof:** every logic file has a test next to it (or in `tests/`) that imports it without a DOM. A refactor that moves logic must show the rendered output did not change: compare before/after on the same data.
 - Example shape (static JS app): `logic/detail-logic.js` holds the pure functions, `views/detail-view.js` renders and calls them.
 

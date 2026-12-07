@@ -69,6 +69,7 @@ Operating on silent assumptions is the primary failure mode of autonomous agents
 - Don't include `--background`, `--continue`, or `--fresh` flags in the prompt text.
 - **Don't assume or guess user intent when touching multi-repo or corporate boundaries.**
 - **Don't batch changes to shared/corporate assets together with your own without explicit approval.**
+- **Don't pad shared rules, skills, or public docs with unnecessary examples, personal repo names, or company/client project names** — state the principle neutrally and concisely; only include generic examples when the user asks or when an example is required to disambiguate a rule.
 
 ## Prompt & Execution Antipatterns
 

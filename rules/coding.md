@@ -113,7 +113,7 @@ Transform tasks into verifiable goals:
 - "Add validation" → "Write tests for invalid inputs, then make them pass"
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
-- **Spec-to-test mapping:** each behaviour bullet in the spec gets at least one test, and the final report maps each bullet to its covering test. When code parses another program's output or stored data, run it once and test against that real output, not only the spec's sample.
+- **Spec-to-test mapping:** each behaviour bullet in the spec gets at least one test, and the final report maps each bullet to its covering test or screen check; an unmapped bullet is reported as not done. A removal is proven by a search showing the name is gone. When code parses another program's output or stored data, run it once and test against that real output (shapes and values), not only the spec's sample; a chart of stored snapshots checks its latest point against the live figure shown beside it.
 
 For multi-step tasks, state a brief plan:
 ```
@@ -183,7 +183,7 @@ Each step names what to read or call next. **[hook]** means a hook reminds you a
 ## Citation Format
 
 `[source:path/or/command] — brief note`
-- Evidence lines and quotes must be copied verbatim from tool output; a read that returns nothing is logged as empty, never filled in from memory. A review backs each "this works" with at least one real check it ran, and rates invented evidence high.
+- Evidence lines and quotes must be copied verbatim from tool output, line numbers from the same output; a read that returns nothing is logged as empty, never filled in from memory. A review backs each "this works" with at least one real check it ran, and rates invented evidence high.
 
 ## Error Handling & Logging
 

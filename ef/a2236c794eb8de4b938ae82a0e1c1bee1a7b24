@@ -1,0 +1,16 @@
+CHANGELOG.md
+  h_c47042854e26db 6,8-9,11-15,18-19
+VERSION
+  h_c47042854e26db 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "efa2236c794eb8de4b938ae82a0e1c1bee1a7b24",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -3,16 +3,20 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.13.0] - 2026-12-07
 
-## [Unreleased]
+### Added
+- Notify AI on human board-ui changes per project (#148) (`2dc9386`)
 
-### Changed
-- Scope `done-gate` unchecked-item checks to the current project (`#147`: items in files outside `cwd`/repo root or another project's plans are ignored)
+### Documentation
+- Label external workspace scripts in README and housekeeping skill (#150) (`cdc0711`)
+- Add bench R1/R1.5 lessons to coding and delegation rules (`06dddf6`)
+- Merge bench R2-lite lessons into coding and delegation rules (`8dc3834`)
+- Fold remaining bench R1-R1.5 gaps into existing rule lines (`0bb2e83`)
 
 ### Fixed
-- Keep unchecked items in the default `$AODD_HOME/plans` directory when `AODD_PLANS` is unset in `done-gate`
-- Preserve non-ASCII UTF-8 characters when expanding env paths in `aodd-hooks`
-- Align `dev-qa-pattern.md` DoD Pure Core checklist item with BE-domain / FE-view-logic split
+- Scope unchecked progress items to current project (#147) (`78dbfc7`)
+- Keep default plans in done-gate, preserve UTF-8 in expand_env_path, align dev-qa-pattern and changelog (#151) (`bb17e54`)
 
 ## [0.12.4] - 2026-12-06
 

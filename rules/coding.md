@@ -17,6 +17,7 @@ Before implementing:
 - If multiple interpretations exist, present them - don't pick silently.
 - If a simpler approach exists, say so. Push back when warranted.
 - If something is unclear, stop. Name what's confusing. Ask.
+- **Go to what the user points at:** when the user names a reference (an app, file, screen, existing implementation), open and read it before deciding or writing a spec, brief or test; never work from the description alone.
 - **Scope = every place the change must reach:** read the task and the code it touches, then list the callers, tests, fixtures, config and exports the change affects, and what it could break for users (data it would destroy or expose, callers that stop working). That is scope; extra features are not.
 - **Architecture-First (Medium+ tasks, Dev & QA):** before writing code or tests that add or split files, state a short separation plan (where logic, UI/integration, and tests/fixtures go) — see § Anti-Monolith & Separation Pattern.
 
@@ -112,6 +113,7 @@ Transform tasks into verifiable goals:
 - "Add validation" → "Write tests for invalid inputs, then make them pass"
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
+- **Spec-to-test mapping:** each behaviour bullet in the spec gets at least one test, and the final report maps each bullet to its covering test or screen check; an unmapped bullet is reported as not done. A removal is proven by a search showing the name is gone from shipped code (tests asserting its absence may still name it). When code parses another program's output or stored data, run it once and test against that real output (shapes and values), not only the spec's sample; a chart of stored snapshots checks its latest point against the live figure shown beside it.
 
 For multi-step tasks, state a brief plan:
 ```
@@ -141,6 +143,7 @@ The folder names follow the project (blueprint §1 aliases, or the repo's own la
 
 - **Placement test:** could this function run in a unit test with no browser, no network and no app state? Yes → logic. No → view/integration.
 - **When editing a view:** a new calculation or rule goes into the logic file and the view calls it. Never grow logic inside a render function. An existing view that mixes them is split only when the task touches that view, one view per branch/PR, with `ARCHITECTURE.md` updated in the same PR.
+- **New I/O placement:** a new I/O source (filesystem, network, subprocess) goes in the I/O layer named by the architecture doc, and that doc gets a row for it in the same change; no lock is held across a slow subprocess or network call, and concurrent first calls share one run instead of racing to spawn.
 - **Proof:** every logic file has a test next to it (or in `tests/`) that imports it without a DOM. A refactor that moves logic must show the rendered output did not change: compare before/after on the same data.
 - Example shape (static JS app): `logic/detail-logic.js` holds the pure functions, `views/detail-view.js` renders and calls them.
 
@@ -180,6 +183,7 @@ Each step names what to read or call next. **[hook]** means a hook reminds you a
 ## Citation Format
 
 `[source:path/or/command] — brief note`
+- Evidence lines and quotes must be copied verbatim from tool output, line numbers from the same output; a read that returns nothing is logged as empty, never filled in from memory. A review backs each "this works" with at least one real check it ran, and rates invented evidence high.
 
 ## Error Handling & Logging
 

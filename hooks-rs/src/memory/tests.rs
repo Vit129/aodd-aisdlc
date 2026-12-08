@@ -359,6 +359,14 @@ fn e2e_memory_session_start() {
     let done = fs::read_to_string(reports.join("done/agy-proposal-2026-10-20-thin.md")).unwrap();
     assert!(done.contains("Auto-rejected"));
 
+    write(&reports.join("skill-proposal-2026-10-20-proj-abcd1234.md"), "- **Lesson:** x");
+    assert!(!run(&proj, &[]).contains("skill-proposal-"), "a project session never sees the central queue");
+    let out = run(&ws, &[]);
+    assert!(out.contains("skill-proposal-2026-10-20-proj-abcd1234.md") && !out.contains("auto-rejected"), "{out}");
+    assert!(run(&ws, &[]).contains("skill-proposal-2026-10-20-proj-abcd1234.md"), "listed until filed to done/");
+    fs::rename(reports.join("skill-proposal-2026-10-20-proj-abcd1234.md"), reports.join("done/skill-proposal-2026-10-20-proj-abcd1234.md")).unwrap();
+    assert!(!run(&ws, &[]).contains("skill-proposal-"));
+
     write(&reports.join("audit-2026-10-20-aaaa.md"), &format!("---\nrepo: {}\nverdict: PASS\n---\n", proj.display()));
     assert!(!run(&proj, &[]).contains("audit-") && reports.join("audit-2026-10-20-aaaa.md").is_file());
     assert!(!run(&ws, &[]).contains("audit-") && reports.join("done/audit-2026-10-20-aaaa.md").is_file());

@@ -22,6 +22,11 @@ fn paths_session_id_formats() {
 #[test]
 fn paths_sanitize_and_sha1() {
     assert_eq!(paths::sanitize_id("a/b:c d"), "a_b_c_d");
+    // marker files built from a payload session_id stay inside their state dir
+    let m = crate::coding_rules_gate::marker("../../etc/x", "read");
+    assert!(!m.to_string_lossy().contains("../"), "{m:?}");
+    let m = crate::code_search_guard::marker("../../etc/x", std::path::Path::new("/r"), "searched");
+    assert!(!m.to_string_lossy().contains("../"), "{m:?}");
     assert_eq!(
         paths::sha1_hex(b"hello"),
         "aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d"
@@ -114,6 +119,18 @@ fn auditor_readonly_rules() {
         "tool_name": "Bash",
         "tool_input": {"command": "rm -rf tmp"}
     })).is_some());
+    let denied = |c: &str| auditor_readonly::decide(&json!({"tool_name": "Bash", "tool_input": {"command": c}})).is_some();
+    // bypasses found in the 2026-12-08 audit
+    assert!(denied("echo x 1> notes.md"), "fd redirect");
+    assert!(denied("git -C /repo commit -m x"), "git -C");
+    assert!(denied("git -c user.name=x commit -m y"), "git -c");
+    assert!(denied("sh -c 'echo x > f'"), "sh -c");
+    assert!(denied("bash -lc \"rm -rf tmp\""), "bash -lc");
+    // still allowed
+    assert!(!denied("ls 2>/dev/null"));
+    assert!(!denied("cmd 2>&1 | head"));
+    assert!(!denied("git -C /repo log --oneline"));
+    assert!(!denied("bash -c 'grep x file'"));
     unsafe {
         std::env::remove_var("AODD_AUDITOR");
     }

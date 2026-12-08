@@ -49,7 +49,7 @@ fn skipped(real: &Path) -> bool {
     raw.split(':')
         .filter(|g| !g.is_empty())
         .any(|g| {
-            let pat_s = paths::expand_tilde(g).to_string_lossy().into_owned();
+            let pat_s = paths::expand_env_path(g).to_string_lossy().into_owned();
             Pattern::new(&pat_s)
                 .map(|p| p.matches(&real_s))
                 .unwrap_or(false)
@@ -286,4 +286,35 @@ pub fn run(args: &[String]) {
         return;
     };
     record(&payload);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    static WORKLOG_ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn skipped_expands_home_env_var() {
+        let _guard = WORKLOG_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let prev_home = env::var_os("HOME");
+        let prev_skip = env::var_os("AODD_WORKLOG_SKIP");
+        unsafe {
+            env::set_var("HOME", "/h");
+            env::set_var("AODD_WORKLOG_SKIP", "$HOME/.copilot:$HOME/.copilot/*");
+        }
+        assert!(skipped(Path::new("/h/.copilot/x")));
+        assert!(!skipped(Path::new("/h/Git/Personal/x")));
+        unsafe {
+            match prev_home {
+                Some(v) => env::set_var("HOME", v),
+                None => env::remove_var("HOME"),
+            }
+            match prev_skip {
+                Some(v) => env::set_var("AODD_WORKLOG_SKIP", v),
+                None => env::remove_var("AODD_WORKLOG_SKIP"),
+            }
+        }
+    }
 }

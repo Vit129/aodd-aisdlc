@@ -100,6 +100,9 @@ def pick_auditor(worker: str) -> str:
     return "claude-opus"
 
 
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's well-known empty tree
+
+
 def git(repo, *args) -> str:
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True).stdout
 
@@ -108,13 +111,15 @@ def scope(repo: Path, base: str | None, since: str | None) -> tuple[str, str]:
     if not base and since:
         first = git(repo, "log", "--reverse", f"--since={since}", "--format=%H").split()
         base = f"{first[0]}~1" if first else None
+        if base and not git(repo, "rev-parse", "--verify", "-q", base).strip():
+            base = EMPTY_TREE  # the window starts at the root commit, which has no parent
     base = base or git(repo, "merge-base", "HEAD", "origin/main").strip() or "HEAD"
     log = git(repo, "log", "--oneline", f"{base}..HEAD")
     untracked = [f for f in git(repo, "ls-files", "--others", "--exclude-standard").split("\n") if f]
-    stat = git(repo, "diff", "--stat", base) + "".join(f" {f} (untracked)\n" for f in untracked)
+    stat = git(repo, "diff", "--stat", base, "--") + "".join(f" {f} (untracked)\n" for f in untracked)
     # new files get at most half the budget, so neither a big edit nor a big new file hides the other
-    new = "".join(git(repo, "diff", "--no-index", "/dev/null", f) for f in untracked)[:MAX_DIFF // 2]
-    diff = git(repo, "diff", base)[:MAX_DIFF - len(new)] + new
+    new = "".join(git(repo, "diff", "--no-index", "--", "/dev/null", f) for f in untracked)[:MAX_DIFF // 2]
+    diff = git(repo, "diff", base, "--")[:MAX_DIFF - len(new)] + new
     return base, f"git log {base}..HEAD:\n{log or '(none)'}\n\ndiff vs {base} (incl. uncommitted):\n{stat}\n{diff}"
 
 

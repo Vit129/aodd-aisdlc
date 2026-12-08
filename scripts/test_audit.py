@@ -121,6 +121,8 @@ sc = a.scope(repo, "HEAD", None)[1]
 assert "+edited-line" in sc and len(sc) < a.MAX_DIFF + 2000, len(sc)
 (repo / "f").write_text("1")
 (repo / "new.py").unlink()
+base, sc = a.scope(repo, None, "1 year ago")  # window starts at the root commit: diff from the empty tree
+assert base == a.EMPTY_TREE and "+1" in sc, sc
 calls = []
 a.REPORTS = d / "reports"
 a.CODEX = a.AGY = sys.executable  # existing binaries, so the cross-family path is taken

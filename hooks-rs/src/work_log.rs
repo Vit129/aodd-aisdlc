@@ -9,7 +9,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use crate::{common, paths, skill_capture_nudge};
+use crate::{common, paths, transcript_signals};
 
 static JUNK_OWNER_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(tmp\w*|output|worktrees|agent-[0-9a-f]{8,})$").unwrap());
@@ -98,7 +98,7 @@ fn entry(payload: &Value) -> Option<Value> {
     if sid.is_empty() || !transcript.is_file() {
         return None;
     }
-    let (n, _, signals, _) = skill_capture_nudge::scan(transcript, 0);
+    let (n, _, signals, _) = transcript_signals::scan(transcript, 0);
     let owner_dir = payload
         .get("cwd")
         .and_then(Value::as_str)

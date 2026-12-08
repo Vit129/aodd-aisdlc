@@ -52,7 +52,6 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 | `agents/auditor.md`, `agents/advisor.md` | independent auditor, second-opinion expert |
 | `aodd-hooks done-gate` | Stop hook: one note to the user (`systemMessage`, never a block) when a progress file still has open checkboxes or the audit is not PASS |
 | `aodd-hooks auditor-readonly` | PreToolUse hook: an auditor run (`AODD_AUDITOR=1`) cannot write; the sandbox of the independent auditor, never fires in a normal session |
-| `aodd-hooks skill-capture-nudge` | Stop/PostToolUse hook: after a user correction or fix commit, one note per session that a skill patch may be worth it |
 | `aodd-hooks secret-read-guard` | PreToolUse hook: printing a secret file (`.env`, keys, configs with a real token shape) is denied and `--show <file>` gives a masked view; edits and key-name-only matches get one line of advice |
 | `aodd-hooks coding-rules-gate` | PreToolUse/PostToolUse hook: the first code edit of a session gets one reminder to read `rules/coding.md` (if you have one) and the project's `ARCHITECTURE.md`; the edit always goes through |
 | `aodd-hooks delegation-nudge` | PostToolUse hook: one reminder per session to hand lookups and big outputs to a Haiku subagent (`AODD_DELEGATION_NUDGE=0` turns it off). PreToolUse (Agent/Task, main session only): denies a subagent prompt that carries git/release ops (`git push`, `gh release`, ...) unless it runs on Haiku or holds `[model-override: user]` |
@@ -122,7 +121,7 @@ Full by default: every module that works per repository (memory). `--core-only` 
   |---|---|---|
   | `AODD_HOME` | `~/.aodd` | root of the three below |
   | `AODD_REPORTS` | `$AODD_HOME/pending-reports` | audit and agent-ops reports, agy proposals; decided ones in `done/` |
-  | `AODD_STATE` | `$AODD_HOME/state` | hook state (`skill-capture/` markers) |
+  | `AODD_STATE` | `$AODD_HOME/state` | hook state |
   | `AODD_PLANS` | `$AODD_HOME/plans` | `<feature>/` briefs, `ai-sdlc-task-progress.md`, handoffs. May contain `{project}`, the git repo folder name of the session's working directory, e.g. `/notes/{project}/plans` |
   | `AODD_WORKLOG` | `$AODD_HOME/work-log` | Work Log, one `<YYYY-MM>.jsonl` per month; if you set it and its parent folder is missing, entries go to `$AODD_STATE/work-log/` with a `note` field |
   | `AODD_WORKLOG_SKIP` | empty | path globs (`:`-separated) of session folders the Work Log must not record |

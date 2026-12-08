@@ -1,7 +1,7 @@
 ---
 name: incident
 description: >
-  Write a blameless incident record after a real failure has been fixed and verified. Use for "บันทึก incident", "สรุปเหตุการณ์", or a post-incident writeup with root-cause and validation evidence.
+  Write a blameless incident record (cause and fix) after any bug or failure has been fixed and verified; every fix gets one except cosmetic ones (typo, wording, formatting). Use for "บันทึก incident", "สรุปเหตุการณ์", or a post-incident writeup with root-cause and validation evidence.
 ---
 
 # Incident

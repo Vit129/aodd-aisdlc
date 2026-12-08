@@ -1,7 +1,7 @@
 use serde_json::json;
 use std::path::Path;
 
-use crate::{auditor_readonly, paths, secret_read_guard, skill_capture_nudge, subagent_rules};
+use crate::{auditor_readonly, paths, secret_read_guard, subagent_rules, transcript_signals};
 
 #[test]
 fn paths_session_id_formats() {
@@ -153,7 +153,7 @@ fn subagent_rules_emits_context() {
 }
 
 #[test]
-fn skill_capture_scan_detects_signals() {
+fn transcript_scan_detects_signals() {
     let dir = std::env::temp_dir().join("aodd_hooks_rs_test_scn");
     let _ = std::fs::create_dir_all(&dir);
     let tr = dir.join("tr.jsonl");
@@ -162,7 +162,7 @@ fn skill_capture_scan_detects_signals() {
         json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "git commit -m 'fix: bug'"}}]}}).to_string(),
     ];
     std::fs::write(&tr, lines.join("\n")).unwrap();
-    let (n, written, signals, _loaded) = skill_capture_nudge::scan(&tr, 0);
+    let (n, written, signals, _loaded) = transcript_signals::scan(&tr, 0);
     assert_eq!(n, 1);
     assert!(!written);
     assert_eq!(signals, vec!["1 user correction(s)", "fix commit"]);
@@ -170,7 +170,7 @@ fn skill_capture_scan_detects_signals() {
 }
 
 #[test]
-fn agy_payload_translation_and_scan() {
+fn agy_payload_translation() {
     let p = crate::agy::to_claude_payload(&json!({
         "conversationId": "c1",
         "workspacePaths": ["/w"],
@@ -182,16 +182,6 @@ fn agy_payload_translation_and_scan() {
     assert_eq!(p["cwd"], "/w");
     assert_eq!(p["stop_hook_active"], false);
 
-    let f = std::env::temp_dir().join(format!("agy-scan-{}.jsonl", std::process::id()));
-    let mut body = String::from("{\"type\":\"USER_INPUT\",\"content\":\"that is wrong\"}\n");
-    for i in 0..3 {
-        body += &format!("{{\"tool_calls\":[{{\"name\":\"run_command\",\"args\":{{\"CommandLine\":\"echo {i}\"}}}}]}}\n");
-    }
-    std::fs::write(&f, body).unwrap();
-    let (n, written, signals, _) = crate::agy::scan_transcript(&f);
-    let _ = std::fs::remove_file(&f);
-    assert_eq!((n, written), (3, false));
-    assert_eq!(signals, vec!["1 user correction(s)".to_string()]);
 }
 
 #[test]

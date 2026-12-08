@@ -12,7 +12,7 @@ mod memory;
 mod paths;
 mod secret_read_guard;
 mod secrets;
-mod skill_capture_nudge;
+mod transcript_signals;
 mod subagent_rules;
 #[cfg(test)]
 mod tests;
@@ -40,8 +40,9 @@ fn main() {
         "code-search-guard" => code_search_guard::run(rest),
         "done-gate" => done_gate::run(),
         "secret-read-guard" => process::exit(secret_read_guard::run(rest)),
-        "skill-capture-nudge" => skill_capture_nudge::run(rest),
         "work-log" => work_log::run(rest),
+        // Removed (each feature now closes with a Retro); a no-op so an old registration never blocks.
+        "skill-capture-nudge" => {}
         "check-agy-proposal" => process::exit(cli::check_agy_proposal::run(rest)),
         "rea-check" => process::exit(cli::rea_check::run_cli(rest)),
         "memory" => process::exit(memory::run(rest)),

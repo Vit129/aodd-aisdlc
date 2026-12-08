@@ -1,17 +1,13 @@
+//! Learning signals in a Claude Code transcript (user corrections, fix commits, skill edits), read by the work log.
 use fancy_regex::Regex;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::collections::HashMap;
-use std::env;
-use std::fs::{self, File};
+use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::sync::LazyLock;
 
-use crate::{common, paths};
 
-pub(crate) const MIN_TOOL_CALLS: usize = 20;
-pub(crate) const DOC: &str = "docs/skill-learning.md (under your Claude home)";
-const MID_FLIGHT: &str = "[skill-capture] a fix was committed: the skill that governs this code may deserve a pitfall note, see docs/skill-learning.md (under your Claude home).";
 
 pub(crate) static CORRECTION_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)ไม่ใช่|ทำผิด|ผิดแล้ว|อย่าทำ|ไม่ต้องทำแบบ|ยาวไป|สั้นๆ|\b(no[,.]|wrong|that'?s not|too (long|verbose)|stop doing)\b")
@@ -218,93 +214,4 @@ pub fn scan(transcript: &Path, since: usize) -> (usize, bool, Vec<String>, Vec<S
         signals.push("fix commit".to_string());
     }
     (n, written, signals, loaded_order)
-}
-
-pub fn decide(payload: &Value) -> Option<String> {
-    if env::var("CLAUDE_SKILL_CAPTURE").ok().as_deref() == Some("0")
-        || payload
-            .get("stop_hook_active")
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
-    {
-        return None;
-    }
-    let sid = payload.get("session_id").and_then(Value::as_str).unwrap_or("");
-    let t_str = payload
-        .get("transcript_path")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let transcript = Path::new(t_str);
-    if sid.is_empty() || !transcript.is_file() {
-        return None;
-    }
-    let state_dir = paths::state().join("skill-capture");
-    let marker = state_dir.join(sid);
-    if marker.exists() {
-        return None;
-    }
-    let (n, written, signals, loaded) = scan(transcript, 0);
-    if n < MIN_TOOL_CALLS || written || signals.is_empty() {
-        return None;
-    }
-    let _ = fs::create_dir_all(&state_dir);
-    let _ = fs::write(&marker, n.to_string());
-    let loaded_txt = if loaded.is_empty() {
-        String::new()
-    } else {
-        format!(" Skills loaded: {}.", loaded.join(", "))
-    };
-    Some(format!(
-        "[skill-capture] learning signal this session ({}; {n} tool calls): a skill patch may be worth it, see {DOC}.{loaded_txt}",
-        signals.join(", ")
-    ))
-}
-
-pub fn post_tool(payload: &Value) -> Option<&'static str> {
-    if env::var("CLAUDE_SKILL_CAPTURE").ok().as_deref() == Some("0") {
-        return None;
-    }
-    let sid = payload.get("session_id").and_then(Value::as_str).unwrap_or("");
-    if sid.is_empty() {
-        return None;
-    }
-    let cmd = payload
-        .get("tool_input")
-        .and_then(|v| v.get("command"))
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    if !FIX_COMMIT_RE.is_match(cmd).unwrap_or(false) {
-        return None;
-    }
-    let state_dir = paths::state().join("skill-capture");
-    let marker = state_dir.join(format!("{sid}.post"));
-    if marker.exists() {
-        return None;
-    }
-    let _ = fs::create_dir_all(&state_dir);
-    let _ = fs::write(&marker, "1");
-    Some(MID_FLIGHT)
-}
-
-pub fn run(args: &[String]) {
-    let Some(payload) = common::read_stdin_json() else {
-        return;
-    };
-    if args.first().map(String::as_str) == Some("post") {
-        if let Some(note) = post_tool(&payload) {
-            println!(
-                "{}",
-                json!({
-                    "hookSpecificOutput": {
-                        "hookEventName": "PostToolUse",
-                        "additionalContext": note
-                    }
-                })
-            );
-        }
-        return;
-    }
-    if let Some(reason) = decide(&payload) {
-        println!("{}", json!({"systemMessage": reason}));
-    }
 }

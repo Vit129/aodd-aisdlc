@@ -21,8 +21,11 @@ assert "explicit mock approval before writing implementation design files" in wo
 assert design.index("## 1. Mock and Gate 1") < design.index("## 2. Implementation design files (after Gate 1)")
 assert "$AODD_PLANS/<slug>/mock-<slug>.html" in design and "HTML validity" in design
 assert "## Phase status" in progress
-for status in ("todo", "in progress", "approved"):
-    assert f"| {status} |" in progress
+for line in ("- [x] interview: /sdlc-interview", "- [x] design: skipped (", "- [ ] quality: /quality", "- [ ] retro: see ## Retro"):
+    assert line in progress, line
+assert "## Retro" in progress and "Change proposed:" in progress
+skill = (ROOT / "skills/ai-sdlc/SKILL.md").read_text()
+assert "invoking its standalone skill" in skill and "never silently skipped" in skill and "Next: /<next-skill> <slug>" in skill
 assert "## Phase status" in (ROOT / "skills/progress/SKILL.md").read_text()
 assert "applicable gates" in (ROOT / "skills/deploy/SKILL.md").read_text()
 

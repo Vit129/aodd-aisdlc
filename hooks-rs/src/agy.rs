@@ -2,28 +2,10 @@
 //! Translates Antigravity's JSON contract to the Claude hook payload, runs the matching
 //! `aodd-hooks` subcommand (this same binary) and answers in Antigravity's shape. Fails open.
 use serde_json::{Map, Value, json};
-use std::fs;
 use std::io::{Read, Write};
-use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use crate::paths;
-use crate::skill_capture_nudge::{
-    CORRECTION_RE, DOC, FIX_COMMIT_RE, MIN_TOOL_CALLS, SKILL_BASH_WRITE_RE, SKILL_FILE_RE,
-    SKILL_MD_RE, extract_text, first_n_chars,
-};
-
-const EDIT_TOOLS: [&str; 8] = [
-    "write_to_file",
-    "write_file",
-    "replace_file_content",
-    "edit_file",
-    "multi_replace_file_content",
-    "Write",
-    "Edit",
-    "MultiEdit",
-];
 
 /// Python truthiness of a JSON value.
 fn truthy(v: &Value) -> bool {
@@ -50,10 +32,6 @@ fn first_truthy(d: &Value, keys: &[&str], default: Value) -> Value {
     keys.iter()
         .find_map(|k| d.get(*k).filter(|v| truthy(v)).cloned())
         .unwrap_or(default)
-}
-
-fn first_str(d: &Value, keys: &[&str]) -> String {
-    first_truthy(d, keys, json!("")).as_str().unwrap_or("").to_string()
 }
 
 pub fn to_claude_payload(agy: &Value) -> Value {
@@ -237,155 +215,6 @@ pub fn handle_post(agy: &Value) -> Value {
     json!({})
 }
 
-/// (tool call count, skill file written, learning signals, skills loaded in order)
-pub fn scan_transcript(transcript: &Path) -> (usize, bool, Vec<String>, Vec<String>) {
-    let mut n = 0usize;
-    let (mut corrections, mut fixes) = (0usize, 0usize);
-    let mut written = false;
-    let mut loaded: Vec<String> = Vec::new();
-    let mut load = |sk: &str| {
-        if !loaded.iter().any(|x| x == sk) {
-            loaded.push(sk.to_string());
-        }
-    };
-    let skill_files =
-        |fp: &str| SKILL_FILE_RE.is_match(fp).unwrap_or(false) || fp.contains("agy-proposal");
-    let fix = |c: &str| FIX_COMMIT_RE.is_match(c).unwrap_or(false);
-    let bash_write = |c: &str| SKILL_BASH_WRITE_RE.is_match(c).unwrap_or(false);
-    let md_skills = |t: &str| -> Vec<String> {
-        SKILL_MD_RE
-            .captures_iter(t)
-            .filter_map(|c| c.ok())
-            .filter_map(|c| c.get(2).map(|m| m.as_str().to_string()))
-            .collect()
-    };
-
-    let Ok(bytes) = fs::read(transcript) else {
-        return (0, false, Vec::new(), Vec::new());
-    };
-    for line in String::from_utf8_lossy(&bytes).lines() {
-        let Ok(rec) = serde_json::from_str::<Value>(line) else {
-            continue;
-        };
-        if !rec.is_object() {
-            continue;
-        }
-        let rtype = rec.get("type").and_then(Value::as_str);
-        if matches!(rtype, Some("USER_INPUT" | "user"))
-            || rec.get("source").and_then(Value::as_str) == Some("USER_EXPLICIT")
-        {
-            let msg_content = rec.get("message").and_then(|m| m.get("content"));
-            let said = match (rec.get("content"), msg_content) {
-                (Some(Value::String(s)), _) => s.clone(),
-                (_, Some(c @ (Value::String(_) | Value::Array(_)))) => extract_text(c),
-                _ => String::new(),
-            };
-            if !said.contains("[skill-capture]")
-                && CORRECTION_RE.is_match(first_n_chars(&said, 400)).unwrap_or(false)
-            {
-                corrections += 1;
-            }
-        }
-
-        let blocks = rec.get("message").and_then(|m| m.get("content")).and_then(Value::as_array);
-        for b in blocks.into_iter().flatten() {
-            if b.get("type").and_then(Value::as_str) != Some("tool_use") {
-                continue;
-            }
-            n += 1;
-            let name = b.get("name").and_then(Value::as_str).unwrap_or("");
-            let inp = get_or(b, "input", json!({}));
-            let path = inp.get("file_path").and_then(Value::as_str).unwrap_or("");
-            let cmd = inp.get("command").and_then(Value::as_str).unwrap_or("");
-            if name == "Skill" {
-                if let Some(sk) = inp.get("skill").and_then(Value::as_str).filter(|s| !s.is_empty()) {
-                    load(sk.rsplit(':').next().unwrap_or(sk));
-                }
-            }
-            let scan_txt = match name {
-                "Read" => path,
-                "Bash" => cmd,
-                _ => "",
-            };
-            md_skills(scan_txt).iter().for_each(|s| load(s));
-            if matches!(name, "Write" | "Edit" | "MultiEdit") {
-                written |= skill_files(path);
-            } else if name == "Bash" {
-                fixes += fix(cmd) as usize;
-                written |= bash_write(cmd);
-            }
-        }
-
-        for tc in rec.get("tool_calls").and_then(Value::as_array).into_iter().flatten() {
-            if !tc.is_object() {
-                continue;
-            }
-            n += 1;
-            let name = tc.get("name").and_then(Value::as_str).unwrap_or("");
-            let args = get_or(tc, "args", json!({}));
-            let fp = first_str(&args, &["TargetFile", "AbsolutePath", "Path", "file_path"]);
-            let cmd = first_str(&args, &["CommandLine", "command"]);
-            if name == "Skill" {
-                if let Some(sk) = args.get("skill").and_then(Value::as_str).filter(|s| !s.is_empty()) {
-                    load(sk.rsplit(':').next().unwrap_or(sk));
-                }
-            }
-            for t in [&fp, &cmd] {
-                md_skills(t).iter().for_each(|s| load(s));
-            }
-            if EDIT_TOOLS.contains(&name) {
-                if !fp.is_empty() {
-                    written |= skill_files(&fp);
-                }
-            } else if matches!(name, "run_command" | "Bash") {
-                fixes += fix(&cmd) as usize;
-                written |= bash_write(&cmd);
-            }
-        }
-    }
-
-    let mut signals = Vec::new();
-    if corrections > 0 {
-        signals.push(format!("{corrections} user correction(s)"));
-    }
-    if fixes > 0 {
-        signals.push("fix commit".to_string());
-    }
-    (n, written, signals, loaded)
-}
-
-/// Note for the user (once per session) when the session had a learning signal. Err = a state write failed.
-fn decide_skill_capture(cp: &Value) -> Result<Option<String>, ()> {
-    let stop_active = cp.get("stop_hook_active").is_some_and(truthy);
-    if std::env::var("CLAUDE_SKILL_CAPTURE").as_deref() == Ok("0") || stop_active {
-        return Ok(None);
-    }
-    let sid = cp.get("session_id").and_then(Value::as_str).unwrap_or("");
-    let transcript = Path::new(cp.get("transcript_path").and_then(Value::as_str).unwrap_or(""));
-    if sid.is_empty() || !transcript.is_file() {
-        return Ok(None);
-    }
-    let state_dir = paths::state().join("skill-capture");
-    let marker = state_dir.join(sid);
-    if marker.exists() {
-        return Ok(None);
-    }
-    let (n, written, signals, loaded) = scan_transcript(transcript);
-    if n < MIN_TOOL_CALLS || written || signals.is_empty() {
-        return Ok(None);
-    }
-    fs::create_dir_all(&state_dir).map_err(|_| ())?;
-    fs::write(&marker, n.to_string()).map_err(|_| ())?;
-    let loaded_txt = if loaded.is_empty() {
-        String::new()
-    } else {
-        format!(" Skills loaded: {}.", loaded.join(", "))
-    };
-    Ok(Some(format!(
-        "[skill-capture] learning signal this session ({}; {n} tool calls): a skill patch may be worth it (for the central agent home, an agy-proposal), see {DOC}.{loaded_txt}",
-        signals.join(", ")
-    )))
-}
 
 fn handle_stop_with(
     agy: &Value,
@@ -399,9 +228,6 @@ fn handle_stop_with(
             .filter(truthy)
         {
             notes.push(m.as_str().map(str::to_string).unwrap_or_else(|| m.to_string()));
-        }
-        if let Some(n) = decide_skill_capture(&cp)? {
-            notes.push(n);
         }
         if !cp.get("stop_hook_active").is_some_and(truthy) {
             let res = runner("memory", &cp, &["project-memory", "stop", "--runtime", "antigravity"]);

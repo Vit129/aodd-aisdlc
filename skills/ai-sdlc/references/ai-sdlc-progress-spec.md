@@ -127,14 +127,14 @@ Status: In Progress | Completed
 - [ ] Gate 3 (Seam agreement) — approver: {name}, scope: {seams agreed}, {YYYY-MM-DD HH:mm}
 
 ## Phase status
-| Phase | Status | Artifact |
-|---|---|---|
-| interview | approved | plan-<slug>.md |
-| design | in progress | mock-<slug>.html |
-| test-plan | todo | — |
-| implement | todo | — |
-| quality | todo | — |
-| review | todo | — |
+- [x] interview: /sdlc-interview → plan-<slug>.md
+- [x] design: skipped (requirements and mock supplied by the user in plan-<slug>.md)
+- [ ] test-plan: /test-plan
+- [ ] implement: /implement
+- [ ] quality: /quality
+- [ ] review: /sdlc-review
+- [ ] deploy: /deploy
+- [ ] retro: see ## Retro
 
 ## Artifacts
 - Plan: $AODD_PLANS/<slug>/plan-<slug>.md
@@ -151,6 +151,11 @@ Status: In Progress | Completed
 - [ ] End-to-end wiring across all slices
 - [ ] ✅ Run all test scripts / full test scenario suite (verify GREEN)
 - [ ] Pre-merge code review (Standards + Spec)
+
+## Retro
+- Went wrong or slow: {what happened} (evidence: {task, test, error or user correction})
+- Change proposed: {file} — {exact change}, or none
+- Lesson patched: {skill} — {one line}, or none
 ```
 
 Add links to `## Artifacts` as the files are produced. The paths above illustrate their locations.
@@ -159,22 +164,31 @@ Combined tags can be used across Dev and QA (`[Infra]`, `[Backend]`, `[Frontend]
 
 ## Phase status
 
-Use a `## Phase status` table in the same progress file for both standalone and full-flow work.
-Include rows for applicable entries, including `debug`, `incident`, or `deploy` when used.
-Use `todo` before starting, `in progress` while doing work or waiting for approval, and
-`approved` after the phase completes and any required approval is on record. This status is
-informational. The gate entries still carry the approver, scope, and timestamp.
+Use a `## Phase status` checklist in the same progress file for both standalone and full-flow work:
+one line per phase, plus `debug`, `incident` or `deploy` lines when used (a bug always has both `debug`
+and `incident`; `incident` is skipped only for a cosmetic fix: typo, wording, formatting), and a final `retro` line.
+A line is ticked when its skill ran (`- [x] design: /design → mock-<slug>.html`) or when it was
+skipped with its reason and evidence (`- [x] design: skipped (Logic path, no new files)`). An
+unticked line means not decided yet, so the done gate reminds about it at stop. The gate entries
+still carry the approver, scope, and timestamp.
 
-Each writing phase updates only its own row and records the current artifact path or PR URL
+Each writing phase updates only its own line and records the current artifact path or PR URL
 (e.g. mock, Markdown plan, scenarios, review report, PR). Use paths relative to the feature
-folder or absolute paths for artifacts elsewhere. Use `—` when no artifact exists yet.
+folder or absolute paths for artifacts elsewhere.
 For read-only `sdlc-review`, the calling workflow or feature owner records its result and reviewed
 revision. Read-only `progress` reports the rows and the first `- [ ]` task without writing either.
-For an older file without the block, infer status only from recorded evidence. The next writing
-phase adds the block without changing approvals or completed tasks.
+For an older file without the block, or with the older status table, infer status only from
+recorded evidence. The next writing phase adds the checklist without changing approvals or
+completed tasks.
 
-Use table rows, not additional checkboxes, for phase status. The done gate still counts
-only lines starting with `- [ ]`, including any open incident task for a fixed real failure.
+## Retro
+
+Write `## Retro` once the last task is ticked, then tick the `retro` line. Each line names its
+evidence (the task, test, error or user correction it comes from); write `none` when there is
+nothing, never a generic lesson. A proposed change to a rule, skill or setting is a proposal: it is
+applied only after the user approves it. A lesson goes into the skill that governs the work
+(`docs/skill-learning.md`). The weekly memory consolidation reads these sections to find the
+same problem across features.
 
 ## File behavior
 

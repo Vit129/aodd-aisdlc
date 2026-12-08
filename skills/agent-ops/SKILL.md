@@ -27,7 +27,7 @@ description: >
    - audit reports: `$AODD_REPORTS/audit-*.md` and `done/` for the period; count verdicts (`verdict:` frontmatter) and note which rows failed
    - skill and rule changes: `git -C <claude-home> log --since=<date> --stat -- skills rules agents hooks`
    - skill usage: count `Skill` tool calls per skill name in recent session transcripts under `<claude-home>/projects/` (`grep -o '"skill":"[^"]*"'`), plus how many `ai-sdlc-task-progress.md` files exist under the plans dir (`python3 hooks/_aodd_paths.py plans`)
-   - skill-capture nudges that fired: `$AODD_STATE/skill-capture/` (one marker per session)
+   - `## Retro` sections of the feature progress files changed in the period
 2. Find (your judgment): repeated FAIL/DISPUTED reasons, skills never used in 60 days, the same correction recurring without the governing skill being patched, rules that are always loaded but rarely used.
 3. Propose at most 5 changes, each: **Why** (the problem, with numbers and where they came from) → change → expected effect → how we'll know next month.
 4. Write `$AODD_REPORTS/agent-ops-<YYYY-MM>.md`; tell the CEO the path. Nothing is applied until approved.

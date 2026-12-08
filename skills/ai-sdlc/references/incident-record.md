@@ -1,5 +1,8 @@
 # Incident Record — Blameless Post-Incident Writeup
 
+Every fix gets one, whatever its size; only cosmetic fixes (a typo, wording, formatting, a style-only
+tweak) are exempt. A small fix keeps each section to a line or two; the cause and the fix are never omitted.
+
 Where to write it, first match wins:
 1. The CEO names a destination (ticket, PR): use it.
 2. Project memory exists (`$AODD_MEMORY`, first root): `$AODD_MEMORY/<project>/knowledge/incidents/<slug>.md`,

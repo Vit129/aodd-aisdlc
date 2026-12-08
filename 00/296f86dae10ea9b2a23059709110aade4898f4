@@ -1,0 +1,21 @@
+rules/ai-sdlc-workflow.md
+  s_770537099e70db::t_479309d3652bcc 17,32,128-129
+skills/debug/SKILL.md
+  s_770537099e70db::t_211ae2c99539e6 4,15-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "00296f86dae10ea9b2a23059709110aade4898f4",
+  "prompts": {},
+  "sessions": {
+    "s_770537099e70db": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "479c1b26-e4c7-4ba5-b0d2-3b42f774807a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

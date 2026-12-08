@@ -10,7 +10,7 @@ evidence fields below; `aodd-hooks check-agy-proposal` auto-rejects one without 
 - **Project:** <project name>
 - **Repo:** <path to a git repo>
 - **What:** <the skill/rule file to change, under .claude/>
-- **Analysis:** <root cause, why it recurs, why it belongs in a global skill>
+- **Analysis:** <root cause, why it belongs in a global skill (it need not have recurred)>
 - **Code:** <file:line of the cause>
 - **Test:** <command + failing output before the fix>
 - **Fix:** <what changed>
@@ -28,8 +28,11 @@ Workflow Memory (AWM), ExpeL, Reflexion, SkillWeaver, SICA, Anthropic skill-crea
 - The user corrected the approach, the order of steps, the output style, tone or length.
 - A `fix:` / `revert:` commit was made: its cause belongs in the skill that governs that code or workflow.
 
-The hook fires only on these two signals (plus at least 20 tool calls in the session). Ordinary tool errors are
-normal work, not lessons. A skill that turned out wrong or missing a step is patched when it is noticed, with or without the hook.
+- A failure was found and fixed (its incident record names the cause).
+
+One occurrence is enough; a lesson never waits to repeat. A session-end reviewer may file what it saw as a
+`skill-proposal-*.md` in `$AODD_REPORTS/` (listed at the workspace's session start until it is filed to `done/`);
+nothing is applied before the user approves. Ordinary tool errors are normal work, not lessons. A skill that turned out wrong or missing a step is patched when it is noticed, with or without the hook.
 
 ## Where to write it (first rung that fits — Hermes order)
 

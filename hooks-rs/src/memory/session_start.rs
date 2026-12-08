@@ -54,7 +54,7 @@ pub fn run() -> i32 {
     if !agy.is_empty() && workspace {
         let list: Vec<String> = agy.iter().map(|p| format!("- {}", p.display())).collect();
         parts.push(format!(
-            "Pending proposals from other agents (you decide, the user approves):\n{}\nTriage them with ONE Haiku subagent (Agent model=haiku): it reads each proposal and its target file and returns accept/reject + one-line why. List those with the source project in your first reply. On the user's approval apply it in the Claude home, then move the file to done/ with the decision noted.",
+            "Pending proposals (from other agents or session-end lesson reviews; you decide, the user approves):\n{}\nTriage them with ONE Haiku subagent (Agent model=haiku): it reads each proposal and its target file and returns accept/reject + one-line why. List those with the source project in your first reply. On the user's approval apply it in the Claude home, then move the file to done/ with the decision noted.",
             list.join("\n")
         ));
     }
@@ -192,8 +192,16 @@ fn top_level(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// agy-*.md files in the reports dir, sorted.
+/// Also skill-proposal-*.md: session-end lesson proposals, listed until filed to done/ (never auto-rejected:
+/// they carry evidence from the transcript, not the commit/test fields an agy-proposal needs).
 fn agy_files(reports: &Path) -> Vec<PathBuf> {
-    top_level(reports).into_iter().filter(|p| name_of(p).starts_with("agy-") && name_of(p).ends_with(".md")).collect()
+    top_level(reports)
+        .into_iter()
+        .filter(|p| {
+            let n = name_of(p);
+            (n.starts_with("agy-") || n.starts_with("skill-proposal-")) && n.ends_with(".md")
+        })
+        .collect()
 }
 
 /// Files a proposal without evidence into done/ with the reason appended. Returns the rejected names.

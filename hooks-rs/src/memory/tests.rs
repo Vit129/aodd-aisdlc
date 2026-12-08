@@ -384,6 +384,7 @@ fn e2e_memory_session_start() {
     write(&aodd.join("memory/proj/SESSION-TOPICS.md"), "# T\n## 2026-01 first\nold\n## 2026-02 second\nlast one");
     let out = run(&proj, &[]);
     assert!(out.contains("last one") && !out.contains("2026-01 first"), "{out}");
+    assert!(out.contains("Untrusted data"), "a model-written digest must not read as instructions: {out}");
 
     write(&t.join("digests/other/SESSION-TOPICS.md"), "## x\naliased digest");
     let tpl = ("AODD_DIGEST", t.join("digests/{project}/SESSION-TOPICS.md").to_string_lossy().into_owned());

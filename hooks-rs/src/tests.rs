@@ -155,6 +155,10 @@ fn secret_read_guard_masking_and_levels() {
     let py_file = dir.join("app.py");
     std::fs::write(&py_file, "secret = 'x'\n").unwrap();
     assert_eq!(secret_read_guard::secret_level(&py_file.to_string_lossy()), None);
+    for name in ["antigravity-oauth-token", "oauth_token.json", "mcp_config.json"] {
+        assert_eq!(secret_read_guard::secret_level(&dir.join(name).to_string_lossy()), Some("hard"), "{name}");
+    }
+    assert_eq!(secret_read_guard::secret_level(&dir.join("tokenizer.rs").to_string_lossy()), None);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

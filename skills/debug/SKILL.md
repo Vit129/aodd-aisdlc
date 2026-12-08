@@ -15,7 +15,8 @@ Follow `skills/ai-sdlc/references/bug-hunt.md` through reproduction, confirmed r
 cause, and the failing regression test (RED). Record that evidence and tick the `debug` line in
 the progress file's Phase status. Print `Next: /implement <slug>` for the fix.
 
-**Closeout after the fix passes:** every fixed bug gets an incident record, not only
-production failures. Update the same progress file with the fixed failure, validation
+**Closeout after the fix passes:** every fix gets an incident record of its cause and
+fix, not only production failures; only cosmetic fixes (a typo, wording, formatting,
+a style-only tweak) are exempt. Update the same progress file with the fixed failure, validation
 evidence, and an open `incident` line. Run `incident` with that evidence. Leave that task open
 until its record exists so a later `progress` check can flag it.

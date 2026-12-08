@@ -36,5 +36,5 @@ Paths beginning with `phases/` or `references/` below are relative to `skills/ai
 | `sdlc-review` | `references/review-coverage.md` | Git range, PR number, workspace, or feature slug resolving to a diff | A diff exists | Findings and Coverage line | none |
 | `deploy` | `skills/delivery-workflow/SKILL.md` | Feature slug | Quality PASS evidence, latest review with no open severe finding, applicable gates recorded | Authorized delivery results | `delivery-workflow` |
 | `incident` | `references/incident-record.md` | Feature slug and failure evidence | A fixed and verified failure | Incident record and its location | none |
-| `debug` | `references/bug-hunt.md` | Feature slug and symptom | None | Confirmed cause and RED regression test. After the verified fix, runs `incident` if required | `implement` |
+| `debug` | `references/bug-hunt.md` | Feature slug and symptom | None | Confirmed cause and RED regression test. After the verified fix, always runs `incident` | `implement` |
 | `progress` | `references/ai-sdlc-progress-spec.md` | Feature slug | None | Current phase, first open task, and applicable entry | from progress |

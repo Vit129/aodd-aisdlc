@@ -146,7 +146,7 @@ copy_tree() {  # copy_tree <relative dir> [dest root] [source root]: every file 
     if [ "$INHERIT_WORKFLOW" = 1 ] && [ "$f" = rules/ai-sdlc-workflow.md ]; then continue; fi
     copy_file "$SRC/$f" "$DEST/$f"
     [ "$CHECK" = 1 ] || [ "$DRY" = 1 ] || { mkdir -p "$DEST"; echo "$f" >> "$DEST/.aodd-installed-files.new"; }
-  done < <(cd "$SRC" && find "$rel" -type f ! -name 'test_*.py' ! -name '*.pyc' ! -path '*/__pycache__/*' ! -path '*/git-hooks/*' | sort)
+  done < <(cd "$SRC" && find "$rel" -type f ! -name 'test_*.py' ! -name '*.pyc' ! -path '*/__pycache__/*' ! -path '*/git-hooks/*' ! -name '.DS_Store' | sort)
 }
 
 copy_module() {  # copy_module <module> <dest root>: optional/<module>/{skills,agents,rules,hooks,scripts,schedules,docs}
@@ -315,14 +315,21 @@ MEMORY_PY = {"memory-recall.py", "memory-write-scan.py", "session-start-recent.p
 VAULT_VARS = ("AODD_VAULT_REPO", "AODD_VAULT_REMOTE", "AODD_PERSONAL_ROOT", "AODD_COMPANY_ROOTS")
 
 
+# Hooks fail open when the binary is missing (a broken install must not block work), so the Stop hook
+# (registered in every install) says so once per turn; the per-tool hooks stay silent.
+MISSING_WARN = ("{ printf '%s\\n' '{\"systemMessage\":\"aodd-hooks binary is missing: AODD guards are off. "
+                "Re-run the aodd-aisdlc install.sh.\"}'; exit 0; }")
+
+
 def cmd(script, *args):  # every registered hook is an `aodd-hooks` subcommand (see the binary check above)
     tail = f" {' '.join(args)}" if args else ""
+    missing = MISSING_WARN if args == ("dispatch", "Stop") else "exit 0"
     if PROJECT:
-        return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/aodd-hooks"; [ -x "$f" ] || exit 0; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec "$f"{tail}'
+        return f'f="$CLAUDE_PROJECT_DIR/.claude/hooks/aodd-hooks"; [ -x "$f" ] || {missing}; CLAUDE_HOME="$CLAUDE_PROJECT_DIR/.claude" exec "$f"{tail}'
     f = dest / "hooks" / "aodd-hooks"
     prefix = " ".join(f"{k}={shlex.quote(os.environ[k])}" for k in VAULT_VARS if os.environ.get(k)) if os.environ["WRITE_ENV"] == "0" else ""
     exec_prefix = f"{prefix} " if prefix else ""
-    return f'f="{f}"; [ -x "$f" ] || exit 0; {exec_prefix}exec "$f"{tail}'
+    return f'f="{f}"; [ -x "$f" ] || {missing}; {exec_prefix}exec "$f"{tail}'
 
 
 DISPATCH_CORE = [

@@ -187,7 +187,7 @@ pub fn stop_reason(p: &Value, runtime: &str) -> Option<String> {
     let _ = fs::write(&f, st.to_string());
     log(runtime, "stop", &s, "block", &format!("{change} in {name}, no memory note written yet"));
     Some(format!(
-        "[project-memory] This session changed {name} ({change}). Before finishing, record what the next AI should know in the shared project memory: use the `memory` MCP tools if available (`memory_find` first to reuse a topic, then `memory_write` with cwd=\"{}\", source_ai=\"{runtime}\"), otherwise write the distilled note directly to markdown under $AODD_VAULT_REPO/memory-vault/{name}/knowledge/<topic>.md, one distilled decision / fact / issue / fix / open item with status and evidence (file:line, command + result, commit). Never paste chat text, prompts or secrets. If nothing here is durable, reply with one line `memory: nothing — <reason>` and finish. This reminder appears once per session.",
+        "[project-memory] This session changed {name} ({change}). Before finishing, record what the next AI should know: `memory_find` to reuse a topic, then `memory_write` (cwd=\"{}\", source_ai=\"{runtime}\"); without the MCP tools, write to $AODD_VAULT_REPO/memory-vault/{name}/knowledge/<topic>.md. One distilled decision, fact, fix or open item, with status and evidence (file:line, command + result, commit). No chat text, prompts or secrets. Nothing durable: reply `memory: nothing — <reason>`. Shown once per session.",
         root.display()
     ))
 }

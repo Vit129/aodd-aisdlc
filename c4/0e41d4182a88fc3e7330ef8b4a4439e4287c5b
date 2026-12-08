@@ -1,0 +1,29 @@
+rules/ai-sdlc-workflow.md
+  s_770537099e70db::t_defde882dae1c8 138
+scripts/test_phase_artifacts.py
+  s_770537099e70db::t_e6d5004a82a46a 24-28
+skills/ai-sdlc/SKILL.md
+  s_770537099e70db::t_53a2acbba63fc8 5,10,25-27,31
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_770537099e70db::t_2abb94734e2094 130-137,154-158,167-172,174,176,179-190
+skills/ai-sdlc/references/phase-skills.md
+  s_770537099e70db::t_1a46c9a0ede3f0 22-24
+skills/progress/SKILL.md
+  s_770537099e70db::t_571c800d9d918e 15-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c40e41d4182a88fc3e7330ef8b4a4439e4287c5b",
+  "prompts": {},
+  "sessions": {
+    "s_770537099e70db": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "479c1b26-e4c7-4ba5-b0d2-3b42f774807a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

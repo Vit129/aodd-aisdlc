@@ -125,11 +125,18 @@ fn auditor_readonly_rules() {
     assert!(denied("git -C /repo commit -m x"), "git -C");
     assert!(denied("git -c user.name=x commit -m y"), "git -c");
     assert!(denied("sh -c 'echo x > f'"), "sh -c");
+    assert!(denied("git --git-dir=/repo/.git commit -m x"), "--git-dir=");
+    assert!(denied("git -C/repo commit -m x"), "-C attached");
+    assert!(denied("git --no-pager -C /repo push"), "other global flags");
+    assert!(denied("bash --login -c 'rm -rf tmp'"), "long option before -c");
+    assert!(denied("sh -o errexit -c 'rm -rf tmp'"), "option with value before -c");
     assert!(denied("bash -lc \"rm -rf tmp\""), "bash -lc");
     // still allowed
     assert!(!denied("ls 2>/dev/null"));
     assert!(!denied("cmd 2>&1 | head"));
     assert!(!denied("git -C /repo log --oneline"));
+    assert!(!denied("git --no-pager -C /repo log --oneline"));
+    assert!(!denied("git --git-dir=/repo/.git status"));
     assert!(!denied("bash -c 'grep x file'"));
     unsafe {
         std::env::remove_var("AODD_AUDITOR");

@@ -32,14 +32,20 @@ _RS_STR = re.compile(r"'(?:\\.|[^\\'\n])'|" r'r(#+)"(.*?)"\1|r"(.*?)"|"((?:[^"\\
 
 
 def _rust_strings(text):
+    # Unit tests inside a source file are not hook output; the convention keeps them in a trailing module.
+    cut = re.search(r"^#\[cfg\(test\)\]", text, re.M)
+    if cut:
+        text = text[:cut.start()]
     out = []
     for m in _RS_STR.finditer(text):
         if m.group(0).startswith("'"):
             continue
-        body = m.group(2) if m.group(1) else m.group(3) if m.group(3) is not None else m.group(4)
+        if m.group(4) is not None:  # only ordinary strings have escapes; raw strings are taken as written
+            body = re.sub(r"\\\n\s*", "", m.group(4)).replace("\\n", "\n").replace('\\"', '"')
+        else:
+            body = m.group(2) if m.group(1) else m.group(3)
         if body is None:
             continue
-        body = re.sub(r"\\\n\s*", "", body).replace("\\n", "\n").replace('\\"', '"')
         out.append((text.count("\n", 0, m.start()) + 1, body))
     return out
 

@@ -7,14 +7,14 @@ use crate::common;
 
 static BASH_WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?<![<>&])\d*>{1,2}(?!&|\s*/dev/null)|\bsed\s+(-\w*\s+)*-i|\bperl\s+-\w*i|\b(rm|mv|cp|tee|touch|mkdir|rmdir|chmod|ln|truncate|dd)\b|\bgit\s+((-C|-c|--git-dir|--work-tree)\s+\S+\s+)*(commit|push|add|reset|checkout|switch|merge|rebase|restore|clean|branch\s+-[dD]|stash(?!\s+(list|show)\b))\b|\bgit\s+((-C|-c|--git-dir|--work-tree)\s+\S+\s+)*tag\s+(?!-l\b|--list\b|-n\b|--contains\b|--points-at\b)[^\s;&|]|\bgh\s+(pr|issue)\s+(create|merge|edit|comment|close)\b",
+        r"(?<![<>&])\d*>{1,2}(?!&|\s*/dev/null)|\bsed\s+(-\w*\s+)*-i|\bperl\s+-\w*i|\b(rm|mv|cp|tee|touch|mkdir|rmdir|chmod|ln|truncate|dd)\b|\bgit\s+(-\S*(\s+[^\s;&|-]\S*)?\s+)*(commit|push|add|reset|checkout|switch|merge|rebase|restore|clean|branch\s+-[dD]|stash(?!\s+(list|show)\b))\b|\bgit\s+(-\S*(\s+[^\s;&|-]\S*)?\s+)*tag\s+(?!-l\b|--list\b|-n\b|--contains\b|--points-at\b)[^\s;&|]|\bgh\s+(pr|issue)\s+(create|merge|edit|comment|close)\b",
     )
     .unwrap()
 });
 
-// `sh -c '...'` hides its script inside quotes, which `unquoted` strips; check the raw text then.
+// `sh -c '...'` (also after `--login`, `-o errexit`) hides its script inside quotes, which `unquoted` strips; check the raw text then.
 static SHELL_C_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\b(sh|bash|zsh|dash)\s+(-\w+\s+)*-\w*c\b|\beval\b").unwrap());
+    LazyLock::new(|| Regex::new(r"\b(sh|bash|zsh|dash)\s+(-[\w-]+(\s+[^\s-]\S*)?\s+)*-\w*c\b|\beval\b").unwrap());
 
 fn is_write_tool(tool: &str) -> bool {
     matches!(

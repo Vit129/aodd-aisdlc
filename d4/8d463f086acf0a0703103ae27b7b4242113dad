@@ -1,0 +1,14 @@
+hooks-rs/src/secret_read_guard.rs
+  h_c47042854e26db 237-253,257,499-535
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d48d463f086acf0a0703103ae27b7b4242113dad",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

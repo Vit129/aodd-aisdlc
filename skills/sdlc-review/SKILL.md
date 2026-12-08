@@ -32,6 +32,9 @@ Read in this order:
    | macOS Swift, SwiftUI, AppKit or XCTest | `skills/macos-swiftui/references/macos-code-review.md` |
    | Shell installers, CLI scripts and delivery steps | `skills/delivery-workflow/references/shell-code-review.md` |
    | Python scripts and agent hooks | `skills/hook-authoring/references/python-code-review.md` |
+   | Multi-repo agent setup, hooks, sync, schedules or trust boundaries | `skills/sdlc-review/references/system-audit-checklist.md` |
+
+   Use `skills/sdlc-review/references/system-audit-checklist.md` when reviewing a multi-repo agent setup, scheduled jobs, sync scripts, or cross-repo trust boundaries.
 
 4. Read any standard the user requested, such as
    `skills/ai-sdlc/references/dev-qa-pattern.md`. Use the originating spec when available.

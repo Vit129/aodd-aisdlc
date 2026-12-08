@@ -1,7 +1,5 @@
 """Is skill self-learning paying off? Reports, from real data:
 
-  capture yield   sessions where hooks/skill-capture-nudge.py fired, and what the session did next
-                  (wrote/patched a skill, or declined); test sessions with no transcript are skipped
   recall use      aodd-hooks memory recall hits (recall-hits.jsonl, memory module) that were then opened
                   with Read in the same session
   per skill       each `origin: auto-captured` skill (Claude home and $AODD_REPOS/*/.claude/skills): created
@@ -39,7 +37,6 @@ LEDGER = STATE / "skill-usage.json"  # last use per skill; outlives transcript c
 UNUSED_AFTER_DAYS = 14
 STALE_DAYS, ARCHIVE_DAYS = 14, 30
 MAX_BODY, MAX_REFS, OVERLAP = 24_000, 60, 0.5
-NUDGE_WINDOW = 60  # transcript records after the nudge that count as "its answer"
 
 
 def repo_dirs():
@@ -113,23 +110,6 @@ def records(path: Path):
 def tool_uses(rec):
     content = (rec.get("message") or {}).get("content")
     return [b for b in content if isinstance(b, dict) and b.get("type") == "tool_use"] if isinstance(content, list) else []
-
-
-def capture_outcome(path: Path) -> str:
-    """What the session did after its last skill-capture nudge: skill / declined / unanswered."""
-    recs = list(records(path))
-    at = max((i for i, r in enumerate(recs) if "[skill-capture]" in json.dumps(r) and r.get("type") != "assistant"), default=None)
-    if at is None:
-        return "no-nudge-in-transcript"
-    out = set()
-    for rec in recs[at + 1:at + 1 + NUDGE_WINDOW]:
-        for b in tool_uses(rec):
-            target = str((b.get("input") or {}).get("file_path") or (b.get("input") or {}).get("command") or "")
-            if re.search(r"/skills/[^/]+/(SKILL\.md|references/|scripts/|templates/)", target) and (b.get("name") in ("Write", "Edit", "MultiEdit")):
-                out.add("skill")
-        if not out and rec.get("type") == "assistant" and re.search(r"nothing reusable|skill-capture: nothing", json.dumps(rec)):
-            out.add("declined")
-    return "+".join(sorted(out)) or "unanswered"
 
 
 def frontmatter(md: Path) -> str:
@@ -232,11 +212,6 @@ def main():
     patched = patched_skills(days)
     calls = skill_calls()
     transcripts = {f.stem: f for f in (HOME / "projects").glob("*/*.jsonl")}
-    state = STATE / "skill-capture"
-    nudged = [m.name for m in state.glob("*")] if state.is_dir() else []
-    outcomes = Counter(capture_outcome(transcripts[sid]) for sid in nudged if sid in transcripts)
-    fired = sum(outcomes.values())
-    learned = sum(n for k, n in outcomes.items() if "skill" in k)
     surfaced, opened, cases = recall_use(transcripts)
     rows = []
     for name, created in skills:
@@ -246,17 +221,12 @@ def main():
                      "verdict": "USED" if n else ("UNUSED" if age >= UNUSED_AFTER_DAYS else "NEW")})
     cur, overlap = curate(with_ledger(calls))
     moved = archive(cur) if "--archive" in sys.argv else []
-    out = {"capture_nudges_fired": fired, "skipped_no_transcript": len(nudged) - fired,
-           "outcomes": dict(outcomes), "yield_pct": round(100 * learned / fired) if fired else None,
-           "skills_created": len(skills), "skills": rows, "skills_patched": [{"skill": n, "last_improved": d} for n, d in patched],
+    out = {"skills_created": len(skills), "skills": rows, "skills_patched": [{"skill": n, "last_improved": d} for n, d in patched],
            "curator": {"skills": cur, "overlap": overlap, "archived": moved},
            "recall": {"surfaced_with_session": surfaced, "opened": opened}}
     if "--json" in sys.argv:
         print(json.dumps(out, indent=2))
         return
-    print(f"capture nudges: {fired} (skipped {out['skipped_no_transcript']} with no transcript)   "
-          f"patched/created a skill: {learned}   skill yield: {out['yield_pct']}%")
-    print("  outcomes: " + ", ".join(f"{k} {n}" for k, n in outcomes.most_common()))
     print(f"recall: {surfaced} hits with a session id, {opened} opened afterwards"
           + " (the gist is inline, so a low open rate is expected)")
     print(f"skills patched in place (last {days}d): {len(patched)}" + (f"  {', '.join(f'{n} {d}' for n, d in patched)}" if patched else ""))

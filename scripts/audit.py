@@ -126,9 +126,8 @@ def run_model(who: str, prompt: str, repo: Path) -> str:
         scratch = tempfile.TemporaryDirectory(prefix="aodd-auditor-")
     else:
         scratch = nullcontext(None)
-    # AODD_AUDITOR: hooks/auditor-readonly.py blocks writes. CLAUDE_SKILL_CAPTURE=0: the Stop nudge would
-    # otherwise ask the auditor to write a skill patch.
-    env = {**os.environ, "AODD_AUDITOR": "1", "CLAUDE_SKILL_CAPTURE": "0"}
+    # AODD_AUDITOR: hooks/auditor-readonly.py blocks writes.
+    env = {**os.environ, "AODD_AUDITOR": "1"}
     with scratch as writable:
         if who == "codex":
             cmd = [CODEX, "exec", "-s", "workspace-write", "--ephemeral", "--color", "never",

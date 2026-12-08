@@ -19,7 +19,7 @@ for name in ("home", "reports", "state", "plans", "project", "worklog", "memory"
 bin_path = here.parent / "hooks-rs" / "target" / "release" / "aodd-hooks"
 assert bin_path.is_file()
 for sub in ("paths", "dispatch", "auditor-readonly", "secret-read-guard", "coding-rules-gate",
-            "dirty-branch-switch-guard", "code-search-guard", "done-gate", "skill-capture-nudge",
+            "dirty-branch-switch-guard", "code-search-guard", "done-gate",
             "work-log", "delegation-nudge", "subagent-rules", "check-agy-proposal"):
     r = subprocess.run([str(bin_path), sub], input="{}", capture_output=True, text=True)
     assert r.returncode in (0, 1), (sub, r.returncode)

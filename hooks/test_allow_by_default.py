@@ -17,7 +17,6 @@ RUST_CLI = [
     ("coding-rules-gate", ["pre", "post"]),
     ("dirty-branch-switch-guard", [""]),
     ("code-search-guard", ["pre", "post", "stop"]),
-    ("skill-capture-nudge", ["", "post"]),
     ("done-gate", [""]),
     ("delegation-nudge", [""]),
     ("work-log", [""]),
@@ -26,7 +25,7 @@ RUST_CLI = [
     ("memory", ["recall", "write-scan", "session-start"]),
 ]
 T = tempfile.mkdtemp()
-ENV = {k: v for k, v in os.environ.items() if not k.startswith("AODD_") and k not in ("AODD_AUDITOR", "CLAUDE_SKILL_CAPTURE", "DONE_GATE_AUDIT")}
+ENV = {k: v for k, v in os.environ.items() if not k.startswith("AODD_") and k not in ("AODD_AUDITOR", "DONE_GATE_AUDIT")}
 ENV.update(AODD_HOME=T, HOME=T)
 LS = {"session_id": "allow-1", "tool_name": "Bash", "tool_input": {"command": "ls"}, "cwd": T, "transcript_path": f"{T}/none.jsonl"}
 INPUTS = ["{}", "not json at all", "", json.dumps(LS)]

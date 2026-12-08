@@ -8,7 +8,7 @@ version: 4.0.1
 # Unified Memory
 
 Set up and use a small, file-based memory for a project. It is agent-driven during a live session; no hook automates any of it
-(the only hooks involved are the optional `skill-capture-nudge` Stop hook and your own).
+(no hook is required).
 
 ## Memory structure
 
@@ -45,7 +45,7 @@ Never skip silently when it is missing: create it, then continue.
 
 ## Knowledge capture
 
-- **Skills** hold every reusable procedure, pitfall and correction. Procedure: `docs/skill-learning.md` (the Stop hook `skill-capture-nudge.py` asks for it).
+- **Skills** hold every reusable procedure, pitfall and correction. Procedure: `docs/skill-learning.md` (a feature's `## Retro` records them).
 - `knowledge/` holds reference facts that are not a procedure (a domain note, a decision record): flat topic files, no taxonomy.
 - `INDEX.md` lists every `knowledge/` and `plans/` file. Do not maintain it by hand: run `aodd-hooks memory index <memory dir>` after adding, moving or finishing files; it rebuilds only its marked block, so hand-written notes stay.
 

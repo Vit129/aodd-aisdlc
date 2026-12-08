@@ -201,11 +201,6 @@ def main():
         rs_show = run_rs("secret-read-guard", args=["--show", str(sec)], env=base_env).stdout
         assert 'API_KEY="***"' in rs_show and "MAX_TOKENS=4096" in rs_show and "sk-ant-" not in rs_show
 
-        # 7. skill-capture-nudge post
-        fix_pl = json.dumps({"session_id": "s3", "tool_input": {"command": "git commit -m 'fix: bug'"}})
-        scn_out = json.loads(run_rs("skill-capture-nudge", fix_pl, args=["post"], env={**base_env, "AODD_STATE": str(t / "scn_rs")}).stdout)
-        assert "[skill-capture]" in scn_out["hookSpecificOutput"]["additionalContext"]
-
         # 8. done-gate & work-log
         prog = repo / "ai-sdlc-task-progress.md"
         prog.write_text("- [ ] pending task\n")
@@ -252,7 +247,7 @@ def main():
             "tool_input": {"command": "git commit -m 'fix: bug'"}, "tool_response": "x\n" * 350,
         }), args=["PostToolUse"], env=d_pre_env).stdout)
         p_ctx = d_post["hookSpecificOutput"]["additionalContext"]
-        assert "[skill-capture]" in p_ctx and "[delegation-nudge]" in p_ctx
+        assert "[delegation-nudge]" in p_ctx and "[skill-capture]" not in p_ctx
 
         d_sub = json.loads(run_rs("dispatch", '{"agent_type":"Explore"}', args=["SubagentStart"], env=d_pre_env).stdout)
         assert "AODD rules for this subagent" in d_sub["hookSpecificOutput"]["additionalContext"]

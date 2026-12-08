@@ -2,7 +2,7 @@ use serde_json::{Value, json};
 
 use crate::{
     auditor_readonly, code_search_guard, coding_rules_gate, common, delegation_nudge,
-    dirty_branch_switch_guard, done_gate, memory, paths, secret_read_guard, skill_capture_nudge,
+    dirty_branch_switch_guard, done_gate, memory, paths, secret_read_guard,
     subagent_rules, work_log,
 };
 
@@ -131,12 +131,6 @@ fn dispatch_post(payload: &Value) {
         code_search_guard::record_post(payload);
     }
 
-    if tool == "Bash" {
-        if let Some(note) = skill_capture_nudge::post_tool(payload) {
-            contexts.push(note.to_string());
-        }
-    }
-
     if matches!(
         tool,
         "Read"
@@ -173,9 +167,6 @@ fn dispatch_stop(payload: &Value) {
         if let Some(m) = v.get("systemMessage").and_then(Value::as_str) {
             msgs.push(m.to_string());
         }
-    }
-    if let Some(m) = skill_capture_nudge::decide(payload) {
-        msgs.push(m);
     }
     if let Some(m) = done_gate::decide(payload, &paths::reports()) {
         msgs.push(m);

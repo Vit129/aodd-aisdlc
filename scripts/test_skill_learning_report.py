@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test for skill_learning_report.capture_outcome: python3 scripts/test_skill_learning_report.py"""
+"""Self-test for skill_learning_report (curator): python3 scripts/test_skill_learning_report.py"""
 import importlib.util
 import json
 import tempfile
@@ -8,31 +8,6 @@ from pathlib import Path
 spec = importlib.util.spec_from_file_location("rep", Path(__file__).with_name("skill_learning_report.py"))
 rep = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rep)
-
-NUDGE = {"type": "user", "message": {"content": "Stop hook feedback: [skill-capture] run the pass"}}
-
-
-def tool(name, **inp):
-    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": inp}]}}
-
-
-def say(text):
-    return {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}
-
-
-def outcome(*recs):
-    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
-        f.write("\n".join(json.dumps(r) for r in recs))
-    return rep.capture_outcome(Path(f.name))
-
-
-assert outcome(NUDGE, tool("Write", file_path="/srv/u/.claude/skills/foo/SKILL.md")) == "skill"
-assert outcome(NUDGE, say("skill-capture: nothing reusable: x / y")) == "declined"
-assert outcome(NUDGE, say("ok")) == "unanswered"
-assert outcome(tool("Write", file_path="/x/skills/foo/SKILL.md"), NUDGE) == "unanswered"  # writes before the nudge don't count
-assert outcome(say("hi")) == "no-nudge-in-transcript"
-assert outcome(NUDGE, tool("Edit", file_path="/srv/p/.claude/skills/foo/references/x.md")) == "skill"
-assert outcome(NUDGE, say("skill-capture: nothing: 2 tool errors / one-off typo")) == "declined"
 
 # curator: states, lint, overlap, archive (never delete)
 from datetime import date

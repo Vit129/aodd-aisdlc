@@ -1,0 +1,23 @@
+docs/skill-learning.md
+  s_770537099e70db::t_a3cbd188c9a216 13,31-35
+hooks-rs/src/memory/session_start.rs
+  s_770537099e70db::t_e7189fba6cc1ec 57,195-196,198-204
+hooks-rs/src/memory/tests.rs
+  s_770537099e70db::t_efed26ceed7d3b 362-369
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e5b51bd9e5ed23303f89392a5423965dfd404d0f",
+  "prompts": {},
+  "sessions": {
+    "s_770537099e70db": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "479c1b26-e4c7-4ba5-b0d2-3b42f774807a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

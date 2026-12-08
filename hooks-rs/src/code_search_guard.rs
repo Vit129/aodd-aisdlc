@@ -278,9 +278,10 @@ fn state_dir() -> PathBuf {
         .unwrap_or_else(|| paths::state().join("search-guard"))
 }
 
-fn marker(sid: &str, root: &Path, kind: &str) -> PathBuf {
+pub(crate) fn marker(sid: &str, root: &Path, kind: &str) -> PathBuf {
     let key = &paths::sha1_hex(root.to_string_lossy().as_bytes())[..10];
-    state_dir().join(format!("{sid}-{key}.{kind}"))
+    // session_id comes from the hook payload: keep it a single path component.
+    state_dir().join(format!("{}-{key}.{kind}", paths::sanitize_id(sid)))
 }
 
 fn index_marker(root: &Path) -> PathBuf {

@@ -55,13 +55,14 @@ fn rule_file() -> Option<PathBuf> {
     f.is_file().then_some(f)
 }
 
-fn marker(sid: &str, kind: &str) -> PathBuf {
+pub(crate) fn marker(sid: &str, kind: &str) -> PathBuf {
     let base = env::var("CODING_RULES_GATE_STATE")
         .ok()
         .filter(|v| !v.is_empty())
         .map(|v| paths::expand_env_path(&v))
         .unwrap_or_else(|| paths::state().join("coding-rules-gate"));
-    base.join(format!("{sid}.{kind}"))
+    // session_id comes from the hook payload: keep it a single path component.
+    base.join(format!("{}.{kind}", paths::sanitize_id(sid)))
 }
 
 fn drop_data_heredocs(cmd: &str) -> String {

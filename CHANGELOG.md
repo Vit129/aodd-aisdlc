@@ -3,6 +3,37 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.13.1] - 2026-12-08
+
+### Added
+- Every phase is invoked or skipped with a reason, and a feature closes with a retro (`c40e41d`)
+- Route every bug through /debug instead of reading bug-hunt.md directly (`00296f8`)
+- Every fixed bug gets an incident record, not only production failures (`0e9f51b`)
+- Every non-cosmetic fix records its cause and fix in an incident record (`35d7d52`)
+- List session-end lesson proposals at session start until they are filed (`e5b51bd`)
+
+### Changed
+- Remove the skill-capture nudge; a feature's Retro takes its place (`996281d`)
+
+### Documentation
+- Forbid unnecessary examples and personal/company names in shared rules (`b62b009`)
+- Add a system and workflow audit checklist (`d9a7ca8`)
+
+### Fixed
+- Expand env vars in skip patterns (`6262b1b`)
+- Require guard program for --show exemption (`d48d463`)
+- Handle grep_search and multi_replace_file_content (`d40a217`)
+- Scan top-level files under /memory-vault/ (`20fb7be`)
+- Detach the install runner and coalesce merges instead of dropping them (`0d9c4d1`)
+- Hook marker files keep a payload session_id inside their state dir (`34c235a`)
+- Auditor read-only guard catches fd redirects, git -C and sh -c scripts (`2d6d6bd`)
+- Rule guards scan the Rust hooks again; trim the one reminder over budget (`49046f6`)
+- Audit diffs from the empty tree when the --since window starts at the root commit (`a662059`)
+- A missing aodd-hooks binary is reported instead of silently disabling every guard (`8775fbb`)
+- Secret-read-guard treats oauth-token files and MCP client configs as secret (`76726c1`)
+- The injected session digest is labelled untrusted data; tests for the new secret names (`f9e1df9`)
+- Auditor guard sees any git global option and shell options before -c; rulescan reads raw strings literally (`a74bcb4`)
+
 ## [0.13.0] - 2026-12-07
 
 ### Added

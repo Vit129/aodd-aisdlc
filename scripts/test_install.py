@@ -312,7 +312,13 @@ run("--core-only", extra={"CLAUDE_HOME": str(G)})
 cmds = hook_cmds(G / "settings.json")
 mine_ok = [c for c in cmds if c == "echo mine"]
 ours = [c for c in cmds if c != "echo mine"]
-assert len(mine_ok) == 1 and ours and all('[ -x "$f" ] || exit 0' in c for c in ours), [c for c in ours if "[ -x" not in c]
+assert len(mine_ok) == 1 and ours and all('[ -x "$f" ] ||' in c for c in ours), [c for c in ours if "[ -x" not in c]
+start = [c for c in ours if c.endswith("dispatch Stop")]
+assert len(start) == 1 and "exit 0" in start[0]
+# a missing binary fails open, and the Stop hook says so (as JSON Claude Code shows the user)
+gone = subprocess.run(["bash", "-c", start[0].replace(str(G), str(T / "no-such-home"))], capture_output=True, text=True)
+assert gone.returncode == 0 and json.loads(gone.stdout)["systemMessage"].startswith("aodd-hooks binary is missing"), gone.stdout
+assert all(c.count("systemMessage") == 0 for c in ours if c is not start[0])
 assert sum("dispatch PreToolUse" in c for c in cmds) == 1
 assert sum("dispatch Stop" in c for c in cmds) == 1
 assert sum("done-gate.py" in c for c in cmds) == 0
@@ -321,7 +327,7 @@ run("--core-only", extra={"CLAUDE_HOME": str(G)})
 assert (G / "settings.json").read_text() == snap                                            # idempotent
 fresh = W / "guard-fresh"; fresh.mkdir()
 run("--core-only", extra={"CLAUDE_HOME": str(fresh)})
-assert all('[ -x "$f" ] || exit 0' in c for c in hook_cmds(fresh / "settings.json"))
+assert all('[ -x "$f" ] ||' in c and "exit 0" in c for c in hook_cmds(fresh / "settings.json"))
 print("ok - single-rule install checks passed")
 
 # [TS-0102] [BE-IT] a project upgrade retires legacy rules and inherits active global hooks.

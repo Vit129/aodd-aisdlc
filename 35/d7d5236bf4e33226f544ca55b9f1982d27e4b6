@@ -1,0 +1,25 @@
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_770537099e70db::t_5fd28339e89790 169
+skills/ai-sdlc/references/incident-record.md
+  s_770537099e70db::t_f8b16e9932440c 3-5
+skills/debug/SKILL.md
+  s_770537099e70db::t_fbe26f4e89ac11 18-20
+skills/incident/SKILL.md
+  s_770537099e70db::t_cafc9b7f715aa0 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "35d7d5236bf4e33226f544ca55b9f1982d27e4b6",
+  "prompts": {},
+  "sessions": {
+    "s_770537099e70db": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "479c1b26-e4c7-4ba5-b0d2-3b42f774807a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

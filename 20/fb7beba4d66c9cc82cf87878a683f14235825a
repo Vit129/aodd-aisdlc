@@ -1,0 +1,14 @@
+hooks-rs/src/memory/write_scan.rs
+  h_c47042854e26db 16-21,135-147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "20fb7beba4d66c9cc82cf87878a683f14235825a",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

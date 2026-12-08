@@ -20,12 +20,34 @@ def markdown_files():
 
 
 def hook_files():
-    return sorted(f for pat in ("hooks/*.py", "optional/*/hooks/*.py") for f in root.glob(pat)
-                  if _ok(f) and not f.name.startswith("test_"))
+    # The hooks moved to Rust (hooks-rs/src); without it this set was empty and the guards checked nothing.
+    pats = ("hooks/*.py", "optional/*/hooks/*.py", "hooks-rs/src/**/*.rs")
+    return sorted(f for pat in pats for f in root.glob(pat)
+                  if _ok(f) and not f.name.startswith("test_") and f.name != "tests.rs")
+
+
+# Rust string literals: r#"..."#, r"...", "..." (escapes kept as written; a trailing \ joins lines).
+# Char literals ('"', '\'') come first so a quote inside one does not open a string.
+_RS_STR = re.compile(r"'(?:\\.|[^\\'\n])'|" r'r(#+)"(.*?)"\1|r"(.*?)"|"((?:[^"\\]|\\.)*)"', re.S)
+
+
+def _rust_strings(text):
+    out = []
+    for m in _RS_STR.finditer(text):
+        if m.group(0).startswith("'"):
+            continue
+        body = m.group(2) if m.group(1) else m.group(3) if m.group(3) is not None else m.group(4)
+        if body is None:
+            continue
+        body = re.sub(r"\\\n\s*", "", body).replace("\\n", "\n").replace('\\"', '"')
+        out.append((text.count("\n", 0, m.start()) + 1, body))
+    return out
 
 
 def hook_strings(path, docstrings=True):
     """(lineno, text) for each str constant in a hook; docstrings=False drops them (never sent to a model)."""
+    if path.suffix == ".rs":
+        return _rust_strings(path.read_text(encoding="utf-8"))
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"))
     except SyntaxError:

@@ -19,9 +19,9 @@ workflow takes precedence.
 - If a prerequisite is missing, say what is missing and which skill supplies it.
   The user can explicitly waive an entry prerequisite when the workflow allows it.
   Record explicit gate approvals at their named stops.
-- Update `## Phase status` per the progress spec as each writing phase runs.
-- On completion, tick the phase's completed tasks and print `Next: /<next-skill> <slug>`
-  when a next skill applies. The caller can record or link a read-only review's findings,
+- Tick the phase's `## Phase status` line per the progress spec as each writing phase runs, or record it as skipped with its reason.
+- On completion, tick the phase's completed tasks and always print `Next: /<next-skill> <slug>`
+  when a next skill applies, with a proposed skip reason when its input already exists. The caller can record or link a read-only review's findings,
   Coverage line, and revision in the same progress file for use at delivery.
 
 Paths beginning with `phases/` or `references/` below are relative to `skills/ai-sdlc/`.

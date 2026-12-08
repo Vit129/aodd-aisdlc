@@ -12,8 +12,8 @@ Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` for the feature slug using
 `skills/ai-sdlc/references/phase-skills.md` and
 `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`. This skill is read-only.
 
-Report the `## Phase status` block with its artifact paths. On older progress files
-without the block, use recorded gates, artifacts, and completed tasks. Show the first `- [ ]` task and the next skill, or report completion when there
+Report the `## Phase status` checklist with its artifact paths and skip reasons. On older progress files
+with the older status table or without the block, use recorded gates, artifacts, and completed tasks. Show the first `- [ ]` task and the next skill, or report completion when there
 are no outstanding tasks or approvals. Flag a fixed production or real failure
 whose incident record is missing, and name `incident` even if no box is open for it.
 

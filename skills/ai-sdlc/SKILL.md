@@ -2,12 +2,12 @@
 name: ai-sdlc
 description: >
   Change behaviour with tests: "build a feature" / "เพิ่มฟีเจอร์" in new or existing code; "refactor across files" needing QA coverage. Vague feature requests and idea questioning use Phase 1 interview; continue into an artifact refined until ready for coding. Whole jobs across disciplines: chief-of-staff.
-version: 1.0.1
+version: 1.1.0
 ---
 
 # ai-sdlc
 
-Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/rules/`) now and follow it phase by phase for this feature: load each phase file from the Phase map below only when you reach that phase. Pull the
+Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/rules/`) now and follow it phase by phase for this feature. Start each phase by invoking its standalone skill from the Phase map below (where the runtime has no skill call, open that skill's `SKILL.md`), so every phase run shows in the transcript; sub-steps load their file directly. Pull the
 `references/*.md` files next to this SKILL.md only when the phase you are in points to them.
 
 - Argument = feature slug. Read and reuse `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md`; create it only when missing
@@ -22,10 +22,13 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
 - Which skill for which task: `references/skill-routing.md`.
 - Resume = read Phase status and continue at the first `- [ ]` in the shared progress file.
   Update Phase status per `references/ai-sdlc-progress-spec.md` as each phase runs.
+- A phase is never silently skipped. When its input already exists (the user wrote the requirements, a Logic-path change needs no design), tick its Phase status line as `skipped (<reason and where the evidence is>)` and move on.
+- End every phase with `Next: /<next-skill> <slug>` plus a proposed skip reason when one applies. The user types that command, says "continue" / "ทำต่อ" (invoke it yourself), or says skip (record the reason).
+- When the last task is ticked, write `## Retro` in the progress file before reporting Done.
 
 ## Phase map: load only the phase you are on
 
-| Phase | File | Standalone skill |
+| Phase | File | Standalone skill (invoke it) |
 |---|---|---|
 | 1 Interview | `skills/ai-sdlc/phases/phase1-interview.md` | `/sdlc-interview` |
 | 2 Architect (Requirement path; any path that adds files) | `skills/ai-sdlc/phases/phase2-architect-design.md` | `/design` |

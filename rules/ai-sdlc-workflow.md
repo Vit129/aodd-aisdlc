@@ -135,4 +135,4 @@ No hook enforces these. "The user hasn't objected" is not approval: ask directly
 
 - Before starting any subagent or CLI agent, read `rules/ai-sdlc/delegation.md` (model and effort rules).
 - Before commit, push, PR or merge, read `rules/ai-sdlc/git-ops.md`.
-- Lessons from the work are patched into the skill that governs it: `docs/skill-learning.md`.
+- Closing a feature: write `## Retro` in its progress file (`skills/ai-sdlc/references/ai-sdlc-progress-spec.md`); lessons are patched into the skill that governs the work: `docs/skill-learning.md`.

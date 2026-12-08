@@ -11,7 +11,8 @@ use crate::{common, paths, secrets};
 const WORD_PAT: &str = r"(?:pats?|tokens?|api[_-]?keys?|secrets?|passw(?:or)?ds?|private[_-]?keys?|access[_-]?keys?|credentials?)\d*";
 
 static NAME_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(^\.env(\..*)?$|secret|credential|\.pem$|\.key$|\.p12$|\.keystore$|^\.netrc$|^\.npmrc$|^\.pypirc$)")
+    // oauth-token files and MCP client configs (which carry API-key headers) were readable in the 2026-12-08 audit.
+    Regex::new(r"(?i)(^\.env(\..*)?$|secret|credential|oauth[-_.]?token|^mcp_config\.json$|\.pem$|\.key$|\.p12$|\.keystore$|^\.netrc$|^\.npmrc$|^\.pypirc$)")
         .unwrap()
 });
 static TEMPLATE_RE: LazyLock<Regex> =

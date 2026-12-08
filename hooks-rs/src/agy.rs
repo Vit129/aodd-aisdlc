@@ -54,9 +54,9 @@ pub fn to_claude_payload(agy: &Value) -> Value {
             tool_name = json!("Bash");
             tool_input = json!({"command": arg("CommandLine")});
         }
-        "view_file" | "read_file" => {
+        "view_file" | "read_file" | "grep_search" => {
             tool_name = json!("Read");
-            tool_input = json!({"file_path": first_truthy(&args, &["AbsolutePath", "Path"], json!(""))});
+            tool_input = json!({"file_path": first_truthy(&args, &["AbsolutePath", "Path", "SearchPath"], json!(""))});
         }
         "write_to_file" | "write_file" => {
             tool_name = json!("Write");
@@ -65,7 +65,7 @@ pub fn to_claude_payload(agy: &Value) -> Value {
                 "content": first_truthy(&args, &["CodeContent", "Content"], json!("")),
             });
         }
-        "replace_file_content" | "edit_file" => {
+        "replace_file_content" | "multi_replace_file_content" | "edit_file" => {
             tool_name = json!("Edit");
             tool_input = json!({"file_path": first_truthy(&args, &["TargetFile", "Path"], json!(""))});
         }
@@ -427,5 +427,52 @@ mod tests {
             stop_memory_note(Some(&json!({"decision": "block", "reason": ""}))),
             None
         );
+    }
+
+    #[test]
+    fn grep_search_and_multi_replace_are_checked() {
+        let dir = std::env::temp_dir().join(format!("aodd-agy-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let env_path = dir.join(".env");
+        std::fs::write(&env_path, "SECRET=123\n").unwrap();
+        let env_str = env_path.to_string_lossy().into_owned();
+
+        let grep_payload = json!({
+            "toolCall": {
+                "name": "grep_search",
+                "args": {"Query": "SECRET", "SearchPath": env_str}
+            }
+        });
+        let grep_claude = to_claude_payload(&grep_payload);
+        assert_eq!(grep_claude["tool_name"], "Read");
+        let grep_dec = crate::secret_read_guard::decide(&grep_claude).unwrap();
+        assert_eq!(
+            grep_dec.pointer("/hookSpecificOutput/permissionDecision"),
+            Some(&json!("deny"))
+        );
+
+        let single = json!({
+            "toolCall": {
+                "name": "replace_file_content",
+                "args": {"TargetFile": env_str}
+            }
+        });
+        let multi = json!({
+            "toolCall": {
+                "name": "multi_replace_file_content",
+                "args": {"TargetFile": env_str}
+            }
+        });
+        assert_eq!(to_claude_payload(&multi)["tool_name"], "Edit");
+        assert_eq!(
+            to_claude_payload(&multi)["tool_input"],
+            to_claude_payload(&single)["tool_input"]
+        );
+        assert_eq!(
+            crate::secret_read_guard::decide(&to_claude_payload(&multi)),
+            crate::secret_read_guard::decide(&to_claude_payload(&single))
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

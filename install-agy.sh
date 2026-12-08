@@ -164,7 +164,7 @@ want_block = {
     ],
     "PreToolUse": [
         {
-            "matcher": "run_command|view_file|read_file|write_to_file|write_file|replace_file_content|edit_file",
+            "matcher": "run_command|view_file|read_file|write_to_file|write_file|replace_file_content|multi_replace_file_content|edit_file|grep_search",
             "hooks": [
                 {
                     "type": "command",
@@ -176,7 +176,7 @@ want_block = {
     ],
     "PostToolUse": [
         {
-            "matcher": "run_command|view_file|read_file",
+            "matcher": "run_command|view_file|read_file|grep_search",
             "hooks": [
                 {
                     "type": "command",

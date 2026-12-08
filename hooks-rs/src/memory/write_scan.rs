@@ -13,7 +13,12 @@ use super::{py_str, stdin_json};
 use crate::paths;
 use crate::secrets::SECRET_PATTERNS;
 
-const MEMORY_PATH_MARKERS: [&str; 3] = ["/agent-memory/", "/memory/", "/knowledge/"];
+const MEMORY_PATH_MARKERS: [&str; 4] = [
+    "/agent-memory/",
+    "/memory/",
+    "/knowledge/",
+    "/memory-vault/",
+];
 
 const INVISIBLE: [char; 13] = [
     '\u{200b}', '\u{200c}', '\u{200d}', '\u{feff}', // zero-width space/joiners, BOM
@@ -126,4 +131,17 @@ pub fn run() -> i32 {
         }
     }
     0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_memory_path, secret};
+
+    #[test]
+    fn memory_vault_top_level_file_is_scanned() {
+        let path = "/x/memory-vault/p/SESSION-TOPICS.md";
+        assert!(is_memory_path(path));
+        let token = format!("ghp_{}", "a".repeat(36));
+        assert!(secret(&token).is_some());
+    }
 }

@@ -234,13 +234,27 @@ fn bash_targets(cmd: &str) -> (Vec<(String, &'static str)>, Vec<String>, Vec<Str
         })
         .into_owned();
 
+fn is_guard_show(words: &[String]) -> bool {
+    let Some(w0) = words.first() else {
+        return false;
+    };
+    let prog = Path::new(w0)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(w0);
+    let is_guard = w0.ends_with("secret-read-guard")
+        || w0.ends_with("secret-read-guard.py")
+        || ((prog == "python" || prog == "python3")
+            && words
+                .get(1)
+                .is_some_and(|w1| w1.ends_with("secret-read-guard.py")));
+    is_guard && words.iter().any(|w| w == "--show")
+}
+
     for seg in SEG_RE.split(&stripped).filter_map(|s| s.ok()) {
         let words = common::shlex_split(seg, true)
             .unwrap_or_else(|_| seg.split_whitespace().map(str::to_string).collect());
-        if words.is_empty()
-            || seg.contains("secret-read-guard.py --show")
-            || seg.contains("secret-read-guard --show")
-        {
+        if words.is_empty() || is_guard_show(&words) {
             continue;
         }
         let mut args: Vec<String> = words[1..]
@@ -481,4 +495,41 @@ pub fn run(args: &[String]) -> i32 {
         println!("{out}");
     }
     0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn bash_payload(cmd: &str) -> Value {
+        json!({
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {"command": cmd},
+        })
+    }
+
+    fn is_denied(out: Option<Value>) -> bool {
+        out.and_then(|v| {
+            v.pointer("/hookSpecificOutput/permissionDecision")
+                .and_then(Value::as_str)
+                .map(|d| d == "deny")
+        })
+        .unwrap_or(false)
+    }
+
+    #[test]
+    fn show_exemption_requires_guard_as_program() {
+        assert!(is_denied(decide(&bash_payload(
+            "cat /x/proj/.env # secret-read-guard --show"
+        ))));
+        assert!(is_denied(decide(&bash_payload(
+            "cat /x/proj/.env; echo secret-read-guard --show"
+        ))));
+        assert!(decide(&bash_payload(
+            "python3 ~/.claude/hooks/secret-read-guard.py --show /x/proj/.env"
+        ))
+        .is_none());
+    }
 }

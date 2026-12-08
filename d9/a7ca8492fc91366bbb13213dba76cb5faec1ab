@@ -1,0 +1,20 @@
+agents/auditor.md
+  h_c47042854e26db 27-28
+skills/sdlc-review/SKILL.md
+  h_c47042854e26db 35-37
+skills/sdlc-review/references/system-audit-checklist.md
+  h_c47042854e26db 1-74
+skills/security/SKILL.md
+  h_c47042854e26db 32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d9a7ca8492fc91366bbb13213dba76cb5faec1ab",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

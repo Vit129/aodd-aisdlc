@@ -2,8 +2,46 @@
 # Optional: after a merge/pull that changes the main branch of this repo, run ./install.sh (non-interactive)
 # and then, only if AODD_POST_INSTALL is set, that command. Off unless core.hooksPath points here:
 #   git config core.hooksPath scripts/git-hooks
-# One runner at a time (mkdir lock), 30 s debounce, log in ${AODD_STATE:-${AODD_HOME:-~/.aodd}/state}/post-merge.log.
-# Always exits 0: it never blocks git.
+# One runner at a time (mkdir lock). A merge that arrives while a runner is active (or inside the debounce
+# window, AODD_POST_MERGE_WINDOW seconds, default 30) is coalesced, never dropped: the runner waits out the
+# window and runs once more for the latest files. The runner ignores SIGHUP (nohup), so closing the terminal
+# that ran `git pull` does not kill it.
+# Log: ${AODD_STATE:-${AODD_HOME:-~/.aodd}/state}/post-merge.log; one-line result: post-merge.status
+# ("ok <time> <sha>" or "failed <time> <sha> <what>"). Always exits 0: it never blocks git.
+
+if [ "${1:-}" = "__runner" ]; then
+  top="$2"; state="$3"
+  log="$state/post-merge.log"; lock="$state/post-merge.lock"; stamp="$state/post-merge.stamp"
+  pending="$state/post-merge.pending"; status="$state/post-merge.status"
+  window="${AODD_POST_MERGE_WINDOW:-30}"
+  trap 'rmdir "$lock" 2>/dev/null' EXIT
+  cd "$top" || exit 0
+  while :; do
+    last=$(cat "$stamp" 2>/dev/null || echo 0)
+    wait_s=$((window - ($(date +%s) - last)))
+    [ "$wait_s" -gt 0 ] && sleep "$wait_s"
+    rm -f "$pending"
+    date +%s > "$stamp"
+    fail=""
+    { echo "== $(date '+%F %T') post-merge in $top"
+      ./install.sh </dev/null || { rc=$?; echo "install.sh failed ($rc)"; fail="install.sh failed ($rc)"; }
+      if [ -n "${AODD_POST_INSTALL:-}" ]; then
+        echo "-- AODD_POST_INSTALL"
+        bash -c "$AODD_POST_INSTALL" </dev/null || { rc=$?; echo "post-install failed ($rc)"; fail="${fail:+$fail; }post-install failed ($rc)"; }
+      fi
+    } >> "$log" 2>&1
+    sha="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    if [ -n "$fail" ]; then line="failed $(date '+%FT%T%z') $sha $fail"; else line="ok $(date '+%FT%T%z') $sha"; fi
+    echo "$line" > "$status.tmp.$$" && mv "$status.tmp.$$" "$status"
+    [ -e "$pending" ] && continue
+    # release, then re-check: a merge that wrote `pending` between the check and the release must not be lost
+    rmdir "$lock" 2>/dev/null
+    [ -e "$pending" ] && mkdir "$lock" 2>/dev/null && continue
+    break
+  done
+  exit 0
+fi
+
 top="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 branch="$(git symbolic-ref --short HEAD 2>/dev/null)"
 case "$branch" in main|master) ;; *) exit 0 ;; esac
@@ -12,19 +50,11 @@ case "$branch" in main|master) ;; *) exit 0 ;; esac
 # _aodd_paths expands the unexpanded settings.json "env" ($VARS, ~) the same way for every reader
 state="$(python3 "$top/hooks/_aodd_paths.py" state 2>/dev/null)" || exit 0
 mkdir -p "$state" 2>/dev/null || exit 0
-log="$state/post-merge.log"; lock="$state/post-merge.lock"; stamp="$state/post-merge.stamp"
+lock="$state/post-merge.lock"
 # stale lock (a runner that died) older than 10 minutes is removed
 [ -d "$lock" ] && [ -n "$(find "$lock" -maxdepth 0 -mmin +10 2>/dev/null)" ] && rmdir "$lock" 2>/dev/null
-now=$(date +%s)
-[ -f "$stamp" ] && [ $((now - $(cat "$stamp" 2>/dev/null || echo 0))) -lt 30 ] && exit 0
-mkdir "$lock" 2>/dev/null || exit 0
-echo "$now" > "$stamp"
-(
-  trap 'rmdir "$lock" 2>/dev/null' EXIT
-  cd "$top" || exit 0
-  { echo "== $(date '+%F %T') post-merge in $top"
-    ./install.sh </dev/null || echo "install.sh failed ($?)"
-    if [ -n "${AODD_POST_INSTALL:-}" ]; then echo "-- AODD_POST_INSTALL"; bash -c "$AODD_POST_INSTALL" </dev/null || echo "post-install failed ($?)"; fi
-  } >> "$log" 2>&1
-) >/dev/null 2>&1 &
+# a runner is active: leave a marker, it runs once more when it finishes
+mkdir "$lock" 2>/dev/null || { : > "$state/post-merge.pending"; exit 0; }
+self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+nohup bash "$self" __runner "$top" "$state" </dev/null >/dev/null 2>&1 &
 exit 0

@@ -24,3 +24,5 @@ model: opus
 3. Verdict per claim: PASS / FAIL (what's missing) / UNVERIFIABLE (why).
 4. Every row needs evidence you produced (command + output excerpt, or file:line you opened). No evidence → UNVERIFIABLE. Never cite output you did not see.
 5. Return: overall PASS only if every claim is PASS, then the table, then anything the CEO must decide. Max 30 lines.
+
+For system or workflow audits (hooks, schedules, sync, trust boundaries), also check `skills/sdlc-review/references/system-audit-checklist.md`.

@@ -446,12 +446,14 @@ fn done_gate_reminds_once_when_code_edited_without_progress_file() {
         std::env::set_var("DONE_GATE_AUDIT", "0");
     }
 
+    // The edited file is a fixed path outside the temp dir: done-gate ignores scratch edits under /tmp/
+    // (NOT_WORK_RE), and temp_dir() is /tmp on Linux, so a temp-dir path passed on macOS only.
     // 1. Code edit without progress file -> reminds once, then silent on repeat
     let tr_code = root.join("sess-code.jsonl");
     std::fs::write(
         &tr_code,
         json!({"type": "assistant", "message": {"content": [
-            {"type": "tool_use", "name": "Edit", "input": {"file_path": proj.join("src/lib.rs")}}
+            {"type": "tool_use", "name": "Edit", "input": {"file_path": "/work/proj/src/lib.rs"}}
         ]}})
         .to_string(),
     )
@@ -526,6 +528,31 @@ fn done_gate_reminds_once_when_code_edited_without_progress_file() {
             &reports,
         )
         .is_none()
+    );
+
+    // 5. DONE_GATE_ITEMS=0 silences no-progress reminder too
+    let tr_silenced = root.join("sess-silenced.jsonl");
+    std::fs::write(
+        &tr_silenced,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Edit", "input": {"file_path": "/work/proj/src/main.rs"}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+    unsafe {
+        std::env::set_var("DONE_GATE_ITEMS", "0");
+    }
+    let silenced_res = crate::done_gate::decide(
+        &json!({"cwd": proj, "transcript_path": tr_silenced, "stop_hook_active": false}),
+        &reports,
+    );
+    unsafe {
+        std::env::remove_var("DONE_GATE_ITEMS");
+    }
+    assert!(
+        silenced_res.is_none(),
+        "expected DONE_GATE_ITEMS=0 to silence no-progress reminder, got: {silenced_res:?}"
     );
 }
 

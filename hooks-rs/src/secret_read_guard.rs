@@ -47,12 +47,10 @@ static WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\bsed\s+(?:-\w*\s+)*-i|\bperl\s+-\w*i|\btee\b|>>?").unwrap()
 });
 static HEREDOC_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?s)<<-?\s*['\x22]?(\w+)['\x22]?([^\n]*)\n.*?\n\s*\1\b").unwrap()
+    Regex::new(r#"(?s)<<-?\s*(?:(['"])(\w+)\1|\\(\w+))([^\n]*)\n.*?\n\s*(?:\2|\3)\b"#)
+        .unwrap()
 });
-static SHELL_READER_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\b(?:bash|sh|zsh|ssh|python3?|node|ruby|perl|deno|bun)\b").unwrap()
-});
-static SEG_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"&&|\|\|?|;|\n").unwrap());
+static SEG_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"&&|\|\|?|&|;|\n").unwrap());
 static REDIRECT_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r">>?\s*([^\s|;&]+)").unwrap());
 static GREP_REC_RE: LazyLock<Regex> =
@@ -232,7 +230,7 @@ fn effective_words(words: &[String]) -> Vec<String> {
 }
 
 fn is_metadata_cmd(words: &[String], seg: &str) -> bool {
-    if seg.contains("$(") || seg.contains('`') || seg.contains('<') {
+    if seg.contains("$(") || seg.contains('`') || seg.contains('<') || seg.contains(">(") {
         return false;
     }
     let eff = effective_words(words);
@@ -318,6 +316,39 @@ fn extract_path_tokens(seg: &str) -> Vec<String> {
     out
 }
 
+fn is_file_write_only_heredoc(head: &str, tail: &str) -> bool {
+    let has_shell_meta = |s: &str| {
+        s.contains('|')
+            || s.contains(';')
+            || s.contains('&')
+            || s.contains("$(")
+            || s.contains('`')
+    };
+    if has_shell_meta(head) || has_shell_meta(tail) {
+        return false;
+    }
+    let words = common::shlex_split(head, true)
+        .unwrap_or_else(|_| head.split_whitespace().map(str::to_string).collect());
+    let eff = effective_words(&words);
+    let prog = eff
+        .first()
+        .and_then(|w| Path::new(w).file_name().and_then(|n| n.to_str()))
+        .unwrap_or("");
+    match prog {
+        "cat" => head.contains('>') || tail.contains('>'),
+        "tee" => {
+            head.contains('>')
+                || tail.contains('>')
+                || eff[1..].iter().any(|w| !w.starts_with('-'))
+                || common::shlex_split(tail, true)
+                    .unwrap_or_else(|_| tail.split_whitespace().map(str::to_string).collect())
+                    .iter()
+                    .any(|w| !w.starts_with('-'))
+        }
+        _ => false,
+    }
+}
+
 fn bash_targets(cmd: &str) -> (Vec<(String, &'static str)>, Vec<String>, Vec<String>, bool) {
     let mut reads = Vec::new();
     let mut writes = Vec::new();
@@ -329,10 +360,15 @@ fn bash_targets(cmd: &str) -> (Vec<(String, &'static str)>, Vec<String>, Vec<Str
             let m0 = c.get(0).unwrap();
             let line_start = cmd[..m0.start()].rfind('\n').map(|i| i + 1).unwrap_or(0);
             let head = &cmd[line_start..m0.start()];
-            if SHELL_READER_RE.is_match(head).unwrap_or(false) {
-                m0.as_str().to_string()
+            let tail = c.get(4).map(|m| m.as_str()).unwrap_or("");
+            // Inside an outer quoted string (bash -c "...", python3 -c '...') the "heredoc" is not shell
+            // syntax at this level, so its body may still run: only strip at top level.
+            if common::shlex_split(&cmd[..line_start], false).is_ok()
+                && is_file_write_only_heredoc(head, tail)
+            {
+                tail.to_string()
             } else {
-                c.get(2).map(|m| m.as_str()).unwrap_or("").to_string()
+                m0.as_str().to_string()
             }
         })
         .into_owned();
@@ -347,6 +383,8 @@ fn is_guard_show(words: &[String]) -> bool {
         .unwrap_or(w0);
     let is_guard = w0.ends_with("secret-read-guard")
         || w0.ends_with("secret-read-guard.py")
+        || (matches!(prog, "aodd-hooks" | "aodd-hooks.exe")
+            && words.get(1).is_some_and(|w1| w1 == "secret-read-guard"))
         || ((prog == "python" || prog == "python3")
             && words
                 .get(1)
@@ -606,6 +644,17 @@ mod tests {
             "python3 ~/.claude/hooks/secret-read-guard.py --show /x/proj/.env"
         ))
         .is_none());
+        assert!(decide(&bash_payload(
+            "aodd-hooks secret-read-guard --show /x/proj/.env"
+        ))
+        .is_none());
+        assert!(decide(&bash_payload(
+            "aodd-hooks.exe secret-read-guard --show /x/proj/.env"
+        ))
+        .is_none());
+        assert!(is_denied(decide(&bash_payload(
+            "aodd-hooks other-cmd --show /x/proj/.env"
+        ))));
     }
 
     #[test]
@@ -625,7 +674,20 @@ mod tests {
             "security find-internet-password -g -s myservice",
             "ls $(cat .env)",
             "ls <.env",
+            "ls .env & cat .env",
+            "ls .env && cat .env",
+            "ls .env || cat .env",
+            "ls >(cat .env)",
             "python3 - <<'EOF'\nprint(open('.env').read())\nEOF",
+            "cat <<'EOF2' | bash\ncat .env\nEOF2",
+            "cat <<'EOF2' | dash\ncat .env\nEOF2",
+            "cat <<EOF > notes.md\n$(cat .env)\nEOF",
+            "cat <<EOF > notes.md\n`cat .env`\nEOF",
+            "tee notes.md <<EOF\n$(cat .env)\nEOF",
+            "tee -a <<'EOF'\ncat .env\nEOF",
+            "tee <<'EOF' -a\ncat .env\nEOF",
+            "bash -c \"\ncat <<'EOF' > notes.md\n$(cat .env)\nEOF\n\"",
+            "python3 -c '\n\"\"\"\ncat <<\"EOF\" > notes.md\n\"\"\"\nprint(open(\".env\").read())\n\"\"\"\nEOF\n\"\"\"\n'",
         ] {
             assert!(
                 is_denied(decide(&bash_payload(cmd))),
@@ -638,6 +700,8 @@ mod tests {
     fn allows_metadata_commands_and_safe_security_calls() {
         for cmd in [
             "ls -la .env",
+            "ls -la .env && echo ok",
+            "ls -la .env || echo ok",
             "stat .env",
             "test -f .env",
             "[ -f .env ]",
@@ -649,6 +713,15 @@ mod tests {
             "git commit -m 'fix secret handling'",
             "echo FOO=bar >> .env",
             "git commit -m 'update secret_read_guard.rs'",
+            "cat <<'EOF' > notes.md\ncat .env\nEOF",
+            r#"cat <<"EOF" > notes.md
+cat .env
+EOF"#,
+            "cat <<\\EOF > notes.md\ncat .env\nEOF",
+            "cat > notes.md <<'EOF'\ncat .env\nEOF",
+            "tee notes.md <<'EOF'\ncat .env\nEOF",
+            "tee -a notes.md <<'EOF'\ncat .env\nEOF",
+            "tee <<'EOF' notes.md\ncat .env\nEOF",
         ] {
             assert!(
                 !is_denied(decide(&bash_payload(cmd))),

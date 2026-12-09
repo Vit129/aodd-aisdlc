@@ -3,6 +3,17 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.14.0] - 2026-12-09
+
+### Fixed
+- Deny secret file names across interpreters, subshells, redirects, and keychain lookups (`b9850ef`)
+- Remind once when code files are edited without a progress file (`56d960f`)
+- Address review findings on secret-read-guard and done-gate (`574da7a`)
+- Scan unquoted heredocs and require non-flag arg for tee (`ae6d3df`)
+- Keep heredoc bodies inside an outer quoted string (`309bd12`)
+- Done-gate no-progress test passes on Linux CI (`39294c1`)
+- A verified fix invokes incident itself instead of waiting to be asked (`740a28a`)
+
 ## [0.13.1] - 2026-12-08
 
 ### Added

@@ -1,0 +1,16 @@
+README.md
+  h_c47042854e26db 186
+hooks-rs/src/secret_read_guard.rs
+  h_c47042854e26db 1-9,52-54,189-321,325,363-365,367-368,371,375,381-388,390-408,417-419,423,530-535,610-658
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b9850ef3662fd61b474125f444f0e45408d3fbca",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

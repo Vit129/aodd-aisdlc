@@ -361,7 +361,11 @@ fn bash_targets(cmd: &str) -> (Vec<(String, &'static str)>, Vec<String>, Vec<Str
             let line_start = cmd[..m0.start()].rfind('\n').map(|i| i + 1).unwrap_or(0);
             let head = &cmd[line_start..m0.start()];
             let tail = c.get(4).map(|m| m.as_str()).unwrap_or("");
-            if is_file_write_only_heredoc(head, tail) {
+            // Inside an outer quoted string (bash -c "...", python3 -c '...') the "heredoc" is not shell
+            // syntax at this level, so its body may still run: only strip at top level.
+            if common::shlex_split(&cmd[..line_start], false).is_ok()
+                && is_file_write_only_heredoc(head, tail)
+            {
                 tail.to_string()
             } else {
                 m0.as_str().to_string()
@@ -682,6 +686,8 @@ mod tests {
             "tee notes.md <<EOF\n$(cat .env)\nEOF",
             "tee -a <<'EOF'\ncat .env\nEOF",
             "tee <<'EOF' -a\ncat .env\nEOF",
+            "bash -c \"\ncat <<'EOF' > notes.md\n$(cat .env)\nEOF\n\"",
+            "python3 -c '\n\"\"\"\ncat <<\"EOF\" > notes.md\n\"\"\"\nprint(open(\".env\").read())\n\"\"\"\nEOF\n\"\"\"\n'",
         ] {
             assert!(
                 is_denied(decide(&bash_payload(cmd))),

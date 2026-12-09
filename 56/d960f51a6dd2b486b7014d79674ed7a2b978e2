@@ -1,0 +1,24 @@
+README.md
+  h_c47042854e26db 53
+docs/audit.md
+  h_c47042854e26db 28-29
+hooks-rs/src/coding_rules_gate.rs
+  h_c47042854e26db 7,141
+hooks-rs/src/common.rs
+  h_c47042854e26db 11-20
+hooks-rs/src/done_gate.rs
+  h_c47042854e26db 313-325
+hooks-rs/src/tests.rs
+  h_c47042854e26db 431-531
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "56d960f51a6dd2b486b7014d79674ed7a2b978e2",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

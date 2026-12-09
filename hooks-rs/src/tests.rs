@@ -429,6 +429,107 @@ fn done_gate_keeps_default_plans_when_aodd_plans_unset() {
 }
 
 #[test]
+fn done_gate_reminds_once_when_code_edited_without_progress_file() {
+    let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let t = TestDir::new("done-gate-no-progress");
+    let root = t.path();
+    let state = root.join("state");
+    let reports = root.join("reports");
+    std::fs::create_dir_all(&reports).unwrap();
+
+    let proj = root.join("proj");
+    std::fs::create_dir_all(proj.join(".git")).unwrap();
+
+    unsafe {
+        std::env::set_var("AODD_STATE", &state);
+        std::env::remove_var("DONE_GATE_ITEMS");
+        std::env::set_var("DONE_GATE_AUDIT", "0");
+    }
+
+    // 1. Code edit without progress file -> reminds once, then silent on repeat
+    let tr_code = root.join("sess-code.jsonl");
+    std::fs::write(
+        &tr_code,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Edit", "input": {"file_path": proj.join("src/lib.rs")}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+    let msg = crate::done_gate::decide(
+        &json!({"cwd": proj, "transcript_path": tr_code, "stop_hook_active": false}),
+        &reports,
+    )
+    .expect("expected done-gate reminder when code edited without progress file");
+    assert!(msg.contains("progress file"), "unexpected msg: {msg}");
+    assert!(
+        crate::done_gate::decide(
+            &json!({"cwd": proj, "transcript_path": tr_code, "stop_hook_active": false}),
+            &reports,
+        )
+        .is_none(),
+        "expected reminder to fire only once per session"
+    );
+
+    // 2. Doc-only session -> None
+    let tr_doc = root.join("sess-doc.jsonl");
+    std::fs::write(
+        &tr_doc,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Edit", "input": {"file_path": proj.join("README.md")}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+    assert!(
+        crate::done_gate::decide(
+            &json!({"cwd": proj, "transcript_path": tr_doc, "stop_hook_active": false}),
+            &reports,
+        )
+        .is_none()
+    );
+
+    // 3. Config-only session -> None
+    let tr_cfg = root.join("sess-cfg.jsonl");
+    std::fs::write(
+        &tr_cfg,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Write", "input": {"file_path": proj.join("config.yaml")}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+    assert!(
+        crate::done_gate::decide(
+            &json!({"cwd": proj, "transcript_path": tr_cfg, "stop_hook_active": false}),
+            &reports,
+        )
+        .is_none()
+    );
+
+    // 4. Code edit WITH checked progress file -> None
+    let prog = proj.join("ai-sdlc-task-progress.md");
+    std::fs::write(&prog, "- [x] done\n").unwrap();
+    let tr_with_prog = root.join("sess-with-prog.jsonl");
+    std::fs::write(
+        &tr_with_prog,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Edit", "input": {"file_path": proj.join("app.py")}},
+            {"type": "tool_use", "name": "Edit", "input": {"file_path": prog}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+    assert!(
+        crate::done_gate::decide(
+            &json!({"cwd": proj, "transcript_path": tr_with_prog, "stop_hook_active": false}),
+            &reports,
+        )
+        .is_none()
+    );
+}
+
+#[test]
 fn paths_expand_env_path_preserves_utf8() {
     let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     unsafe {

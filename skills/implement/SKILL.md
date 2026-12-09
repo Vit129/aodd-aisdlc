@@ -15,7 +15,7 @@ path, start with the RED test from `debug` for a bug, or establish RED at this e
 for a non-bug Logic change.
 
 Follow `skills/ai-sdlc/phases/phase4-dev-implement.md` and tick implementation
-tasks as they go GREEN. For a fixed bug, return to the closeout in `debug`
-when validation evidence is available so it can handle any required incident record.
+tasks as they go GREEN. For a bug from `debug`, once the fix is GREEN with validation
+evidence, invoke `incident` yourself before reporting Done (cosmetic fixes are exempt); do not ask first.
 
 Print `Next: /quality <slug>`.

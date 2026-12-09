@@ -47,7 +47,8 @@ static WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\bsed\s+(?:-\w*\s+)*-i|\bperl\s+-\w*i|\btee\b|>>?").unwrap()
 });
 static HEREDOC_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?s)<<-?\s*['\x22]?(\w+)['\x22]?([^\n]*)\n.*?\n\s*\1\b").unwrap()
+    Regex::new(r#"(?s)<<-?\s*(?:(['"])(\w+)\1|\\(\w+))([^\n]*)\n.*?\n\s*(?:\2|\3)\b"#)
+        .unwrap()
 });
 static SEG_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"&&|\|\|?|&|;|\n").unwrap());
 static REDIRECT_RE: LazyLock<Regex> =
@@ -335,7 +336,15 @@ fn is_file_write_only_heredoc(head: &str, tail: &str) -> bool {
         .unwrap_or("");
     match prog {
         "cat" => head.contains('>') || tail.contains('>'),
-        "tee" => eff.len() > 1 || !tail.trim().is_empty(),
+        "tee" => {
+            head.contains('>')
+                || tail.contains('>')
+                || eff[1..].iter().any(|w| !w.starts_with('-'))
+                || common::shlex_split(tail, true)
+                    .unwrap_or_else(|_| tail.split_whitespace().map(str::to_string).collect())
+                    .iter()
+                    .any(|w| !w.starts_with('-'))
+        }
         _ => false,
     }
 }
@@ -351,7 +360,7 @@ fn bash_targets(cmd: &str) -> (Vec<(String, &'static str)>, Vec<String>, Vec<Str
             let m0 = c.get(0).unwrap();
             let line_start = cmd[..m0.start()].rfind('\n').map(|i| i + 1).unwrap_or(0);
             let head = &cmd[line_start..m0.start()];
-            let tail = c.get(2).map(|m| m.as_str()).unwrap_or("");
+            let tail = c.get(4).map(|m| m.as_str()).unwrap_or("");
             if is_file_write_only_heredoc(head, tail) {
                 tail.to_string()
             } else {
@@ -668,6 +677,11 @@ mod tests {
             "python3 - <<'EOF'\nprint(open('.env').read())\nEOF",
             "cat <<'EOF2' | bash\ncat .env\nEOF2",
             "cat <<'EOF2' | dash\ncat .env\nEOF2",
+            "cat <<EOF > notes.md\n$(cat .env)\nEOF",
+            "cat <<EOF > notes.md\n`cat .env`\nEOF",
+            "tee notes.md <<EOF\n$(cat .env)\nEOF",
+            "tee -a <<'EOF'\ncat .env\nEOF",
+            "tee <<'EOF' -a\ncat .env\nEOF",
         ] {
             assert!(
                 is_denied(decide(&bash_payload(cmd))),
@@ -694,8 +708,14 @@ mod tests {
             "echo FOO=bar >> .env",
             "git commit -m 'update secret_read_guard.rs'",
             "cat <<'EOF' > notes.md\ncat .env\nEOF",
+            r#"cat <<"EOF" > notes.md
+cat .env
+EOF"#,
+            "cat <<\\EOF > notes.md\ncat .env\nEOF",
             "cat > notes.md <<'EOF'\ncat .env\nEOF",
             "tee notes.md <<'EOF'\ncat .env\nEOF",
+            "tee -a notes.md <<'EOF'\ncat .env\nEOF",
+            "tee <<'EOF' notes.md\ncat .env\nEOF",
         ] {
             assert!(
                 !is_denied(decide(&bash_payload(cmd))),

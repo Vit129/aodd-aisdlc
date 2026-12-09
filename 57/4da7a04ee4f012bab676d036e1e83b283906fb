@@ -1,0 +1,18 @@
+hooks-rs/src/done_gate.rs
+  h_c47042854e26db 313-314,316-317,328
+hooks-rs/src/secret_read_guard.rs
+  h_c47042854e26db 52,232,318-342,354-356,358,373-374,634-644,664-667,669-670,683-684,696-698
+hooks-rs/src/tests.rs
+  h_c47042854e26db 530-554
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "574da7a04ee4f012bab676d036e1e83b283906fb",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

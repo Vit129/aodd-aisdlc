@@ -1,3 +1,12 @@
+//! PreToolUse guard that denies reading or printing secret files and keychain secrets.
+//!
+//! For Bash commands, any segment that names a secret file (by `secret_level`) is denied
+//! regardless of program, including inside interpreter one-liners, subshells, and redirects,
+//! unless it is a metadata-only command (`ls`, `stat`, `test`/`[`, `git check-ignore`,
+//! `git status`, `git ls-files`, `file`) or `secret-read-guard --show`.
+//! Remaining limit: a secret file name built at runtime (for example `'.e'+'nv'`) cannot
+//! be caught by text matching.
+
 use fancy_regex::Regex;
 use glob::glob;
 use serde_json::{Value, json};
@@ -40,59 +49,19 @@ static WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
 static HEREDOC_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?s)<<-?\s*['\x22]?(\w+)['\x22]?([^\n]*)\n.*?\n\s*\1\b").unwrap()
 });
-static SHELL_READER_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\b(?:bash|sh|zsh|ssh)\b").unwrap());
+static SHELL_READER_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\b(?:bash|sh|zsh|ssh|python3?|node|ruby|perl|deno|bun)\b").unwrap()
+});
 static SEG_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"&&|\|\|?|;|\n").unwrap());
 static REDIRECT_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r">>?\s*([^\s|;&]+)").unwrap());
-static GREP_QUIET_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"-\w*[clqL]").unwrap());
 static GREP_REC_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"-\w*[rR]|--recursive").unwrap());
-static JQ_KEYS_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\.?\s*keys(_unsorted)?$|^\.?\s*\|?\s*keys$").unwrap()
-});
 static DIGITS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\d+$").unwrap());
 static TOKENS_KEY_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)tokens?\b").unwrap());
 static LIST_STR_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#""(?:\\.|[^"\\])*"|'[^']*'"#).unwrap());
-
-fn is_reader(prog: &str) -> bool {
-    matches!(
-        prog,
-        "cat" | "head"
-            | "tail"
-            | "less"
-            | "more"
-            | "bat"
-            | "sed"
-            | "awk"
-            | "grep"
-            | "rg"
-            | "jq"
-            | "yq"
-            | "strings"
-            | "xxd"
-            | "od"
-            | "nl"
-            | "base64"
-            | "hexdump"
-            | "diff"
-            | "git"
-            | "scp"
-            | "rsync"
-            | "openssl"
-            | "column"
-            | "sort"
-            | "uniq"
-            | "cut"
-    )
-}
-
-fn is_git_read(sub: &str) -> bool {
-    matches!(sub, "diff" | "show" | "blame" | "grep" | "cat-file" | "log")
-}
 
 fn placeholder(value: &str) -> bool {
     let v = value
@@ -217,10 +186,143 @@ fn expand_word(word: &str) -> Vec<String> {
     vec![word.to_string()]
 }
 
-fn bash_targets(cmd: &str) -> (Vec<(String, &'static str)>, Vec<String>, Vec<String>) {
+fn effective_words(words: &[String]) -> Vec<String> {
+    let mut cleaned: Vec<String> = words
+        .iter()
+        .enumerate()
+        .filter_map(|(i, w)| {
+            let mut s = w.as_str();
+            if i == 0 {
+                s = s.trim_start_matches(['(', '{']);
+            }
+            if i + 1 == words.len() {
+                s = s.trim_end_matches([')', '}']);
+            }
+            (!s.is_empty()).then(|| s.to_string())
+        })
+        .collect();
+    let mut idx = 0;
+    while idx < cleaned.len() {
+        let w = &cleaned[idx];
+        let base = Path::new(w)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or(w);
+        if w.contains('=') && !w.starts_with('-') {
+            idx += 1;
+            continue;
+        }
+        if matches!(
+            base,
+            "env" | "command" | "builtin" | "nohup" | "nice" | "time" | "exec" | "sudo"
+        ) {
+            idx += 1;
+            while idx < cleaned.len() && cleaned[idx].starts_with('-') {
+                let flag = &cleaned[idx];
+                idx += 1;
+                if matches!(flag.as_str(), "-u" | "-C" | "-n" | "-S") && idx < cleaned.len() {
+                    idx += 1;
+                }
+            }
+            continue;
+        }
+        break;
+    }
+    cleaned.split_off(idx)
+}
+
+fn is_metadata_cmd(words: &[String], seg: &str) -> bool {
+    if seg.contains("$(") || seg.contains('`') || seg.contains('<') {
+        return false;
+    }
+    let eff = effective_words(words);
+    let Some(first) = eff.first() else {
+        return false;
+    };
+    let prog = Path::new(first)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(first);
+    if matches!(prog, "ls" | "stat" | "test" | "[" | "[[" | "file") {
+        return true;
+    }
+    if prog == "git" {
+        return matches!(git_sub(&eff), "check-ignore" | "status" | "ls-files");
+    }
+    false
+}
+
+fn is_security_password_dump(words: &[String], seg: &str) -> bool {
+    let eff = effective_words(words);
+    let prog = eff
+        .first()
+        .and_then(|w| Path::new(w).file_name().and_then(|n| n.to_str()))
+        .unwrap_or("");
+    let has_sub = |slice: &[String]| {
+        slice
+            .iter()
+            .any(|w| matches!(w.as_str(), "find-generic-password" | "find-internet-password"))
+    };
+    let has_wg = |slice: &[String]| {
+        slice.iter().any(|w| {
+            w.starts_with('-')
+                && !w.starts_with("--")
+                && (w.contains('w') || w.contains('g'))
+        })
+    };
+    if prog == "security" && has_sub(&eff[1..]) && has_wg(&eff[1..]) {
+        return true;
+    }
+    // Also catch `security find-generic-password -w` inside subshells or interpreter one-liners.
+    if seg.contains("security")
+        && (seg.contains("find-generic-password") || seg.contains("find-internet-password"))
+    {
+        let toks: Vec<String> = seg
+            .split(|c: char| {
+                c.is_whitespace()
+                    || matches!(
+                        c,
+                        '\'' | '"' | '`' | '(' | ')' | '{' | '}' | '[' | ']' | '<' | '>' | ',' | ';' | '|' | '&' | '='
+                    )
+            })
+            .filter(|t| !t.is_empty())
+            .map(str::to_string)
+            .collect();
+        return has_sub(&toks) && has_wg(&toks);
+    }
+    false
+}
+
+fn extract_path_tokens(seg: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for raw in seg.split(|c: char| {
+        c.is_whitespace()
+            || matches!(
+                c,
+                '\'' | '"' | '`' | '(' | ')' | '{' | '}' | '[' | ']' | '<' | '>' | ',' | ';' | '|' | '&' | '=' | ':'
+            )
+    }) {
+        let tok = raw.trim();
+        if tok.is_empty() || tok == "." || tok == ".." || tok.starts_with('-') {
+            continue;
+        }
+        if !tok.contains('/') && !tok.contains('.') {
+            continue;
+        }
+        for expanded in expand_word(tok) {
+            if !out.contains(&expanded) {
+                out.push(expanded);
+            }
+        }
+    }
+    out
+}
+
+fn bash_targets(cmd: &str) -> (Vec<(String, &'static str)>, Vec<String>, Vec<String>, bool) {
     let mut reads = Vec::new();
     let mut writes = Vec::new();
     let mut greps = Vec::new();
+    let mut keychain_dump = false;
 
     let stripped = HEREDOC_RE
         .replace_all(cmd, |c: &fancy_regex::Captures| {
@@ -258,63 +360,52 @@ fn is_guard_show(words: &[String]) -> bool {
         if words.is_empty() || is_guard_show(&words) {
             continue;
         }
-        let mut args: Vec<String> = words[1..]
-            .iter()
-            .filter(|w| !w.starts_with('-') && (w.contains('/') || w.contains('.')))
-            .flat_map(|w| expand_word(w))
-            .collect();
-
-        let prog = Path::new(&words[0])
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or(&words[0]);
-
-        if prog == "git" {
-            args.retain(|a| paths::expand_tilde(a).is_file());
-            if !is_git_read(git_sub(&words)) {
-                args.clear();
-            }
+        if is_security_password_dump(&words, seg) {
+            keychain_dump = true;
+            continue;
         }
-        if matches!(prog, "cp" | "mv" | "scp" | "rsync" | "install" | "ln") {
-            let last_w = words.last().map(String::as_str).unwrap_or("");
-            if matches!(words[0].as_str(), "cp" | "mv")
-                && matches!(last_w, "/dev/stdout" | "/dev/stderr" | "/dev/tty" | "-")
-            {
-                for f in args.iter().take(args.len().saturating_sub(1)) {
-                    if let Some(lvl) = secret_level(f) {
-                        reads.push((f.clone(), lvl));
-                    }
-                }
-            }
-            if let Some(last_a) = args.last() {
-                if secret_level(last_a).is_some() {
-                    writes.push(last_a.clone());
-                }
-            }
-            if !args.is_empty() {
-                args.pop();
-            }
+        if is_metadata_cmd(&words, seg) {
+            continue;
         }
 
-        let files: Vec<String> = args
-            .into_iter()
-            .filter(|w| secret_level(w).is_some())
-            .collect();
-
+        let mut seg_writes = Vec::new();
         for caps in REDIRECT_RE.captures_iter(seg).filter_map(|c| c.ok()) {
             if let Some(f) = caps.get(1).map(|m| m.as_str()) {
                 if secret_level(f).is_some() {
+                    seg_writes.push(f.to_string());
                     writes.push(f.to_string());
                 }
             }
         }
 
-        if !files.is_empty()
-            && matches!(words[0].as_str(), "sed" | "perl" | "tee")
-            && (words[0] == "tee" || WRITE_RE.is_match(seg).unwrap_or(false))
+        let eff = effective_words(&words);
+        let eff_prog = eff
+            .first()
+            .and_then(|w| Path::new(w).file_name().and_then(|n| n.to_str()))
+            .unwrap_or("");
+        if !seg.contains('<')
+            && matches!(eff_prog, "sed" | "perl" | "tee")
+            && (eff_prog == "tee" || WRITE_RE.is_match(seg).unwrap_or(false))
         {
-            writes.extend(files);
-            continue;
+            let direct_files: Vec<String> = eff[1..]
+                .iter()
+                .filter(|w| !w.starts_with('-') && (w.contains('/') || w.contains('.')))
+                .flat_map(|w| expand_word(w))
+                .filter(|w| secret_level(w).is_some())
+                .collect();
+            if !direct_files.is_empty() {
+                writes.extend(direct_files);
+                continue;
+            }
+        }
+
+        for tok in extract_path_tokens(seg) {
+            if seg_writes.contains(&tok) && !seg.contains('<') {
+                continue;
+            }
+            if let Some(lvl) = secret_level(&tok) {
+                reads.push((tok, lvl));
+            }
         }
 
         let flags = words
@@ -323,35 +414,13 @@ fn is_guard_show(words: &[String]) -> bool {
             .cloned()
             .collect::<Vec<_>>()
             .join(" ");
-
-        if matches!(prog, "grep" | "rg") && GREP_QUIET_RE.is_match(&flags).unwrap_or(false) {
-            continue;
-        }
-        if matches!(prog, "jq" | "yq")
-            && words[1..].iter().any(|w| {
-                let s = w.trim_matches(|c| c == '"' || c == '\'');
-                JQ_KEYS_RE.is_match(s).unwrap_or(false)
-            })
-        {
-            continue;
-        }
-        if is_reader(prog) {
-            for f in &files {
-                if let Some(lvl) = secret_level(f) {
-                    reads.push((f.clone(), lvl));
-                }
-            }
-        }
-        let recursive = prog == "rg"
-            || (prog == "grep" && GREP_REC_RE.is_match(&flags).unwrap_or(false));
-        if recursive
-            && !GREP_QUIET_RE.is_match(&flags).unwrap_or(false)
-            && WORD_RE.is_match(seg).unwrap_or(false)
-        {
+        let recursive = eff_prog == "rg"
+            || (eff_prog == "grep" && GREP_REC_RE.is_match(&flags).unwrap_or(false));
+        if recursive && WORD_RE.is_match(seg).unwrap_or(false) {
             greps.push(seg.trim().to_string());
         }
     }
-    (reads, writes, greps)
+    (reads, writes, greps, keychain_dump)
 }
 
 fn show_cmd() -> String {
@@ -458,7 +527,12 @@ pub fn decide(payload: &Value) -> Option<Value> {
 
     if tool == "Bash" {
         let cmd = inp.get("command").and_then(Value::as_str).unwrap_or("");
-        let (reads, writes, greps) = bash_targets(cmd);
+        let (reads, writes, greps, keychain_dump) = bash_targets(cmd);
+        if keychain_dump {
+            return Some(deny(
+                "secret-read-guard: keychain password lookup (-w/-g) would print a secret into this session.".to_string(),
+            ));
+        }
         if let Some((f, _)) = reads.iter().find(|(_, lvl)| *lvl == "hard") {
             return Some(deny(read_msg(f)));
         }
@@ -532,5 +606,54 @@ mod tests {
             "python3 ~/.claude/hooks/secret-read-guard.py --show /x/proj/.env"
         ))
         .is_none());
+    }
+
+    #[test]
+    fn denies_interpreters_subshells_redirects_wrappers_and_keychain() {
+        for cmd in [
+            r#"python3 -c "open('.env').read()""#,
+            r#"node -e "require('fs').readFileSync('.env')""#,
+            r#"perl -e "open(F, '.env'); print <F>""#,
+            r#"ruby -e "puts File.read('.env')""#,
+            "cp .env x",
+            "vim -es -c '%p' .env",
+            "cat<.env",
+            "(cat .env)",
+            "env cat .env",
+            "command cat .env",
+            "security find-generic-password -w -s myservice",
+            "security find-internet-password -g -s myservice",
+            "ls $(cat .env)",
+            "ls <.env",
+            "python3 - <<'EOF'\nprint(open('.env').read())\nEOF",
+        ] {
+            assert!(
+                is_denied(decide(&bash_payload(cmd))),
+                "expected deny for: {cmd}"
+            );
+        }
+    }
+
+    #[test]
+    fn allows_metadata_commands_and_safe_security_calls() {
+        for cmd in [
+            "ls -la .env",
+            "stat .env",
+            "test -f .env",
+            "[ -f .env ]",
+            "git check-ignore .env",
+            "git status .env",
+            "git ls-files .env",
+            "file .env",
+            "security find-generic-password -s myservice",
+            "git commit -m 'fix secret handling'",
+            "echo FOO=bar >> .env",
+            "git commit -m 'update secret_read_guard.rs'",
+        ] {
+            assert!(
+                !is_denied(decide(&bash_payload(cmd))),
+                "expected allow for: {cmd}"
+            );
+        }
     }
 }

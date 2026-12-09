@@ -4,9 +4,8 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use crate::{common, paths};
+use crate::{common, common::CODE_EXT, paths};
 
-const CODE_EXT: &str = "py|js|jsx|mjs|cjs|ts|tsx|swift|go|rs|java|kt|kts|c|h|m|mm|cpp|cc|cxx|hpp|hh|cs|rb|php|gd|sh|lua|dart|scala|vue|svelte";
 const RULE: &str = "rules/coding.md";
 const ARCH: &str = "ARCHITECTURE.md";
 const READERS: &[&str] = &[
@@ -15,8 +14,6 @@ const READERS: &[&str] = &[
 
 static CODE_PATH_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"[\w./+~$-]+\.(?:{CODE_EXT})\b")).unwrap());
-static CODE_PATH_FULL_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r"^[\w./+~$-]+\.(?:{CODE_EXT})$")).unwrap());
 static SHELL_WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
         r"\bsed\s+(?:-\w*\s+)*-i|\bperl\s+-\w*i|\btee\b|>>?\s*[\w./+~$-]+\.(?:{CODE_EXT})\b"
@@ -141,8 +138,7 @@ fn is_code_write(tool: &str, inp: &Value) -> bool {
             .or_else(|| inp.get("notebook_path"))
             .and_then(Value::as_str)
             .unwrap_or("");
-        let name = path.rsplit('/').next().unwrap_or(path);
-        return CODE_PATH_FULL_RE.is_match(name).unwrap_or(false) || path.ends_with(".ipynb");
+        return common::is_code_file(path);
     }
     if tool == "Bash" {
         let cmd = inp.get("command").and_then(Value::as_str).unwrap_or("");

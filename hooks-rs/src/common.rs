@@ -8,6 +8,16 @@ use std::sync::LazyLock;
 
 use crate::paths;
 
+pub const CODE_EXT: &str = "py|js|jsx|mjs|cjs|ts|tsx|swift|go|rs|java|kt|kts|c|h|m|mm|cpp|cc|cxx|hpp|hh|cs|rb|php|gd|sh|lua|dart|scala|vue|svelte";
+
+static CODE_PATH_FULL_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"^[\w./+~$-]+\.(?:{CODE_EXT})$")).unwrap());
+
+pub fn is_code_file(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    CODE_PATH_FULL_RE.is_match(name).unwrap_or(false) || path.ends_with(".ipynb")
+}
+
 static HEREDOC_STRIP_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)<<-?\s*['\x22]?(\w+)['\x22]?.*?\n\1\b").unwrap());
 static QUOTED_STRIP_RE: LazyLock<Regex> =

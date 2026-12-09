@@ -527,6 +527,31 @@ fn done_gate_reminds_once_when_code_edited_without_progress_file() {
         )
         .is_none()
     );
+
+    // 5. DONE_GATE_ITEMS=0 silences no-progress reminder too
+    let tr_silenced = root.join("sess-silenced.jsonl");
+    std::fs::write(
+        &tr_silenced,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Edit", "input": {"file_path": proj.join("src/main.rs")}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+    unsafe {
+        std::env::set_var("DONE_GATE_ITEMS", "0");
+    }
+    let silenced_res = crate::done_gate::decide(
+        &json!({"cwd": proj, "transcript_path": tr_silenced, "stop_hook_active": false}),
+        &reports,
+    );
+    unsafe {
+        std::env::remove_var("DONE_GATE_ITEMS");
+    }
+    assert!(
+        silenced_res.is_none(),
+        "expected DONE_GATE_ITEMS=0 to silence no-progress reminder, got: {silenced_res:?}"
+    );
 }
 
 #[test]

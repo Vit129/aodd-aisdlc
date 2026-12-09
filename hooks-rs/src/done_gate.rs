@@ -310,8 +310,11 @@ pub fn decide(payload: &Value, reports: &Path) -> Option<String> {
         return Some(format!("[done-gate] audit verdict {v}: {}{suffix}", r.display()));
     }
 
+    let items_on = env::var("DONE_GATE_ITEMS").ok().as_deref() != Some("0");
+
     if open_items.is_empty() {
-        if sorted_paths.is_empty()
+        if items_on
+            && sorted_paths.is_empty()
             && edited.keys().any(|fp| common::is_code_file(fp))
             && !already_raised(transcript, None, "no-progress", "no-progress")
         {
@@ -322,9 +325,7 @@ pub fn decide(payload: &Value, reports: &Path) -> Option<String> {
         return None;
     }
 
-    if env::var("DONE_GATE_ITEMS").ok().as_deref() == Some("0")
-        || already_raised(transcript, None, "items", &open_items.join("\n"))
-    {
+    if !items_on || already_raised(transcript, None, "items", &open_items.join("\n")) {
         return None;
     }
 

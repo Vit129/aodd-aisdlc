@@ -39,8 +39,8 @@ that assignment under the delegation rule; the main session checks the resulting
 Keep one `plan-<slug>.md` and update it as the phases progress. If resuming a feature with only
 an earlier HTML plan, recover its existing decisions into the Markdown and preserve the old artifact
 and approval records. Show current state and pending approvals: **Draft** after interview,
-**Design approved** after Gate 1 (mock approval), **Scenarios approved** after Gate 2, and
-**Ready for coding** after Gate 3 and the readiness checks below. Before Gate 1, verification ideas
+**Design approved** after Gate 1 (mock approval), **Scenarios approved** after Gate 2 (scenarios and test seams), and
+**Ready for coding** once the readiness checks below also hold. Before Gate 1, verification ideas
 and test seams are provisional. Phase 3 settles them after design approval.
 On paths without gates, move from Draft to Ready for coding once the applicable readiness checks hold.
 

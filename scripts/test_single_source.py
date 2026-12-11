@@ -15,7 +15,7 @@ SINGLE_HOME = {
     "skill-learning procedure": (["docs/skill-learning.md"], [
         r"Self-Update \(after every use\)", r"auto-captured`? skill"]),
     "ai-sdlc paths, phases, gates": (["rules/ai-sdlc-workflow.md"], [
-        r"entered at Phase", r"Logic path entered", r"Requirement path's 3 gates"]),
+        r"entered at Phase", r"Logic path entered", r"Requirement path's 2 gates"]),
     "Boss report shape": (["rules/ai-sdlc-workflow.md"], [r"Result\W+Evidence\W+Needs (?:your |CEO )?decision"]),
     "debugging-skill rule": (["rules/ai-sdlc-workflow.md"], [r"Every bug goes through the debugging skill", r"debugging skill first"]),
     "size rule": (["rules/ai-sdlc-workflow.md"], [r"pick the smaller"]),

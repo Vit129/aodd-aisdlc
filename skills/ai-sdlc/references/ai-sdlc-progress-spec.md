@@ -123,8 +123,7 @@ Status: In Progress | Completed
 
 ## SDLC Workflow Gates (not domain/business approvals — those belong in the feature's own data model)
 - [ ] Gate 1 (Design mock approval) — approver: {name}, scope: {what was approved}, {YYYY-MM-DD HH:mm}
-- [ ] Gate 2 (Scenario list) — approver: {name}, scope: {what was approved}, {YYYY-MM-DD HH:mm}
-- [ ] Gate 3 (Seam agreement) — approver: {name}, scope: {seams agreed}, {YYYY-MM-DD HH:mm}
+- [ ] Gate 2 (Scenario list and seams) — approver: {name}, scope: {scenarios and seams agreed}, {YYYY-MM-DD HH:mm}
 
 ## Phase status
 - [x] interview: /sdlc-interview → plan-<slug>.md

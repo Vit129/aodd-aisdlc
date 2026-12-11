@@ -62,7 +62,7 @@ coverage"), not discovered later during implementation. If it's a core/load-sens
 API → flag it for performance testing too, to run after Phase 5 confirms GREEN.
 
 On the Requirement path, update `plan-<slug>.md` with the approved design, set **Design approved**, and show
-Gate 2 (scenarios) and Gate 3 (test seams) as pending. This is not yet Ready for coding.
+Gate 2 (scenarios and test seams) as pending. This is not yet Ready for coding.
 
 **Update `ai-sdlc-task-progress.md` now** — mark the implementation design ready, link its files,
 and log the vertical-slice task breakdown if multi-step

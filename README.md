@@ -22,7 +22,7 @@ you (CEO) ── request ──> choose path by what changes
                                    report ──> requested delivery
 ```
 
-Every change runs `ai-sdlc` (`rules/ai-sdlc-workflow.md`); phases are skipped when not needed, and only the requirement path has the three gates. Large work goes through `chief-of-staff`. The audit is on demand only. Anything that spends money, reaches an outside party or is irreversible always stops for you.
+Every change runs `ai-sdlc` (`rules/ai-sdlc-workflow.md`); phases are skipped when not needed, and only the requirement path has the two gates. Large work goes through `chief-of-staff`. The audit is on demand only. Anything that spends money, reaches an outside party or is irreversible always stops for you.
 
 A required plan lives in Markdown and evolves with approvals. For Requirement work, Gate 1 approves
 the openable mock before implementation design files are written. Plan labels progress from Draft to

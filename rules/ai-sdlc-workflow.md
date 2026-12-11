@@ -31,7 +31,7 @@ user-started (`/<name>`). When this contract routes work to a skill, invoke it a
 | Wording, typo, config value | Light | Phase 4: edit, then Phase 5: run the existing tests (a config value that changes behavior adds a test) | none | none |
 | Logic: a bug, a rule inside an existing requirement, a refactor | Logic | Phase 4: for a bug, invoke `/debug` first (`bug-hunt.md`), then `/implement`; failing test (RED), fix to GREEN, refactor, then invoke `/incident` once the fix is verified (not cosmetic fixes); Phase 5: the regression test, boundary and error cases, callers in the blast radius | none | `ARCHITECTURE.md` only if a seam or the data model changes |
 | UX/UI: look, layout, an on-screen flow | Design | Phase 4: read `DESIGN.md`, change; show a mock or screenshot first for a new screen. Phase 5: look at every affected screen in a browser (sizes, long text, dark mode); a Playwright test when a user flow changes | none | `DESIGN.md` |
-| Requirement: a new or changed capability, a rule users see, a new integration | Requirement | Phase 1 (interview skipped if the requirement is complete), then 2 to 5 | Gates 1-3 | `PRODUCT.md`, `ARCHITECTURE.md`, `CONTEXT.md` (+ `DESIGN.md` with UI) |
+| Requirement: a new or changed capability, a rule users see, a new integration | Requirement | Phase 1 (interview skipped if the requirement is complete), then 2 to 5 | Gates 1-2 | `PRODUCT.md`, `ARCHITECTURE.md`, `CONTEXT.md` (+ `DESIGN.md` with UI) |
 | Unclear which | Interview | Phase 1 names the kind, then the path above | none | none |
 
 Only the Requirement path has approval gates. A change can carry several kinds (a new requirement with a new screen runs both).
@@ -67,7 +67,7 @@ Verification evidence (below) is required for every changed task; passing scenar
 
 - The user is the CEO. Never bounce raw problems back; own the problem within the brief.
 - Missing brief details go to the CEO in ONE grouped question with recommendations; then execute without micro-approvals. The
-  named stops (the 3 gates, the delegation announcement) are not micro-approvals.
+  named stops (the 2 gates, the delegation announcement) are not micro-approvals.
 - Forks in the road: structured options, recommended path first `(Recommended)`.
 - Every proposal states its why: the reason and evidence (numbers, file:line, error text, usage counts).
 - Report shape, always three parts: **Result** (one line plus file links), **Evidence** (command output, verification proof),
@@ -112,9 +112,9 @@ Shift-left: QA designs scenarios and the test skeleton BEFORE dev writes code; d
 ## Approval gates (Requirement path; real stops, even in auto mode)
 
 1. After Phase 2 shows the openable mock: wait for explicit mock approval before writing implementation design files or starting Phase 3 or 4.
-2. After Phase 3's scenario list (`[TS-XXXX]`/`[TC-XXXX]`): no skeleton or automation until the user approves the list.
-3. After Phase 3's verification-boundary agreement (automated test seams and manual verification boundaries): no test at a seam
-   not agreed. Manual-only coverage still requires this approval and recorded verification results.
+2. After Phase 3 shows the scenario list (`[TS-XXXX]`/`[TC-XXXX]`) together with its verification boundaries (automated test
+   seams and manual verification boundaries): one approval covers both. No skeleton, automation or test at a seam not agreed
+   until then. Manual-only coverage still requires this approval and recorded verification results.
 
 No hook enforces these. "The user hasn't objected" is not approval: ask directly and wait for a real answer.
 

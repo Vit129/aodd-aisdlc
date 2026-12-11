@@ -1,0 +1,21 @@
+rules/ai-sdlc-workflow.md
+  s_b61f1cba0038be::t_44597e7f5d6c99 126
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_b61f1cba0038be::t_c140107c2c6806 138-144,210-212,221-227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "20e9a3598467f21efc6b44dd999f798680af68e9",
+  "prompts": {},
+  "sessions": {
+    "s_b61f1cba0038be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e641449e-b81e-40ab-8e9f-858c88a519e1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

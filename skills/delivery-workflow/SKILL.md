@@ -131,6 +131,7 @@ This section is the single source for release and deploy requirements. The refer
 - On retry, inspect the existing version, commit, tag, hosted release, and deployment, then finish the missing step for that same candidate. Never bump because a publish or deploy step failed. Never force-push a production ref to recover.
 - If failure occurs before the release commit and metadata edits are ambiguous, preserve them, report affected paths, and give a safe recovery path.
 - Verify the live version, build, and commit (or equivalent health/revision signal). A successful CLI exit is not proof. Check every related component and confirm they agree.
+- If the live check fails, inspect the check itself (expected SHA/commit variable names, the deploy environment's tag policy, e.g. `v*`) before blaming propagation delay or redeploying.
 - Mark a candidate complete only when every configured target verifies. Until then, the baseline does not advance.
 - Report each stage as PASS, FAIL, BLOCKED, or NOT RUN with command and output, release-bearing version/build, target, live evidence, last completed version, and any pending candidate with its next missing step.
 

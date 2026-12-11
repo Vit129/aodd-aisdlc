@@ -135,6 +135,13 @@ Status: In Progress | Completed
 - [ ] deploy: /deploy
 - [ ] retro: see ## Retro
 
+## Checkpoint
+- Phase: {phase}, step: {last finished step}
+- Branch/worktree: {branch} @ {short sha}; last green command: {command}
+- Waiting on: {gate or decision, or none}
+- Next: {exact next step}
+- Updated: {YYYY-MM-DD HH:mm}
+
 ## Artifacts
 - Plan: $AODD_PLANS/<slug>/plan-<slug>.md
 - Design mock (Requirement): $AODD_PLANS/<slug>/mock-<slug>.html
@@ -200,7 +207,9 @@ Resume ("ทำต่อ" / "continue") = read the feature's progress file and c
 
 1. Read the progress file; verify every path in `## Artifacts` still exists. If one is missing, warn before resuming.
 2. If `handoff.md` exists next to it, read it before anything else.
-3. Read Phase status and resume at the first `[ ]` task or applicable pending approval.
+3. Read `## Checkpoint`: check out its branch, confirm its sha is in history, and start from its `Next`.
+   If the sha is missing or the Checkpoint is older than the last ticked task, trust the ticks instead.
+4. Otherwise read Phase status and resume at the first `[ ]` task or applicable pending approval.
 
 **Writing `handoff.md`** (when stopping mid-feature, the user asks for a handoff, or context is about to run out): overwrite `$AODD_PLANS/[FEATURE]/handoff.md` with
 - **State:** phase, current task, branch/worktree, last green command
@@ -208,6 +217,13 @@ Resume ("ทำต่อ" / "continue") = read the feature's progress file and c
 - **Next:** the exact next step
 - **Open:** decisions waiting on the user, files to open first
 Keep it under 30 lines; delete it once the feature is Done.
+
+## Checkpoint rule
+
+Overwrite `## Checkpoint` (never append) at every phase boundary: when a phase finishes, before
+stopping at an approval gate, and before ending a session mid-phase. Commit or push the work it
+names first, so its sha exists on the branch. It is the durable resume point across sessions;
+`handoff.md` stays for the longer story (what was tried and failed).
 
 ## Incremental update rule
 

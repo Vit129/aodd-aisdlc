@@ -148,14 +148,60 @@ fn log_dir(e: &mut Value) -> PathBuf {
     log_d
 }
 
+fn days_in_month(y: i32, m: u32) -> u32 {
+    match m {
+        4 | 6 | 9 | 11 => 30,
+        2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
+        2 => 28,
+        _ => 31,
+    }
+}
+
+/// Weekly file for a `YYYY-MM-DD...` timestamp: days 1-7, 8-14, 15-21, 22-28, 29-end of the
+/// month, so a file never crosses a month (`2026-12-08-14.jsonl`).
+fn week_file(ts: &str) -> String {
+    let month = ts.get(..7).unwrap_or("unknown");
+    let (Some(y), Some(m), Some(d)) = (
+        ts.get(..4).and_then(|v| v.parse::<i32>().ok()),
+        ts.get(5..7).and_then(|v| v.parse::<u32>().ok()),
+        ts.get(8..10).and_then(|v| v.parse::<u32>().ok()),
+    ) else {
+        return format!("{month}.jsonl");
+    };
+    let start = (d - 1) / 7 * 7 + 1;
+    let end = if start == 29 { days_in_month(y, m) } else { start + 6 };
+    format!("{month}-{start:02}-{end:02}.jsonl")
+}
+
+/// A month's files in write order: the legacy monthly file first, then the weekly files.
+fn month_files(dir: &Path, month: &str) -> Vec<PathBuf> {
+    let mut weeks: Vec<PathBuf> = fs::read_dir(dir)
+        .map(|rd| {
+            rd.filter_map(Result::ok)
+                .map(|e| e.path())
+                .filter(|p| {
+                    p.file_name()
+                        .and_then(|n| n.to_str())
+                        .is_some_and(|n| n.starts_with(&format!("{month}-")) && n.ends_with(".jsonl"))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    weeks.sort();
+    let mut out = vec![dir.join(format!("{month}.jsonl"))];
+    out.extend(weeks);
+    out.retain(|p| p.is_file());
+    out
+}
+
 fn last_snapshots(month: &str) -> HashMap<String, Value> {
     let log_d = paths::worklog();
     let fallback_d = paths::state().join("work-log");
     let mut last = HashMap::new();
-    for p in [
-        log_d.join(format!("{month}.jsonl")),
-        fallback_d.join(format!("{month}.jsonl")),
-    ] {
+    for p in month_files(&log_d, month)
+        .into_iter()
+        .chain(month_files(&fallback_d, month))
+    {
         let Ok(txt) = fs::read_to_string(&p) else {
             continue;
         };
@@ -186,9 +232,7 @@ fn format_commas(n: u64) -> String {
 fn report(month: &str) -> String {
     let log_d = paths::worklog();
     let fallback_d = paths::state().join("work-log");
-    if !log_d.join(format!("{month}.jsonl")).is_file()
-        && !fallback_d.join(format!("{month}.jsonl")).is_file()
-    {
+    if month_files(&log_d, month).is_empty() && month_files(&fallback_d, month).is_empty() {
         return format!("no work log for {month}");
     }
     let mut last = last_snapshots(month);
@@ -256,15 +300,11 @@ pub fn record(payload: &Value) {
     if fs::create_dir_all(&d).is_err() {
         return;
     }
-    let month = e
-        .get("ts")
-        .and_then(Value::as_str)
-        .map(|s| &s[..7])
-        .unwrap_or("unknown");
+    let file = week_file(e.get("ts").and_then(Value::as_str).unwrap_or("unknown"));
     if let Ok(mut f) = OpenOptions::new()
         .create(true)
         .append(true)
-        .open(d.join(format!("{month}.jsonl")))
+        .open(d.join(file))
     {
         let _ = writeln!(f, "{e}");
     }
@@ -294,6 +334,33 @@ mod tests {
     use std::sync::Mutex;
 
     static WORKLOG_ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn week_file_splits_month_into_fixed_weeks() {
+        assert_eq!(week_file("2026-12-01T09:00:00"), "2026-12-01-07.jsonl");
+        assert_eq!(week_file("2026-12-11T12:00:00"), "2026-12-08-14.jsonl");
+        assert_eq!(week_file("2026-12-28T23:59:59"), "2026-12-22-28.jsonl");
+        assert_eq!(week_file("2026-12-31T00:00:00"), "2026-12-29-31.jsonl");
+        assert_eq!(week_file("2028-02-29T00:00:00"), "2028-02-29-29.jsonl");
+        assert_eq!(week_file("2026-02-28T00:00:00"), "2026-02-22-28.jsonl");
+        assert_eq!(week_file("unknown"), "unknown.jsonl");
+    }
+
+    #[test]
+    fn month_files_reads_legacy_then_weeks() {
+        let d = env::temp_dir().join(format!("wl-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        for n in ["2026-12-08-14.jsonl", "2026-12.jsonl", "2026-12-01-07.jsonl", "2026-11-29-30.jsonl", "2026-12-01-07.txt"] {
+            fs::write(d.join(n), "").unwrap();
+        }
+        let names: Vec<String> = month_files(&d, "2026-12")
+            .iter()
+            .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(names, ["2026-12.jsonl", "2026-12-01-07.jsonl", "2026-12-08-14.jsonl"]);
+        let _ = fs::remove_dir_all(&d);
+    }
 
     #[test]
     fn skipped_expands_home_env_var() {

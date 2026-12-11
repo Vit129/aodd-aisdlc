@@ -223,6 +223,11 @@ def main():
         }) + "\n")
         r_rep = run_rs("work-log", args=["--report", "2026-11"], env={**base_env, "AODD_WORKLOG": str(wl_dir)})
         assert "| repo | 1 | 150 | 0 |" in r_rep.stdout
+        (wl_dir / "2026-11-22-28.jsonl").write_text(json.dumps({
+            "ts": "2026-11-25T10:00:00", "session": "s5", "owner": "repo", "tokens": 50, "tool_calls": 1, "signals": [],
+        }) + "\n")
+        r_rep = run_rs("work-log", args=["--report", "2026-11"], env={**base_env, "AODD_WORKLOG": str(wl_dir)})
+        assert "| repo | 2 | 200 | 0 |" in r_rep.stdout
 
         # 9. code-search-guard
         grep_pl = json.dumps({"tool_name": "Grep", "session_id": "s5", "cwd": str(repo), "tool_input": {"pattern": "foo"}})

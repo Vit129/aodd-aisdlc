@@ -123,7 +123,7 @@ Full by default: every module that works per repository (memory). `--core-only` 
   | `AODD_REPORTS` | `$AODD_HOME/pending-reports` | audit and agent-ops reports, agy proposals; decided ones in `done/` |
   | `AODD_STATE` | `$AODD_HOME/state` | hook state |
   | `AODD_PLANS` | `$AODD_HOME/plans` | `<feature>/` briefs, `ai-sdlc-task-progress.md`, handoffs. May contain `{project}`, the git repo folder name of the session's working directory, e.g. `/notes/{project}/plans` |
-  | `AODD_WORKLOG` | `$AODD_HOME/work-log` | Work Log, one `<YYYY-MM>.jsonl` per month; if you set it and its parent folder is missing, entries go to `$AODD_STATE/work-log/` with a `note` field |
+  | `AODD_WORKLOG` | `$AODD_HOME/work-log` | Work Log, one `<YYYY-MM>-<DD>-<DD>.jsonl` per week (days 1-7, 8-14, 15-21, 22-28, 29-end; older months may hold one `<YYYY-MM>.jsonl`); if you set it and its parent folder is missing, entries go to `$AODD_STATE/work-log/` with a `note` field |
   | `AODD_WORKLOG_SKIP` | empty | path globs (`:`-separated) of session folders the Work Log must not record |
   | `AODD_MEMORY` | `$AODD_HOME/memory` | memory module: `knowledge/*.md`, `<project>/SESSION-TOPICS.md`; may be a `:`-separated list of roots (the first is where notes are written, all are searched) |
   | `AODD_WORKSPACE` | the Claude home | memory module: folders (`:`-separated) where the report queue is shown at session start |

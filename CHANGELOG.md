@@ -3,6 +3,14 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.14.2] - 2026-12-11
+
+### Added
+- Write one file per week instead of per month (`3ddc9bd`)
+
+### Documentation
+- Check the live-verify script before blaming delay (`08d1cde`)
+
 ## [0.14.1] - 2026-12-11
 
 ### Added

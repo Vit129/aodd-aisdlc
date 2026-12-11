@@ -1,0 +1,25 @@
+README.md
+  s_b61f1cba0038be::t_c088e6868734eb 126
+hooks-rs/src/work_log.rs
+  s_b61f1cba0038be::t_431bc1901c10a1 151-196,201-204,235,303,307,338-364
+hooks/_aodd_paths.py
+  s_b61f1cba0038be::t_d89f29090a17e3 7
+hooks/test_rust_parity.py
+  s_b61f1cba0038be::t_b891964680e57d 226-230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3ddc9bd99dccc8c6d4ffde99f1f342166e2fb7d7",
+  "prompts": {},
+  "sessions": {
+    "s_b61f1cba0038be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e641449e-b81e-40ab-8e9f-858c88a519e1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+README.md
+  s_b61f1cba0038be::t_7d4ed45c6cf42e 25
+rules/ai-sdlc-workflow.md
+  s_b61f1cba0038be::t_98f9c5be13af81 34,70,115-117
+scripts/test_single_source.py
+  s_b61f1cba0038be::t_06ee442a1e6360 18
+skills/ai-sdlc/phases/phase1-interview.md
+  s_b61f1cba0038be::t_5e9e93525bcccf 42-43
+skills/ai-sdlc/phases/phase2-architect-design.md
+  s_b61f1cba0038be::t_73ad69a1ac468e 65
+skills/ai-sdlc/phases/phase3-test-plan.md
+  s_b61f1cba0038be::t_926c5fcd0f90cf 8-9,16-18,20-21,23-24,26,28-29,47
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_b61f1cba0038be::t_f40b2a6ac6cb98 126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b0cc86ff9aae1143ca9a454ffc7e91ec2fcc825e",
+  "prompts": {},
+  "sessions": {
+    "s_b61f1cba0038be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e641449e-b81e-40ab-8e9f-858c88a519e1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

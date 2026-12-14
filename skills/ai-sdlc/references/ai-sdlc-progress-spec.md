@@ -241,6 +241,9 @@ in place and never starts a second plan for the same feature. Append to `## Chan
 update the paired living doc, and tell whoever holds those tasks. The newest row wins; the plan text above it is
 read together with the rows, so there is one source and no two documents can disagree.
 A change that adds a new capability, not a change to this one, is a new feature with its own plan.
+When a task starts, stamp it with the date of the newest `## Changes` row (or `plan: base` if none):
+`- [ ] <task> (plan: <date>)`. Before marking it done, compare: a newer row that names this task means the work
+was built on the old plan, so check it against that row first.
 
 ## Record first
 

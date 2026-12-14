@@ -29,6 +29,9 @@ proposed screens in a self-contained HTML page. For non-UI work, show the flow, 
 and data shapes in HTML. Validate and open it as described in
 `skills/ai-sdlc/phases/phase1-interview.md` § HTML validity. Show the result, using an artifact tool
 when available, and print its absolute path and the quoted `open` or `xdg-open` command.
+For UI work, also take screenshots at a mobile width (390px) and a desktop width (1440px) and look at both before
+asking for approval: overflow, cut-off text, touch targets under 44px. Do not leave size checks to Phase 5.
+Use real-shaped data and the project's real colors, not invented ones.
 Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock path in the progress file. Iterate until the user explicitly approves the mock.
 Gate 1 is this approval. Before approval, keep design inputs in the plan and mock.
 
@@ -40,6 +43,9 @@ files, separation plan, and applicable reuse table. Write `brief.md` with goals,
 acceptance criteria, and decisions for `test-plan` and `implement`. For new work, check the project
 structure standard and `rules/coding.md` and record which parts apply. Look at other user projects
 for reuse only when asked.
+
+When the stack exists or is chosen, the first real-stack screen gets the same two screenshots before more screens
+are built; fix size problems there.
 
 Record durable decisions in `PRODUCT.md`, `ARCHITECTURE.md`, `DESIGN.md` (UI only), and
 `CONTEXT.md` per `rules/ai-sdlc-workflow.md` § Documents. Then propose a `docs:` commit before Phase 3.

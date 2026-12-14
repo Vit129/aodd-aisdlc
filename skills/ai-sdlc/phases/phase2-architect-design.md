@@ -34,6 +34,9 @@ asking for approval: overflow, cut-off text, touch targets under 44px. Do not le
 Use real-shaped data and the project's real colors, not invented ones.
 Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock path in the progress file. Iterate until the user explicitly approves the mock.
 Gate 1 is this approval. Before approval, keep design inputs in the plan and mock.
+Do not write colors, fonts or layout into `DESIGN.md` before Gate 1: design in the mock first, then document what was
+approved. Record the design evidence in the progress file and in `DESIGN.md`: the mock path (and artifact link),
+screenshot paths at each size, the approver and date, so a later session finds the approved source instead of guessing.
 
 ## 2. Implementation design files (after Gate 1)
 

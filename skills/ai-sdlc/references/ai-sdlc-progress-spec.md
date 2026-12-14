@@ -233,6 +233,15 @@ names first, so its sha exists on the branch. It is the durable resume point acr
 Test results are not task status: a failing test keeps the task In Progress, and the failure lives here,
 not in `Status:`.
 
+## Changes after Gate 2 (append-only)
+
+A scope or requirement change after Gate 2 (tasks handed to implementation) never rewrites the approved plan
+in place and never starts a second plan for the same feature. Append to `## Changes` in `plan-<slug>.md`:
+`<date> | before -> after | reason | affected tasks`. Set each affected task back to `[ ]` (or add a new task),
+update the paired living doc, and tell whoever holds those tasks. The newest row wins; the plan text above it is
+read together with the rows, so there is one source and no two documents can disagree.
+A change that adds a new capability, not a change to this one, is a new feature with its own plan.
+
 ## Record first
 
 When work is blocked by an earlier step, write the findings and the blocking reason in the progress file

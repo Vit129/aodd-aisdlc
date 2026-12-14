@@ -10,6 +10,14 @@ Where to write it, first match wins:
 3. Otherwise: `docs/incidents/<slug>.md` in the repository. In a public repository, keep
    secrets, customer data and internal hostnames out of it.
 
+## Index
+
+Keep `incidents/INDEX.md` next to the records: one row per incident (date, slug, root cause in one line,
+fix in one line, status `open` or `resolved`), plus a **Recurring patterns** table (pattern, count, slugs).
+Read it before debugging; a pattern seen twice gets a guard or test, not a third fix.
+Before the four preconditions are met, an unfinished fix may be listed as `open` with what was tried and
+what was ruled out; the full record below waits for all four.
+
 ## Preconditions (refuse to draft without all four)
 
 Do not draft an incident record until all four are present and verified:

@@ -216,7 +216,8 @@ Resume ("ทำต่อ" / "continue") = read the feature's progress file and c
 - **Tried:** what was attempted and why it failed (error text), so it is not retried
 - **Next:** the exact next step
 - **Open:** decisions waiting on the user, files to open first
-Keep it under 30 lines; delete it once the feature is Done.
+Keep it under 30 lines. Before deleting it when the feature is Done, move each **Tried:** item that
+was a real failure into the incident index (`incident-record.md` § Index), so the lesson outlives the feature.
 
 ## Checkpoint rule
 
@@ -224,6 +225,18 @@ Overwrite `## Checkpoint` (never append) at every phase boundary: when a phase f
 stopping at an approval gate, and before ending a session mid-phase. Commit or push the work it
 names first, so its sha exists on the branch. It is the durable resume point across sessions;
 `handoff.md` stays for the longer story (what was tried and failed).
+
+## Test Runs (append-only)
+
+`## Test Runs` in the progress file gets one line per run and is never overwritten:
+`<date> | <command> | <pass>/<total> | failing IDs`. `## Checkpoint` stays overwrite-only.
+Test results are not task status: a failing test keeps the task In Progress, and the failure lives here,
+not in `Status:`.
+
+## Record first
+
+When work is blocked by an earlier step, write the findings and the blocking reason in the progress file
+(or `handoff.md`) before anything else. The fix may wait; the record may not.
 
 ## Incremental update rule
 

@@ -27,9 +27,9 @@ Three files, one per role — not more, plus the domain glossary file (`CONTEXT.
 
 ## What each file is
 
-- **PRODUCT.md** — Product Context: vision, target users, core problems, core features, out of scope, success metrics.
+- **PRODUCT.md** — Product Context: vision, target users, core problems, core features, out of scope, success metrics. **Business numbers** (package counts, prices, limits, rates): one table here or in one config file; every screen, test and doc refers to it and never repeats the value.
 - **ARCHITECTURE.md** — System Architecture: constraints, stack decision (with reasoning — pattern: dated entries, "why not the alternative" reasoning, not just a bare tech list), data model, hosting. Living doc, appended to as real decisions/bugs get found — not rewritten from scratch each time. Does **not** hold the domain-term dictionary — that's `CONTEXT.md` (below).
-- **DESIGN.md** — Design Language: design direction, colors, typography, layout, components, avoid-list.
+- **DESIGN.md** — Design Language: design direction, colors, typography, layout, components, avoid-list. **Copy and units:** one short list of text and unit conventions (e.g. price per person is written `/คน`, never `ต่อคน`; currency sign; date format); every screen follows it.
 
 ### Domain glossary: CONTEXT.md
 

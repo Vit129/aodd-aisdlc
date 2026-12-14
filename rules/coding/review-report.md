@@ -25,6 +25,13 @@ Review like the developer who will be paged when it breaks. Order: correct, safe
    - **Lean:** dead code, unused options, speculative features; a helper the repo already has (name the path); stdlib/platform already does it; abstraction with one implementation; near-copies that must change together; a function doing several unrelated jobs (split by job, not line count).
 3. **Check before you report:** every finding needs a concrete case ("this input leads to this wrong result"); no case, no finding. Compare claim vs what I traced — verify the code path actually does what the PR or spec claims. Re-read the lines: the caller exists, the value can be empty, the code is really unused (grep tests, fixtures, config, dynamic references). A `shortcut:` (or `ponytail:`) marker that names its limit is a decision, not a finding, unless the expected load already crosses it. Propose the smallest fix; prefer fixes that delete code. No style taste, no "consider", no vague worries.
 4. **Write it plainly:** start with `What this change does:` in two or three sentences. Number findings across all severities so the user can say "fix 2 and 5"; each gives what it is, the problem, the fix, and what happens if skipped. End with `Verdict:` (ship, or which numbers to fix first), `Lean: -N lines possible` when lean findings exist, and `Not checked:` for anything that mattered but was not read or run.
+   Add `Questions:` for requirements that are ambiguous, instead of guessing a finding.
+5. **Spec before quality:** check spec fidelity first. If the wrong thing was built, stop there and return it;
+   a standards review of the wrong feature is wasted work.
+
+**Answering review comments:** check the claim against the code first. If it holds, fix it and reply
+`Fixed: <change> at <file:line>`; if it does not, reply with the evidence. Never write Fixed without running the check;
+otherwise write `Implemented, not verified: <why>`. No thanks or praise lines.
 **Whole-repo audit:** same method, but map first (README, entry points, deploy config, tests), trace the main flows, and go deep where a mistake costs most instead of file by file; say which parts you did not read. At most 20 findings.
 
 **Process (after loading the platform's own coding-standards reference and checklist):**

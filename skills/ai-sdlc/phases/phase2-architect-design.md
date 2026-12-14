@@ -29,8 +29,14 @@ proposed screens in a self-contained HTML page. For non-UI work, show the flow, 
 and data shapes in HTML. Validate and open it as described in
 `skills/ai-sdlc/phases/phase1-interview.md` § HTML validity. Show the result, using an artifact tool
 when available, and print its absolute path and the quoted `open` or `xdg-open` command.
+For UI work, also take screenshots at a mobile width (390px) and a desktop width (1440px) and look at both before
+asking for approval: overflow, cut-off text, touch targets under 44px. Do not leave size checks to Phase 5.
+Use real-shaped data and the project's real colors, not invented ones.
 Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock path in the progress file. Iterate until the user explicitly approves the mock.
 Gate 1 is this approval. Before approval, keep design inputs in the plan and mock.
+Do not write colors, fonts or layout into `DESIGN.md` before Gate 1: design in the mock first, then document what was
+approved. Record the design evidence in the progress file and in `DESIGN.md`: the mock path (and artifact link),
+screenshot paths at each size, the approver and date, so a later session finds the approved source instead of guessing.
 
 ## 2. Implementation design files (after Gate 1)
 
@@ -40,6 +46,17 @@ files, separation plan, and applicable reuse table. Write `brief.md` with goals,
 acceptance criteria, and decisions for `test-plan` and `implement`. For new work, check the project
 structure standard and `rules/coding.md` and record which parts apply. Look at other user projects
 for reuse only when asked.
+
+**UI work after Gate 1 — build on the real stack at once** (one rule, no choosing between mock and prototype):
+1. Choose the stack if the project has none.
+2. Write `openapi.yaml` (in the repo's API docs folder, or `$AODD_PLANS/<slug>/` before one exists) for the endpoints
+   the screens use, following `skills/backend-dev/references/api-design.md` (contract first, shared error envelope).
+3. Build the screens in the real frontend behind one mock data layer served from `openapi.yaml` (for example MSW with
+   the spec's examples). The first screen gets the mobile and desktop screenshots before more screens are built.
+4. Show only what differs from the approved mock and ask about those points; this is not a second full approval.
+5. Write `DESIGN.md` and `ARCHITECTURE.md` from the running screens, with the design evidence above.
+Phase 4 swaps the mock layer for the real API against the same spec (contract test) and deletes the mock layer;
+Phase 5 checks no import of it remains. A small change to an existing screen stays on the Design path.
 
 Record durable decisions in `PRODUCT.md`, `ARCHITECTURE.md`, `DESIGN.md` (UI only), and
 `CONTEXT.md` per `rules/ai-sdlc-workflow.md` § Documents. Then propose a `docs:` commit before Phase 3.

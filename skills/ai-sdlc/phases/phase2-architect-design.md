@@ -47,8 +47,16 @@ acceptance criteria, and decisions for `test-plan` and `implement`. For new work
 structure standard and `rules/coding.md` and record which parts apply. Look at other user projects
 for reuse only when asked.
 
-When the stack exists or is chosen, the first real-stack screen gets the same two screenshots before more screens
-are built; fix size problems there.
+**UI work after Gate 1 — build on the real stack at once** (one rule, no choosing between mock and prototype):
+1. Choose the stack if the project has none.
+2. Write `openapi.yaml` (in the repo's API docs folder, or `$AODD_PLANS/<slug>/` before one exists) for the endpoints
+   the screens use, following `skills/backend-dev/references/api-design.md` (contract first, shared error envelope).
+3. Build the screens in the real frontend behind one mock data layer served from `openapi.yaml` (for example MSW with
+   the spec's examples). The first screen gets the mobile and desktop screenshots before more screens are built.
+4. Show only what differs from the approved mock and ask about those points; this is not a second full approval.
+5. Write `DESIGN.md` and `ARCHITECTURE.md` from the running screens, with the design evidence above.
+Phase 4 swaps the mock layer for the real API against the same spec (contract test) and deletes the mock layer;
+Phase 5 checks no import of it remains. A small change to an existing screen stays on the Design path.
 
 Record durable decisions in `PRODUCT.md`, `ARCHITECTURE.md`, `DESIGN.md` (UI only), and
 `CONTEXT.md` per `rules/ai-sdlc-workflow.md` § Documents. Then propose a `docs:` commit before Phase 3.

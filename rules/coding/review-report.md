@@ -4,7 +4,7 @@ Sub-file of `rules/coding.md`. Use `/sdlc-review` as the standalone entry for di
 and PR reviews. When called through that entry, report the findings and leave edits to the caller.
 
 Shared shape across every automated code-review checklist
-(`backend-dev`, `frontend-dev`, `playwright-testing`, `robotframework-testing`) — found
+(`backend-dev`, `frontend-dev`, `playwright-testing`) — found
 duplicated near-verbatim across the coding-standards skills, extracted here as the one source.
 Each skill's own checklist content (what to actually check) stays in that skill's own
 reference file — this is only the process shape, report format, and severity-to-action
@@ -59,7 +59,7 @@ NEEDS_FIX and auto-fixable → fix immediately, re-review → if APPROVED → pr
 
 Severity → action (Dev vs QA phrasing differs slightly, meaning is identical):
 
-| Severity | Dev action (backend-dev/frontend-dev) | QA action (playwright/robotframework) |
+| Severity | Dev action (backend-dev/frontend-dev) | QA action (playwright-testing) |
 |---|---|---|
 | 🔴 High | Must fix before merge | Must fix before run |
 | 🟡 Medium | Fix before PR approval | Fix before PR |

@@ -193,21 +193,23 @@ test('[TC-0006][BE-IT] reject executable [Security]', async ({ request }) => {
 });
 ```
 
-### Mobile Patterns (Robot Framework)
+### Mobile Patterns (Mobilewright)
 
-```robot
-[TC-0001] [Security] Reject Access When Session Expired
-    [Tags]    Feature:Auth    Important:Critical    Scenario:Error    Security
-    Login As    valid_user
-    Force Session Expiry
-    Navigate To    Profile Page
-    Page Should Contain    Session expired
+```typescript
+import { test, expect } from '@mobilewright/test';
 
-[Security] Block Deep Link Without Auth
-    [Tags]    @Security    @High
-    Open Deep Link    myapp://orders/123
-    Current Page Should Be    Login Page
-    Page Should Not Contain    Order #123
+test('[TC-0007][FE-IT] reject access when session expired @Auth @Critical @Error [Security]', async ({ screen }) => {
+  await loginAs(screen, 'valid_user');
+  await expireSessionViaApi('valid_user');            // helper: revoke the token on the server
+  await screen.getByTestId('btn_profile_homeScreen').tap();
+  await expect(screen.getByText(L.sessionExpired)).toBeVisible();
+});
+
+test('[TC-0008][FE-IT] block deep link without auth @Orders @High @Error [Security]', async ({ device, screen }) => {
+  await openDeepLink(device, 'myapp://orders/123');   // helper wrapping your Mobilewright version's deep-link call
+  await expect(screen.getByTestId('lbl_title_loginScreen')).toBeVisible();
+  await expect(screen.getByText('Order #123')).toHaveCount(0);
+});
 ```
 
 ### Fixture Structure + Pipeline

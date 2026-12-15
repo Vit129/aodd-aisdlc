@@ -20,7 +20,7 @@ the handling skill after triage, not a bypass around it.
 | Project / feature architecture plan | `/design`, following the timing and artifact paths in `skills/ai-sdlc/phases/phase2-architect-design.md` |
 | Ticket slicing | Write vertical slices directly into `$AODD_PLANS/[feature]/ai-sdlc-task-progress.md` |
 | Feature scenarios and verification boundaries | `/test-plan` for Phase 3 |
-| QA test skeletons (RED, shift-left) | `test-scenario` (scenario design), then `playwright-testing` (web/API) or `robotframework-testing` (mobile); name testids per `rules/data-testid-mapping.md` |
+| QA test skeletons (RED, shift-left) | `test-scenario` (scenario design), then `playwright-testing` (web, API and mobile); name testids per `rules/data-testid-mapping.md` |
 | Stack coding conventions | `backend-dev`, `frontend-dev` (with `uxui-designer` when there are no design tokens), `macos-swiftui`; always `rules/coding.md` |
 | Project folder structure / scaffolding | `project-blueprint` skill and `rules/coding/project-blueprint.md`; `ARCHITECTURE.md`/`PRODUCT.md`/`DESIGN.md` per `rules/product-design.md` |
 | Load / performance test | `performance-testing` |

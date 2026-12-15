@@ -28,7 +28,6 @@ Read in this order:
    | Backend services, APIs, storage or server logic | `skills/backend-dev/references/backend-code-review.md` |
    | Web or mobile UI, components or client logic | `skills/frontend-dev/references/shared/frontend-code-review.md` |
    | Playwright specs, fixtures, config or page objects | `skills/playwright-testing/references/playwright-code-review.md` |
-   | Robot Framework suites, resources or support code | `skills/robotframework-testing/references/rf-code-review.md` |
    | macOS Swift, SwiftUI, AppKit or XCTest | `skills/macos-swiftui/references/macos-code-review.md` |
    | Shell installers, CLI scripts and delivery steps | `skills/delivery-workflow/references/shell-code-review.md` |
    | Python scripts and agent hooks | `skills/hook-authoring/references/python-code-review.md` |

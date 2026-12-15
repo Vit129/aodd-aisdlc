@@ -157,7 +157,7 @@ Files must remain modular, maintainable, and testable for both **Dev and QA**.
   - **Sub-views / UI widgets:** Extract child components into dedicated files (`components/<child>.*`).
   - **Network / Storage:** Extract API calls or persistence to `services/` or `api/`.
   - **Modifying existing monoliths:** When editing an existing 500+ line legacy file, do not add more code directly into it. Extract the new feature or edited section into modular role files, keeping diffs clean.
-- **QA Architecture & Separation Strategy (Playwright, Robot Framework, XCTest, etc.):**
+- **QA Architecture & Separation Strategy (Playwright, Mobilewright, XCTest, etc.):**
   - **Locators & Page Actions:** Encapsulate in Page Objects / Keywords (`pages/`, `keywords/`) — never inline raw locators or long action chains inside test specs.
   - **Test Data & Fixtures:** Separate test fixtures, mock payloads, and schemas into `fixtures/` or `data/`.
   - **Test Scenarios / Specs:** Test files (`tests/`, `specs/`) focus purely on test orchestration and assertions. Target ~300–400 lines (can exceed if cohesive test cases in the same flow, but Page Object / Fixture separation pattern must hold).

@@ -11,14 +11,14 @@ after this task's own change passes:
 
 1. Find dependents: ask `project_search` for the changed symbol's callers and references; with a graph
    backend configured it returns real call/reference edges (useful for import-only languages like
-   Swift/Go/Rust and Robot Framework keyword calls, which text search barely sees). Always confirm
+   Swift/Go/Rust, which text search barely sees). Always confirm
    with `rg`: it is the primary method and works without any backend.
 
    **`rg` check:** target the actually-invoked token,
    not the file/class name, scoped to real source+test dirs (never the bare repo root).
    Include any receiver/namespace prefix (`cy.mount`, not bare `mount`) to avoid collisions
    with common words. Start case-sensitive; only add `-i` if the language allows casing to
-   legitimately differ, or the DSL is case-insensitive at runtime (e.g. Robot Framework).
+   legitimately differ, or the DSL is case-insensitive at runtime (e.g. SQL keywords).
 2. Re-run the **existing** unit/integration tests (Dev) or specs (QA) covering those
    dependents — not the whole suite unless the change is genuinely cross-cutting.
 3. **1 fix attempt on a broken dependent, then rollback if it's still failing** — revert

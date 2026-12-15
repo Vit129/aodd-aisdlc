@@ -11,7 +11,7 @@ test still carries its `[TS-XXXX]`/`[TC-XXXX]` ID and obeys the core facts in `r
 is verification only — no new scenarios get invented here; a genuinely missing case
 found during verification goes back to Phase 3, it doesn't get patched in place.
 
-**Test runs:** run and report as the runner's skill says (`playwright-testing` or `robotframework-testing`
+**Test runs:** run and report as the runner's skill says (`playwright-testing`
 § Test Execution) and `skills/ai-sdlc/references/qa-automation-loop.md` § Test Results.
 
 **No phantom PASS:** a scenario marked PASS needs a test file holding its `[TC-XXXX]`/`[TS-XXXX]` ID. The done-gate

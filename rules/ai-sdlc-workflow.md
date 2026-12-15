@@ -54,6 +54,7 @@ Phase files live in `skills/ai-sdlc/phases/` (Phase map in `skills/ai-sdlc/SKILL
 many callers or screens it reaches, and whether it was "fixed" before (git log). One place, first attempt: the path as is.
 Wide reach: list every affected place in a short plan; QA checks each. A multi-file change that adds or splits files states a
 file separation plan first. A new feature or "do it all and report back": `chief-of-staff` full, which invokes `ai-sdlc` itself.
+A port (same behaviour, new language, framework or test tool): the old system is the oracle, `skills/ai-sdlc/references/port-parity.md`.
 Failed once, or many small symptoms on one screen: stop patching; Phase 1 lists all symptoms, QA turns each into a check that
 fails now, find the shared cause, fix, re-run all (UI: `rules/gui-fixes.md`). When unsure between two sizes, pick the smaller,
 unless the change reaches many files or callers.

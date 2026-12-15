@@ -3,6 +3,32 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.15.0] - 2026-12-15
+
+### Added
+- Design-first UI, real-stack Phase 2, stricter Phase 5 and review (#166) (`a555a71`)
+- Append-only Changes for scope changes after Gate 2 (#167) (`b96b9a7`)
+- Tasks record which plan change they started from (#168) (`15b3617`)
+- done-gate: flag phantom PASS and UI edits without DESIGN.md (#169) (`3bdbcc6`)
+
+### Changed
+- One source for test run and report rules (#170) (`38ec578`)
+- Remove repeated rules, fix one conflict (#171) (`7a03b6f`)
+- Second dedupe pass (#172) (`1994ac0`)
+- Third dedupe pass (core, SKILL, phases 1-5) (#173) (`9133f74`)
+- Dedupe, re-read fixes, QA mocks without HAR, squash merge default (#174) (`6a1e9de`)
+- Learning by evidence; mobile test layout; QA verifies logic (#176) (`52a6d74`)
+- release.py squash-merges and checks the PR is merged at the tested head (#177) (`c8322bf`)
+
+### Removed
+- Postman-to-Playwright migration references (#177) (`c8322bf`)
+- HAR-based mocking (#174) (`6a1e9de`)
+
+### Fixed
+- Rules and skills: conflicts from a repo-wide sweep (#175) (`72c0537`)
+- Rule conflicts found by a full read of all skills and rules (#177) (`c8322bf`)
+
 ## [0.14.2] - 2026-12-11
 
 ### Added

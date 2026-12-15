@@ -99,9 +99,7 @@ encrypts/decrypts on insert/verify), except PCI-DSS fields which must be masked
 | Third-party service | mock service class | stub data | unavailable → fallback to fixture |
 | DB (brownfield) | real DB + `TEST_` prefix | real data | conflict → skip with warning |
 
-HAR vs `page.route()`: HAR when there are 5+ endpoints, backend isn't ready, or CI needs to
-run offline; `page.route()` when a specific error response or dynamic per-test-case
-response is needed.
+HAR vs `page.route()`: `skills/playwright-testing/references/har-mocking.md`.
 
 Auth/security mocks: real encryption library in test env when validating encrypt/decrypt
 itself; mock response when testing business logic, not the security layer. Never mock an

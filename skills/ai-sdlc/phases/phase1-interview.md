@@ -55,6 +55,7 @@ needs a handoff brief, write it once the applicable plan is agreed.
 
 On the Requirement path, enter plan mode before Phase 2 design (`EnterPlanMode` in Claude
 Code; elsewhere the feature's Markdown plan for approval), even when questions were skipped.
+After approval, copy the direction into `plan-<slug>.md` (the plan-mode file does not persist) and build the mock from it.
 Handoff mechanics: `skills/ai-sdlc/references/dev-qa-handoff.md`. Record decisions and artifact
 links in the existing task progress file when required
 (`skills/ai-sdlc/references/ai-sdlc-progress-spec.md`); single-sitting work skips it.

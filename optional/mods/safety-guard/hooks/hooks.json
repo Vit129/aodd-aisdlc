@@ -1,0 +1,4 @@
+{
+  "description": "Destructive-command guard",
+  "modules": ["./register.js"]
+}

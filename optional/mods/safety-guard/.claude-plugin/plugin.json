@@ -1,0 +1,6 @@
+{
+  "name": "safety-guard",
+  "version": "0.1.0",
+  "description": "Asks before Claude runs a destructive Bash command; fails closed if the guard itself errors",
+  "author": { "name": "Vit129" }
+}

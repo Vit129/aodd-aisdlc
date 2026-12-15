@@ -1,4 +1,4 @@
-//! Port of the optional `memory` module: `aodd-hooks memory <recall|write-scan|session-start|index|unified-memory-guard|project-memory>`.
+//! Port of the optional `memory` module: `aodd-hooks memory <recall|write-scan|session-start|index|unified-memory-guard|project-memory|resolve>`.
 //! Replaces the retired optional/memory/hooks/*.py and scripts/memory_index.py.
 
 pub mod unified_memory_guard;
@@ -27,8 +27,9 @@ pub fn run(args: &[String]) -> i32 {
         // agent-memory-guard: deprecated alias of unified-memory-guard (renamed 2026-12-01); silent, drop one release later.
         Some("unified-memory-guard" | "agent-memory-guard") => unified_memory_guard::run(),
         Some("project-memory") => project_memory::run(&args[1..]),
+        Some("resolve") => vault::cli_resolve(&args[1..]),
         _ => {
-            eprintln!("usage: aodd-hooks memory <recall|write-scan|session-start|index|unified-memory-guard|project-memory> [memory dir]");
+            eprintln!("usage: aodd-hooks memory <recall|write-scan|session-start|index|unified-memory-guard|project-memory|resolve> [memory dir]");
             1
         }
     }

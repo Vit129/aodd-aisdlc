@@ -20,7 +20,9 @@ bin_path = here.parent / "hooks-rs" / "target" / "release" / "aodd-hooks"
 assert bin_path.is_file()
 for sub in ("paths", "dispatch", "auditor-readonly", "secret-read-guard", "coding-rules-gate",
             "dirty-branch-switch-guard", "code-search-guard", "done-gate",
-            "work-log", "delegation-nudge", "subagent-rules", "check-agy-proposal"):
+            "work-log", "delegation-nudge", "subagent-rules", "check-agy-proposal", "secret-scan"):
     r = subprocess.run([str(bin_path), sub], input="{}", capture_output=True, text=True)
     assert r.returncode in (0, 1), (sub, r.returncode)
+r = subprocess.run([str(bin_path), "memory", "resolve", "/"], capture_output=True, text=True)
+assert r.returncode == 3 and '"memory_dir":null' in r.stdout, (r.returncode, r.stdout)
 print("ok")

@@ -45,6 +45,7 @@ fn main() {
         "skill-capture-nudge" => {}
         "check-agy-proposal" => process::exit(cli::check_agy_proposal::run(rest)),
         "rea-check" => process::exit(cli::rea_check::run_cli(rest)),
+        "secret-scan" => process::exit(cli::secret_scan::run()),
         "memory" => process::exit(memory::run(rest)),
         other => {
             eprintln!("aodd-hooks: unknown subcommand '{other}'");

@@ -22,7 +22,7 @@ triaged path and the bounded brief. The main session still reviews the result an
 
 Add a short design check against the design docs, and propose the audit (`docs/audit.md`) before reporting. The path and its gates are the ones in `rules/ai-sdlc-workflow.md`.
 
-With `ai-sdlc` (invoked by you or by the CEO): the ai-sdlc phases ARE the dispatch plan. Phase 1 interview = step 1 (start the Markdown plan and follow the applicable approval and brief handoff rules), Phases 2-5 = step 2, the 3 approval gates are the CEO check-back points, and step 4 (report) closes the run.
+With `ai-sdlc` (invoked by you or by the CEO): the ai-sdlc phases ARE the dispatch plan. Phase 1 interview = step 1 (start the Markdown plan and follow the applicable approval and brief handoff rules), Phases 2-5 = step 2, the 2 approval gates are the CEO check-back points, and step 4 (report) closes the run.
 
 The CEO touches the work twice: the brief, and the final decision. Everything between is yours.
 
@@ -45,7 +45,7 @@ Save it as `$AODD_PLANS/<feature>/brief.md` when the work spans sessions.
 
 | Team | Lead skill(s) |
 |---|---|
-| Engineering (Dev Lead) | `ai-sdlc` Phase 2/4 and any stack-specific coding skills you have; cheap hands: Haiku |
+| Engineering (Dev Lead) | `ai-sdlc` Phase 2/4 and any stack-specific coding skills you have; cheap hands: small tier |
 | QA (QA Lead) | `ai-sdlc` Phase 3/5 and your test-framework skills. A test-framework skill marked `disable-model-invocation` cannot be called by you: ask the CEO to run the `/slash-command` (put it under "Needs your decision"), don't read around it |
 | Review | `/sdlc-review` for a diff or PR. Use `rules/coding/review-report.md` for a plan without a diff |
 | Design | any design skill you have installed |
@@ -56,7 +56,7 @@ Save it as `$AODD_PLANS/<feature>/brief.md` when the work spans sessions.
 - Default is one agent. Split only when one holds: (a) the pieces run in parallel without needing each other's results AND speed is worth the extra tokens; (b) the data would flood the main context; (c) you have seen quality drop here (wrong tools, instructions contradicting), not just a long chat. A team buys speed, not judgment. Independent checks (audit, advisor) are exempt: their point is independence.
 - Subagents building separate parts agree the shared interface first; work breaks at the hand-off.
 - An extra reviewer must differ from the existing ones in model or lens (for example, from the requirement rather than the diff). More copies of the same reviewer share its blind spots.
-- Mechanical pieces → Haiku (`rules/ai-sdlc/delegation.md`).
+- Mechanical pieces → small tier (`rules/ai-sdlc/delegation.md`).
 - Each subagent gets a mini-brief (goal, done, scope, limits) — it sees none of this conversation.
 - Cross-team handoff goes through a file (`$AODD_PLANS/<feature>/handoff.md`), not through your memory.
 - **Parallel worktree teams (`1 worktree per 1 agent`):** only when clearing the fan-out gate in `rules/ai-sdlc/delegation.md` § Parallel worktree teams (skip 1–2 file edits; require 3+ non-overlapping files or decoupled streams). Isolate each stream in its own checkout, sync via checkpoint commits, and run a `small`-tier (`low` effort) QA/bug-find pass on committed suites to produce `<resolved-plans>/<slug>/bug-report.md` for Dev to fix.

@@ -91,7 +91,7 @@ test.describe('Dashboard', () => {
     await page.goto('/salesreturn/dashboard')
 
     // AI knows from snapshot that "Completed" rows have disabled buttons
-    const completedRow = page.getByTestId('request-row-REQ20230901010')
+    const completedRow = page.getByTestId('crd_requestRow-REQ20230901010_dashboardPage')
     await expect(completedRow.getByRole('button').first()).toBeDisabled()
   })
 

@@ -21,13 +21,13 @@ Flight Search Test
     New Context    viewport={'width': 1280, 'height': 720}
     New Page       https://app.example.com/flights/search
     
-    Get Text       id=flight-search-form    # verify page loaded
-    Fill Text      [data-testid=origin-input]    BKK
-    Fill Text      [data-testid=destination-input]    NRT
+    Get Text       id=frm_flightSearch_flightSearchPage    # verify page loaded
+    Fill Text      [data-testid=txt_origin_flightSearchPage]    BKK
+    Fill Text      [data-testid=txt_destination_flightSearchPage]    NRT
     Click          [data-testid=btn_searchFlights_flightSearchPage]
     
     Wait For Elements State    [data-testid=tbl_flightResults_flightSearchPage]    visible
-    Get Element Count    [data-testid^=flight-result-item-]    >    0
+    Get Element Count    [data-testid^=crd_flightResult-]    >    0
     
     Close Browser
 ```
@@ -49,7 +49,7 @@ Click    text=Search Flights
 Click    xpath=//button[@data-testid='btn_searchFlights_flightSearchPage']
 
 # Chaining (scope)
-Click    [data-testid=flight-result-item-FL001] >> [data-testid=btn-select-flight-FL001]
+Click    [data-testid=crd_flightResult-FL001_flightSearchPage] >> [data-testid=btn_selectFlight-FL001_flightSearchPage]
 ```
 
 ## Auto-Wait (Key Advantage over Selenium)
@@ -61,24 +61,24 @@ Click    [data-testid=btn_searchFlights_flightSearchPage]
 
 # Explicit wait when needed
 Wait For Elements State    [data-testid=tbl_flightResults_flightSearchPage]    visible    timeout=10s
-Wait For Elements State    [data-testid=loading-spinner]       hidden     timeout=15s
+Wait For Elements State    [data-testid=lbl_loading_shared]       hidden     timeout=15s
 ```
 
 ## Assertions
 
 ```robotframework
 # Text content
-Get Text    [data-testid=flight-price]    ==    $150.00
+Get Text    [data-testid=lbl_flightPrice_flightSearchPage]    ==    $150.00
 
 # Element state
-Get Element State    [data-testid=btn-submit]    enabled
-Get Element State    [data-testid=error-message]    visible
+Get Element State    [data-testid=btn_searchFlights_flightSearchPage]    enabled
+Get Element State    [data-testid=lbl_errorMessage_flightSearchPage]    visible
 
 # Count
-Get Element Count    [data-testid^=flight-result-item-]    >    0
+Get Element Count    [data-testid^=crd_flightResult-]    >    0
 
 # Attribute
-Get Attribute    [data-testid=status-badge]    class    *=    active
+Get Attribute    [data-testid=lbl_status_flightSearchPage]    class    *=    active
 ```
 
 ## Screenshots
@@ -107,7 +107,7 @@ Test With Mocked API
     Mock Response    /api/flights    {"flights": [{"id": "FL001", "price": 15000}]}
     
     Click    [data-testid=btn_searchFlights_flightSearchPage]
-    Get Text    [data-testid=flight-result-item-FL001]    contains    FL001
+    Get Text    [data-testid=crd_flightResult-FL001_flightSearchPage]    contains    FL001
 ```
 
 ## Page Object Pattern with Browser Library
@@ -128,19 +128,19 @@ Search For Flight
 # FlightSearchPage.resource
 Open Flight Search Page
     New Page    ${BASE_URL}/flights/search
-    Wait For Elements State    [data-testid=flight-search-form]    visible
+    Wait For Elements State    [data-testid=frm_flightSearch_flightSearchPage]    visible
 
 Fill Search Form
     [Arguments]    ${origin}    ${destination}
-    Fill Text    [data-testid=origin-input]    ${origin}
-    Fill Text    [data-testid=destination-input]    ${destination}
+    Fill Text    [data-testid=txt_origin_flightSearchPage]    ${origin}
+    Fill Text    [data-testid=txt_destination_flightSearchPage]    ${destination}
 
 Submit Search
     Click    [data-testid=btn_searchFlights_flightSearchPage]
     Wait For Elements State    [data-testid=tbl_flightResults_flightSearchPage]    visible
 
 Verify Results Displayed
-    Get Element Count    [data-testid^=flight-result-item-]    >    0
+    Get Element Count    [data-testid^=crd_flightResult-]    >    0
 ```
 
 ## Parallel Execution

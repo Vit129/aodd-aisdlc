@@ -54,7 +54,7 @@ NEEDS_FIX and auto-fixable → fix immediately, re-review → if APPROVED → pr
 | 🟢 Low | ... | ... | ... |
 
 [Auto-Fixable: {Y/N} — QA test-code review only, not Dev code review]
-Critical Blockers: {N}
+🔴 High (blockers): {N}
 ```
 
 Severity → action (Dev vs QA phrasing differs slightly, meaning is identical):

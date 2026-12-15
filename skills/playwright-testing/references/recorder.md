@@ -29,7 +29,7 @@ npx playwright codegen <url> \
 | Locators | getByRole, getByLabel, getByPlaceholder, getByText, getByTestId | `page.getBy*()` |
 | Actions | click, fill, selectOption, check | `await page.*()` |
 | Flow | Navigation order | `goto()`, `click()` chain |
-| Waits | waitForURL, waitForSelector, waitForLoadState | `waitFor*()` |
+| Waits | waitForURL, waitForResponse | `waitFor*()` (never `networkidle`) |
 | Data | Input values | `fill()`, `selectOption()` values |
 
 ## Process
@@ -56,7 +56,7 @@ npx playwright codegen <url> \
 **Hybrid pattern (standard):**
 ```typescript
 // scope by testId, target by role + label from Labels.ts
-page.getByTestId('flight-result-item-FL001')
+page.getByTestId('crd_flightResult-FL001_flightSearchPage')
     .getByRole('button', { name: L.btnSelectFlight }).click()
 ```
 

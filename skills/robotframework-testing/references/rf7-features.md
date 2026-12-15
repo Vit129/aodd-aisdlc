@@ -17,7 +17,7 @@ ${PASSWORD}    %{TEST_PASSWORD}    # from environment variable
 Login With Secret
     # Use $SECRET{} syntax to mask in logs
     ${secret_password}=    Get Variable Value    $SECRET{PASSWORD}
-    Fill Text    [data-testid=password-input]    ${secret_password}
+    Fill Text    [data-testid=txt_password_loginPage]    ${secret_password}
     # ↑ password will appear as ****** in logs
 ```
 
@@ -54,7 +54,7 @@ Search With Type Validation
 *** Keywords ***
 Wait For Flight Results
     WHILE    True    limit=10    on_limit=PASS
-        ${count}=    Get Element Count    [data-testid^=flight-result-item-]
+        ${count}=    Get Element Count    [data-testid^=crd_flightResult-]
         IF    ${count} > 0    BREAK
         Sleep    1s
     END
@@ -94,7 +94,7 @@ Cleanup After Test
 *** Keywords ***
 Get Flight Price Text
     [Arguments]    ${flight_id}
-    ${price}=    Get Text    [data-testid=flight-price-${flight_id}]
+    ${price}=    Get Text    [data-testid=lbl_flightPrice-${flight_id}_flightSearchPage]
     ${formatted}=    IF    '${LANG}' == 'de'    Set Variable    Preis: ${price}    ELSE    Set Variable    Price: ${price}
     RETURN    ${formatted}
 ```

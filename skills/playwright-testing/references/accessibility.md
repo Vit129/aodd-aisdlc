@@ -30,7 +30,7 @@ test('booking form is accessible', async ({ page }) => {
   await page.goto('/flights/booking')
 
   const results = await new AxeBuilder({ page })
-    .include('[data-testid="booking-form"]')
+    .include('[data-testid="frm_booking_bookingPage"]')
     .analyze()
 
   expect(results.violations).toEqual([])
@@ -136,12 +136,12 @@ await expect(page.getByRole('dialog')).toBeVisible()
 await expect(page.getByRole('button', { name: 'Search Flights' })).toBeEnabled()
 
 // Check ARIA attributes
-await expect(page.getByTestId('loading-spinner')).toHaveAttribute('aria-busy', 'true')
-await expect(page.getByTestId('error-message')).toHaveAttribute('role', 'alert')
+await expect(page.getByTestId('lbl_loading_shared')).toHaveAttribute('aria-busy', 'true')
+await expect(page.getByTestId('lbl_errorMessage_bookingPage')).toHaveAttribute('role', 'alert')
 
 // Check focus management
 await page.keyboard.press('Tab')
-await expect(page.getByTestId('first-focusable')).toBeFocused()
+await expect(page.getByTestId('lnk_skipToContent_bookingPage')).toBeFocused()
 ```
 
 ## CI Integration

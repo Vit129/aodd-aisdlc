@@ -51,5 +51,5 @@ tests/web-testing/
 ## package.json scripts (MANDATORY)
 
 - Name: `ui:[sit|uat]:[SYSTEM_FEATURE_KEBAB]:[cliMode|guiMode]`, plus `ui:sit` and `ui:uat`.
-- Generate both envs and both modes for every feature. Always `--config=playwright.config.ts`, test dir `tests-web/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/`; cliMode adds `--reporter=dot` (quiet; failures still print, see Phase 5 § Test output), guiMode adds `--ui`.
+- Generate both envs and both modes for every feature. Always `--config=playwright.config.ts`, test dir `tests-web/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/`; cliMode adds `--reporter=line`, guiMode adds `--ui`.
 - Prefix every script with `cross-env LANG=en ENV=<sit|uat>`.

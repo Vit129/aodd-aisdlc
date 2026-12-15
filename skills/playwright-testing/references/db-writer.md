@@ -24,10 +24,7 @@ Generate database config and service classes for Playwright test data management
 - Dynamic import for `pg`: `await import('pg')` — never static import (Windows CI breaks)
 - Every write method must receive `testId`
 - Add `db-scripts/` to `tsconfig.json` exclude
-- Test data must use prefix (`TEST_`, `AUTO_`)
-- Never `TRUNCATE` shared tables — only `DELETE WHERE test_id = $1`
-- Use `INSERT IGNORE` / `WHERE NOT EXISTS` for idempotency
-- Explicit transactions (`BEGIN`/`COMMIT`) for multi-statement operations
+- Test-data prefix, cleanup by `test_id` (never `TRUNCATE`), idempotent inserts and transactions: § Brownfield rules below
 - Never log sensitive data (passwords, full connection strings)
 
 ## Forbidden Patterns

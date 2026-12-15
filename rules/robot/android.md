@@ -41,7 +41,7 @@ pattern as the web `data-testid` convention.
 
 | Priority | Locator Type | Syntax in Robot | Stability |
 | :------- | :----------- | :-------------- | :--------- |
-| 🥇 #1 | **Accessibility ID** | `accessibility_id=login-btn` | Most stable (Maps to `content-desc` in UiAutomator) |
+| 🥇 #1 | **Accessibility ID** | `accessibility_id=btn_login_loginScreen` | Most stable (Maps to `content-desc` in UiAutomator) |
 | 🥈 #2 | **ID** | `id=com.app.package:id/btn_login` | Highly reliable (Resource ID) |
 | 🥉 #3 | **UIAutomator** | `android=new UiSelector().text("Login")` | Flexible (but complex syntax) |
 | 🚫 #4 | **XPath** | `xpath=//android.widget.TextView[@text='Login']`| Slow and fragile (Avoid) |
@@ -52,7 +52,7 @@ pattern as the web `data-testid` convention.
 *** Keywords ***
 Tap Login Button
     # ✅ BEST: Use content-desc from UiAutomator
-    Tap Element Safely    accessibility_id=submit-btn
+    Tap Element Safely    accessibility_id=btn_login_loginScreen
 
 Input Username
     # ✅ GOOD: Use Resource-ID if accessibility_id is missing
@@ -135,9 +135,9 @@ Simulate slow network conditions to test loading and error handling.
 ```robot
 *** Keywords ***
 Simulate Slow Network
-    [Arguments]    ${speed}=gsm
-    # 💎 Gem: Adjust connection speed (gsm, edge, hscsd, gprs, umts, hsdpa, lte, evdo, full)
-    Set Network Connection Status    ${4}    # Example: Data only
+    [Arguments]    ${status}=${4}
+    # 💎 Gem: Appium bitmask — 0 none, 1 airplane, 2 wifi, 4 data only, 6 wifi+data
+    Set Network Connection Status    ${status}
 ```
 
 ---

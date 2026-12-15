@@ -11,7 +11,7 @@ Add or modify test scripts without running the full QA workflow.
 
 ### Phase 1 — File State Check
 - No implementation MD → offer to run full workflow
-- Has MD but no spec file → offer to resume at Phase 3 (codeGenerator)
+- Has MD but no spec file → offer to resume at Phase 3 (Code Writer, `workflow.md` §1)
 - Has both → continue to Phase 2
 
 ### Phase 2 — Scope Check (read actual code first)

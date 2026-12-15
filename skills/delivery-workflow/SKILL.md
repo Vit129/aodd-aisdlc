@@ -1,6 +1,6 @@
 ---
 name: delivery-workflow
-description: Use after coding or when delivering any file change through preview, test, commit, push, release, deploy or recovery. Non-coding changes use skip without a version bump unless requested otherwise. Runs authorized stages through the repository entrypoint and stops publication on a failed gate.
+description: Use after coding or when delivering any file change through preview, test, commit, push, release, deploy or recovery. Pure wording or documentation changes use skip without a version bump unless requested otherwise; shipped rule, skill or config changes follow the version contract. Runs authorized stages through the repository entrypoint and stops publication on a failed gate.
 metadata:
   short-description: Run project delivery stages safely
 ---
@@ -9,7 +9,7 @@ metadata:
 
 Run the delivery stages the user asked for, through the repository's own entrypoint (`make start`, `npm start`, or the script it calls). Trace the entrypoint before running it. A menu label or a final success message does not prove what ran.
 
-The parent contract routes coding tasks here automatically; other file changes use this same process in `skip` mode.
+The parent contract routes coding tasks here automatically; other file changes use this same process, in `skip` mode for pure wording or documentation (see the version contract).
 Entering the workflow is not permission to merge, publish or deploy: run only the authorized stages and report pending ones.
 
 ## Required in every repo
@@ -98,16 +98,14 @@ This section is the single source for release and deploy requirements. The refer
 - Check branch, worktree, local and remote refs, tags, hosted releases, and the live revision.
 - Show the preflight version table before any mutation: last completed version and build, the candidate for each choice, and the target. For `skip`, show `semver unchanged` and the build number if the repo has one.
 - Look for a pending candidate: a version written to the repo's release manifest or state, a tag without a release, a release without a verified deploy, or a live version that differs. If one exists, resume it only when recovery was requested. Otherwise report it and ask. Do not allocate a new number over it.
-- If the request does not name the choice (patch, minor, major, or skip) or the target, ask once. Never trust a non-TTY default.
+- If the request does not name the choice (patch, minor, major, or skip) or the target, ask once (§ Version contract). Never trust a non-TTY default.
 
 ### Candidate and validation
 
 - Before any version file changes, record the candidate: baseline, semver, build (if any), bump type, source commit, shared dependency commit, target, and stage status. Use the repo's release manifest if it has one. If it has none, keep the record in the report and, if the repo allows, a file under the repo's ignored state directory.
 - Prepare metadata (version fields, build number, changelog, generated notes) and commit it as one local candidate commit. Stage explicit paths only; see [references/commit-push.md](references/commit-push.md).
 - Match existing PASS scenario and required gate results to that candidate using `rules/ai-sdlc-workflow.md` § Verification evidence. Record the tested revision, relevant inputs and any unchanged inputs carried forward from an earlier revision. Run only missing or invalidated checks. If a build is required, identify the artifact built from candidate inputs and include any security or audit check required by the repo.
-- A failed gate stops publishing. Keep the candidate. Fix source and metadata, make a new local candidate commit, and rerun affected gates. Do not roll back metadata and bump again.
-- Known-failing tests are declared in the repo's adapter with a reason. An undeclared failure is a failure. A skipped test is reported as NOT RUN, not PASS.
-- If the repo's stage order differs, report the gap with file:line evidence. Do not rewrite the repo's route without the user's decision.
+- A failed gate stops publishing. Keep the candidate. Fix source and metadata, make a new local candidate commit, and rerun affected gates. Do not roll back metadata and bump again. Known failures and stage-order gaps: § Gates and failures.
 
 ### Release notes and gates
 
@@ -139,12 +137,11 @@ This section is the single source for release and deploy requirements. The refer
 
 - Semver release (`patch`/`minor`/`major`): the remote tag is on the release commit, a GitHub release carries that tag, and the deployed build shows the candidate version. Check the live target, not only the command's exit code.
 - `skip`: the commit is merged to main, the deploy is verified against that commit, and no tag or release was created.
-- Report every stage as PASS, FAIL, BLOCKED or NOT RUN with the command and its output, then the last completed version and build and any pending candidate.
 
 ## Approval and external effects
 
 - A requested stage authorizes only that stage. A full cycle authorizes its merge, release, and deploy only in the target it names. Anything outside the plan needs a stop and a question.
-- Never use `--admin` to merge, never force-push a tag, and never let a default select production. State the deploy target before deploying.
+- Never use `--admin` to merge and never let a default select production (tags: § Version contract). State the deploy target before deploying.
 - Do not spend money, contact outside parties, or migrate production data without explicit approval.
 
 ## References

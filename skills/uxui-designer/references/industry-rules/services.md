@@ -63,7 +63,7 @@ Services products span two very different registers: high-trust professional ser
 
 ### 10. Accessibility First for Vulnerable Users
 - **Priority**: Senior care and childcare serve users (or their family decision-makers) who need higher clarity and reassurance than a typical booking flow
-- **Accessibility**: WCAG AAA text sizing (18px+ body text), 48px+ touch targets — small text and complex navigation are explicit `HIGH`-severity anti-patterns here
+- **Accessibility**: WCAG AAA text sizing (18px+ body text; a sector override of the AA default in SKILL.md), 48px+ touch targets — small text and complex navigation are explicit `HIGH`-severity anti-patterns here
 - **Mobile**: A visible family/parent portal is a `must_have` — family decision-makers check in from a phone, so status updates need to surface without navigating past the primary care-recipient view
 
 ---
@@ -126,7 +126,7 @@ Services products span two very different registers: high-trust professional ser
 
 ❌ **AI Purple/Pink Gradients on Trust-Sensitive Services**
 - **Why**: Named explicitly as an anti-pattern across legal, B2B, and senior-care source rows — a generic "AI startup" gradient look undercuts the institutional credibility these categories are selling
-- **Instead**: Reserve gradient-heavy, AI-coded aesthetics for the AI/chatbot and generation-tool categories (`references/emerging-tech.md`, `references/creative.md`) where that association is the goal
+- **Instead**: Reserve gradient-heavy, AI-coded aesthetics for the AI/chatbot and generation-tool categories (`emerging-tech.md`, `creative.md`) where that association is the goal
 
 ❌ **Outdated Photos or Confusing Booking Flow**
 - **Why**: Hospitality and coworking rows explicitly flag "outdated photos" and "confusing layout" as anti-patterns — stale imagery undercuts the experience-led sell these categories rely on

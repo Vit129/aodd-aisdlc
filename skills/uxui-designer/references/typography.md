@@ -28,7 +28,7 @@ Use `ch` units for character-based measure (`max-width: 65ch`). Line-height scal
 
 ### Choosing Distinctive Fonts
 
-Avoid the invisible defaults: Inter, Roboto, Open Sans, Lato, Montserrat.
+Avoid the invisible defaults: Inter, Roboto, Arial, Open Sans, Lato, Montserrat.
 
 **Selection process:**
 1. Write down 3 concrete words for the brand voice (not "modern" or "elegant")
@@ -43,7 +43,7 @@ Fraunces, Newsreader, Lora, Crimson (all variants), Playfair Display, Cormorant,
 
 ### Pairing Principles
 
-You often don't need a second font. One well-chosen family in multiple weights creates cleaner hierarchy. When pairing, contrast on multiple axes: Serif + Sans, Geometric + Humanist, Condensed + Wide. Never pair fonts that are similar but not identical.
+Default to a distinctive display font plus a refined body font (SKILL.md bans a single family for the whole page). One family in several weights is enough only inside a single component or a dense app view. When pairing, contrast on multiple axes: Serif + Sans, Geometric + Humanist, Condensed + Wide. Never pair fonts that are similar but not identical.
 
 ### Web Font Loading
 

@@ -7,20 +7,20 @@ API test automation rules for Playwright: Service Layer architecture, AJV schema
 ```text
 tests/api-testing/
 ├── tests-api/[system-kebab]/[feature-kebab]/[feature].spec.ts
+├── services/[system-kebab]/[domain]Service.ts
 ├── helpers/[system-kebab]/[feature-kebab]/[feature]Helper.ts
 ├── schemas/[system-kebab]/[feature-kebab]/[feature]Schema.ts
 └── fixtures/[system-kebab]/[feature-kebab]/[feature]Data.ts
 ```
 
 - Folders `kebab-case`, files `camelCase`; shared code in `shared-*` folders; no ID sub-folders.
-- One Service per business domain (auth, user, order, …), each taking `APIRequestContext` and owning its endpoints; a feature `[feature]Helper.ts` composes services. A Service knows endpoints; a Helper is a pure utility. Never one monolithic client.
+- One Service per business domain (auth, user, order, …), each taking `APIRequestContext` and owning its endpoints; a feature `[feature]Helper.ts` composes services. A Service knows endpoints; a Helper orchestrates services and holds no endpoint strings. Never one monolithic client.
 - Specs call helpers and services only; no raw HTTP calls or endpoint strings in a spec.
-- Each test is Arrange → Act → Assert, written with `async`/`await`.
 
 ## Fixtures and auth
 
 - Extend `test` with fixtures for authenticated clients, one per role; log in once per role (setup project or `globalSetup`) and reuse the token from `process.env` or `storageState`.
-- Re-login only when the role or permission differs. For a fail case change the data sent to the API, not the token.
+- For a fail case change the data sent to the API, not the token (re-login rule: `pw-coding-standards.md` § Hybrid Execution Strategy).
 - DB, response-cache and mock fixtures only when project complexity justifies them. Cache only slowly changing reference data.
 - Token acquisition stays simple: call the login endpoint, extract the token, store it in `process.env`. No refresh logic, interceptors or middleware.
 - Pipeline auth failure → compare with a working project's config before changing auth code. Pipeline credentials come from `.env` only.
@@ -40,6 +40,4 @@ tests/api-testing/
 
 ## package.json scripts (MANDATORY)
 
-- Name: `api:[sit|uat]:[SYSTEM_FEATURE_KEBAB]:[cliMode|guiMode]`, plus `api:sit` and `api:uat`.
-- Generate both envs and both modes for every feature. Always `--config=playwright.config.api.ts`, test dir `tests-api/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/`; cliMode adds `--reporter=line`, guiMode adds `--ui`.
-- Prefix every script with `cross-env LANG=en ENV=<sit|uat>` (`npm install -D cross-env`).
+Prefix `api`; the rule is in `pw-coding-standards.md` § Hybrid Execution Strategy.

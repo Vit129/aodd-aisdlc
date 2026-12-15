@@ -60,8 +60,8 @@ All modes share the same principles and anti-patterns. `audit` and `study` never
 5. **Aesthetic Direction** — Commit to BOLD tone + differentiation
 6. **Run Reasoning Engine** — 4-stage analysis (search → match → generate → validate)
 7. **Apply Industry Rules** — Match product type → style → color mood → anti-patterns, using the Step 3 design-search results as the source of truth (supplement with `--domain` searches as needed)
-8. **Diversification Check (MANDATORY)** — Read `.ui-designer/log.json` in the target project (if present). The pattern + style pick must differ from the log's last entry on at least one axis (pattern / style / accent hue band) — state the rotation in plain text before locking it in. Skip this check only if a locked `DESIGN.md`/`design-system/<project>/MASTER.md` governs the project (consistency wins there instead — see `references/redesign-verb.md` § Diversification rule — inverted for multi-page). Full protocol: `references/diversification-memory.md`.
-9. **Tokens** — Define colors, spacing, typography as CSS variables. Stamp the output's CSS with `/* uxui-designer · pattern: <name> · style: <name> · accent: <band> */` per `references/diversification-memory.md`.
+8. **Diversification Check (MANDATORY)** — Read `.ui-designer/log.json` in the target project (if present). The pattern + style pick must differ from the log's last entry on at least one axis (pattern / style / accent hue band) — state the rotation in plain text before locking it in. Skip this check only if a locked `DESIGN.md`/`design-system/<project>/MASTER.md` governs the project, or for a `study` build (studied DNA is the lock) (consistency wins there instead — see `references/redesign-verb.md` § Diversification rule — inverted for multi-page). Full protocol: `references/diversification-memory.md`.
+9. **Tokens** — Define colors, spacing, typography as CSS variables. Stamp the output's CSS with `/* ui-designer · pattern: <name> · style: <name> · accent: <band> */` per `references/diversification-memory.md`.
 10. **Validate** — AI Slop Test + WCAG AA + responsive + dark mode. Append this build to `.ui-designer/log.json` (create the file if absent) so future runs on this project can diversify against it.
 
 ### Implement Mode (structure → polish)
@@ -104,7 +104,7 @@ When Inspo MCP is configured (`https://inspomcp.dev/api/mcp`), prioritize using 
 
 *Baked-in Inspo Guidance to always enforce:*
 - **Hero**: Compose the hero section to fit the initial viewport (~1280×800 / `100svh`) without cutting off below the fold.
-- **Spacing**: Keep generous vertical rhythm (80–160px between sections on desktop) and keep copy inside a centered, padded column.
+- **Spacing**: Keep generous vertical rhythm (80–160px between sections on desktop; section gaps may exceed the 96px token scale) and keep copy inside a centered, padded column.
 
 ## Run the Design Search Engine (Local Fallback)
 
@@ -141,7 +141,7 @@ If you showed this interface to someone and said "AI made this," would they beli
 ## Anti-Patterns (Hard Bans)
 
 ### Typography
-- ❌ Overused fonts: Inter, Roboto, Arial, Open Sans, DM Sans, Fraunces, Playfair Display, Instrument Sans/Serif, Plus Jakarta Sans, Space Grotesk
+- ❌ Overused fonts: the full reject list in `references/typography.md` § Choosing Distinctive Fonts (Inter, Roboto, Arial, Playfair Display, Lato, …)
 - ❌ Monospace as lazy shorthand for "technical" vibes
 - ❌ Only one font family for the entire page
 - ✅ Reject your first 3 font instincts — they're from training data
@@ -155,7 +155,7 @@ If you showed this interface to someone and said "AI made this," would they beli
 - ❌ Heavy `rgba()` / alpha transparency (design smell = incomplete palette)
 - ✅ Use OKLCH, not HSL
 - ✅ 60-30-10 rule: 60% neutral, 30% secondary, 10% accent
-- ✅ Tint neutrals toward brand hue (chroma 0.005-0.01)
+- ✅ Tint neutrals toward brand hue (chroma 0.005-0.015)
 
 ### Layout
 - ❌ Wrap everything in cards — not everything needs a container
@@ -239,7 +239,7 @@ AVOID:     [Anti-patterns for this industry]
 PRE-DELIVERY CHECKLIST:
 □ Passes AI Slop Test
 □ WCAG AA contrast ratios
-□ Responsive breakpoints (320 / 768 / 1024px)
+□ Responsive: screenshots at the smallest and largest supported widths (breakpoints: references/responsive-design.md)
 □ Touch targets 44px+
 □ Dark mode tokens
 □ Focus states & keyboard navigation
@@ -249,7 +249,7 @@ PRE-DELIVERY CHECKLIST:
 ## Quick Reference
 
 ### Typography
-- Modular type scale with fluid sizing (`clamp`) for headings
+- Modular type scale; fluid `clamp` headings on marketing/content pages, fixed `rem` in app UIs (`references/typography.md`)
 - Cap line length at ~65-75ch
 - Pair a distinctive display font with a refined body font
 
@@ -298,7 +298,6 @@ PRE-DELIVERY CHECKLIST:
 - Aesthetic direction first → tokens → components (always in this order)
 - Semantic color names (`--color-primary` not `--blue`)
 - Mobile-first responsive design
-- No emojis as icons — use SVG (Heroicons, Lucide)
 
 ---
 

@@ -125,7 +125,8 @@ class FlightSearchInput(BaseModel):
             raise ValueError('Must be between 1 and 9')
         return v
 
-# FastAPI auto-validates and returns 422 with field errors
+# FastAPI auto-validates (422 by default); override the RequestValidationError handler
+# to return 400 in the standard {error:{...}} shape (error-handling-standards.md)
 @router.get('/search')
 async def search_flights(params: FlightSearchInput = Depends()):
     ...

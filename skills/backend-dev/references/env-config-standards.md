@@ -49,8 +49,8 @@ API_TIMEOUT_MS=10000
 # .env.sit
 PORT=3001
 SERVICE_NAME=flight-service
-DATABASE_URL=postgresql://user:pass@localhost:5432/flightdb_sit
-JWT_SECRET=sit-secret-change-in-prod
+DATABASE_URL=<set-in-ci>
+JWT_SECRET=<set-in-ci>
 LOG_LEVEL=debug
 API_TIMEOUT_MS=10000
 

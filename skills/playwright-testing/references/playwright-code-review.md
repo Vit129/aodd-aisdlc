@@ -18,7 +18,7 @@ Then follow `rules/coding/review-report.md`'s Code Review Report Format process 
 
 ### Structure & Naming
 - [ ] AAA pattern: `// Arrange`, `// Act`, `// Assert` comments in every test
-- [ ] Test names: `test('[TS-xxx] descriptive name')` with scenario ID
+- [ ] Test names: `test('[TC-xxxx][LAYER-KIND] descriptive name')` (`rules/playwright/pw-coding-standards.md` § Mandatory Naming & Tags)
 - [ ] Tags: `@tag` annotations for filtering (smoke, regression, feature)
 - [ ] One spec file per feature/endpoint — not one giant file
 - [ ] File naming: `lowerCamelCase.spec.ts` (e.g. `shopeePayment.spec.ts`) — no hyphens
@@ -28,7 +28,7 @@ Then follow `rules/coding/review-report.md`'s Code Review Report Format process 
 - [ ] Secondary: `getByRole` + `getByLabel` for semantic elements
 - [ ] Hybrid: `getByTestId('container').getByRole('button', { name: L.key })`
 - [ ] Labels from `Labels.ts` — never hardcoded Thai/English text
-- [ ] No CSS selectors, no XPath, no `nth()` without filter
+- [ ] No CSS selectors, no XPath, no `nth()` / `first()` without filter
 - [ ] No `page.locator('.class-name')` — use semantic locators
 
 ### API Tests (if applicable)

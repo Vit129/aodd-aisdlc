@@ -46,10 +46,7 @@ Measure (Baseline) → Isolate Layer (TTFB vs Transfer vs Render) → Profile Ro
 
 ## 3. Frontend & Network Triage
 
-- **Core Web Vitals Thresholds:**
-  - LCP (Largest Contentful Paint) ≤ 2.5s
-  - INP (Interaction to Next Paint) ≤ 200ms
-  - CLS (Cumulative Layout Shift) ≤ 0.1
+- **Core Web Vitals Thresholds:** the Good column in `frontend-performance.md` § 1
 - **Payload & Compression:**
   - Verify `Content-Encoding: gzip` or `br` headers on responses > 1KB.
   - Check payload size: APIs returning lists should paginate (limit default ≤ 50 items).

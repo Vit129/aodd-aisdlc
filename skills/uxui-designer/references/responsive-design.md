@@ -51,4 +51,4 @@ Use `<picture>` for art direction (different crops).
 
 ## Testing
 
-Don't trust DevTools alone. Test on real iPhone, real Android, tablet if relevant. Cheap Android phones reveal performance issues simulators miss.
+Screenshot every UI change at the smallest and the largest supported widths. Don't trust DevTools alone. Test on real iPhone, real Android, tablet if relevant. Cheap Android phones reveal performance issues simulators miss.

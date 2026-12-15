@@ -52,7 +52,7 @@ a dedicated skill). For a native mobile or Flutter task, fall back to `rules/ai-
 ## Inline Process
 
 1. **Check prerequisites** — If design tokens/component specs don't exist yet, use `uxui-designer` skill first. This skill is for IMPLEMENTATION, not design decisions.
-2. **Identify the stack** — Match to ONE platform. React/Next.js 15/Tailwind CSS/Vite → load the corresponding `references/web/` reference. Android Kotlin/iOS Swift/Flutter → no dedicated reference exists (see Mobile section below) — apply general Kotlin/Swift/Dart knowledge plus the Shared Standards and `references/shared/frontend-code-review.md`'s Platform-Specific Checks.
+2. **Identify the stack** — Match to ONE platform. React/Next.js 15/Tailwind CSS/Vite → load the corresponding `references/web/` reference. Android Kotlin/iOS Swift/Flutter → no dedicated reference exists (see Mobile section above) — apply general Kotlin/Swift/Dart knowledge plus the Shared Standards and `references/shared/frontend-code-review.md`'s Platform-Specific Checks.
 3. **Implement with testability** — Add `data-testid` on ALL interactive elements during component creation. Use platform equivalents: `accessibilityIdentifier` (iOS), `testTag` (Android).
 4. **Handle all 4 UI states** — Every component must handle: Loading, Success, Empty, and Error states. These are part of the component contract, not polish for later.
 5. **Write LLM-friendly comments** — Non-trivial functions get JSDoc/TSDoc with: what + why + who calls + params/return/throws.
@@ -141,6 +141,8 @@ Before declaring frontend implementation complete, confirm:
 Related: drive the implementation test-first (Red→Green). After Phase 5 verification passes, use `/sdlc-review` on the diff before merge with `references/shared/frontend-code-review.md`'s checklist.
 
 ## Human-in-the-Loop Points
+
+Inside ai-sdlc these are not extra stops: the 2 gates and `rules/ai-sdlc-workflow.md` § Boss mode apply (ask only at a real fork, in one grouped question).
 
 | Step | Approval Type | When |
 |------|--------------|------|

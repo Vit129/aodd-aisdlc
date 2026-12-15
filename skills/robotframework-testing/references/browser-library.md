@@ -16,12 +16,12 @@ rfbrowser init
 Library    Browser
 
 *** Test Cases ***
-Flight Search Test
+[TC-0001] Flight Search Test
     New Browser    chromium    headless=True
     New Context    viewport={'width': 1280, 'height': 720}
     New Page       https://app.example.com/flights/search
     
-    Get Text       id=frm_flightSearch_flightSearchPage    # verify page loaded
+    Get Text       [data-testid=frm_flightSearch_flightSearchPage]    # verify page loaded
     Fill Text      [data-testid=txt_origin_flightSearchPage]    BKK
     Fill Text      [data-testid=txt_destination_flightSearchPage]    NRT
     Click          [data-testid=btn_searchFlights_flightSearchPage]
@@ -98,7 +98,7 @@ Take Screenshot    fullPage=True
 Library    Browser
 
 *** Test Cases ***
-Test With Mocked API
+[TC-0002] Test With Mocked API
     New Browser    chromium
     New Context
     New Page    https://app.example.com
@@ -115,10 +115,10 @@ Test With Mocked API
 ```robotframework
 *** Settings ***
 Library    Browser
-Resource   ../pages/FlightSearchPage.resource
+Resource   ../pages/flightSearchPage.resource
 
 *** Test Cases ***
-Search For Flight
+[TC-0003] Search For Flight
     Open Flight Search Page
     Fill Search Form    origin=BKK    destination=NRT
     Submit Search

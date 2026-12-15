@@ -14,7 +14,7 @@ npm install @axe-core/playwright
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-test('flight search page has no accessibility violations', async ({ page }) => {
+test('[TC-0001][FE-IT] flight search page has no accessibility violations', async ({ page }) => {
   await page.goto('/flights/search')
 
   const results = await new AxeBuilder({ page }).analyze()
@@ -26,7 +26,7 @@ test('flight search page has no accessibility violations', async ({ page }) => {
 ## Scan Specific Component
 
 ```typescript
-test('booking form is accessible', async ({ page }) => {
+test('[TC-0002][FE-IT] booking form is accessible', async ({ page }) => {
   await page.goto('/flights/booking')
 
   const results = await new AxeBuilder({ page })
@@ -40,7 +40,7 @@ test('booking form is accessible', async ({ page }) => {
 ## Filter by WCAG Level
 
 ```typescript
-test('page meets WCAG 2.1 AA', async ({ page }) => {
+test('[TC-0003][FE-IT] page meets WCAG 2.1 AA', async ({ page }) => {
   await page.goto('/flights/search')
 
   const results = await new AxeBuilder({ page })
@@ -54,7 +54,7 @@ test('page meets WCAG 2.1 AA', async ({ page }) => {
 ## Exclude Known Issues (Temporary)
 
 ```typescript
-test('page accessibility — excluding known issues', async ({ page }) => {
+test('[TC-0004][FE-IT] page accessibility — excluding known issues', async ({ page }) => {
   await page.goto('/flights/search')
 
   const results = await new AxeBuilder({ page })
@@ -81,7 +81,7 @@ function formatViolations(violations: any[]) {
   }))
 }
 
-test('accessibility scan with readable output', async ({ page }) => {
+test('[TC-0005][FE-IT] accessibility scan with readable output', async ({ page }) => {
   await page.goto('/flights/search')
   const { violations } = await new AxeBuilder({ page }).analyze()
 
@@ -96,7 +96,7 @@ test('accessibility scan with readable output', async ({ page }) => {
 ## Scan All Pages in a Flow
 
 ```typescript
-test('booking flow is accessible throughout', async ({ page }) => {
+test('[TC-0006][FE-IT] booking flow is accessible throughout', async ({ page }) => {
   const pages = [
     '/flights/search',
     '/flights/results',

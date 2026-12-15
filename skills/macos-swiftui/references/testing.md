@@ -60,6 +60,8 @@ Do not write tests that require making a type `public` just to reach it.
 
 ## Swift 6 Test Patterns
 
+Naming: a Swift method name cannot hold `[TC-xxxx][LAYER-KIND]`; a test tied to a scenario puts both in the method name without brackets (`testTC0001FEUTRebuildRowsEmpty`). The examples below are untied helpers.
+
 Read this section before writing tests against `@MainActor`
 or `@Observable` types:
 
@@ -77,7 +79,9 @@ final class PaletteModelTests: XCTestCase {
 func testFileScanPopulatesEntries() async throws {
     let model = PaletteModel(actions: [], recentIDs: [], mode: .normal)
     model.startFileScan()
-    try await Task.sleep(for: .milliseconds(200))
+    // wait on the condition, never a fixed sleep
+    let filled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !model.cachedFileEntries.entries.isEmpty }, object: nil)
+    await fulfillment(of: [filled], timeout: 2)
     XCTAssertFalse(model.cachedFileEntries.entries.isEmpty)
 }
 ```
@@ -89,7 +93,7 @@ func testFileScanPopulatesEntries() async throws {
 | Anti-pattern | Fix |
 |---|---|
 | Mocking `@Observable` with a protocol | Don't — pass real lightweight instances |
-| `DispatchQueue.main.async` in test to "wait" | Use `async/await` + `Task.sleep` or `XCTestExpectation` |
+| `DispatchQueue.main.async` in test to "wait" | Await the work itself, or an `XCTestExpectation` / `XCTNSPredicateExpectation`; never a fixed `Task.sleep` |
 | Testing `private` type without promoting it | Promote to `internal` first |
 | One giant test covering multiple behaviors | One assertion per `func test…` |
 | Asserting on UI layout / frame sizes | Test model state, not view geometry |

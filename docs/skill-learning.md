@@ -10,7 +10,7 @@ evidence fields below; `aodd-hooks check-agy-proposal` auto-rejects one without 
 - **Project:** <project name>
 - **Repo:** <path to a git repo>
 - **What:** <the skill/rule file to change, under .claude/>
-- **Analysis:** <root cause, why it belongs in a global skill (it need not have recurred)>
+- **Analysis:** <root cause, why it belongs in a global skill; a verified defect need not have recurred (§ When to learn)>
 - **Code:** <file:line of the cause>
 - **Test:** <command + failing output before the fix>
 - **Fix:** <what changed>

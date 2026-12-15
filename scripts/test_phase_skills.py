@@ -58,7 +58,7 @@ for name, next_skill in NEXT.items():
         assert "No next skill" in body, name
 
 deploy = (ROOT / "skills/deploy/SKILL.md").read_text()
-assert all(text in deploy for text in ("quality", "evidence", "sdlc-review", "severe", "stop", "delivery-workflow"))
+assert all(text in deploy for text in ("quality", "evidence", "sdlc-review", "🔴 High", "stop", "delivery-workflow"))
 review = (ROOT / "skills/sdlc-review/SKILL.md").read_text()
 assert "read-only" in review and "Coverage" in review and "No next skill" in review
 

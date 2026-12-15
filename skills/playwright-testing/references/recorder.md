@@ -46,12 +46,7 @@ npx playwright codegen <url> \
 6. Replace hard waits with smart waits
 
 ## Locator priority
-1. `getByTestId` — containers, lists, dynamic items, translatable elements (most stable)
-2. `getByRole` + `L.keyName` from `Labels.ts` — semantic elements with stable name
-3. `getByLabel` — form fields
-4. `getByPlaceholder` — inputs
-5. `getByText` — non-interactive text
-6. XPath/CSS — avoid
+`rules/playwright/pw-coding-standards.md` § Locators & Wait Rules (getByTestId first, CSS/XPath last).
 
 **Hybrid pattern (standard):**
 ```typescript
@@ -65,19 +60,19 @@ page.getByTestId('crd_flightResult-FL001_flightSearchPage')
 ### Form Filling
 ```typescript
 // ❌ Recording: getByTestId('username').fill('admin')
-// ✅ POM: getByLabel('Username').fill(username)  // if <label> exists
+// ✅ POM: getByLabel(L.lblUsername).fill(username)  // if <label> exists
 ```
 
 ### Table Interaction
 ```typescript
 // ❌ Recording: locator('button[title="Edit"]').click()
-// ✅ POM: row.getByRole('button', { name: 'Edit' }).click()
+// ✅ POM: row.getByRole('button', { name: L.btnEdit }).click()
 ```
 
 ### Hard Waits
 ```typescript
 // ❌ Recording: waitForTimeout(3000)
-// ✅ POM: waitForSelector('.data-loaded') or waitForResponse()
+// ✅ POM: await expect(page.getByTestId('tbl_orders_ordersPage')).toBeVisible() or waitForResponse()
 ```
 
 ## Rules

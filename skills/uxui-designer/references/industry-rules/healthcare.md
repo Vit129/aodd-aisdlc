@@ -42,7 +42,7 @@ Healthcare products prioritize patient safety, empathy, accessibility, and caref
 - **Language**: Patient-friendly (avoid medical jargon; explain terms)
 
 ### 7. Accessibility First
-- **Priority**: WCAG AAA (not just AA) for inclusivity
+- **Priority**: WCAG AAA (not just AA) for inclusivity — a sector override of the AA default (SKILL.md); verify AA everywhere, AAA here
 - **Text Size**: 16px+ for body, support 200% zoom
 - **Color Contrast**: 7:1 for critical content (vs. the 4.5:1 AA standard used elsewhere) — the higher bar matters here because misread dosage/allergy info causes harm
 - **Motor**: Large touch targets (48px+), no time-dependent interactions
@@ -108,7 +108,7 @@ Healthcare products prioritize patient safety, empathy, accessibility, and caref
 
 ### 18. Gentle Transitions
 - **Duration**: 200–300ms (not too fast, not slow)
-- **Avoid**: Jarring animations, auto-play content
+- **Avoid**: Jarring animations (auto-play: Rule 10)
 
 ---
 

@@ -200,4 +200,4 @@ All stacks receive (in priority order):
 
 ---
 
-*Total Supported Stacks: 15*
+*14 stacks documented here; `data/stacks/` holds 22 for `scripts/search.py --stack`.*

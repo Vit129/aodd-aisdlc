@@ -84,18 +84,18 @@
 ### [Security] Category Rules
 
 - Prefix: `[Security]` — NEVER use `[Alternative]`
-- **Separate file:** `testScenario-{feature}-security.md`
+- **Separate file:** `testScenario-{feature}-security.md` (`skills/test-scenario/references/ts-design.md` §3)
 - **Priority:** Critical (auth bypass, injection) or High (permission, rate limit)
 - **Tag:** `@Security` in automation
 
 ### Title Convention
 
 ```
-[{Platform}][Security] {verb} {what} {condition}
+[{Platform}][LAYER-KIND][Security] {verb} {what} {condition}   (format: skills/test-scenario/references/ts-design.md §1)
 ```
 Examples:
-- `[API][Security] reject access when there is no token`
-- `[UI][Security] prevent XSS when a script tag is entered in the name field`
+- `[API][BE-IT][Security] reject access when there is no token`
+- `[UI][FE-IT][Security] prevent XSS when a script tag is entered in the name field`
 
 ### OWASP-Based Test Conditions
 
@@ -140,14 +140,14 @@ Each ❌ = 1 `[Security]` scenario. Each "own only" = 1 IDOR scenario.
 
 ```typescript
 // Unauthorized Access
-test('reject without token [Security]', async ({ request }) => {
+test('[TC-0001][BE-IT] reject without token [Security]', async ({ request }) => {
   const res = await request.get('/api/v1/orders', { headers: { Authorization: '' } });
   expect(res.status()).toBe(401);
 });
 
 // Permission Matrix (data-driven)
 for (const { role, action, resource, expectedStatus } of permissionMatrix) {
-  test(`${role} ${action} ${resource} → ${expectedStatus} [Security]`, async ({ request }) => {
+  test(`[TC-0002][BE-IT] ${role} ${action} ${resource} → ${expectedStatus} [Security]`, async ({ request }) => {
     const token = await getTokenForRole(role);
     const res = await request[action.toLowerCase()](`/api/v1/${resource}`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -157,7 +157,7 @@ for (const { role, action, resource, expectedStatus } of permissionMatrix) {
 }
 
 // IDOR
-test('cannot access other user resource [Security]', async ({ request }) => {
+test('[TC-0003][BE-IT] cannot access other user resource [Security]', async ({ request }) => {
   const userAToken = await getTokenForUser('userA');
   const res = await request.get('/api/v1/orders/userB-order-id', {
     headers: { Authorization: `Bearer ${userAToken}` },
@@ -167,7 +167,7 @@ test('cannot access other user resource [Security]', async ({ request }) => {
 
 // Injection (data-driven)
 for (const payload of injectionPayloads) {
-  test(`reject: ${payload.label} [Security]`, async ({ request }) => {
+  test(`[TC-0004][BE-IT] reject: ${payload.label} [Security]`, async ({ request }) => {
     const res = await request.post('/api/v1/search', { data: { query: payload.value } });
     expect(res.status()).not.toBe(500);
     expect(await res.text()).not.toContain(payload.errorSignal);
@@ -175,9 +175,9 @@ for (const payload of injectionPayloads) {
 }
 
 // Rate Limiting
-test('enforce rate limit [Security]', async ({ request }) => {
+test('[TC-0005][BE-IT] enforce rate limit [Security]', async ({ request }) => {
   const responses = await Promise.all(
-    Array.from({ length: 10 }, () =>
+    Array.from({ length: 11 }, () => // limit (10) + 1
       request.post('/api/v1/auth/login', { data: { email: 'x@x.com', password: 'wrong' } })
     )
   );
@@ -185,7 +185,7 @@ test('enforce rate limit [Security]', async ({ request }) => {
 });
 
 // File Upload
-test('reject executable [Security]', async ({ request }) => {
+test('[TC-0006][BE-IT] reject executable [Security]', async ({ request }) => {
   const res = await request.post('/api/v1/upload', {
     multipart: { file: { name: 'x.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('MZ') } },
   });
@@ -196,8 +196,8 @@ test('reject executable [Security]', async ({ request }) => {
 ### Mobile Patterns (Robot Framework)
 
 ```robot
-[Security] Reject Access When Session Expired
-    [Tags]    @Security    @Critical
+[TC-0001] [Security] Reject Access When Session Expired
+    [Tags]    Feature:Auth    Important:Critical    Scenario:Error    Security
     Login As    valid_user
     Force Session Expiry
     Navigate To    Profile Page

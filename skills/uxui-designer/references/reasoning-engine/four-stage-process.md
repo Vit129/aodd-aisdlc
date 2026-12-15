@@ -20,12 +20,12 @@ Parallel analysis of project requirements across 5 dimensions simultaneously.
 2. **Style Search**
    - Input: Visual mood/aesthetic preference
    - Query: Minimalism, Swiss style, brutalism, glassmorphism, etc.
-   - Output: 67 UI style options ranked by relevance
+   - Output: 84 UI style options ranked by relevance
 
 3. **Color Search**
    - Input: Brand personality + industry norms
    - Query: Industry + mood + target audience
-   - Output: Top 5 color palettes from 161 available options
+   - Output: Top 5 color palettes from 192 available options
 
 4. **Pattern Search**
    - Input: Component needs (navigation, cards, forms, etc.)
@@ -35,7 +35,7 @@ Parallel analysis of project requirements across 5 dimensions simultaneously.
 5. **Typography Search**
    - Input: Brand voice + accessibility requirements
    - Query: Industry + personality + readability needs
-   - Output: Top 3 font pairings from 57 combinations
+   - Output: Top 3 font pairings from 74 combinations
 
 ### Output
 A 5-tuple: (category_pattern, style, color_palette, pattern_set, typography)
@@ -113,7 +113,7 @@ Each of 8 sectors (Tech, Finance, Healthcare, E-commerce, Services, Creative, Li
 - Aria labels & roles
 
 ### Responsive Verification
-- Breakpoints: 320px (mobile), 768px (tablet), 1024px (desktop)
+- Breakpoints: per `references/responsive-design.md`; screenshots at the smallest and largest supported widths
 - Touch targets (minimum 44×44px)
 - Text reflow (no horizontal scroll)
 - Image scaling (responsive, lazy-loaded)
@@ -158,9 +158,9 @@ Apply Finance rules:
 Design System:
 - Pattern: Card + Table + Chart layout
 - Colors: Palette #142 (Fintech professional)
-- Typography: Source Sans Pro (headline) + Lato (body)
+- Typography: Lexend (headline) + Source Sans 3 (body)
 - Animations: Smooth transitions (400ms), data state changes
-- Checklist: WCAG AA, Responsive (320/768/1024), Icons (30), Light/Dark modes
+- Checklist: WCAG AA, Responsive (smallest/largest widths), Icons (30), Light/Dark modes
 ```
 
 ### Stage 4: Validation
@@ -175,8 +175,8 @@ Design System:
 ## Integration
 
 This reasoning engine powers:
-- **Direct Invocation**: `@design-system --project "..." --industry "..."`
-- **UI Designer Integration**: `ui-designer` calls for system-level recommendations
+- **Direct Invocation**: `scripts/search.py "<query>" --design-system -p "<Project Name>"`
+- **Skill Integration**: `uxui-designer` Design Mode calls it for system-level recommendations
 - **Design Token Generation**: Output → Tailwind config, CSS custom properties
 - **Component Library Scaffolding**: Pattern templates → component boilerplate
 

@@ -18,7 +18,7 @@ This creates `playwright/index.html` and `playwright/index.tsx` (React).
 import { test, expect } from '@playwright/experimental-ct-react'
 import { FlightCard } from './FlightCard'
 
-test('renders flight info correctly', async ({ mount }) => {
+test('[TC-0001][FE-UT] renders flight info correctly', async ({ mount }) => {
   const component = await mount(
     <FlightCard
       flight={{ id: 'FL001', origin: 'BKK', destination: 'NRT', price: 15000 }}
@@ -34,7 +34,7 @@ test('renders flight info correctly', async ({ mount }) => {
 ## Testing Interactions
 
 ```typescript
-test('select button triggers callback', async ({ mount }) => {
+test('[TC-0002][FE-UT] select button triggers callback', async ({ mount }) => {
   let selectedId = ''
 
   const component = await mount(
@@ -52,17 +52,17 @@ test('select button triggers callback', async ({ mount }) => {
 ## Testing States
 
 ```typescript
-test('shows loading skeleton', async ({ mount }) => {
+test('[TC-0003][FE-UT] shows loading skeleton', async ({ mount }) => {
   const component = await mount(<FlightResultList status="loading" />)
   await expect(component.getByTestId('lbl_loading_flightResultList')).toBeVisible()
 })
 
-test('shows empty state', async ({ mount }) => {
+test('[TC-0004][FE-UT] shows empty state', async ({ mount }) => {
   const component = await mount(<FlightResultList status="empty" flights={[]} />)
   await expect(component.getByTestId('lbl_emptyState_flightResultList')).toBeVisible()
 })
 
-test('shows error state', async ({ mount }) => {
+test('[TC-0005][FE-UT] shows error state', async ({ mount }) => {
   const component = await mount(
     <FlightResultList status="error" message="Service unavailable" />
   )
@@ -74,7 +74,7 @@ test('shows error state', async ({ mount }) => {
 ## Testing Forms
 
 ```typescript
-test('search form submits with correct values', async ({ mount }) => {
+test('[TC-0006][FE-UT] search form submits with correct values', async ({ mount }) => {
   let submitted: any = null
 
   const component = await mount(
@@ -83,7 +83,7 @@ test('search form submits with correct values', async ({ mount }) => {
 
   await component.getByTestId('txt_origin_flightSearchForm').fill('BKK')
   await component.getByTestId('txt_destination_flightSearchForm').fill('NRT')
-  await component.getByTestId('btn_searchFlights_flightSearchPage').click()
+  await component.getByTestId('btn_searchFlights_flightSearchForm').click()
 
   expect(submitted).toEqual({ origin: 'BKK', destination: 'NRT' })
 })
@@ -92,7 +92,7 @@ test('search form submits with correct values', async ({ mount }) => {
 ## Update Props (Re-render)
 
 ```typescript
-test('updates when props change', async ({ mount }) => {
+test('[TC-0007][FE-UT] updates when props change', async ({ mount }) => {
   const component = await mount(<StatusBadge status="loading" />)
   await expect(component).toHaveText('Loading...')
 

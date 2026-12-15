@@ -174,11 +174,12 @@ jobs:
           exit-code: '1'
 
   sast:
+    needs: security
     runs-on: ubuntu-latest
     permissions:
       security-events: write
     steps:
-      # 4. SAST — runs in parallel with build
+      # 4. SAST — after the secret scan, in parallel with build
       - uses: github/codeql-action/init@v3
         with:
           languages: javascript-typescript
@@ -208,6 +209,6 @@ CVE-2024-YYYYY    # upstream fix pending — tracked in JIRA-1234
 ## Rules
 - Secret scan MUST run before any other step — fail fast
 - CRITICAL/HIGH vulnerabilities MUST block merge to main
-- Scan results MUST be uploaded to GitHub Security tab (SARIF format)
+- Scan results MUST be uploaded to GitHub Security tab (SARIF format): CodeQL `analyze` uploads its own; a Trivy step adds `format: sarif` + `output:` and a `github/codeql-action/upload-sarif` step
 - `.trivyignore` suppressions MUST include expiry date and justification
 - Never suppress CRITICAL without security team approval

@@ -6,13 +6,13 @@ Write → Review → Execute → Heal. The full mobile test automation cycle.
 
 Generate Robot Framework + Appium test files from architecture design.
 
-**Input:** Architecture Design + Test Structure Blueprint from implementation plan.
+**Input:** Architecture Design + Test Structure Blueprint from `$AODD_PLANS/<slug>/<slug>-architecture.md`.
 
 **Steps:**
 1. Read coding rules from `rules/robot/` (rf-coding-standards.md + android.md or ios.md) — ALL parts
 2. Read architecture and test structure blueprint
 3. Create directory structure (mkdir -p) — folders kebab-case
-4. Generate YAML fixtures — `[feature]Data.yaml` with environment-specific data and `[feature]Labels.yaml` with TH/EN UI labels
+4. Generate YAML fixtures — `fixtures/[platform]/sit.yaml` (and other envs) with environment-specific data and TH/EN UI labels, per `rules/robot/rf-coding-standards.md` § Folder Structure
 5. Generate page objects (.robot) — Library imports, locators (accessibility_id priority), Keywords with Thai JSDoc
 6. Generate test robot files — AAA pattern, mandatory tags, [TC-xxxx] prefix, Setup/Teardown using DbService
 7. Integrate Expert Gems: Hybrid API Setup, Self-Healing, Deep Linking
@@ -24,7 +24,7 @@ Generate Robot Framework + Appium test files from architecture design.
 tests/mobile-testing/
 ├── tests-mobile/[platform]/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature].robot
 ├── pages/[platform]/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Page.robot
-├── helpers/shared-services/[system_feature_snake]_db_service.py
+├── helpers/shared-services/[feature]_db_service.py
 └── fixtures/[platform]/sit.yaml
 ```
 
@@ -47,8 +47,8 @@ Static quality audit — no running tests.
 - Identical Naming across platforms
 - AAA pattern, mandatory tags, [TC-xxxx] prefix
 - Expert Gems implementation (Hybrid Setup, self-healing logs)
-- Architecture compliance: asset reuse, DB strategy, Unified Keyword Mapping
-- 1-to-1 mapping between implementation plan test steps and actual Keywords
+- Architecture compliance: asset reuse, DB strategy, Unified Keyword Naming (`rules/robot/rf-coding-standards.md` DIFF 4)
+- 1-to-1 mapping between the plan's test steps and actual Keywords
 
 **Output:** APPROVED or NEEDS_FIX with issue list.
 
@@ -84,10 +84,10 @@ assertion failed, timeout.
 | Error | Fix |
 |-------|-----|
 | Element not found | Use accessibility_id, check XML source, verify setup |
-| Timeout | Increase timeout, add 'Wait Until...', check Deep Link |
+| Timeout | Add an explicit 'Wait Until...' on the condition, check Deep Link; raise a timeout only with a measured reason |
 | Assertion failed | Verify YAML data, check Hybrid setup, fix AAA pattern |
 | Keyword not found | Check Library/Resource import, check Identical Naming |
-| Flaky mobile | Add small delay, re-fetch locator, device-specific wait |
+| Flaky mobile | Re-fetch the locator, wait on an explicit condition (never `Sleep`) |
 
 **Rules:**
 - Self-heal discipline (1 attempt, escalation, logging) — `skills/ai-sdlc/references/qa-automation-loop.md`
@@ -102,22 +102,4 @@ This platform's Test Results context line: `Platform: [Android/iOS] | ENV: [SIT/
 
 ## 5. Python Database Writer
 
-Generate Python DB config and service for mobile tests.
-
-**Steps:**
-1. Read DB Strategy from implementation plan
-2. Generate `[system_feature_snake]_db_config.py` — uses `os.getenv` / `python-dotenv`
-3. Generate `[system_feature_snake]_db_service.py`:
-   - `__init__()` — load config
-   - `connect()` — open connection
-   - `seed_[feature](**kwargs)` — parameterized INSERT
-   - `verify_[feature](**kwargs)` — SELECT
-   - `cleanup_[feature](**kwargs)` — DELETE
-   - `seed_all(params, test_id)` — if FK dependencies, orchestrate in order
-
-**Rules:**
-- PEP8 compliance (snake_case methods, CamelCase classes)
-- Parameterized queries — no f-strings
-- Context managers or try-except-finally for connection safety
-- Atomic business actions, not generic query wrappers
-- All credentials from `.env`
+Follow `references/python-db.md` (steps and rules for the DB config and service).

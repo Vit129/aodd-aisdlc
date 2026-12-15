@@ -44,7 +44,7 @@ Lifestyle products are daily-use, personal, and often emotionally loaded — hab
 
 ### 7. Ultra-Calm Pastels for Meditation & Wellness
 - **Priority**: The opposite instinct from habit trackers — meditation apps use lavender/sage/sky pastels, minimal chrome, and slow easing transitions only
-- **Rule**: Fast, snappy 150ms transitions (appropriate for a habit tracker) read as jarring here; use gentler 150–300ms dual-shadow soft presses instead
+- **Rule**: Fast, snappy 150ms transitions (appropriate for a habit tracker) read as jarring here; use gentler 200–300ms dual-shadow soft presses instead
 - **Accessibility**: Neumorphism (the underlying style for this pastel, soft-shadow look) is rated only ⚠ low-contrast in the source style data — verify text-on-background contrast explicitly rather than trusting the aesthetic, since the calm palette and legibility can pull against each other
 
 ### 8. Warm & Personal for Journaling/Diary
@@ -99,7 +99,7 @@ Lifestyle products are daily-use, personal, and often emotionally loaded — hab
 ## Key Effects (2 Rules)
 
 ### 17. Breathing & Ambient Micro-Animations
-- **Pattern**: Slow-expanding breathing circle, dual light/dark soft-press shadows, 150ms+ easing — never abrupt
+- **Pattern**: Slow-expanding breathing circle, dual light/dark soft-press shadows, 200ms+ easing — never abrupt
 - **Best For**: Meditation, sleep tracker onboarding
 - **Rationale**: The animation itself is part of the guided experience, not a loading indicator — timing should match a real breath cycle, not UI-standard speeds
 

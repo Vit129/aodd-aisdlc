@@ -26,11 +26,7 @@ Core rules and strategies for Mobile Automation using Robot Framework + Appium, 
 ### Locator Strategy & Wait Rules
 - **Waits:** Follow `rules/ai-sdlc-workflow.md` § Core facts. In Robot Framework use `Wait Until Element Is Visible` or another explicit condition.
 - **No Inline Locators:** Do not write locators directly in test cases — encapsulate in Page Object Keywords.
-- **Element Locator Priority:**
-  1. `accessibility_id=` (Most stable across platforms)
-  2. `id=`
-  3. `class=` / predicate
-  4. `xpath=` (Last resort only)
+- **Element Locator Priority:** `accessibility_id=` first, `xpath=` last; the per-platform order is DIFF 2 below (full tables: `rules/robot/android.md`, `ios.md`). Flutter apps: `skills/robotframework-testing/references/flutter-appium.md` § Locator Strategy.
 
 ### Mandatory Naming & Tags
 - **Cross-Platform Keyword Naming (MANDATORY):** Keyword names MUST be **100% identical** across Android and iOS — never append `Android` or `iOS` to keyword names.
@@ -172,7 +168,7 @@ Tap Element With Self-Healing
 ## 5. Mobile Platform Differences (Android vs iOS)
 
 > **🎯 Purpose:** Captures differences between Android and iOS.
-> **⚠️ Unified Naming Rule:** Keyword names MUST be 100% identical across both platforms — DO NOT append `Android` or `iOS`.
+> **⚠️ Unified Naming Rule:** the Cross-Platform Keyword Naming rule above (examples: DIFF 4).
 
 ### DIFF 1: Capabilities
 
@@ -213,11 +209,11 @@ Tap Element With Self-Healing
 
 ```robot
 # ✅ CORRECT — Same name for both platforms (only locators inside vary)
-Tap Login Button          # Android: accessibility_id=submit-btn
-                          # iOS:     accessibility_id=submit-btn
+Tap Login Button          # Android: accessibility_id=btn_login_loginScreen
+                          # iOS:     accessibility_id=btn_login_loginScreen
 
 Input Username            # Android: id=com.example.app:id/email_input
-                          # iOS:     ios=type == 'XCUIElementTypeTextField' AND name == 'email_input'
+                          # iOS:     ios=type == 'XCUIElementTypeTextField' AND name == 'txt_email_loginScreen'
 
 # ❌ WRONG
 Tap Login Button Android  # DO NOT append platform suffix

@@ -30,8 +30,8 @@ Load and performance testing with K6 and Playwright — script, profile, triage 
 ## Inline Process
 
 1. **Define test scope** — Identify endpoints/flows to test. Include auth, search, file uploads — not just the "main" endpoint. Determine test type: Smoke, Load, Stress, Spike, or Soak.
-2. **Write k6 script** — Use `setup()` for dynamic auth → define scenarios with ramping VUs → add `thresholds` block (p95, p99, error_rate) → parameterize test data from CSV/JSON.
-3. **Add performance gates** — Thresholds ARE the test: `http_req_duration: ['p(95)<500', 'p(99)<1000']`, `http_req_failed: ['rate<0.01']`. K6 exits code 99 on failure.
+2. **Write k6 script** — per `references/k6-scripting.md` § 1 Hard Standards (dynamic auth in `setup()`, ramping VUs, data from CSV/JSON).
+3. **Add performance gates** — thresholds ARE the test (`references/k6-scripting.md`); k6 exits code 99 on failure.
 4. **Run locally first** — Smoke test with 1-2 VUs to verify script works before scaling.
 5. **Integrate into CI** — Configure pipeline with k6 step. Performance gates prevent regressions from reaching production.
 6. **Analyze results** — Interpret p95/p99, error rate, throughput. Compare against baseline or SLA targets.

@@ -19,7 +19,7 @@ Tech & SaaS products prioritize clarity, efficiency, and data visualization. Use
 - **Current Item**: Highlight with left border, background color
 
 ### 3. Modal Dialogs for Settings & Config
-- **Pattern**: Modal for non-critical changes; don't use modals for confirming destructive actions (use a page instead)
+- **Pattern**: Modal for non-critical changes; don't use modals for confirming irreversible destructive actions (use a page instead); a confirm modal for a non-destructive, time-sensitive step is fine
 - **Accessibility**: Role="dialog", aria-labelledby, aria-describedby; trap focus, provide escape hatch
 
 ### 4. Tabbed Interfaces for Related Content
@@ -58,7 +58,7 @@ Tech & SaaS products prioritize clarity, efficiency, and data visualization. Use
 ### 10. Dense Information Display
 - **Priority**: Power users prefer density; casual users prefer spacious UI
 - **Padding**: Compact spacing (8px, not 16px) in tables & lists
-- **Font Size**: 12–13px for body, 14px for inputs
+- **Font Size**: dense tables and lists only: 12–13px text, 14px inputs (page body stays per Rule 15)
 
 ---
 
@@ -98,7 +98,8 @@ Tech & SaaS products prioritize clarity, efficiency, and data visualization. Use
 ### 17. Consistent Font Weights
 - **Regular (400)**: Body, navigation, default state
 - **Medium (500)**: Labels, buttons
-- **Bold (700)**: Headers, highlights
+- **Semibold (600)**: h3 and minor headers
+- **Bold (700)**: h1/h2, highlights
 
 ---
 
@@ -114,7 +115,7 @@ Tech & SaaS products prioritize clarity, efficiency, and data visualization. Use
 
 ---
 
-## Anti-Patterns (2 Rules)
+## Anti-Patterns (1 Rule)
 
 ### 20. What to Avoid in Tech & SaaS
 

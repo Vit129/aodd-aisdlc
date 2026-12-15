@@ -23,7 +23,7 @@ Capture performance metrics during functional test execution without launching s
 import { test, expect } from '@playwright/test';
 
 test.describe('@Performance Frontend Profiling', () => {
-  test('measure page load + API latency', async ({ page, context }) => {
+  test('[TC-0001][FE-IT] measure page load + API latency', async ({ page, context }) => {
     await context.tracing.start({ screenshots: true, snapshots: true });
 
     // 1. Collect API latencies
@@ -40,7 +40,7 @@ test.describe('@Performance Frontend Profiling', () => {
 
     // 2. Navigate and collect Web Vitals
     await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByTestId('tbl_dashboard_dashboardPage')).toBeVisible(); // never networkidle
 
     const vitals = await page.evaluate(() => {
       return new Promise<Record<string, number>>((resolve) => {
@@ -53,7 +53,7 @@ test.describe('@Performance Frontend Profiling', () => {
             }
           }
         }).observe({ type: 'largest-contentful-paint', buffered: true });
-        setTimeout(() => resolve(metrics), 2000);
+        setTimeout(() => resolve(metrics), 2000); // fixed measurement window for buffered entries, not a test wait
       });
     });
 

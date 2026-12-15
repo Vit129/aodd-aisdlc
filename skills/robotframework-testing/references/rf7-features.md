@@ -14,7 +14,7 @@ Library    OperatingSystem
 ${PASSWORD}    %{TEST_PASSWORD}    # from environment variable
 
 *** Test Cases ***
-Login With Secret
+[TC-0001] Login With Secret
     # Use $SECRET{} syntax to mask in logs
     ${secret_password}=    Get Variable Value    $SECRET{PASSWORD}
     Fill Text    [data-testid=txt_password_loginPage]    ${secret_password}
@@ -43,7 +43,7 @@ def search_flights(origin: str, destination: str, max_price: int = 50000) -> lis
 
 ```robotframework
 *** Test Cases ***
-Search With Type Validation
+[TC-0002] Search With Type Validation
     ${flights}=    Search Flights    origin=BKK    destination=NRT    max_price=20000
     # max_price is automatically converted to int
 ```
@@ -52,11 +52,13 @@ Search With Type Validation
 
 ```robotframework
 *** Keywords ***
-Wait For Flight Results
-    WHILE    True    limit=10    on_limit=PASS
-        ${count}=    Get Element Count    [data-testid^=crd_flightResult-]
-        IF    ${count} > 0    BREAK
-        Sleep    1s
+Load All Flight Results
+    # WHILE pages through results; waits are on conditions, never Sleep
+    WHILE    True    limit=20    on_limit=FAIL
+        ${more}=    Get Element Count    [data-testid=btn_loadMore_flightResultPage]
+        IF    ${more} == 0    BREAK
+        Click    [data-testid=btn_loadMore_flightResultPage]
+        Wait For Response    matcher=**/api/flights*
     END
 ```
 
@@ -72,7 +74,7 @@ Safe Click With Retry
             RETURN
         EXCEPT    ElementNotFound    type=start
             Log    Retry ${i+1}/${retries}
-            Sleep    1s
+            Wait For Elements State    ${locator}    attached    timeout=2s    # condition wait, never Sleep
         END
     END
     Fail    Element ${locator} not found after ${retries} retries
@@ -103,7 +105,7 @@ Get Flight Price Text
 
 ```robotframework
 *** Test Cases ***
-Modern Variable Assignment
+[TC-0003] Modern Variable Assignment
     # Old way
     ${name}=    Set Variable    John
 
@@ -134,7 +136,7 @@ Set Timeout
     Set Browser Timeout    ${timeout}
 
 *** Test Cases ***
-Use Human-Readable Timeout
+[TC-0004] Use Human-Readable Timeout
     Set Timeout    30 seconds    # RF 7 converts automatically
     Set Timeout    2 minutes
 ```
@@ -143,12 +145,12 @@ Use Human-Readable Timeout
 
 ```robotframework
 *** Test Cases ***
-Android Only Test
+[TC-0005] Android Only Test
     [Tags]    android
     Skip If    '${PLATFORM}' != 'android'    Test only runs on Android
     # ... test steps
 
-iOS Only Test
+[TC-0006] iOS Only Test
     [Tags]    ios
     Skip If    '${PLATFORM}' != 'ios'    Test only runs on iOS
 ```
@@ -177,7 +179,7 @@ robot --listener listeners/test_reporter.py tests/
 
 - Use `VAR` instead of `Set Variable` for cleaner syntax
 - Use `secret=True` for all sensitive variables (passwords, tokens, API keys)
-- Use `TRY/EXCEPT` instead of `Run Keyword And Ignore Error`
+- Prefer `TRY/EXCEPT` over `Run Keyword And Ignore Error` for new error handling; a status check (`Run Keyword And Return Status`) stays fine
 - Use `WHILE` with `limit` to prevent infinite loops
 - Add type hints to Python keywords for automatic validation
 - Use `Skip If` for platform-specific tests instead of separate suites

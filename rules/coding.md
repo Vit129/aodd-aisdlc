@@ -204,7 +204,7 @@ Each step names what to read or call next. **[hook]** means a hook reminds you a
 <type>: <why this change matters>
 ```
 
-Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`
+Types: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `style`, `chore`
 Subject answers "why" — the diff shows "what".
 
 ## On-demand sub-files (`rules/coding/`, excluded from auto-load)

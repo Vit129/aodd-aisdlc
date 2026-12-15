@@ -3,7 +3,7 @@
 Two things for Claude Code that work together:
 
 - **AODD** (AI Orchestrator Driven Development): an operating contract. You are the CEO. The main agent is your chief of staff / orchestrator. Cheap models take the routine work. An auditor from a different model family checks on request, or when the agent proposes it for risky work.
-- **ai-sdlc**: a Dev/QA feature workflow. Interview, architect, QA design (tests RED), dev (GREEN), QA verify, with three real approval gates.
+- **ai-sdlc**: a Dev/QA feature workflow. Interview, architect, QA design (tests RED), dev (GREEN), QA verify, with two approval gates (mock approval; scenario list + test seams).
 
 ## The flow
 
@@ -14,7 +14,7 @@ you (CEO) ── request ──> choose path by what changes
                          └── file change ──> Light / Logic / Design / Requirement
                                                │
                                    Dev + QA for the chosen path
-                                   Requirement: Gates 1–3
+                                   Requirement: Gates 1–2
                                                │
                                    verification evidence
                                    optional approved audit
@@ -187,6 +187,7 @@ Hooks add one line of context (PreToolUse `additionalContext`, Stop `systemMessa
 | `aodd-hooks memory unified-memory-guard` (in `dispatch PreToolUse`) | a Write/Edit to `<personal>/<proj>/agent-memory/` or a curated item of `~/.<tool>/agent-memory/` | it would recreate a second copy of memory that lives only in the central vault; denied with the vault path. Inert unless `AODD_VAULT_REPO` is set and that folder exists; the per-project part needs `AODD_PERSONAL_ROOT` (see the env table) |
 | `aodd-hooks memory write-scan` (memory) | writing a real token shape into a memory `.md` | memory auto-loads into every later session and is pushed to a git remote |
 | `aodd-hooks auditor-readonly` | writes, only in a process started with `AODD_AUDITOR=1` by `scripts/audit.py` | the auditor's read-only sandbox; a writing auditor voids its own audit |
+| `aodd-hooks delegation-nudge` (PreToolUse Agent/Task, main session only) | a subagent prompt that carries git/release ops, unless it runs on Haiku or holds `[model-override: user]` | git and release ops run on the small ops runner (`rules/ai-sdlc/git-ops.md`) |
 
 ## How the audit works
 
@@ -202,7 +203,7 @@ After a user correction or a `fix:` commit, a Stop hook notes (once per session)
 
 ## Release
 
-Run `make start` interactively and choose check, patch, minor, or major. Non-interactive callers can run `make start patch`, `make start minor`, `make start major`, or `make check`. To commit explicitly staged files, pass `msg="feat: description"`; unstaged and untracked files must be resolved first. From a feature branch the workflow checks the branch, pushes it, creates or reuses a PR, merges without bypassing required checks, updates the clean main checkout and releases from the merged commit. Preview with `python3 scripts/release.py patch --dry-run`. The release updates version metadata and changelog, runs `make check`, then tags and publishes only if the gate passes. Use `--resume` to complete a pending release. Requires `git-cliff` and an authenticated `gh` CLI.
+Run `make start` interactively and choose check, patch, minor, or major. Non-interactive callers can run `make start patch`, `make start minor`, `make start major`, or `make check`. To commit explicitly staged files, pass `msg="feat: description"`; unstaged and untracked files must be resolved first. From a feature branch the workflow checks the branch, pushes it, creates or reuses a PR, squash-merges it without bypassing required checks, updates the clean main checkout and releases from the merged commit. Preview with `python3 scripts/release.py patch --dry-run`. The release updates version metadata and changelog, runs `make check`, then tags and publishes only if the gate passes. Use `--resume` to complete a pending release. Requires `git-cliff` and an authenticated `gh` CLI.
 
 ## Tests
 

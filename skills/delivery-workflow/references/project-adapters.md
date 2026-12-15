@@ -26,4 +26,4 @@ Each repo's real adapter row lives in that repo's own `AGENTS.md`, or in the pri
 2. "Build number where the app needs one" has no field name or location rule. Define one field name and one file for it.
 3. The release manifest has no shape. Several repos keep the version in different files with different fields. Define a minimal manifest (`version`, `build`) and say which file holds it.
 4. Two changelog generators in one repo are not flagged or migrated by any step. The skill should name the generator to keep and the one to remove.
-5. A repo with no CI, and a static site with a backend script, have no matching profile in `project-blueprint/references/release-profiles.md`. Add a profile for each.
+5. A repo with no CI, and a static site with a backend script, map to an existing profile in `project-blueprint/references/release-profiles.md` (combine artifact and host characteristics; no per-repo profiles). Record the mapping in each repo's adapter row.

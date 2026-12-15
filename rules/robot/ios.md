@@ -42,7 +42,7 @@ iOS element discovery via XCUITest follows this Priority Order. Name new `access
 
 | Priority | Locator Type | Syntax in Robot | Stability |
 | :------- | :----------- | :-------------- | :--------- |
-| 🥇 #1 | **Accessibility ID** | `accessibility_id=login-btn` | Most stable (Maps to `accessibilityIdentifier`) |
+| 🥇 #1 | **Accessibility ID** | `accessibility_id=btn_login_loginScreen` | Most stable (Maps to `accessibilityIdentifier`) |
 | 🥈 #2 | **Predicate** | `ios=type == 'XCUIElementTypeButton' AND name == 'Login'` | Fast and precise (using `-ios predicate string`) |
 | 🥉 #3 | **Class Chain** | `chain=**/XCUIElementTypeButton[-1]` | Efficient lookup (using `-ios class chain`), faster than XPath |
 | 🚫 #4 | **XPath** | `xpath=//XCUIElementTypeButton[@name='Login']`| Slowest and most fragile in XCUITest (Avoid 100%) |
@@ -53,11 +53,11 @@ iOS element discovery via XCUITest follows this Priority Order. Name new `access
 *** Keywords ***
 Tap Login Button
     # ✅ BEST: Use accessibilityIdentifier
-    Tap Element Safely    accessibility_id=submit-btn
+    Tap Element Safely    accessibility_id=btn_login_loginScreen
 
 Input Username
     # ✅ GOOD: Use Predicate (iOS native lookup) if accessibility_id is missing
-    Input Text Into Field    ios=type == 'XCUIElementTypeTextField' AND name == 'email_input'    ${username}
+    Input Text Into Field    ios=type == 'XCUIElementTypeTextField' AND name == 'txt_email_loginScreen'    ${username}
 ```
 
 ### 🦋 Flutter App Locator Strategy (iOS)

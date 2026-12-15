@@ -2,20 +2,22 @@
 
 Write XCTest unit/integration tests for macOS Swift packages and app targets.
 Covers Swift 6 concurrency, @Observable model testing, async/await tests,
-and the XCTest↔Robot Framework boundary for a terminal-style app.
+and which tool tests what in a terminal-style app.
 
 ---
 
-## Layer Boundary — XCTest vs Robot
+## Layer Boundary — which tool tests what
 
 | What | Tool |
 |------|------|
-| Pure logic: algorithms, parsers, policies, codecs | **XCTest** |
-| `@Observable` model state + transitions | **XCTest** |
-| IPC / daemon protocol end-to-end | **Robot** (`Tests/robot/`) |
-| UI regression / window interactions | **Robot** or skip — XCUITest is fragile |
+| Pure logic: algorithms, parsers, policies, codecs | **XCTest / Swift Testing** (`swift test`) |
+| `@Observable` model state + transitions | **XCTest / Swift Testing** |
+| Source guards (a pattern must or must not appear in the sources) | **XCTest / Swift Testing** reading the files, so CI stays one `swift test` |
+| IPC / daemon protocol end-to-end | **XCTest** integration test that starts the built daemon and talks to it |
+| Terminal output of a CLI or shell session (pty) | a pty test: `microsoft/tui-test` (pre-1.0) or Python `pexpect` |
+| UI regression / window interactions (accessibility ids, shortcuts) | **XCUITest** via `xcodebuild test` (needs an Xcode UI-test target; SwiftPM alone cannot host one). Keep these few |
 
-Rule: if it needs a running daemon or a real window → Robot. Everything else → XCTest.
+Rule: a real window → XCUITest; terminal text only → a pty test; everything else → `swift test`.
 
 ---
 
@@ -125,4 +127,4 @@ swift test --filter ModelTests      # filtered
 swift test --filter "PaletteModel"  # by class name
 ```
 
-Run `Tests/robot/run.sh` separately — it needs a built daemon binary.
+Run the UI tests separately with `xcodebuild test`; daemon integration tests need a built daemon binary.

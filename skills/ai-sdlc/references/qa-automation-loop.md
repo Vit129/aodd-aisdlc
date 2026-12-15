@@ -1,7 +1,7 @@
 # QA Automation Loop — Shared Self-Heal & Reporting Discipline
 
 Cross-platform self-heal/reporting discipline shared by any QA automation
-framework (Playwright, Robot Framework, ...). Platform-specific mechanics (CLI commands, fix-by-error-type
+framework (Playwright, Mobilewright, ...). Platform-specific mechanics (CLI commands, fix-by-error-type
 tables, locator/keyword conventions) stay in your framework's own docs — this file is only the cross-platform loop discipline.
 
 ## Test Execution → Heal escalation
@@ -37,7 +37,7 @@ Before healing, classify the failure:
   under test, not the test environment.
 
 Concrete symptom → fix mappings differ per platform (web locator failures vs mobile
-accessibility_id/XML-source issues) — those tables stay in your framework's docs.
+accessibility-identifier issues) — those tables stay in your framework's docs.
 
 ## Reflexion Log (every heal attempt, success or fail)
 

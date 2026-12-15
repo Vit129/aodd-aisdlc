@@ -99,7 +99,7 @@ tests/
 └── web-testing/tests-web/[system]/[feature]/[feature].spec.ts  # 4. Web E2E: user journeys and logic on screen
 ```
 
-Folder layout follows `rules/playwright/pw-coding-standards.md` (mobile: `tests/mobile-testing/`, `rules/robot/rf-coding-standards.md`).
+Folder layout follows `rules/playwright/pw-coding-standards.md` (mobile: `tests/mobile-testing/`, `rules/playwright/mobile.md`).
 
 1. **Scenario Design:** the `test-scenario` skill (Success, Alternative, Edge batches).
 2. **Shared Scenario Fixtures (`shared-fixtures/`):**

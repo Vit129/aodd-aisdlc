@@ -442,6 +442,7 @@ if os.environ["WRITE_ENV"] == "1":
 
 # Claude Code loads every .md under rules/ at session start; only the workflow file should. Exclude the rest (settings.json only).
 # Preserve all user excludes, including an explicit workflow exclusion used by conditional routers.
+# rules/robot/ was removed from the package; install never deletes, so an old copy stays excluded.
 if settings.name == "settings.json":
     EXCLUDES = ["**/rules/ai-sdlc/**", "**/rules/effort/**", "**/rules/coding/**", "**/rules/playwright/**", "**/rules/robot/**",
                 "**/rules/product-design.md", "**/rules/gui-fixes.md", "**/rules/data-testid-mapping.md", "**/rules/gemini-prompting.md", "**/rules/compact.md"]

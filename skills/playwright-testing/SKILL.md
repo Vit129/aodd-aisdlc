@@ -1,7 +1,7 @@
 ---
 name: playwright-testing
 description: >
-  Playwright test work: "write Playwright tests", "เขียน Playwright tests", "review test code", "run tests", "fix failing tests", "heal failures", "visual regression", "accessibility test", "axe-core", "component test", "Playwright rules". Covers write, review, run and auto-heal.
+  Playwright test work: "write Playwright tests", "เขียน Playwright tests", "review test code", "run tests", "fix failing tests", "heal failures", "visual regression", "accessibility test", "axe-core", "component test", "Playwright rules", "mobile test", "Mobilewright", "iOS/Android app test". Covers write, review, run and auto-heal for web, API and mobile (Mobilewright).
 version: 1.2.2
 last_improved: 2026-11-30
 ---
@@ -12,8 +12,8 @@ last_improved: 2026-11-30
 
 | Dependency | Purpose |
 |-----------|---------|
-| `rules/playwright/` | MUST read before writing/reviewing any code (`pw-coding-standards.md`, `api.md`, `web-ui.md`) |
-| `rules/data-testid-mapping.md` | MUST read before naming a `data-testid` — shared with `robotframework-testing`'s `accessibility_id` naming |
+| `rules/playwright/` | MUST read before writing/reviewing any code (`pw-coding-standards.md`, `api.md`, `web-ui.md`; mobile apps: `mobile.md`) |
+| `rules/data-testid-mapping.md` | MUST read before naming a `data-testid` or a mobile accessibility id |
 | `rules/coding.md` & `rules/ai-sdlc-workflow.md` | Core engineering principles and verification gates |
 | `references/runtime-inspection.md` | Navigate, screenshot, inspect live pages via plain `npx playwright` commands |
 | `knowledge/` (project memory) | Project patterns & lessons learned — prevent repeat failures |
@@ -22,7 +22,7 @@ last_improved: 2026-11-30
 
 | User says | Load |
 |-----------|------|
-| "check Playwright standards", "Playwright rules", "coding standards" | `rules/playwright/` (`pw-coding-standards.md`, `api.md`, `web-ui.md`) + `rules/data-testid-mapping.md` (shared with robotframework-testing) |
+| "check Playwright standards", "Playwright rules", "coding standards" | `rules/playwright/` (`pw-coding-standards.md`, `api.md`, `web-ui.md`, `mobile.md`) + `rules/data-testid-mapping.md` |
 | "review test code", "check quality", "audit test" | `references/playwright-code-review.md` |
 | "write tests", "run tests", "fix failing tests", "heal failures" | `references/workflow.md` |
 | "add test", "quick fix", "patch test" | `references/quick-automation.md` |

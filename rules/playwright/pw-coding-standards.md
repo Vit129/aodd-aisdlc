@@ -6,7 +6,7 @@
 - [2. Automation & Execution Strategy](#2-automation--execution-strategy)
 - [3. Reference Links](#3-reference-links)
 
-Shared environment, tooling, and architectural facts for Playwright test automation across API and Web UI.
+Shared environment, tooling, and architectural facts for Playwright test automation across API, Web UI and mobile (Mobilewright runs on Playwright Test).
 
 ---
 
@@ -98,11 +98,13 @@ Before writing a suite, declare the layer split: Page Objects (`pages/`), Helper
   |---|---|---|---|
   | API | `api` | `playwright.config.api.ts` | `tests-api/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/` |
   | Web UI | `ui` | `playwright.config.ts` | `tests-web/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/` |
+  | Mobile | `mobile` | `mobilewright.config.ts` | `tests-mobile/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/` (`rules/playwright/mobile.md`) |
 
 ## 3. Reference Links
 
 - 🌐 **Web UI Detailed Rules & Templates:** `rules/playwright/web-ui.md`
 - 🔌 **API Detailed Rules & Templates:** `rules/playwright/api.md`
+- 📱 **Mobile app rules (Mobilewright):** `rules/playwright/mobile.md`
 - 🏷️ **data-testid Naming Standard:** `rules/data-testid-mapping.md`
 
 ---

@@ -67,13 +67,13 @@ task. A schema migration that has to land before any slice can start is its own
 
 **QA** — tag by platform:
 
-| Tag | Playwright (API) | Playwright (Web UI) | Robot Framework (Mobile) |
+| Tag | Playwright (API) | Playwright (Web UI) | Mobilewright (Mobile) |
 |---|---|---|---|
-| `[Infra]` | DB config, .env, fixtures | Same + storageState | Appium config, .env, YAML fixtures |
-| `[Shared]` | AuthService, API helpers, DB service | Same + storageState login | Python DB helpers, API helpers |
-| `[PageObject]` | N/A (use helpers) | NavigationPage, FeaturePage | FeaturePage.robot |
-| `[Script]` | feature.spec.ts (per scenario) | Same | feature.robot (per scenario) |
-| `[Pipeline]` | package.json scripts, pipeline YAML | Same | robot commands, pipeline YAML |
+| `[Infra]` | DB config, .env, fixtures | Same + storageState | `mobilewright.config.ts`, .env, fixtures |
+| `[Shared]` | AuthService, API helpers, DB service | Same + storageState login | Same |
+| `[PageObject]` | N/A (use helpers) | NavigationPage, FeaturePage | FeaturePage (one per screen, both platforms) |
+| `[Script]` | feature.spec.ts (per scenario) | Same | Same |
+| `[Pipeline]` | package.json scripts, pipeline YAML | Same | Same (`mobile` prefix) |
 
 A `[Script]` task that calls a Page Object states `blocked by` that Page Object's task —
 never implied by "Page Objects come before scripts" as a blanket phase rule.

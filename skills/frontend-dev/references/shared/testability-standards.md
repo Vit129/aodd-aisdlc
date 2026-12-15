@@ -6,7 +6,7 @@
 Naming convention lives in `rules/data-testid-mapping.md` — **do not invent a different scheme
 here**. This file only covers how to attach that identifier per platform; the identifier
 *string itself* must follow `rules/data-testid-mapping.md`'s `{type-abbr}_{context+element-name}_{page-name}`
-pattern (mobile: `{screen-name}` in place of `{page-name}`) so QA's `getByTestId()`/`accessibility_id`
+pattern (mobile: `{screen-name}` in place of `{page-name}`) so QA's `getByTestId()` (web and Mobilewright)
 locators match exactly what Dev implements — this is the dev→QA handoff contract (see `skills/ai-sdlc/references/dev-qa-handoff.md`).
 
 ---

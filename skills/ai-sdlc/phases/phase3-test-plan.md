@@ -32,7 +32,7 @@ approval is needed. A manual-only plan needs no automated skeleton, but still ne
 1. Repo already has a test framework installed/configured → use that one, matching
    its existing conventions.
 2. Nothing installed yet (genuinely greenfield) → a sensible default:
-   Web UI/API → Playwright (`playwright-testing`, `rules/playwright/`); Mobile → Robot Framework (`robotframework-testing`, `rules/robot/`). Say this is a
+   Web UI/API → Playwright (`playwright-testing`, `rules/playwright/`); Mobile → Mobilewright (`playwright-testing`, `rules/playwright/mobile.md`). Say this is a
    default, not the only valid choice, and ask if the user wants something else
    before scaffolding it.
 3. Still ambiguous → check repo signals (dependency manifests, build config, existing

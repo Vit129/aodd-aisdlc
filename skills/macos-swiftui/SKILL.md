@@ -36,7 +36,7 @@ xctest, swift test, swift unit test
 | .onDrag, .dropDestination, Transferable, UTType | `references/drag-drop.md` |
 | NSHostingView, NSViewRepresentable, bridging | `references/appkit-swiftui.md` |
 | Async FileManager, directory scan, lazy children | `references/filesystem.md` |
-| XCTest for @Observable / @MainActor models & Robot boundary | `references/testing.md` |
+| XCTest for @Observable / @MainActor models & the UI-test boundary | `references/testing.md` |
 
 ---
 
@@ -78,7 +78,7 @@ xctest, swift test, swift unit test
   `Module.ClassName` form (e.g. `MyAppCoreTests.FooTests`); `--list-tests` shows the names.
 - **`swift test --filter X | tail` shows "Executed 0 tests"** even when X ran: `tail` lands on another
   (empty) test bundle. `grep "Executed [1-9]"` or the suite name instead.
-- **Moving code out of a file breaks tests that grep that file's text** (robot/JS tests reading the
+- **Moving code out of a file breaks tests that grep that file's text** (guard/JS tests reading the
   Swift source). `grep -rn <FileName> Tests/` before the move; point those tests at the new file.
 - Calling an app type's static helper from XCTest → "main actor-isolated" error if the type is
   `@MainActor` (NSViewController). Mark pure helpers `nonisolated static`.

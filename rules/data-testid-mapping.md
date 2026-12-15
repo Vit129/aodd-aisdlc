@@ -7,12 +7,11 @@
 - [Naming Rules](#naming-rules)
 - [Shared Components](#shared-components)
 - [Usage](#usage)
-- [Mobile (Robot Framework + Appium)](#mobile-robot-framework--appium)
+- [Mobile](#mobile)
 
 Naming rule for `data-testid` values used with `getByTestId` (Locator Priority #1). Applies whenever a new `data-testid` is being named — either by hand or when asking a dev to add one to a component.
 
-Shared between `playwright-testing` (web, `data-testid`) and `robotframework-testing` (native
-mobile, `accessibility_id` — see `rules/robot/android.md`/`ios.md`'s Locator Priority #1). One
+Shared by web (`data-testid`) and mobile (accessibility identifier / resource-id, § Mobile). One
 naming pattern across web and mobile keeps the same element type/context/screen legible in
 either automation layer, instead of drifting into ad-hoc per-platform IDs.
 
@@ -92,19 +91,17 @@ await page.getByTestId('crd_flightResult-FL001_flightSearchPage')
 
 `getByTestId` scopes to the container/dynamic item, `getByRole` targets the specific control inside it — see `rules/playwright/pw-coding-standards.md` § Locators & Wait Rules.
 
-## Mobile (Robot Framework + Appium)
+## Mobile
 
-Same pattern, applied to `accessibilityIdentifier`/`content-desc` instead of `data-testid`:
+Same pattern, set as the iOS `accessibilityIdentifier`, the Android resource-id, or the Flutter widget `Key` instead of `data-testid`; Mobilewright's `getByTestId` matches all three (`rules/playwright/mobile.md`):
 
 ```
-accessibility_id = "{type-abbr}_{context+element-name}_{screen-name}"
+{type-abbr}_{context+element-name}_{screen-name}
 ```
 
-```robotframework
-Click Element    accessibility_id=btn_submitOrder_checkoutScreen
+```typescript
+await screen.getByTestId('btn_submitOrder_checkoutScreen').tap();
 ```
 
 `{screen-name}` replaces `{page-name}` (mobile has screens, not pages) — same type abbreviations,
-same segment order, same shared-component `_shared` suffix rule. Falls back to `resource-id`
-(Android) only when `accessibility_id` genuinely can't be set — see `rules/robot/android.md`/`ios.md`'s
-Locator Priority table for the full fallback order.
+same segment order, same shared-component `_shared` suffix rule. Fallback order: `rules/playwright/mobile.md` § Locators.

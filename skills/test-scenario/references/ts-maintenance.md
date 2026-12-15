@@ -16,16 +16,16 @@ Quickly add, modify, or delete test scenarios in an existing Markdown file and s
 
 ### Process
 1. **Context Gathering** — identify feature context, load existing MD file, extract last TS-ID
-2. **Formulate Edits** — generate new/modified scenarios following `references/ts-design.md`'s Part A guidelines and §14 output format
+2. **Formulate Edits** — generate new/modified scenarios following `references/ts-design.md` §1-§5 and the §6 output format
 3. **Adversarial Review:**
-   - Title: must be `[TestType][Prefix] + Thai verb + Object + Context`
+   - Title: must follow `references/ts-design.md` §1 (`[TestType][LAYER-KIND][Prefix]` + verb in the project's documentation language)
    - TS-ID: must not duplicate existing IDs
    - Section: Success → Success, Alternative/Edge → Alternative
 4. **Show proposed changes** → wait for user approval
 5. **Apply changes to Markdown**
 6. **Test Data Review** — check if existing test data is still valid, offer to add if needed
 7. **Self-Check** — no duplicate IDs, sequential within sections, all 9 fields present
-8. **Update CSV** — directly update or add the matching row in the `.csv` file per `references/ts-design.md` §15
+8. **Update CSV** — directly update or add the matching row in the `.csv` file per `references/ts-design.md` §7
 
 ### Rules
 - Never rewrite entire file unless necessary — surgical edits only

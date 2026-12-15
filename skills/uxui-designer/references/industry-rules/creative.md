@@ -44,7 +44,7 @@ Creative products split into two modes: showcase surfaces that sell taste and ta
 
 ### 7. Dark Editor Chrome for Creation Tools
 - **Priority**: Photo/video editors, drawing canvases, and beat-makers default to dark, OLED-friendly backgrounds so color/content previews read accurately and don't compete with the UI
-- **Rule**: A light-mode toggle should exist for accessibility, but dark is the default — "pure white backgrounds" is a named anti-pattern across this whole cluster
+- **Rule**: A light-mode toggle should exist for accessibility, but dark is the default — "pure white backgrounds" is a named anti-pattern for creation tools (portfolios may still use a white, monochrome canvas — Rule 9)
 - **Accessibility**: `if_light_mode_needed: provide-theme-toggle` is a named decision rule across every editor/canvas row — dark-only with no toggle is a real accessibility gap for users who need high brightness or have light sensitivity to dark UI
 
 ### 8. Immersive, Performance-Critical Rendering

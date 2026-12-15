@@ -83,14 +83,14 @@ Load this file when doing a UI review/audit pass, or when you need the full chec
 
 - `viewport-meta` - width=device-width initial-scale=1 (never disable zoom)
 - `mobile-first` - Design mobile-first, then scale up to tablet and desktop
-- `breakpoint-consistency` - Use systematic breakpoints (e.g. 375 / 768 / 1024 / 1440)
+- `breakpoint-consistency` - Use one systematic breakpoint set (`references/responsive-design.md`)
 - `readable-font-size` - Minimum 16px body text on mobile (avoids iOS auto-zoom)
 - `line-length-control` - Mobile 35–60 chars per line; desktop 60–75 chars
 - `horizontal-scroll` - No horizontal scroll on mobile; ensure content fits viewport width
 - `spacing-scale` - Use 4pt/8dp incremental spacing system (Material Design)
 - `touch-density` - Keep component spacing comfortable for touch: not cramped, not causing mis-taps
 - `container-width` - Consistent max-width on desktop (max-w-6xl / 7xl)
-- `z-index-management` - Define layered z-index scale (e.g. 0 / 10 / 20 / 40 / 100 / 1000)
+- `z-index-management` - Use the semantic z-index scale in `references/spatial-design.md` § Depth & Elevation
 - `fixed-element-offset` - Fixed navbar/bottom bar must reserve safe padding for underlying content
 - `scroll-behavior` - Avoid nested scroll regions that interfere with the main scroll experience
 - `viewport-units` - Prefer min-h-dvh over 100vh on mobile
@@ -118,7 +118,7 @@ Load this file when doing a UI review/audit pass, or when you need the full chec
 
 ### 7. Animation (MEDIUM)
 
-- `duration-timing` - Use 150–300ms for micro-interactions; complex transitions ≤400ms; avoid >500ms (MD)
+- `duration-timing` - Use 150–300ms for micro-interactions; complex transitions ≤400ms; avoid >500ms except one page-load entrance (`references/motion-design.md`) (MD)
 - `transform-performance` - Use transform/opacity only; avoid animating width/height/top/left
 - `loading-states` - Show skeleton or progress indicator when loading exceeds 300ms
 - `excessive-motion` - Animate 1-2 key elements per view max
@@ -127,7 +127,7 @@ Load this file when doing a UI review/audit pass, or when you need the full chec
 - `state-transition` - State changes (hover / active / expanded / collapsed / modal) should animate smoothly, not snap
 - `continuity` - Page/screen transitions should maintain spatial continuity (shared element, directional slide) (Apple HIG)
 - `parallax-subtle` - Use parallax sparingly; must respect reduced-motion and not cause disorientation (Apple HIG)
-- `spring-physics` - Prefer spring/physics-based curves over linear or cubic-bezier for natural feel (Apple HIG fluid animations)
+- `spring-physics` - Native apps: critically damped springs (no overshoot) for a natural feel (Apple HIG); web uses exponential easing, never bounce/elastic (SKILL.md § Motion)
 - `exit-faster-than-enter` - Exit animations shorter than enter (~60–70% of enter duration) to feel responsive (MD motion)
 - `stagger-sequence` - Stagger list/grid item entrance by 30–50ms per item; avoid all-at-once or too-slow reveals (MD)
 - `shared-element-transition` - Use shared element / hero transitions for visual continuity between screens (MD, HIG)
@@ -151,7 +151,7 @@ Load this file when doing a UI review/audit pass, or when you need the full chec
 - `required-indicators` - Mark required fields (e.g. asterisk)
 - `empty-states` - Helpful message and action when no content
 - `toast-dismiss` - Auto-dismiss toasts in 3-5s
-- `confirmation-dialogs` - Confirm before destructive actions
+- `confirmation-dialogs` - Prefer undo (`references/interaction-design.md`); confirm only a destructive action that cannot be undone
 - `input-helper-text` - Provide persistent helper text below complex inputs, not just placeholder (Material Design)
 - `disabled-states` - Disabled elements use reduced opacity (0.38–0.5) + cursor change + semantic attribute (MD)
 - `progressive-disclosure` - Reveal complex options progressively; don't overwhelm users upfront (Apple HIG)

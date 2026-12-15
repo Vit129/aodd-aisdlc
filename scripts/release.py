@@ -120,9 +120,12 @@ def release_feature(branch: str, bump: str, dry_run: bool) -> int:
         pr = prs[0]["url"]
     else:
         pr = output("gh", "pr", "create", "--base", "main", "--head", branch, "--fill")
-    run(["gh", "pr", "merge", pr, "--merge", "--match-head-commit", feature_head])
+    run(["gh", "pr", "merge", pr, "--squash", "--match-head-commit", feature_head])
+    # A squashed head is never an ancestor of main: merged = PR MERGED at the tested head (git-safety skill).
+    state = json.loads(output("gh", "pr", "view", pr, "--json", "state,headRefOid"))
+    if state.get("state") != "MERGED" or state.get("headRefOid") != feature_head:
+        raise RuntimeError(f"{pr} is not merged at the tested head {feature_head}; check the PR before releasing.")
     run(["git", "fetch", "origin", "main", "--tags"])
-    run(["git", "merge-base", "--is-ancestor", "HEAD", "origin/main"])
     if main_root == ROOT:
         run(["git", "switch", "main"])
     run(["git", "-C", str(main_root), "merge", "--ff-only", "origin/main"])

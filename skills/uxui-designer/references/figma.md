@@ -2,6 +2,8 @@
 
 Extract UI components, interactions, and test implications from Figma designs or screenshots.
 
+Test-side output (business-rule IDs `BL_XXX`, scenario wording) follows the `test-scenario` skill (`skills/test-scenario/references/ts-data-gen.md`, `ts-design.md`).
+
 ## When to use
 - Feature has Figma links or UI mockups
 - Need to understand what screens, components, and flows exist

@@ -14,12 +14,14 @@ Scope: only for Codex. Ladder rules: `rules/ai-sdlc/delegation.md` § Effort lad
 |---|---|---|---|
 | Second opinion, rescue, or an independent check from another family | Codex (`codex:rescue` or `codex exec`) | `low` | returns a diff or findings; main reviews before anything is reported |
 
-## Tiers (same roles as Claude)
+## Tier mapping (customizable)
 
-| Codex | Claude row | Does |
+Which Codex model fills each `rules/ai-sdlc/delegation.md` tier; change the rows to suit.
+
+| Tier | Codex | Does |
 |---|---|---|
-| `sol` | Opus/Fable | main session: always plans first, reviews every diff |
-| `terra` | Sonnet | writes the execution brief from the plan; does a very easy change itself |
-| `luna` | Haiku | executes the brief (code included), search, lookup, summaries and all command runs (list in `rules/ai-sdlc/delegation.md`) |
+| big | `sol` | main session: always plans first, reviews every diff |
+| middle | `terra` | writes the execution brief from the plan; does a very easy change itself |
+| small | `luna` | executes the brief (code included), search, lookup, summaries and all command runs (list in `rules/ai-sdlc/delegation.md`) |
 
 Delegate with `spawn_agent` (model per the table, effort per the ladder).

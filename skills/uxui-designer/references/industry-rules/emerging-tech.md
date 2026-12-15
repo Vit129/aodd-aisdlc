@@ -69,9 +69,9 @@ Emerging tech covers products built on technology most users can't yet form intu
 - **Rationale**: A single saturated neon accent on true-dark is legible for long monitoring sessions and reads as "advanced system," consistent with Rule 7's HUD aesthetic
 
 ### 12. AI Purple + Aurora Gradients
-- **Primary**: #7C3AED / #6366F1 AI-purple family, paired with a slow-morphing gradient rather than a flat fill
-- **Use Cases**: AI/chatbot platforms specifically — the same purple family recurs in AI-generation creative tools (see `references/creative.md` Rule 13), but here it's paired with a *minimal* chrome rather than an expressive one, since the product is a utility, not a creative canvas
-- **Caution**: Purple/pink AI gradients are flagged as an anti-pattern *elsewhere* (finance, legal, B2B) precisely because they read as "generic AI product" — reserve this palette for products where that association is the goal
+- **Primary**: the AI-purple family from `creative.md` Rule 13, with a slow-morphing gradient rather than a flat fill
+- **Use Cases**: AI/chatbot platforms specifically — the same purple family recurs in AI-generation creative tools (see `creative.md` Rule 13), but here it's paired with a *minimal* chrome rather than an expressive one, since the product is a utility, not a creative canvas
+- **Caution**: Purple/pink AI gradients are flagged as an anti-pattern for trust-sensitive services (`services.md`: legal, B2B, senior care) precisely because they read as "generic AI product" — reserve this palette for products where that association is the goal
 
 ### 13. Earth Green + Solar Yellow for Climate/Sustainability
 - **Primary**: #059669 earth green, #10B981 secondary green

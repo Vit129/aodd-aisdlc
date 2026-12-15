@@ -46,7 +46,7 @@ Always read `rules/robot/` before writing or reviewing any Robot Framework code.
 
 ## Property-based Testing Pattern (Hypothesis)
 
-Use when test-scenario/SKILL.md Step 1.5 has identified invariants.
+Use when test-scenario Step 1 has listed invariants.
 
 **Install:**
 ```bash
@@ -70,15 +70,15 @@ def test_total_invariant(amount):
 ```robot
 # tests/property_test.robot
 *** Test Cases ***
-[TC-PROP-001] Property: Total must be >= amount for any valid input
-    [Tags]    property
+[TC-0001] Property: Total must be >= amount for any valid input
+    [Tags]    Feature:Checkout    Important:High    Scenario:Success    property
     Run Property Test    amount_invariant
 ```
 
 **Rules:**
 - Tag every property test with `property` to filter: `robot --include property`
 - When a property fails, Hypothesis auto-shrinks to minimal failing input — read output before debugging
-- Invariants come from Quick Review Summary Properties section (test-scenario Step 1.5)
+- Invariants come from the Quick Review Summary **Properties** line (`skills/test-scenario/references/ts-design.md` §6)
 - Use Python keyword library for logic-heavy properties, RF keyword for UI flow properties
 
 ## Inline Process

@@ -125,7 +125,7 @@ Finance products demand trust, security, data accuracy, and regulatory clarity. 
 
 ---
 
-## Anti-Patterns (3 Rules)
+## Anti-Patterns (2 Rules)
 
 ### 20. What to Avoid in Finance
 

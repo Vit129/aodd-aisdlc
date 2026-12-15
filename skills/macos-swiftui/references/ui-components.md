@@ -40,7 +40,7 @@ List(rootNodes, children: \.children, selection: $selection) { node in
 ```
 
 **Why List > NSOutlineView for drag-source trees:**
-- `.onDrag` has no event conflict with click or expand — no `action` selector needed
+- `.onDrag` needs no `action` selector and does not fight expand (it can still conflict with a tap gesture on the same view — see `drag-drop.md`)
 - `children:` auto-manages expand/collapse — no `outlineViewItemWillExpand` delegate
 - No `pasteboardWriterForRow`, `setDraggingSourceOperationMask`, `registerForDraggedTypes` on source side
 - Terminal drop destination (AppKit) reads pasteboard from SwiftUI drag — fully compatible

@@ -10,7 +10,7 @@ This file defines the state that closes that gap: a per-project log of what was 
 
 ## State file location
 
-`.ui-designer/log.json` **at the root of the target project being designed** — never inside `$CLAUDE_HOME/skills/ui-designer/`. One ui-designer skill installation serves many different user projects; the memory must live with the project it describes, exactly like Hallmark's own `.hallmark/log.json` does for the codebase it's decorating.
+`.ui-designer/log.json` **at the root of the target project being designed** — never inside `$CLAUDE_HOME/skills/uxui-designer/`. (`ui-designer` in the log folder and the CSS stamp is the stable record name; keep it.) One ui-designer skill installation serves many different user projects; the memory must live with the project it describes, exactly like Hallmark's own `.hallmark/log.json` does for the codebase it's decorating.
 
 Create `.ui-designer/` and the file on first write if they don't exist. Respect an existing `.gitignore` — don't fight the project's own convention on whether this file gets committed.
 
@@ -25,7 +25,7 @@ JSON array, **newest entry first**:
     "pattern": "Hero + Features + CTA",
     "style": "Minimalism & Swiss Style",
     "color_palette": "SaaS (General) — #2563EB primary",
-    "typography": "Classic Elegant (Playfair Display / Inter)",
+    "typography": "Corporate Trust (Lexend / Source Sans 3)",
     "accent_hue_band": "cool",
     "inspo_reference": "mercury",
     "project": "<project name>",
@@ -83,3 +83,4 @@ After stamping, append the new entry to the **front** of `.ui-designer/log.json`
 - Applies to **Design Mode** page/system builds (Workflow Step 3 onward). Does not apply to single-component polish work (Implement Mode `/polish`, `/animate`, etc. on an existing component) — there's no new pattern/style pick to rotate.
 - Applies to `redesign` (single-page flow) — see `references/redesign-verb.md`, which explicitly requires the new pick to differ from the log.
 - **Does not apply** to a project with a locked `design-system/<project>/MASTER.md` or `DESIGN.md` (see Phase 0). Once a system is locked, the rule inverts: pages should match the locked system, not rotate away from it. Diversification only governs *picking a new system*, never *drifting from a settled one*.
+- **Does not apply** to a `study` build: the studied DNA is the locked system for that one build (`references/study-verb.md`); its log entry still counts as recently used for later fresh builds.

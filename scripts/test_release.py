@@ -78,6 +78,8 @@ class ReleaseVersionTests(unittest.TestCase):
     def test_version_order(self):
         self.assertGreater(release.version_tuple("0.7.0"), release.version_tuple("0.6.9"))
 
+    pr_state = '{"state": "MERGED", "headRefOid": "tested-head"}'
+
     def test_feature_release_checks_and_merges_the_tested_head(self):
         class Result:
             returncode = 0
@@ -92,14 +94,22 @@ class ReleaseVersionTests(unittest.TestCase):
                 ("git", "rev-parse", "HEAD"): "tested-head",
                 ("gh", "pr", "list", "--base", "main", "--head", "feature/test", "--state", "open", "--json", "url"): "[]",
                 ("gh", "pr", "create", "--base", "main", "--head", "feature/test", "--fill"): "https://example.invalid/pr/1",
+                ("gh", "pr", "view", "https://example.invalid/pr/1", "--json", "state,headRefOid"): self.pr_state,
             }[args]
         with patch.object(release, "output", side_effect=fake_output), patch.object(release, "run", return_value=Result()) as run, patch.object(release, "release_gate") as gate, patch.object(release.subprocess, "run", return_value=Result()):
             self.assertEqual(release.release_feature("feature/test", "patch", False), 0)
         gate.assert_called_once()
         commands = [call.args[0] for call in run.call_args_list]
-        self.assertIn(["gh", "pr", "merge", "https://example.invalid/pr/1", "--merge", "--match-head-commit", "tested-head"], commands)
-        self.assertIn(["git", "merge-base", "--is-ancestor", "HEAD", "origin/main"], commands)
+        self.assertIn(["gh", "pr", "merge", "https://example.invalid/pr/1", "--squash", "--match-head-commit", "tested-head"], commands)
         self.assertFalse(any("--admin" in command or "--force" in command for command in commands))
+
+    def test_feature_release_stops_when_pr_not_merged_at_tested_head(self):
+        self.pr_state = '{"state": "MERGED", "headRefOid": "other-head"}'
+        try:
+            with self.assertRaisesRegex(RuntimeError, "not merged at the tested head"):
+                self.test_feature_release_checks_and_merges_the_tested_head()
+        finally:
+            del self.pr_state
 
     def test_feature_release_stops_on_dirty_worktree(self):
         with patch.object(release, "output", return_value=" M private.txt"), patch.object(release, "run") as run:
@@ -140,7 +150,8 @@ set -e
 case "$1 $2" in
   'pr list') echo '[]' ;;
   'pr create') echo https://example.invalid/pr/1 ;;
-  'pr merge') git clone -q -b main "$TEST_REMOTE" "$TEST_MERGE"; git -C "$TEST_MERGE" merge -q --no-ff "origin/$TEST_BRANCH" -m 'merge feature'; git -C "$TEST_MERGE" push -q origin main ;;
+  'pr merge') git clone -q -b main "$TEST_REMOTE" "$TEST_MERGE"; git -C "$TEST_MERGE" merge -q --squash "origin/$TEST_BRANCH"; git -C "$TEST_MERGE" commit -q -m 'feat: feature (#1)'; git -C "$TEST_MERGE" push -q origin main ;;
+  'pr view') printf '{"state": "MERGED", "headRefOid": "%s"}' "$(git --git-dir "$TEST_REMOTE" rev-parse "refs/heads/$TEST_BRANCH")" ;;
   'release list') echo '[]' ;;
 esac
 ''')
@@ -161,7 +172,8 @@ esac
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(git("branch", "--show-current").stdout.strip(), "main")
                 self.assertEqual(git("rev-parse", "v1.0.1^{}").stdout.strip(), git("rev-parse", "origin/main").stdout.strip())
-                git("merge-base", "--is-ancestor", feature_head, "v1.0.1")
+                self.assertEqual(git("show", "v1.0.1:feature.txt").stdout, "feature\n")
+                self.assertNotEqual(feature_head, "")
 
     def test_both_version_sources_retry_same_candidate(self):
         for version_file in (True, False):

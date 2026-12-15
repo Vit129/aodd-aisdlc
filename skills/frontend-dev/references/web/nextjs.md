@@ -54,8 +54,9 @@ fetch('https://api.example.com/cart', { cache: 'no-store' })
 // app/actions.ts
 'use server'
 export async function createOrder(formData: FormData) {
-  const item = formData.get('item') as string
-  await db.order.create({ data: { item } })
+  const parsed = OrderInput.safeParse({ item: formData.get('item') })  // zod schema
+  if (!parsed.success) return { error: parsed.error.flatten() }
+  await db.order.create({ data: parsed.data })
   revalidatePath('/orders')
 }
 
@@ -119,8 +120,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json()
-  const product = await db.product.create({ data: body })
+  const parsed = ProductInput.safeParse(await req.json())  // zod schema; never persist raw input
+  if (!parsed.success) return NextResponse.json({ error: { code: 'VALIDATION_ERROR', details: parsed.error.issues } }, { status: 400 })
+  const product = await db.product.create({ data: parsed.data })
   return NextResponse.json(product, { status: 201 })
 }
 ```

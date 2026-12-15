@@ -10,18 +10,18 @@
 
 ## Multiple-Choice / pairwise (data-driven)
 
-- The combination matrix is generated outside test code (PICT output) and committed as `fixtures/[system-kebab]/[feature]Combinations.json`. Never generate combinations inside a test.
+- The combination matrix is generated outside test code (PICT output) and committed as `fixtures/[system-kebab]/[feature-kebab]/[feature]Combinations.json`. Never generate combinations inside a test.
 - Each combo has `label`, `data`, `expectedStatus`; one `test()` per combo titled `[Combo]`.
 
 ## State Transition
 
-- Reach the starting state through `setupInState(targetState)` in `helpers/[feature]Helper.ts`; never navigate the UI to a state.
+- Reach the starting state through `setupInState(targetState)` in `helpers/[system-kebab]/[feature-kebab]/[feature]Helper.ts`; never navigate the UI to a state.
 - Each test asserts the new state and its side effects (timestamps, notifications). Invalid transitions assert rejection (422/400) with a clear error message. Titles tagged `[State]`.
 
 ## Transition tree / W-method
 
-- Paths are a committed JSON fixture generated from the FSM diagram: `fixtures/[system-kebab]/transitionTreePaths.json`, each `{ label, steps: [{ fromState, event, toState }], finalState, verify: [{ field, expected }] }`.
-- The state model diagram must exist in `implementation-plan-{feature}.md` (next to the specs) before writing path fixtures.
+- Paths are a committed JSON fixture generated from the FSM diagram: `fixtures/[system-kebab]/[feature-kebab]/transitionTreePaths.json`, each `{ label, steps: [{ fromState, event, toState }], finalState, verify: [{ field, expected }] }`.
+- The state model diagram must exist in `<slug>-architecture.md` (`$AODD_PLANS/<slug>/`) before writing path fixtures.
 - One generic walker loop over the paths via `triggerEvent`; never hard-code state sequences in test code. Titles tagged `[W-method]`.
 
 ## Stateful helper requirements

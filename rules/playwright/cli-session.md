@@ -2,7 +2,7 @@
 
 > Load only for `playwright-cli` exploration / verification rounds, not for writing `.spec.ts`. Parent: `rules/playwright/pw-coding-standards.md`.
 
-A headless `playwright-cli` session shuts down after 1 hour idle; if a context compaction or long pause exceeds that, the browser dies and every element ref is lost. Open each round with both flags:
+A headless `playwright-cli` session shuts down after 1 hour idle (`skills/playwright-cli/references/session-management.md`); if a context compaction or long pause exceeds that, the browser dies and every element ref is lost. Open each round with both flags:
 
 ```bash
 playwright-cli -s={feature} open <app-url> --idle-timeout=0 --persistent

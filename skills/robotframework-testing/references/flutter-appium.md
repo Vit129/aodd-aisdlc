@@ -19,13 +19,13 @@ Devs must add `Key` to testable widgets:
 
 ```dart
 ElevatedButton(
-  key: const Key('login_button'),
+  key: const Key('btn_login_loginScreen'),
   onPressed: _login,
   child: const Text('Login'),
 )
 
 TextField(
-  key: const Key('email_field'),
+  key: const Key('txt_email_loginScreen'),
   decoration: const InputDecoration(labelText: 'Email'),
 )
 ```
@@ -34,7 +34,7 @@ For native Appium approach, use `Semantics`:
 
 ```dart
 Semantics(
-  label: 'login_button',
+  label: 'btn_login_loginScreen',
   child: ElevatedButton(onPressed: _login, child: const Text('Login')),
 )
 ```
@@ -47,7 +47,7 @@ Semantics(
 
 | Priority | Locator | RF Syntax | When |
 |----------|---------|-----------|------|
-| 🥇 #1 | **byValueKey** | `flutter=byValueKey('login_button')` | Widget has `Key('xxx')` |
+| 🥇 #1 | **byValueKey** | `flutter=byValueKey('btn_login_loginScreen')` | Widget has `Key('xxx')` |
 | 🥈 #2 | **byText** | `flutter=byText('Login')` | Unique visible text, no Key assigned |
 | 🥉 #3 | **byType** | `flutter=byType('ElevatedButton')` | Only one widget of that type on screen |
 | 🚫 #4 | **bySemanticsLabel** | `flutter=bySemanticsLabel('Login')` | Fallback — requires `Semantics` widget |
@@ -79,7 +79,7 @@ Switch To Native Context
 
 Handle Permission Dialog Then Return To Flutter
     Switch To Native Context
-    Click Element    accessibility_id=permission_allow_button
+    Click Element    accessibility_id=btn_permissionAllow_shared
     Switch To Flutter Context
 ```
 
@@ -97,7 +97,7 @@ ${AUTOMATION_NAME}      Flutter
 ${DEVICE_NAME}          Android Emulator
 
 *** Keywords ***
-Open Flutter App Android
+Open Flutter App    # android resource; same keyword name on iOS (rf-coding-standards: no platform suffix)
     Open Application    http://localhost:4723
     ...    platformName=${PLATFORM_NAME}
     ...    app=${APP_PATH}
@@ -117,7 +117,7 @@ ${DEVICE_NAME}          iPhone 15 Pro
 ${PLATFORM_VERSION}     17.0
 
 *** Keywords ***
-Open Flutter App iOS
+Open Flutter App    # ios resource
     Open Application    http://localhost:4723
     ...    platformName=${PLATFORM_NAME}
     ...    app=${APP_PATH}
@@ -140,14 +140,14 @@ Library    AppiumLibrary
 
 Input Email
     [Arguments]    ${email}
-    Input Text    flutter=byValueKey('email_field')    ${email}
+    Input Text    flutter=byValueKey('txt_email_loginScreen')    ${email}
 
 Input Password
     [Arguments]    ${password}
-    Input Text    flutter=byValueKey('password_field')    ${password}
+    Input Text    flutter=byValueKey('txt_password_loginScreen')    ${password}
 
 Tap Login Button
-    Click Element    flutter=byValueKey('login_button')
+    Click Element    flutter=byValueKey('btn_login_loginScreen')
 
 Verify Home Screen Displayed
     Wait Until Element Is Visible    flutter=byValueKey('home_screen')    timeout=10s
@@ -160,10 +160,10 @@ Verify Home Screen Displayed
 ```robot
 *** Settings ***
 Library    AppiumLibrary
-Resource   ../pages/${PLATFORM}/login/loginPage.robot
-Variables  ../fixtures/${PLATFORM}/${ENV}.yaml
+Resource   ../../../../pages/${PLATFORM}/<system>/login/loginPage.robot    # from tests-mobile/<platform>/<system>/<feature>/
+Variables  ../../../../fixtures/${PLATFORM}/${ENV}.yaml
 
-Suite Setup       Open Flutter App ${PLATFORM}
+Suite Setup       Open Flutter App
 Suite Teardown    Close Application
 
 *** Test Cases ***

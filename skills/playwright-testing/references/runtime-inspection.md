@@ -55,7 +55,7 @@ page.on('response', response => {
 // Wait for specific request and inspect response
 const [response] = await Promise.all([
   page.waitForResponse(r => r.url().includes('/api/users')),
-  page.click('#load-users'),
+  page.getByTestId('btn_loadUsers_usersPage').click(),
 ]);
 const data = await response.json();
 console.log('API response:', data);
@@ -149,7 +149,7 @@ Based on what you found:
 After fixing, write a test that would have caught this:
 
 ```typescript
-test('should show error message when API fails', async ({ page }) => {
+test('[TC-0001][FE-IT] should show error message when API fails', async ({ page }) => {
   // Mock the failing API call
   await page.route('/api/users', route => route.fulfill({
     status: 500,
@@ -159,8 +159,8 @@ test('should show error message when API fails', async ({ page }) => {
   await page.goto('/users');
 
   // Assert the error state is handled
-  await expect(page.getByTestId('lbl_errorMessage_checkoutPage')).toBeVisible();
-  await expect(page.getByTestId('lbl_errorMessage_checkoutPage')).toContainText('Something went wrong');
+  await expect(page.getByTestId('lbl_errorMessage_usersPage')).toBeVisible();
+  await expect(page.getByTestId('lbl_errorMessage_usersPage')).toContainText(L.msgGenericError);
 });
 ```
 

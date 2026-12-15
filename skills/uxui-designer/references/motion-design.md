@@ -7,7 +7,7 @@
 | 100-150ms | Instant feedback | Button press, toggle, color change |
 | 200-300ms | State changes | Menu open, tooltip, hover states |
 | 300-500ms | Layout changes | Accordion, modal, drawer |
-| 500-800ms | Entrance animations | Page load, hero reveals |
+| 500-800ms | Entrance animations (one page-load or hero reveal only) | Page load, hero reveals; everything else stays ≤500ms |
 
 Exit animations: ~75% of enter duration.
 

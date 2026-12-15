@@ -2,7 +2,7 @@
 
 ## Spacing Systems
 
-Use 4pt base, not 8pt. Scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px. Name tokens semantically (`--space-sm`, `--space-lg`), not by value. Use `gap` instead of margins for sibling spacing.
+Use a 4pt base (a native 4/8dp grid is the same grid). Scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px. Name tokens semantically (`--space-sm`, `--space-lg`), not by value. Use `gap` instead of margins for sibling spacing.
 
 ## Grid Systems
 

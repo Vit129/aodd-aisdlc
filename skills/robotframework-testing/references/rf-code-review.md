@@ -18,7 +18,7 @@ Then follow `rules/coding/review-report.md`'s Code Review Report Format process 
 
 ### Structure & Naming
 - [ ] Test case names: `[TC-xxx] Descriptive Name` with scenario ID
-- [ ] Tags: `Scenario:Success`, `Scenario:Error`, `Priority:High`
+- [ ] Tags (all 3): `Feature:<name>`, `Important:<Critical|High|Medium|Low>`, `Scenario:<Success|Alternative|Error>`
 - [ ] AAA pattern in keywords: Arrange → Act → Assert sections
 - [ ] One .robot file per feature — not one giant file
 - [ ] File naming: `camelCase.robot` for test files, `camelCasePage.robot` for pages
@@ -32,7 +32,7 @@ Then follow `rules/coding/review-report.md`'s Code Review Report Format process 
 
 ### Appium Configuration
 - [ ] Desired capabilities in YAML or variables — not hardcoded
-- [ ] Implicit wait configured — no `Sleep` keywords
+- [ ] Implicit wait configured
 - [ ] App lifecycle: install/launch/close handled in Suite Setup/Teardown
 
 ### Database (if applicable)

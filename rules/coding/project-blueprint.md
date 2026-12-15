@@ -32,12 +32,12 @@ constraints, not convenience.
 
 **MUST:** one dir = one role (§1) · dependency direction (§4) · no hardcoded colors/thresholds outside config (§6) ·
 secrets and runtime cache gitignored (§6) · **`tests/` exists, outside source (§1)** · framework's `<source-root>` name kept (§2) ·
-`README.md`, `.gitignore`, `ARCHITECTURE.md` at root (§2) · **project `.claude/settings*.json` never excludes the installed rules**
-(no `**/.claude/rules/**` in `claudeMdExcludes`; it silently drops them) · **publishable projects have a local release profile, entry point, and plan/retry test (§2.2)**.
+`README.md`, `.gitignore`, `ARCHITECTURE.md` at root (§2) · **project `.claude/settings*.json` never excludes the installed rules wholesale**
+(no blanket `**/.claude/rules/**` in `claudeMdExcludes`; it silently drops them) · **publishable projects have a local release profile, entry point, and plan/retry test (§2.2)**.
 **STRONG:** size matches the file count (§3, including which size to start at) · `[layer]/[feature]` nesting inside a role dir (§3) ·
 no stray files at root (§2) · deterministic JSON (§6) · `CLAUDE.md`, `AGENTS.md`, `CONTEXT.md` present.
 **SHOULD:** canonical role names over aliases (§1) · `docs/` and `scripts/` exist · naming conventions (§5; root docs are UPPERCASE.md) ·
-extra dirs (`plans/` `spikes/` ...) each have one clear purpose.
+extra dirs (`plans/` `spikes/` ...) each have one clear purpose · one project runner entry point (§2.1).
 
 ## 1. Roles (fixed vocabulary)
 
@@ -65,7 +65,7 @@ docs/ (adr/)   scripts/ (tooling only)   <source-root>/   tests/   <- tests/ is 
 - Nothing else loose at root: no stray `fix_*.py`, one-off `*.js`, `*.txt`. Put in `scripts/` or delete.
 - Test output (`playwright-report/` `test-results/` `output/`) and caches are gitignored.
 
-### 2.1 Project runner (MAY)
+### 2.1 Project runner (SHOULD)
 
 One entry point so neither a person nor an agent has to guess ports or chain commands:
 - **Three servers:** dev (hot reload), test (fixtures/mocks, its own port, what Playwright and QA run against), preview/prod build.

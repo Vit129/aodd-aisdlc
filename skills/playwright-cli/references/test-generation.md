@@ -118,7 +118,7 @@ await page.getByRole('button', { name: 'Submit' }).click();
 
 // Manual assertions using the outputs above:
 await expect(page.getByRole('alert', { name: 'Success' })).toBeVisible();
-await expect(page.getByTestId('main-header')).toHaveText('Welcome, user');
+await expect(page.getByTestId('lbl_mainHeader_dashboardPage')).toHaveText('Welcome, user');
 await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('user@example.com');
 await expect(page.getByRole('checkbox', { name: 'Enable notifications' })).toBeChecked();
 
@@ -141,7 +141,7 @@ await expect(page.getByRole('navigation')).toMatchAriaSnapshot(`
 
 ## 1. Planning
 
-Goal: produce a spec file (e.g. `specs/<feature>.plan.md`) that enumerates the scenarios to test. **Always** write the spec to a file.
+Goal: produce a spec file (e.g. `specs/<feature>.plan.md`) that enumerates the scenarios to test. In an AODD project this is a working file for the CLI loop; scenarios of record live in the plan (`$AODD_PLANS/<slug>/plan-<slug>.md`) and test-scenario files. **Always** write the spec to a file.
 
 ### 1.1 Prerequisite: workspace
 
@@ -341,7 +341,7 @@ test.describe('Signing in and out', () => {
 
 Rules:
 
-- **One test per file.** File path, describe name, and test name come verbatim from the spec (minus the ordinal).
+- **One test per file.** File path, describe name, and test name come verbatim from the spec (minus the ordinal). In an AODD project, the spec's paths and names follow `rules/playwright/pw-coding-standards.md` (§ Project Structure & Layer Roles, § Mandatory Naming & Tags: `[TC-xxxx][LAYER-KIND]`, lowerCamelCase files); the kebab-case paths in this file are generic examples.
 - Prefix each numbered step with a `// N. <step text>` comment before its actions.
 - Use the describe group name verbatim from the spec (no `1.` ordinal).
 - Import from `./fixtures` if the project has one; otherwise `@playwright/test`.
@@ -349,7 +349,7 @@ Rules:
 
 ### 2.3 Generate multiple scenarios
 
-Loop 2.2 over the targeted scenarios one at a time, restarting the seed between each so every test starts from a clean page. This is safe to parallelise due to unique generated session names - just make sure each test run is stopped.
+Loop 2.2 over the targeted scenarios one at a time, restarting the seed between each so every test starts from a clean page. Do not parallelise: scenarios share the seed session (§ 2.2).
 
 ### 2.4 Run generated tests
 
@@ -419,7 +419,7 @@ Only after the user answers, either update the spec (intentional change) or file
 
 ### 3.5 Iteration and giving up
 
-- Fix failures one at a time; rerun after each.
+- Fix failures one at a time; rerun after each. One heal attempt per test: still red → stop healing and do a root-cause pass (`/debug`, `bug-hunt.md`). Review healed assertions before commit.
 - If after thorough investigation you are confident the test is correct but the app is wrong *and* the user has confirmed it's a bug: mark the test `test.fixme(...)` with a comment pointing at the user's decision or issue link. Never silently skip.
 
 ---

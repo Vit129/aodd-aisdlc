@@ -45,7 +45,7 @@ E-commerce is about conversion: reduce friction, build trust, and clear the path
 - **Reviews**: Detailed, with photos, verified purchase badges
 
 ### 8. Contrast & Visual Hierarchy
-- **CTA Button**: High contrast (orange, bright color), large (44px+ tall)
+- **CTA Button**: High contrast (orange, bright color), large (48px+ tall, Rule 9 tap targets)
 - **Images**: Hero image 70–80% of viewport width
 
 ### 9. Mobile Optimization

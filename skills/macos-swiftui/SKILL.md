@@ -49,7 +49,7 @@ xctest, swift test, swift unit test
 | NSItemProvider callback updating `@State` directly | Dispatch to `DispatchQueue.main` or `Task { @MainActor in }` |
 | File I/O on main thread | `Task.detached(priority: .utility)` |
 | Force-unwrap NSItemProvider loads | Always check error + nil |
-| `FileRepresentation`-only Transferable | Always add `CodableRepresentation` fallback |
+| `FileRepresentation`-only Transferable | Always add a `CodableRepresentation` or `DataRepresentation` fallback (`references/drag-drop.md`) |
 | Fat `@EnvironmentObject` re-rendering all | Break into focused models; use `@Observable` per-property tracking |
 
 ---

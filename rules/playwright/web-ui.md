@@ -15,7 +15,6 @@ tests/web-testing/
 
 - Shared UI components: `pages/shared-pages/` or `pages/common/`. Cross-layer shared fixtures: `tests/shared-fixtures/[system-kebab]/[feature-kebab]/`.
 - Suffix: `*Page.ts` screen or major view · `*Component.ts` reusable sub-component (Header, Sidebar, Modal, DatePicker) · `*Helper.ts` multi-step UI workflow · `*Labels.ts` multi-language UI text · `*Data.ts` test data.
-- Each test is Arrange → Act → Assert, written with `async`/`await`.
 - Login: shared `pages/common/loginPage.ts`, or per feature `pages/[system-kebab]/[feature-kebab]/login/[feature]LoginPage.ts`. No ID sub-folders in a login module.
 
 ## Page object design
@@ -28,14 +27,13 @@ tests/web-testing/
 
 - Locator priority: `pw-coding-standards.md`. Scope with `getByTestId`, then target with `getByRole` inside it.
 - Multi-language apps: UI text lives in `[feature]Labels.ts` with every supported language; select with `process.env.LANG`; never hard-code visible text in one language.
-- Anti-patterns (zero tolerance): `waitForTimeout()`, `.nth(0)` / `.first()` without filtering (use `filter({ hasText })`), `{ force: true }`, `waitForLoadState('networkidle')` (wait for the specific API response), XPath by position.
+- Anti-patterns (zero tolerance): hard waits (`pw-coding-standards.md`), `.nth(0)` / `.first()` without filtering (use `filter({ hasText })`), `{ force: true }`, `waitForLoadState('networkidle')` (wait for the specific API response), XPath by position.
 
 ## Synchronization and assertions
 
 - Web-first, auto-retrying assertions only (`toBeVisible`, `toHaveURL`, `toHaveText`); never generic `toBeTruthy()` on a locator.
 - Loading overlay covers the element → wait for the overlay to be hidden, then act. UI depends on an API response → `Promise.all([page.waitForResponse(...), click])`.
 - Timeout → check the selector, then timing (API or loading), then state (disabled, hidden, covered); fix the cause.
-- Same user, different action → no re-login; re-login only when the role differs.
 
 ## Advanced
 
@@ -44,12 +42,10 @@ tests/web-testing/
 
 ## Login / auth
 
-- Login follows real user steps with `getByRole` / `getByPlaceholder` and accessible names. Never `page.route()` an OAuth call, `waitUntil: 'networkidle'`, or `waitForTimeout()` for login.
+- Login follows real user steps with `getByRole` / `getByPlaceholder` and accessible names. Never `page.route()` an OAuth call or wait on `networkidle` / a hard wait for login.
 - `storageState` only if the app supports cookie sessions; otherwise log in per test through a helper.
 - Login fails only in the pipeline → compare with a working project's config (pool, browser, shell) before changing login code. Pipeline: Windows agent, real Chrome (`BROWSER_CHANNEL: chrome`), `powershell` steps.
 
 ## package.json scripts (MANDATORY)
 
-- Name: `ui:[sit|uat]:[SYSTEM_FEATURE_KEBAB]:[cliMode|guiMode]`, plus `ui:sit` and `ui:uat`.
-- Generate both envs and both modes for every feature. Always `--config=playwright.config.ts`, test dir `tests-web/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/`; cliMode adds `--reporter=line`, guiMode adds `--ui`.
-- Prefix every script with `cross-env LANG=en ENV=<sit|uat>`.
+Prefix `ui`; the rule is in `pw-coding-standards.md` § Hybrid Execution Strategy.

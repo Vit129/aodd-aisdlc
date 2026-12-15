@@ -362,7 +362,7 @@ playwright-cli click "#main > button.submit"
 playwright-cli click "getByRole('button', { name: 'Submit' })"
 
 # test id
-playwright-cli click "getByTestId('submit-button')"
+playwright-cli click "getByTestId('btn_submit_loginPage')"
 ```
 
 ## Browser Sessions
@@ -452,14 +452,14 @@ playwright-cli show --annotate
 
 ## Attaching screenshots and videos to pull requests
 
-`gh` 2.99+ uploads local images and videos with the repeatable `--attach` flag on `gh pr create`, `gh pr comment` and `gh issue comment`. Attach a screenshot or a short video when it saves the reviewer a checkout: a UI fix, a before/after pair, a new user-facing flow, or the failure state in a bug report.
+`gh` 2.99+ uploads screenshots and videos with the repeatable `--attach` flag (supported commands and when to attach: [references/pr-attachments.md](references/pr-attachments.md)).
 
 ```bash
 playwright-cli screenshot --filename=settings-after.png
 gh pr comment 123 --body "Settings page after the fix." --attach ./settings-after.png
 ```
 
-See [references/pr-attachments.md](references/pr-attachments.md) for alt text, inline references, size limits and attaching test artifacts from CI.
+Alt text, inline references, size limits and CI artifacts: same file.
 
 ## Specific tasks
 

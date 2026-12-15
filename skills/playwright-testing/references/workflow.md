@@ -29,12 +29,12 @@ Tests MUST be runnable before backend exists. Always create mock interceptors al
 
 ### Rule
 
-Every spec file MUST have a corresponding mock handler. Tests run against mocks by default, switch to real service when available.
+Every spec file MUST have a corresponding mock handler. Tests use the real service when it is up and fall back to the mock when it is down (pattern below).
 
 ### Pattern: health check + auto-fallback
 
 ```typescript
-// shared/mocks/[feature]Mock.ts
+// tests/shared-fixtures/[system]/[feature]/[feature]Mock.ts
 import { Page, APIRequestContext } from '@playwright/test'
 
 export async function setupMock(page: Page, baseUrl: string, mockData: Record<string, unknown>) {
@@ -75,7 +75,7 @@ test.beforeAll(async ({ request, page }) => {
 ### Mock data location
 
 ```
-tests/shared/mocks/
+tests/shared-fixtures/
 └── [system]/
     └── [feature]/
         └── [feature]Mock.ts    ← mock responses + setupMock + isServiceUp
@@ -86,7 +86,7 @@ tests/shared/mocks/
 - NEVER skip tests when service is down — always run with mock
 - Tag console output with `[PARTIAL_MOCK]` when using mock
 - Mock responses MUST match logical design response shapes exactly
-- When service comes up → remove `setupMock` call only, keep mock file for edge case testing
+- When the service comes up, the auto-switch needs no edit; keep the mock file for error and edge cases
 - Error scenarios (4xx, 5xx) MUST always use mock — never depend on real service to produce errors
 
 **Naming:** Folders kebab-case, files lowerCamelCase.
@@ -111,7 +111,7 @@ tests/web-testing/
 - `waitForTimeout()` — use smart waits
 - Hardcoded credentials — use `.env`
 - CSS/XPath in UI mode — use hybrid: `getByTestId` to scope + `getByRole({ name: L.keyName })` to target
-- `nth()`/`first()` — use `filter({ hasText: '...' })`
+- `nth()`/`first()` without a filter — use `filter({ hasText: '...' })`
 - Hardcoded test data in spec — use fixtures
 - Static import from `pg` — use `await import('pg')` (Windows CI breaks)
 - Missing JSDoc comments in Thai on all public methods
@@ -173,7 +173,7 @@ Run tests and capture results.
 **Steps:**
 1. Verify test file exists and Playwright is installed
 2. Run with `--reporter=line` (minimal output for AI context)
-3. Parse JSON report — total, passed, failed, error messages
+3. Read the line output — total, passed, failed, error messages (add `--reporter=line,json` only when a report file is needed)
 4. On failure → `skills/ai-sdlc/references/qa-automation-loop.md`'s Test Execution → Heal escalation
 5. Record lessons to Reflexion Log — only technical patterns, ignore env issues
 6. Cleanup recordings: if all tests pass and webui_automation, offer to delete test-*.spec.ts recorder files
@@ -250,7 +250,7 @@ This platform's Test Results context line: `ENV: [SIT/UAT] | Mode: [CLI/GUI]`.
 When the single self-heal attempt fails, or the bug is a logic issue that needs deeper root-causing:
 
 ```markdown
-## 🐛 Bug Report — [TS-XXX] [Test Name]
+## 🐛 Bug Report — [TC-XXXX] [Test Name]
 
 **Date:** YYYY-MM-DD
 **Reporter:** QA
@@ -280,5 +280,5 @@ When the single self-heal attempt fails, or the bug is a logic issue that needs 
 [What QA thinks the root cause might be — optional but very helpful for Dev]
 ```
 
-**Location:** create it in `audit.md` → `## Bug Reports` section
+**Location:** the feature's `audit.md` (same file as the Reflexion Log, `qa-automation-loop.md`) → add a `## Bug Reports` section; the bug then goes through `/debug`
 **Notify:** the Dev who owns that feature

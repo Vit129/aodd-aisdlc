@@ -4,8 +4,8 @@ Use when the user asks for the complete cycle: change → checks → commit → 
 
 ## 1. Select the cycle
 
-- Confirm the requested choice: `patch`, `minor`, `major`, or `skip`. If it is missing and the change does not make it clear, ask once.
-- Show the preflight table from [release-deploy.md](release-deploy.md) §1 and the target. Get explicit approval for that candidate before mutating anything.
+- Confirm the requested choice: `patch`, `minor`, `major`, or `skip` (missing: `SKILL.md` § Preflight).
+- Show the preflight table from [SKILL.md](../SKILL.md) § Preflight and the target. Get explicit approval for that candidate before mutating anything.
 - If a candidate is pending from an earlier run, stop and ask whether to resume it or defer this cycle.
 
 ## 2. Docs before code
@@ -27,10 +27,10 @@ Update the living docs the change affects (for example product, architecture, de
 ## 5. Release or skip
 
 **Semver (`patch`, `minor`, `major`):**
-1. Prepare the candidate metadata and changelog as a local commit on the merged main (see [release-deploy.md](release-deploy.md) §3).
-2. Validate the candidate's release evidence as described in release-deploy.md, reusing valid results.
-3. Push the commit, create the tag, create the hosted release (§4).
-4. Deploy or install the same commit, then verify the live target (§5, §6).
+1. Prepare the candidate metadata and changelog as a local commit on the merged main (see [SKILL.md](../SKILL.md) § Candidate and validation).
+2. Validate the candidate's release evidence as described in SKILL.md § Candidate and validation, reusing valid results.
+3. Push the commit, create the tag, create the hosted release (SKILL.md § Tag and GitHub release).
+4. Deploy or install the same commit, then verify the live target (SKILL.md § Publish, deploy, and recovery).
 
 **`skip`:**
 1. On `skip`, add the change to CHANGELOG.md under an `Unreleased` heading, the same as any other change. Do not add a version heading, create a tag, or create a release page.

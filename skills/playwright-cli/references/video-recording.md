@@ -65,7 +65,7 @@ async page => {
   // Perform action
   await page.getByRole('textbox', { name: 'What needs to be done?' }).pressSequentially('Walk the dog', { delay: 60 });
   await page.getByRole('textbox', { name: 'What needs to be done?' }).press('Enter');
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1000); // demo pacing for the video only; never in test code
 
   // Show next chapter
   await page.screencast.showChapter('Verifying Results', {
@@ -86,7 +86,7 @@ async page => {
   // Perform more actions while the annotation is visible
   await page.getByRole('textbox', { name: 'What needs to be done?' }).pressSequentially('Buy groceries', { delay: 60 });
   await page.getByRole('textbox', { name: 'What needs to be done?' }).press('Enter');
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1500); // demo pacing for the video only; never in test code
 
   // Remove the annotation when done
   await annotation.dispose();
@@ -138,7 +138,7 @@ gh pr comment 123 --body "Walkthrough of the new flow." --attach ./demo.webm
 gh issue comment 456 --body "Recording of the repro steps." --attach ./repro.webm
 ```
 
-`gh` appends unreferenced attachments to the end of the body, which is the right place for a walkthrough. Videos are limited to 10 MB on free plans and 100 MB on paid plans, so keep the script focused, record at a modest size such as 1280x800 and drop chapters that do not add to the story. See [pr-attachments.md](pr-attachments.md) for the full set of commands, including attaching test artifacts from CI.
+Keep the script focused, record at a modest size such as 1280x800 and drop chapters that do not add to the story; size limits and the full set of commands are in [pr-attachments.md](pr-attachments.md).
 
 ## Tracing vs Video
 

@@ -9,7 +9,7 @@
 - [Usage](#usage)
 - [Mobile (Robot Framework + Appium)](#mobile-robot-framework--appium)
 
-Naming rule for `data-testid` values used with `getByTestId` (Locator Strategy #1). Applies whenever a new `data-testid` is being named — either by hand or when asking a dev to add one to a component.
+Naming rule for `data-testid` values used with `getByTestId` (Locator Priority #1). Applies whenever a new `data-testid` is being named — either by hand or when asking a dev to add one to a component.
 
 Shared between `playwright-testing` (web, `data-testid`) and `robotframework-testing` (native
 mobile, `accessibility_id` — see `rules/robot/android.md`/`ios.md`'s Locator Priority #1). One
@@ -27,7 +27,7 @@ Examples:
 btn_searchPermission_searchMapPermissionPage
 txt_searchKeyword_searchMapPermissionPage
 tbl_permissionMatrix_searchMapPermissionPage
-chk_perm-0-ADMIN_PLANT-view_searchMapPermissionPage
+chk_permView-0-adminPlant_searchMapPermissionPage
 icn_deletePerm-0_searchMapPermissionPage
 ```
 
@@ -64,10 +64,10 @@ container             → dlg, nav, frm, tst
 
 1. Three underscore-separated segments: `{type}_{context+element-name}_{page-name}`
 2. Type abbreviation always comes first: `btn_submitOrder_bookListPage`
-3. Context+element-name is camelCase: `searchPermission`, `deleteRow-0`
+3. Context+element-name is camelCase: `searchPermission`; a dynamic element appends `-{index or id}` to it (`deleteRow-0`, rule 6). No `_` inside a segment
 4. Page name is camelCase with a `Page` suffix: `searchMapPermissionPage`, `createNewUserPage`
 5. If a name collides across sections, add context to disambiguate: `txt_billingEmail` vs `txt_shippingEmail`
-6. Dynamic elements use an index/id placeholder: `btn_actionEditRow-{N}_{page}`, `chk_perm-{index}-{roleId}-view_{page}`
+6. Dynamic elements use an index/id placeholder: `btn_actionEditRow-{N}_{page}`, `chk_permView-{index}-{roleId}_{page}`
 7. Keep it short but legible
 
 ## Shared Components
@@ -90,7 +90,7 @@ await page.getByTestId('crd_flightResult-FL001_flightSearchPage')
   .click()
 ```
 
-`getByTestId` scopes to the container/dynamic item, `getByRole` targets the specific control inside it — see the Hybrid Locator Pattern above.
+`getByTestId` scopes to the container/dynamic item, `getByRole` targets the specific control inside it — see `rules/playwright/pw-coding-standards.md` § Locators & Wait Rules.
 
 ## Mobile (Robot Framework + Appium)
 

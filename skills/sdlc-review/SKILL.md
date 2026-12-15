@@ -34,16 +34,13 @@ Read in this order:
    | Python scripts and agent hooks | `skills/hook-authoring/references/python-code-review.md` |
    | Multi-repo agent setup, hooks, sync, schedules or trust boundaries | `skills/sdlc-review/references/system-audit-checklist.md` |
 
-   Use `skills/sdlc-review/references/system-audit-checklist.md` when reviewing a multi-repo agent setup, scheduled jobs, sync scripts, or cross-repo trust boundaries.
-
 4. Read any standard the user requested, such as
    `skills/ai-sdlc/references/dev-qa-pattern.md`. Use the originating spec when available.
    Review all paths even when no domain checklist applies.
 
-Report findings most severe first, each tagged `severe` for findings that block approval
-or `minor` for non-blocking findings,
-with verified file:line and a concrete failing case. End with the Coverage line
-and skipped paths if any. No next skill.
+Report in the `rules/coding/review-report.md` shape: findings most severe first, tagged
+🔴 High / 🟡 Med / 🟢 Low, each with verified file:line and a concrete failing case.
+After the Verdict, add the Coverage line and skipped paths if any. No next skill.
 
 For an independent cross-family second opinion, see the existing agy auditor in
 [the audit procedure](../../docs/audit.md).

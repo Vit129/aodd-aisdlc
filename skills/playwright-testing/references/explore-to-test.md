@@ -67,7 +67,8 @@ Using knowledge from Step 1 + mock data from Step 2 + scaffold from Step 3:
 
 ```typescript
 import { test, expect } from '@playwright/test'
-import { isServiceUp, setupMock, mockResponses } from '../../shared/mocks/your-app/dashboard/dashboardMock'
+import { isServiceUp, setupMock, mockResponses } from '../../../../shared-fixtures/your-app/dashboard/dashboardMock'
+import { L } from '../../../fixtures/your-app/dashboard/dashboardLabels'
 
 test.describe('Dashboard', () => {
   test.beforeAll(async ({ request, page }) => {
@@ -77,31 +78,31 @@ test.describe('Dashboard', () => {
     }
   })
 
-  test('shows correct card counts', async ({ page }) => {
+  test('[TC-0001][FE-IT] shows correct card counts', async ({ page }) => {
     // Arrange — from Extension scaffold
     await page.goto('/salesreturn/dashboard')
 
     // Assert — AI adds from Chrome DevTools knowledge
-    await expect(page.getByText('125')).toBeVisible()  // returns
-    await expect(page.getByText('50')).toBeVisible()   // credit notes
-    await expect(page.getByText('200')).toBeVisible()  // debit notes
+    await expect(page.getByTestId('crd_returns_dashboardPage')).toContainText('125')
+    await expect(page.getByTestId('crd_creditNotes_dashboardPage')).toContainText('50')
+    await expect(page.getByTestId('crd_debitNotes_dashboardPage')).toContainText('200')
   })
 
-  test('disabled buttons for completed requests', async ({ page }) => {
+  test('[TC-0002][FE-IT] disabled buttons for completed requests', async ({ page }) => {
     await page.goto('/salesreturn/dashboard')
 
     // AI knows from snapshot that "Completed" rows have disabled buttons
     const completedRow = page.getByTestId('crd_requestRow-REQ20230901010_dashboardPage')
-    await expect(completedRow.getByRole('button').first()).toBeDisabled()
+    await expect(completedRow.getByRole('button', { name: L.btnEdit })).toBeDisabled()
   })
 
-  test('shows error on API failure', async ({ page }) => {
+  test('[TC-0003][FE-IT] shows error on API failure', async ({ page }) => {
     // Error case — always mock
     await page.route('**/api/dummy/dashboard/list', route =>
       route.fulfill({ status: 500, body: '{"error":"Internal"}' })
     )
     await page.goto('/salesreturn/dashboard')
-    await expect(page.getByText('An error occurred')).toBeVisible()
+    await expect(page.getByTestId('lbl_errorState_dashboardPage')).toContainText(L.msgLoadError)
   })
 })
 ```
@@ -146,8 +147,8 @@ This workflow feeds into:
 
 ## Rules
 - Always explore (Step 1) before designing architecture — never assume API contracts
-- Mock data is per-feature, stored in `tests/shared/mocks/[system]/[feature]/`
+- Mock data is per-feature, stored in `tests/shared-fixtures/[system]/[feature]/`
 - Extension scaffold is optional — AI can write from scratch using explore data
 - Error cases MUST use `page.route()`, never the real service
 - Re-explore when API changes (new version, new fields)
-- Document discovered APIs in `$AODD_MEMORY/<project>/plans/` for team reference
+- Document discovered APIs in `$AODD_PLANS/<slug>/` for team reference

@@ -31,16 +31,17 @@ Shared environment, tooling, and architectural facts for Playwright test automat
   2. `getByRole('button', { name: L.key })` — buttons, links, headings (using `Labels.ts` for text)
   3. `getByLabel(L.key)` — form controls with associated `<label>`
   4. `getByPlaceholder(L.key)` — inputs without visible label
-  5. `locator('css')` — last resort only when semantic locator is impossible. Never use raw XPath or `.nth()` without filter.
+  5. `getByText(L.key)` — static text with no role, label or placeholder
+  6. `locator('css')` — last resort only when semantic locator is impossible. Never use raw XPath, or `.nth()` / `.first()` without a filter.
 
 ### Mandatory Naming & Tags
-- **Describe Block:** MUST include `[TS-xxxx]` or `[ID-xxxx]` scenario/feature ID.
+- **Describe Block:** MUST include the `[TS-xxxx]` scenario ID.
   ```typescript
   test.describe('@Critical [TS-0001] User Authentication', () => { ... });
   ```
-- **Test Case:** MUST include `[TC-xxxx]` testcase ID prefix.
+- **Test Case:** MUST include the `[TC-xxxx]` testcase ID and a `[LAYER-KIND]` tag (`BE|FE` x `BL|UT|IT`, `rules/ai-sdlc-workflow.md`).
   ```typescript
-  test('[TC-0001] User logs in successfully with valid credentials @Feature @Important @Scenario', async ({ page }) => { ... });
+  test('[TC-0001][FE-IT] User logs in successfully with valid credentials @Feature @Important @Scenario', async ({ page }) => { ... });
   ```
 - **Mandatory Tags:**
   - `@Important`: `Critical` | `High` | `Medium` | `Low`
@@ -86,10 +87,17 @@ Before writing a suite, declare the layer split: Page Objects (`pages/`), Helper
 | **Low** | Mandatory | Skip | API contract only |
 
 ### Hybrid Execution Strategy
-- **High-Speed Auth:** Do not perform UI login in every test. Authenticate via API `POST /login`, generate `storageState.json`, and inject into browser context (except for tests verifying the login UI itself).
+- **High-Speed Auth:** Do not perform UI login in every test. When the app supports cookie sessions, authenticate via API `POST /login`, generate `storageState.json`, and inject it into the browser context (except for tests verifying the login UI itself); otherwise log in per test through a helper (`rules/playwright/web-ui.md` § Login / auth).
 - **API Setup for UI Tests:** Seed preconditions via API calls before UI execution to keep UI tests atomic, fast, and resilient.
 - **Worker-Scoped Fixtures:** For expensive setup (database connection, master data seeding), use `scope: 'worker'` to execute once per Worker.
 - **Test Independence:** Every test must manage its own state (create and clean up its data in `afterEach`). Tests must run in parallel without order dependency.
+- **Test shape:** each test is Arrange → Act → Assert, written with `async`/`await`. Re-login only when the role or permission differs.
+- **package.json scripts (MANDATORY):** `<prefix>:[sit|uat]:[SYSTEM_FEATURE_KEBAB]:[cliMode|guiMode]` plus `<prefix>:sit` and `<prefix>:uat`, for both envs and both modes of every feature; cliMode adds `--reporter=line`, guiMode adds `--ui`; prefix every script with `cross-env LANG=en ENV=<sit|uat>` (`npm install -D cross-env`).
+
+  | Layer | Prefix | Config | Test dir |
+  |---|---|---|---|
+  | API | `api` | `playwright.config.api.ts` | `tests-api/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/` |
+  | Web UI | `ui` | `playwright.config.ts` | `tests-web/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/` |
 
 ## 3. Reference Links
 

@@ -86,9 +86,11 @@ Write comments that AI agents can understand — not just humans:
 | `rules/coding.md` & `rules/ai-sdlc-workflow.md` | Rule | Core engineering principles and verification gates |
 | `knowledge/` | Lessons learnt | Check before execute |
 
-Related: drive the implementation test-first (Red→Green). After Phase 5 verification passes, use `/sdlc-review` on the diff before merge with `references/backend-code-review.md`'s checklist.
+Related: drive the implementation test-first (Red→Green); pre-merge review: step 7 above.
 
 ## Human-in-the-Loop Points
+
+Inside ai-sdlc these are not extra stops: the 2 gates and `rules/ai-sdlc-workflow.md` § Boss mode apply (ask only at a real fork, in one grouped question; the API contract is fixed in Phase 2 `openapi.yaml`).
 
 | Step | Approval Type | When |
 | --- | --- | --- |

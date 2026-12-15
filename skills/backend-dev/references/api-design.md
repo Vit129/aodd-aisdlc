@@ -18,12 +18,12 @@ Guidelines for designing consistent, maintainable APIs.
 ```json
 {
   "data": { ... },
-  "meta": { "total": 100, "page": 1, "limit": 20 },
-  "errors": null
+  "meta": { "total": 100, "page": 1, "limit": 20 }
 }
 ```
 
 ## Error Handling
+An error response carries `error` instead of `data` (`references/error-handling-standards.md`):
 ```json
 {
   "error": {
@@ -104,7 +104,7 @@ Design the contract (schema/spec) before writing implementation code.
 - [ ] Define versioning strategy
 - [ ] Define authentication/authorization requirements per endpoint
 - [ ] Review with consumers (frontend, mobile, other services) before finalizing
-- [ ] Generate mock server from spec for parallel development
+- [ ] Generate mock server from spec for parallel development (in ai-sdlc Phase 2: the one mock data layer served from `openapi.yaml`)
 
 **Schema design:**
 
@@ -133,5 +133,5 @@ Maintain exactly one supported version at a time when possible. Multiple live ve
 | OpenAPI / Swagger | REST API spec — generates docs, mocks, client SDKs |
 | Zod / Joi | Runtime schema validation (TypeScript/Node) |
 | Pydantic | Runtime schema validation (Python) |
-| Prism | Mock server from OpenAPI spec |
+| Prism | Mock server from OpenAPI spec (outside ai-sdlc; in ai-sdlc use the Phase 2 mock layer) |
 | Spectral | OpenAPI linting — enforce design rules |

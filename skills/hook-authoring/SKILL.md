@@ -9,7 +9,7 @@ origin: auto-captured
 
 # Hook authoring
 
-Hooks are installed into the agent home's `hooks/` and registered in `settings.json`. Every hook has `hooks/test_<name>.py` next to it (plain asserts, no framework).
+This repo's own core hooks are subcommands of the Rust `aodd-hooks` binary (tests in `hooks-rs/src/tests.rs`); the steps below are for a user-written Python hook, and the rules apply to both. Hooks are installed into the agent home's `hooks/` and registered in `settings.json`. Every Python hook has `hooks/test_<name>.py` next to it (plain asserts, no framework).
 
 ## Rules
 

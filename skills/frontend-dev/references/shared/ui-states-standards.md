@@ -22,10 +22,12 @@
 
 | State | Required testId |
 |---|---|
-| Loading | `[feature]-loading` |
-| Success | `[feature]-content` (or the content itself) |
-| Empty | `[feature]-empty-state` |
-| Error | `[feature]-error-state` |
+| Loading | `lbl_loading_{page}` |
+| Success | `crd_content_{page}` (or the content's own testid) |
+| Empty | `lbl_emptyState_{page}` |
+| Error | `lbl_errorState_{page}` |
+
+Naming follows `rules/data-testid-mapping.md` (`{type}_{context+elementName}_{pageName}`).
 
 ---
 

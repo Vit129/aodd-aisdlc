@@ -1,7 +1,7 @@
 ---
 name: playwright-testing
 description: >
-  Playwright test work: "write Playwright tests", "เขียน Playwright tests", "review test code", "run tests", "fix failing tests", "heal failures", "visual regression", "accessibility test", "axe-core", "component test", "Playwright rules", "convert Postman to Playwright". Covers write, review, run and auto-heal.
+  Playwright test work: "write Playwright tests", "เขียน Playwright tests", "review test code", "run tests", "fix failing tests", "heal failures", "visual regression", "accessibility test", "axe-core", "component test", "Playwright rules". Covers write, review, run and auto-heal.
 version: 1.2.2
 last_improved: 2026-11-30
 ---
@@ -23,7 +23,6 @@ last_improved: 2026-11-30
 | User says | Load |
 |-----------|------|
 | "check Playwright standards", "Playwright rules", "coding standards" | `rules/playwright/` (`pw-coding-standards.md`, `api.md`, `web-ui.md`) + `rules/data-testid-mapping.md` (shared with robotframework-testing) |
-| "convert Postman", "postman to playwright", "แปลง Postman เป็น Playwright" | `references/postman-migration.md` + `references/fix-generated-files.md` + `rules/playwright/api.md` |
 | "review test code", "check quality", "audit test" | `references/playwright-code-review.md` |
 | "write tests", "run tests", "fix failing tests", "heal failures" | `references/workflow.md` |
 | "add test", "quick fix", "patch test" | `references/quick-automation.md` |
@@ -42,8 +41,6 @@ last_improved: 2026-11-30
 Selector/wait/`waitForTimeout` rules live in `rules/playwright/` (loaded via Required Context above) — not restated here. Workflow-specific rules only:
 
 - Self-heal exhausted (`workflow.md`'s Test Execution/Self-Healing sections: 1 attempt only, no retry loop) → switch to root-cause debugging (reproduce, trace the failing path, falsify one hypothesis at a time); don't keep retrying yourself
-- Heal: review assertions before committing — never silently weaken
-- Screenshot baselines: generate on CI (Linux), not locally (macOS font diff)
 - Uploading results to an issue tracker (Jira, an Azure DevOps board, etc.) is project-specific plumbing — write a small upload script for your tracker if you need it; don't hardcode one vendor's API here
 
 ## Gotchas
@@ -110,6 +107,6 @@ incident-record (CLOSED) — document root cause
 
 Regression test rules:
 - Must fail without the fix applied, pass with it
-- Name it with the bug reference: `[TS-XXX] regression: {bug description}`
+- Name it with the bug reference: `[TC-XXXX][LAYER-KIND] regression: {bug description}`
 - Tag `@regression` for easy filtering
 - After GUARD passes → offer to write an incident record (`skills/ai-sdlc/references/incident-record.md`)

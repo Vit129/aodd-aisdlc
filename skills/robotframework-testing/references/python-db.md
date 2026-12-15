@@ -7,9 +7,9 @@ Generate Python database config and service classes for Robot Framework mobile t
 - Need to generate Python DbConfig and DbService files for Hybrid Testing strategy
 
 ## Steps
-1. Read DB Strategy from implementation plan (Phase 1 + Phase 2)
-2. Generate `[system_feature_snake]_db_config.py` — uses `os.getenv` or `python-dotenv`
-3. Generate `[system_feature_snake]_db_service.py` with methods:
+1. Read the database section of `$AODD_PLANS/<slug>/<slug>-architecture.md`
+2. Generate `[feature]_db_config.py` under `helpers/shared-services/` — uses `os.getenv` or `python-dotenv`
+3. Generate `[feature]_db_service.py` (`rules/robot/rf-coding-standards.md` § Folder Structure) with methods:
    - `__init__()` — load config
    - `connect()` — open connection
    - `seed_[feature](**kwargs)` — parameterized INSERT with test_id

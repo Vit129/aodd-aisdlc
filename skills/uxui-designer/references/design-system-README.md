@@ -8,11 +8,8 @@
 
 ### 1. Invoke the Skill
 ```bash
-# In Claude Code, type:
-@ui-designer
-
-# Or specify parameters:
-@ui-designer --industry fintech --stack react
+# The skill is model-invoked (uxui-designer). The search engine directly:
+python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<product type + industry + keywords>" --design-system -p "<Project Name>"
 ```
 
 ### 2. Provide Project Context
@@ -48,7 +45,7 @@ Output includes:
 ## Directory Structure
 
 ```
-ui-designer/
+uxui-designer/
 ├── SKILL.md                                    ← Skill entry point
 ├── scripts/                                    ← Design search engine (BM25 over CSV databases)
 │   ├── search.py                               ← CLI entry point
@@ -59,7 +56,7 @@ ui-designer/
 └── references/
     ├── figma.md                                ← Figma integration
     ├── design-system-README.md                 ← You are here
-    ├── tech-stacks.md                          ← 15 platforms, output format
+    ├── tech-stacks.md                          ← 14 documented platforms, output format
     ├── reasoning-engine/
     │   └── four-stage-process.md               ← How the engine works
     ├── industry-rules/                         ← 161 rules across 8 industries (folded in from the retired industry-rules skill)
@@ -85,11 +82,6 @@ ui-designer/
 4. **Quality Validation** — WCAG AA, responsive breakpoints, contrast ratios
 
 ---
-
-## Next Steps (Remaining)
-
-1. ~~`design-patterns/typography.md` (font pairing index)~~ — superseded: `python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<query>" --domain typography` now covers this live, no static file needed
-2. `design-patterns/components.md` (UI component patterns) — still open, unrelated to the design-search sync
 
 ---
 

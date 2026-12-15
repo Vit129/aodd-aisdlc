@@ -14,7 +14,7 @@ npm install @playwright/test
 ```typescript
 import { test, expect } from '@playwright/test'
 
-test('flight search form looks correct', async ({ page }) => {
+test('[TC-0001][FE-IT] flight search form looks correct @visual', async ({ page }) => {
   await page.goto('/flights/search')
   await expect(page.getByTestId('tbl_flightResults_flightSearchPage')).toBeVisible()  // wait for the data, not networkidle
 
@@ -48,7 +48,7 @@ export default defineConfig({
 ## Update Baselines
 
 ```bash
-# First run — creates baseline screenshots
+# First run — creates baseline screenshots (run on CI/Linux only, never locally)
 npx playwright test --update-snapshots
 
 # CI — compare against committed baselines
@@ -58,12 +58,12 @@ npx playwright test
 ## Masking Dynamic Content
 
 ```typescript
-test('dashboard screenshot', async ({ page }) => {
+test('[TC-0002][FE-IT] dashboard screenshot @visual', async ({ page }) => {
   await page.goto('/dashboard')
 
   await expect(page).toHaveScreenshot('dashboard.png', {
     mask: [
-      page.getByTestId('lbl_currentTime_flightSearchPage'),    // mask dynamic timestamps
+      page.getByTestId('lbl_currentTime_dashboardPage'),    // mask dynamic timestamps
       page.getByTestId('icn_userAvatar_shared'),     // mask user-specific content
     ],
     maskColor: '#ff00ff',  // visible mask color for debugging
@@ -81,12 +81,12 @@ const viewports = [
 ]
 
 for (const vp of viewports) {
-  test(`flight search — ${vp.name}`, async ({ page }) => {
+  test(`[TC-0003][FE-IT] flight search — ${vp.name} @visual`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height })
     await page.goto('/flights/search')
-    await expect(page).toHaveScreenshot(`flight-search-${vp.name}.png`)
+    await expect(page).toHaveScreenshot(`flightSearch-${vp.name}.png`)
   })
-})
+}
 ```
 
 ## Cross-Browser Visual Testing
@@ -116,7 +116,7 @@ projects: [
 ```yaml
 # GitHub Actions
 - name: Run visual tests
-  run: npx playwright test --project=chromium visual/
+  run: npx playwright test --project=chromium --grep @visual
 
 - name: Upload screenshots on failure
   if: failure()
@@ -129,11 +129,8 @@ projects: [
 ## Folder Structure
 
 ```
-tests/
-├── visual/
-│   ├── flight-search.spec.ts
-│   └── booking-flow.spec.ts
-└── __screenshots__/
-    ├── flight-search.png          ← baseline
-    └── flight-search-mobile.png   ← baseline
+tests/web-testing/tests-web/[system]/[feature]/
+├── flightSearch.spec.ts            ← visual tests tagged @visual
+├── bookingFlow.spec.ts
+└── flightSearch.spec.ts-snapshots/ ← baselines (generated on CI, Linux)
 ```

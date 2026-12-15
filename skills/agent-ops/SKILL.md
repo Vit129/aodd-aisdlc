@@ -18,12 +18,12 @@ description: >
 | JTBD | The team gets better every month from real work, not from guesses |
 | Out of scope | Applying changes. Deleting skills/agents/memory |
 | KPI | Share of audited sessions that end FAIL/DISPUTED trending down month over month |
-| Permissions | Read; write only the report file |
+| Permissions | Read; write the report file; move decided proposals to `$AODD_REPORTS/done/` |
 | Reports to | CEO |
 
 ## SOP
 
-1. Gather (mechanical, a Haiku subagent is fine):
+1. Gather (mechanical, a small-tier subagent is fine):
    - audit reports: `$AODD_REPORTS/audit-*.md` and `done/` for the period; count verdicts (`verdict:` frontmatter) and note which rows failed
    - skill and rule changes: `git -C <claude-home> log --since=<date> --stat -- skills rules agents hooks`
    - skill usage: count `Skill` tool calls per skill name in recent session transcripts under `<claude-home>/projects/` (`grep -o '"skill":"[^"]*"'`), plus how many `ai-sdlc-task-progress.md` files exist under the plans dir (`python3 hooks/_aodd_paths.py plans`)

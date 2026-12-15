@@ -24,12 +24,12 @@ Where the requirements come from is project-specific — this skill doesn't hard
 ## Full Workflow (MANDATORY for new feature — execute ALL steps in order)
 
 ```
-Step 1: Reuse Analysis & Invariants → references/ts-design.md §10
-Step 2: Batch 1 — Success           → references/ts-design.md §12 (write .md + .csv directly) → summary → wait approval
-Step 3: Batch 2 — Alternative       → references/ts-design.md §12 (write .md + .csv directly) → summary → wait approval
-Step 4: Batch 3 — Edge              → references/ts-design.md §12 (write .md + .csv directly) → summary → wait approval
+Step 1: Reuse Analysis & Invariants → search existing tests/test-scenario/ for reusable scenarios; list invariants in the Properties line (references/ts-design.md §6)
+Step 2: Batch 1 — Success           → references/ts-design.md §5 (write .md + .csv directly) → summary → wait approval
+Step 3: Batch 2 — Alternative       → references/ts-design.md §5 (write .md + .csv directly) → summary → wait approval
+Step 4: Batch 3 — Edge              → references/ts-design.md §5 (write .md + .csv directly) → summary → wait approval
 Step 5: Data Generation             → references/ts-data-gen.md  (write file) → wait approval
-Step 6: CSV Self-Check & Finalize   → references/ts-design.md §15 (verify 9-column integrity)
+Step 6: CSV Self-Check & Finalize   → references/ts-design.md §7 (verify 9-column integrity)
 Step 7: Done ✅
 ```
 
@@ -63,7 +63,7 @@ Choose:
 
 ## Extending to a Specific Tracker (Jira, Azure DevOps, Google Sheets, etc.)
 
-`ts-design.md`'s 9-column schema (§15) is the canonical, tracker-agnostic model — **never edit it to fit one tracker's fields.** If a project needs to push scenarios into a specific tool, add a sibling exporter file instead:
+`ts-design.md`'s 9-column schema (§2) is the canonical, tracker-agnostic model — **never edit it to fit one tracker's fields.** If a project needs to push scenarios into a specific tool, add a sibling exporter file instead:
 
 1. Create `references/export-{tracker}.md` (e.g. `export-jira.md`, `export-ado.md`) in *this* skill's `references/` — never modify `ts-design.md`, `ts-data-gen.md`, or `ts-maintenance.md` to add tracker-specific fields.
 2. In that file, map the 9 canonical fields (TS-ID, Title, Description, Pre-conditions, Test Steps, Expected Result, Actual Result, Priority, Automation Status) to the tracker's real fields/format — e.g. Jira's Summary/Issue Type/custom fields, or ADO's Area Path/Iteration Path/`System.AssignedTo` (fields this skill deliberately leaves out — they come back here, scoped to this file only, if a project actually needs ADO).
@@ -113,7 +113,7 @@ Before declaring test scenario design complete:
 - [ ] Every scenario has Title, Pre-conditions, Steps (with test data), Expected Result, Priority, Automation Status
 - [ ] No HTML tags in markdown or CSV steps/conditions
 - [ ] Test data generated (Valid + Boundary + Edge)
-- [ ] Matching 9-column CSV written directly and verified against `references/ts-design.md` §15 checklist
+- [ ] Matching 9-column CSV written directly and verified against `references/ts-design.md` §7 checklist
 
 ## Human-in-the-Loop Points
 

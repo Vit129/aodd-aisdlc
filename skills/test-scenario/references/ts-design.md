@@ -14,9 +14,9 @@ Structured QA scenario design standards, coverage techniques, and CSV/Markdown g
 - **Forbidden:** ❌ "Test", "Verify" in Title. ❌ Start with a Noun.
 - **Language:** write Action and Object in the project's documentation language; keep technical terms and parameter names in English.
 - **Examples:**
-  - ✅ `[UI][Success] Show the edit page for a loan-type customer`
-  - ✅ `[API][Alternative] Handle the error when logging in with an invalid password`
-  - ✅ `[API][Security] Reject access when there is no Authorization token`
+  - ✅ `[UI][FE-IT][Success] Show the edit page for a loan-type customer`
+  - ✅ `[API][BE-IT][Alternative] Handle the error when logging in with an invalid password`
+  - ✅ `[API][BE-IT][Security] Reject access when there is no Authorization token`
 
 ---
 
@@ -27,7 +27,7 @@ Every scenario maps 1:1 to Markdown and RFC 4180 CSV:
 | Col # | Field | Allowed Values / Format | Description |
 |:---:|---|---|---|
 | 1 | `TS-ID` | `TS-001`, `TS-002`, ... | Unique identifier |
-| 2 | `Title` | `[TestType][Prefix] Verb + Object + Context` | Standard title |
+| 2 | `Title` | `[TestType][LAYER-KIND][Prefix] Verb + Object + Context` | Standard title (§1) |
 | 3 | `Description` | Plain text (or empty) | Context, business rule, or ticket reference |
 | 4 | `Pre-conditions` | Numbered list (Plain text, no HTML) | Roles, data setup, initial state |
 | 5 | `Test Steps (with test data)` | Numbered list with concrete test data | Actions with actual sample values |
@@ -87,13 +87,15 @@ Generate scenarios in 3 sequential batches. **Pause and await user approval afte
 ## 📋 Quick Review Summary
 | TS-ID | Title | Priority | Automation Status | Domain |
 |---|---|---|---|---|
-| TS-001 | [UI][Success] Show the edit page for a loan-type customer | Critical | Automatable | Customer |
+| TS-001 | [UI][FE-IT][Success] Show the edit page for a loan-type customer | Critical | Automatable | Customer |
 
 **Total: N scenarios | Critical: N | High: N | Medium: N | Low: N**
 
+**Properties:** [invariants from Step 1, e.g. total >= amount for every amount — or "none"]
+
 ---
 
-#### Test Scenario: TS-[NNN] - [TestType][Prefix] Verb + Object + Context
+#### Test Scenario: TS-[NNN] - [TestType][LAYER-KIND][Prefix] Verb + Object + Context
 **Description:** [Optional note or Rule reference]
 **Pre-conditions:**
 1. [Condition 1 - Role, Initial State]

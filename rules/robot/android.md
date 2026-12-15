@@ -154,6 +154,7 @@ appium
 # === 📱 Android Test Execution (Robot Framework) ===
 
 # Run all tests in the default environment
+# from tests/mobile-testing/
 robot tests-mobile/android/
 
 # Specify Environment (SIT / UAT)

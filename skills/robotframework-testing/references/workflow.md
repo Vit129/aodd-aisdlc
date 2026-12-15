@@ -21,10 +21,11 @@ Generate Robot Framework + Appium test files from architecture design.
 
 **Folder Structure:**
 ```
-pages/[platform]/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Page.robot
-tests-mobile/[platform]/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature].robot
-fixtures/[platform]/sit.yaml
-helpers/shared-services/[system_feature_snake]_db_service.py
+tests/mobile-testing/
+├── tests-mobile/[platform]/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature].robot
+├── pages/[platform]/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Page.robot
+├── helpers/shared-services/[system_feature_snake]_db_service.py
+└── fixtures/[platform]/sit.yaml
 ```
 
 **Forbidden:**

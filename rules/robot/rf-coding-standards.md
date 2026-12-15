@@ -43,12 +43,15 @@ Core rules and strategies for Mobile Automation using Robot Framework + Appium, 
 
 ### Folder Structure
 ```text
-pages/[platform]/[system-kebab]/[feature-kebab]/[feature]Page.robot
-tests-mobile/[platform]/[system-kebab]/[feature-kebab]/[feature].robot
-fixtures/[platform]/sit.yaml
-helpers/shared-services/[feature]_db_service.py
+tests/mobile-testing/
+├── tests-mobile/[platform]/[system-kebab]/[feature-kebab]/[feature].robot
+├── pages/[platform]/[system-kebab]/[feature-kebab]/[feature]Page.robot
+├── helpers/shared-services/[feature]_db_service.py
+└── fixtures/[platform]/sit.yaml
+
 tests/shared-fixtures/[system-kebab]/[feature-kebab]/
 ```
+Same shape as `tests/api-testing/` and `tests/web-testing/` (`rules/playwright/pw-coding-standards.md`); `robot` commands run from `tests/mobile-testing/`.
 - Folders: kebab-case (`user-management/`)
 - Files: lowerCamelCase (`userLogin.robot`, `loginPage.robot`)
 - Global variables: SCREAMING_SNAKE_CASE (`${BASE_URL}`)

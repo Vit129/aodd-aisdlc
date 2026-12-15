@@ -93,28 +93,29 @@ QA mirrors the 5-layer separation rather than creating ad-hoc test monoliths. Al
 
 ```
 tests/
-├── shared-fixtures/[system]/[feature]/[feature]SharedData.ts  # 1. Single Source of Truth: Business Scenarios & Matrix
-├── web-testing/pages/[system]/[feature]/[feature]Page.ts      # 2. Page Object Model: Encapsulates Layer 4 DOM & Actions
-└── web-testing/tests-web/[system]/[feature]/[feature].spec.ts # 4. Web E2E: Key user journeys via Page Object
-(3. Headless core tests live in the stack's own unit test runner, § 8.2.)
+├── shared-fixtures/[system]/[feature]/[feature]SharedData.ts   # 1. Single Source of Truth: Business Scenarios & Matrix
+├── api-testing/tests-api/[system]/[feature]/[feature].spec.ts  # 3. Business-logic matrix through the API, no browser
+├── web-testing/pages/[system]/[feature]/[feature]Page.ts       # 2. Page Object Model: Encapsulates Layer 4 DOM & Actions
+└── web-testing/tests-web/[system]/[feature]/[feature].spec.ts  # 4. Web E2E: user journeys and logic on screen
 ```
 
-Folder layout follows `rules/playwright/pw-coding-standards.md`; there `tests-api/` holds HTTP API tests, not core logic tests.
+Folder layout follows `rules/playwright/pw-coding-standards.md` (mobile: `tests/mobile-testing/`, `rules/robot/rf-coding-standards.md`).
 
 1. **Scenario Design:** the `test-scenario` skill (Success, Alternative, Edge batches).
 2. **Shared Scenario Fixtures (`shared-fixtures/`):**
    - Business test scenarios (e.g. tax brackets, job switches, bonus types, boundary values) live in `shared-fixtures/` as pure data.
    - Zero DOM locators and zero assertions inside fixtures.
    - Shared between headless logic tests and browser UI tests.
-3. **Headless Core Engine Tests (unit test runner, `[BE-UT]`/`[FE-UT]`):**
-   - Directly executes Layer 1 (Pure Domain Core) without launching a browser.
-   - Exhaustively tests the entire scenario matrix (tax brackets 0%–35%, ceilings, overflow rules) in milliseconds.
+3. **QA verifies the business logic (`api-testing/tests-api/`):**
+   - Runs the whole scenario matrix (tax brackets 0%–35%, ceilings, overflow rules) through the API that exposes the rule, without a browser, so QA verifies the logic at a public seam.
+   - No API (the logic runs only in the client)? The matrix runs in `tests-web/` as one parameterized spec over the shared fixtures.
+   - Dev's own core unit tests (`[BE-UT]`/`[FE-UT]`, § 8.2) are the Phase 4 tier; they never replace this QA verification.
 4. **Page Object Model (`pages/`):**
    - Encapsulates Layer 4 (Presentation UI) DOM locators (`getByTestId`, semantic buttons, form controls).
    - Test specs must NEVER call raw `page.locator(...)` directly; all interactions go through domain methods (e.g. `await pageObj.fillSalary('65000')`).
 5. **Browser E2E Tests (`web-testing/tests-web/`):**
    - Runs against real browsers via Playwright to verify rendering, reactive state recalculations, and visual badges.
-   - Tests key representative journeys (not exhaustive math permutations) to keep test runs fast and resilient.
+   - Tests the journeys, and the logic as the user sees it (values on screen); the full matrix stays in `tests-api/` when an API exists.
 6. **Negative Controls:**
    - A parity/comparison harness needs a negative control: break one reference value and the run must FAIL.
 
@@ -195,7 +196,7 @@ describe('Architecture Guard (Logic / UI / Translator / Tokens)', () => {
 | **The Template Duplication Trap** (Copying a calculation helper into 3 components) | Calculation drift. When formulas update, duplicate files diverge. | Extract logic to `*-core` or `src/logic/` with 100% unit test coverage. |
 | **The Arbitrary CSS Override Trap** (`text-[10.5px]`, `fontSize: 13`) | Destroys typographical rhythm and causes visual clutter. | Map to nearest semantic type scale token (`TYPOGRAPHY.TEXT_MICRO` or `TEXT_LABEL`). |
 | **The Monolithic State-Math Hook** (Mixing 400 lines of math inside a React hook) | Impossible to test in headless CI without DOM mocks. | Separate into pure calculation functions (`taxLogic.js`) called by a slim state hook (`useTaxState.js`). |
-| **The Ad-Hoc Test Monolith Trap** (Creating one-off scenario folders with hardcoded locators and assertions) | Fractures test standards and makes tests brittle to DOM refactors. | Follow `pw-coding-standards.md`: `shared-fixtures/` + Page Object `pages/` + headless core unit tests + browser `tests-web/`. |
+| **The Ad-Hoc Test Monolith Trap** (Creating one-off scenario folders with hardcoded locators and assertions) | Fractures test standards and makes tests brittle to DOM refactors. | Follow `pw-coding-standards.md`: `shared-fixtures/` + logic matrix in `tests-api/` + Page Object `pages/` + browser `tests-web/`. |
 
 ---
 
@@ -207,7 +208,7 @@ A feature adhering to this pattern is only **Done** when:
 - [ ] **Zero Rogue Hex:** All color styles resolve through semantic tokens or CSS variables.
 - [ ] **Zero Rogue Fonts:** All font sizes and stacks resolve through typography tokens.
 - [ ] **Automated Guard Green:** `tests/architectureGuard.test.*` executes and passes cleanly with 0 violations.
-- [ ] **Decoupled Tests:** Headless matrix tests run in the unit test runner, Web E2E flows use Page Objects in `tests-web/`, and scenarios reside in `shared-fixtures/`.
+- [ ] **Decoupled Tests:** QA verifies the business-logic matrix in `tests-api/` (or `tests-web/` when there is no API), Web E2E flows use Page Objects in `tests-web/`, and scenarios reside in `shared-fixtures/`; Dev's core unit tests are separate.
 - [ ] **Per-Project Mapping:** Each project specifies which folders are BE and FE in its own docs (`ARCHITECTURE.md` or `DEV_QA_PATTERN.md`).
 
 ---

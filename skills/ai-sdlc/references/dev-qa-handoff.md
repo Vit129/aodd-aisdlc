@@ -87,7 +87,7 @@ a test fixture easier to write.
 **Mocking fallback when DB is unavailable during test execution** — always log
 `⚠️ DB unavailable — using mock data`:
 - API tests → hardcoded fixture data, tag the result `[PARTIAL_MOCK]`
-- Web UI tests → mock the API per `skills/playwright-testing/references/har-mocking.md`
+- Web UI tests → mock the API per `skills/playwright-testing/references/workflow.md` § Mock Layer
 - Mobile tests → YAML fixture with a mock flag
 
 **File structure:** shared by default at `tests/db-scripts/[system]/[feature]/`; split under

@@ -32,7 +32,7 @@ last_improved: 2026-11-30
 | "visual regression", "screenshot test", "UI looks wrong" | `references/visual-regression.md` |
 | "accessibility test", "axe-core", "WCAG", "a11y" | `references/accessibility.md` |
 | "component test", "mount component", "ct test" | `references/component-testing.md` |
-| "HAR mock", "routeFromHAR", "offline test", "network mock" | `references/har-mocking.md` |
+| "offline test", "network mock", "mock API" | `references/workflow.md` § Mock Layer; live mock in a session: `skills/playwright-cli/references/request-mocking.md` |
 | "explore API", "discover endpoints", "explore-to-test" | `references/explore-to-test.md` |
 | "property test", "fast-check", "invariant test" | `references/property-testing.md` |
 | "why did it fail", "inspect live app", "debug in browser" | `references/runtime-inspection.md` |

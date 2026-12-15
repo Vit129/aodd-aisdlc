@@ -98,11 +98,11 @@ encrypts/decrypts on insert/verify), except PCI-DSS fields which must be masked
 | Dependency | Mock type | Success | Edge case |
 |---|---|---|---|
 | External API | `page.route()` interceptor | fixture JSON | slow (>5s) → cached + warning |
-| External API (5+ endpoints) | HAR replay (`routeFromHAR`) | recorded responses | service down → auto-fallback |
+| External API (many endpoints) | `setupMock` with data captured by `playwright-cli requests` | captured responses | service down → auto-fallback |
 | Third-party service | mock service class | stub data | unavailable → fallback to fixture |
 | DB (brownfield) | real DB + `TEST_` prefix | real data | conflict → skip with warning |
 
-HAR vs `page.route()`: `skills/playwright-testing/references/har-mocking.md`.
+Mock layer and fallback: `skills/playwright-testing/references/workflow.md` § Mock Layer.
 
 Auth/security mocks: real encryption library in test env when validating encrypt/decrypt
 itself; mock response when testing business logic, not the security layer. Never mock an

@@ -74,8 +74,7 @@ A bug that recurs gets a guard, not a reminder in prose: add a lint rule, guard 
    - *Placement Test:* Can this function run in a plain Node/Python process without a browser, DOM, React context, or network mocks? If yes → belongs in Core.
    - *Language Decoupling:* Core logic must NEVER hardcode human language strings. If a calculation produces labeled output, it accepts an optional `labels` parameter with defaults imported from a string module.
    - *Formula Parsing:* User formula inputs (e.g. `"65000+2500"`) must be evaluated through a safe arithmetic parser (`evalExpression`) in Core, never raw `eval()`.
-2. **Check Before Adding (Reuse Analysis):**
-   - Extending a shared function: additive and backward compatible, then re-run its callers' tests.
+2. **Check Before Adding (Reuse Analysis):** `phase2-existing-asset-scan.md`; extending a shared function follows `phase2-reuse-retest.md`.
 3. **Single Source of Visual Truth (Tokens):**
    - All colors resolve from `COLORS.*` or semantic CSS variables (`var(--bg)`, `var(--surface)`). Never inline `#hex` or `rgba()`.
    - All font styles resolve from `TYPOGRAPHY.*`. No numeric font sizes (`fontSize: 14` ❌) or arbitrary Tailwind classes (`text-[10px]` ❌).
@@ -100,8 +99,7 @@ tests/
 └── tests-web/[feature].ui.spec.js         # 4. Web E2E: Key user journeys via Page Object on Chrome
 ```
 
-1. **Three Batches (Scenario Design):**
-   - Success, Alternative, Edge — approved one by one, then test data, then the scenario table.
+1. **Scenario Design:** the `test-scenario` skill (Success, Alternative, Edge batches).
 2. **Shared Scenario Fixtures (`fixtures/`):**
    - Business test scenarios (e.g. tax brackets, job switches, bonus types, boundary values) live in `fixtures/` as pure data.
    - Zero DOM locators and zero assertions inside fixtures.
@@ -220,7 +218,7 @@ Repositories span multiple stacks and styles — for example **Swift**, **JS/TS*
    - Read the repo's `ARCHITECTURE.md` first and classify every target file by **role** (`core`, `io`/`storage`, `state`, `tokens`, `strings`, `ui`, `composition root`, `tests & guard`), not by file extension or folder name alone.
    - Apply the placement test: if a rule runs without DOM, UI framework, filesystem, network, or environment state, it belongs in `core` (whether `*.py`, `*.js`, `*.ts`, or a Swift `*Core` target).
 2. **Test Every Pure `core` Layer Directly (`[BE-UT]` / `[FE-UT]`):**
-   - Static architecture guards alone do not verify behavior. Business/domain rules live in BE (`[BE-UT]`), while pure client-side view-logic cores (`core.js`/`*.ts`) are headless modules tested via `[FE-UT]`. Every pure `core` module must have headless unit tests in its native test runner (`unittest`/`pytest`, `node --test`/`Vitest`, or `XCTest`).
+   - Static architecture guards alone do not verify behavior (placement per § 3.1). Every pure `core` module must have headless unit tests in its native test runner (`unittest`/`pytest`, `node --test`/`Vitest`, or `XCTest`).
 3. **Enforce Stack-Accurate Guards & Explicit Policy Scope:**
    - Guards must inspect the language's real import forms — including **relative imports** (e.g., Python `from ..storage import ...` via AST `node.level > 0`, JS/TS `../io/...`) — and pair every guard with a **negative-control** fixture that fails all rules.
    - Where a small single-language tool intentionally omits a full Translator/i18n layer, document that scope explicitly in `ARCHITECTURE.md` rather than silently bypassing the pattern.

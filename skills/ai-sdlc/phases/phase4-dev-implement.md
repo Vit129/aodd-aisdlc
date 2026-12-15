@@ -23,9 +23,8 @@ Coding conventions come from the stack skill and `rules/coding.md` (`rules/ai-sd
 workflow shape (skeleton → GREEN), the stack skill does not replace it.
 
 If Phase 2 flagged auth/permissions/sensitive-data/security concerns, this phase is where
-that flag actually gets acted on: apply secure-coding practice
-(input validation at trust boundaries, parameterized queries, secret isolation) while
-implementing — don't let the Phase 2 flag sit unaddressed until a QA scenario happens to
+that flag actually gets acted on: apply the secure-coding half of the `security` skill
+(`skills/security/references/rules.md`) while implementing — don't let the Phase 2 flag sit unaddressed until a QA scenario happens to
 catch it later.
 
 **Two test tiers, paired not duplicate:** Phase 3's skeleton is QA's feature/E2E-level

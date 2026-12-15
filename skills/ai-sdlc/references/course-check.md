@@ -14,7 +14,8 @@ Stop and run a course check if you notice any of these:
 
 - **No blind edits:** never edit code just to see if a failure goes away.
 - **3 strikes:** if three focused attempts on the same subproblem fail to advance understanding
-  or turn a test green, stop immediately.
+  or turn a test green, stop immediately. (A delegated run first climbs the effort ladder in
+  `rules/ai-sdlc/delegation.md`; this rule is for the main session.)
 - **Pivot or escalate:** switch to `skills/ai-sdlc/references/bug-hunt.md` to re-trace from
   scratch, or escalate to the user with what was tried, what each attempt showed, and the
   concrete blocker.

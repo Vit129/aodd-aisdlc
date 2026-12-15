@@ -35,7 +35,7 @@ Three files, one per role — not more, plus the domain glossary file (`CONTEXT.
 
 The project's domain-term dictionary lives in `CONTEXT.md` (project root, or per-context under `src/{context}/CONTEXT.md` for multi-context repos pointed at by a root `CONTEXT-MAP.md`) — keep terms sharp: challenge vague words, cross-reference related terms, list words to avoid under `_Avoid_`. This rule only draws the boundary: ARCHITECTURE.md holds constraints/stack/data-model/hosting, `CONTEXT.md` holds the term dictionary — don't let either drift into the other's job.
 
-> **Not the same file as** `$AODD_PLANS/<feature>/GLOSSARY.md` — that's a separate, per-feature requirements-capture output (written during requirements gathering, read by the ai-sdlc workflow and `test-scenario` as their Requirements Source), allowed to hold specs/findings that `CONTEXT.md`'s glossary-only rule would otherwise forbid. Don't apply `CONTEXT.md`'s "glossary only" discipline to the per-feature file, and don't write feature-specific requirement notes into `CONTEXT.md`.
+> **Not the same file as** the feature's requirements source, `$AODD_PLANS/<feature>/plan-<feature>.md` (legacy: `GLOSSARY.md` there), which is read by `test-scenario` and allowed to hold specs/findings that `CONTEXT.md`'s glossary-only rule would otherwise forbid. Don't apply `CONTEXT.md`'s "glossary only" discipline to the per-feature file, and don't write feature-specific requirement notes into `CONTEXT.md`.
 
 ### ADRs stay separate files, deliberately
 
@@ -54,8 +54,7 @@ at the project root stays the living overview of the whole system.
 
 Every project gets an `ARCHITECTURE.md` — small or large, script or full app. What scales
 with project size is how much goes in it, not whether the file exists: this is the same
-"no template, scale depth to the task" rule `rules/ai-sdlc-workflow.md` Phase 2 already
-applies to design in general, applied here instead of carved out as a separate exception.
+"size the design to the work" rule Phase 2 (`skills/ai-sdlc/phases/phase2-architect-design.md`) applies to design in general.
 
 - **Trivial project** (single-file script, one-off CLI tool, config-only repo): `ARCHITECTURE.md`
   can be one bullet ("stdlib `argparse`, no framework needed") — still a real
@@ -76,7 +75,7 @@ it into `ARCHITECTURE.md`. For a trivial one-line note, nothing more is needed.
 
 ## How skills use these files
 
-- `rules/ai-sdlc-workflow.md`'s Architect phase — reads `PRODUCT.md` if present, checks new feature scope against it before designing; writes/updates ARCHITECTURE.md, and updates `CONTEXT.md` as design resolves bounded contexts and terms.
+- Phase 2 (`skills/ai-sdlc/phases/phase2-architect-design.md`) — reads `PRODUCT.md` if present, checks new feature scope against it before designing; writes/updates ARCHITECTURE.md, and updates `CONTEXT.md` as design resolves bounded contexts and terms.
 - `uxui-designer` — Phase 0 reads `DESIGN.md` if present as the existing design system (skip regenerating tokens); Context Gathering reads `PRODUCT.md` for target audience/use cases instead of asking when already documented.
 - Any skill starting new-feature or UI work on a project root containing these files should read them first.
 

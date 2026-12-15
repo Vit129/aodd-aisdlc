@@ -4,18 +4,21 @@
 
 - [Artifact locations](#artifact-locations)
 - [Task granularity — vertical slices, not horizontal phases](#task-granularity--vertical-slices-not-horizontal-phases)
-- [Task tags (dashboard view, not phases)](#task-tags-dashboard-view-not-phases)
+- [Task tags (labels, not phases)](#task-tags-labels-not-phases)
 - [Sensitive data classification (QA, before writing fixture data)](#sensitive-data-classification-qa-before-writing-fixture-data)
 - [Mock strategy (QA, before writing mock/interceptor tasks)](#mock-strategy-qa-before-writing-mockinterceptor-tasks)
 - [Progress file — required sections](#progress-file--required-sections)
 - [Phase status](#phase-status)
+- [Retro](#retro)
 - [File behavior](#file-behavior)
 - [Resume protocol](#resume-protocol)
+- [Checkpoint rule](#checkpoint-rule)
+- [Changes after Gate 2 (append-only)](#changes-after-gate-2-append-only)
 - [Incremental update rule](#incremental-update-rule)
 - [Rollback protocol](#rollback-protocol)
 
-Mechanics behind ai-sdlc's core fact "track multi-step work in `ai-sdlc-task-progress.md`
-(or legacy `dev-task-progress.md`/`qa-task-progress.md`), vertical slices not phases."
+Mechanics behind ai-sdlc's core fact "track multi-step work in `ai-sdlc-task-progress.md`,
+vertical slices not phases."
 When breaking work into tickets, format the tasks directly into the vertical-slice checkbox structure documented
 below. Load this file when actually breaking a design into tasks.
 

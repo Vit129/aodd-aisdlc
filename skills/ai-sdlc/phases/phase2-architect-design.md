@@ -74,8 +74,8 @@ too big for that, write a decision map first (open decisions, what blocks what).
 
 If the feature touches auth, permissions, or sensitive data → flag it for a security review
 here (the `security` skill), in this same pass (its own coverage decision, same reasoning as "what needs QA
-coverage"), not discovered later during implementation. If it's a core/load-sensitive
-API → flag it for performance testing too, to run after Phase 5 confirms GREEN.
+coverage"), not discovered later during implementation. A core/load-sensitive API gets a
+performance budget (the QA NFR line above), checked after Phase 5 confirms GREEN.
 
 On the Requirement path, update `plan-<slug>.md` with the approved design, set **Design approved**, and show
 Gate 2 (scenarios and test seams) as pending. This is not yet Ready for coding.

@@ -66,8 +66,11 @@ pattern for future features, a failed one is a documented dead end not worth ret
 - Failed tests: [list or "none"]
 ```
 
+Run the feature's own tests first, the full suite only after they pass.
+
 **Chat output (summary only — never dump the full report to chat):**
 ```
 ✅ Tests recorded to audit.md
 Passed: [N]/[N] | Failed: [N]
 ```
+Each failure adds four lines: test name, locator or request, expected, received. No stack traces or log dumps.

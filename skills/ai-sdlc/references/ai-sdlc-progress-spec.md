@@ -226,12 +226,10 @@ stopping at an approval gate, and before ending a session mid-phase. Commit or p
 names first, so its sha exists on the branch. It is the durable resume point across sessions;
 `handoff.md` stays for the longer story (what was tried and failed).
 
-## Test Runs (append-only)
+## Test results are not status
 
-`## Test Runs` in the progress file gets one line per run and is never overwritten:
-`<date> | <command> | <pass>/<total> | failing IDs`. `## Checkpoint` stays overwrite-only.
-Test results are not task status: a failing test keeps the task In Progress, and the failure lives here,
-not in `Status:`.
+Test runs are logged append-only per `qa-automation-loop.md` § Test Results; `## Checkpoint` stays overwrite-only.
+A failing test keeps the task In Progress; the failure lives in that log, not in `Status:`.
 
 ## Changes after Gate 2 (append-only)
 

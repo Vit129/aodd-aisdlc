@@ -11,9 +11,8 @@ test still carries its `[TS-XXXX]`/`[TC-XXXX]` ID and obeys the core facts in `r
 is verification only — no new scenarios get invented here; a genuinely missing case
 found during verification goes back to Phase 3, it doesn't get patched in place.
 
-**Test output:** run the feature's own specs first, the full suite only after they pass. Run quietly (Playwright
-`--reporter=dot` or `line`; otherwise redirect output). Report each pass as one line `TEST PASSED: <spec>` and each
-failure as four lines: test name, locator or request, expected, received. No stack traces or log dumps in the report.
+**Test runs:** run and report as the runner's skill says (`playwright-testing` or `robotframework-testing`
+§ Test Execution) and `skills/ai-sdlc/references/qa-automation-loop.md` § Test Results.
 
 **No phantom PASS:** a scenario marked PASS needs a test file holding its `[TC-XXXX]`/`[TS-XXXX]` ID. The done-gate
 hook checks this at session end (`DONE_GATE_PHANTOM=0` turns it off); a PASS with no matching test is a gap.

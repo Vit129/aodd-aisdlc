@@ -5,9 +5,7 @@
 
 On the Requirement path this phase is mandatory: every changed requirement has scenarios,
 including when Phase 2 proposed no automation. For a scenario that will not be automated,
-record the reason, manual verification steps and expected result. Gate 2 approves the full list
-together with its automated seams and manual verification boundaries, in one approval. It is not skipped
-because the coverage is manual. Other paths follow their own QA checks in the parent workflow.
+record the reason, manual verification steps and expected result. Other paths follow their own QA checks in the parent workflow.
 
 Scenario: use your scenario skill or tool, or write it by hand — it produces the
 `[TS-XXXX]`/`[TC-XXXX]`-tagged scenario list Phase 4 implements

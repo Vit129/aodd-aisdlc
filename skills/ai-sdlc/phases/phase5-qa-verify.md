@@ -39,8 +39,6 @@ After Phase 5 verification passes, run the pre-merge review on the full diff usi
 **Release or deploy after this feature:** satisfy the release gate in `rules/coding/release.md`
 (security/pen test, performance, audit, version + changelog), reusing valid results without a separate Test-Before-Deliver run.
 
-**Final step:** no manual index refresh; a configured search index updates on its own and is never committed (`rules/ai-sdlc/git-ops.md`).
-
 **Update `ai-sdlc-task-progress.md` now.** Record the verification results and leave the pre-merge
 review task open until its result is recorded. Mark the feature Done once all applicable tasks pass;
 the update rule is in `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`.

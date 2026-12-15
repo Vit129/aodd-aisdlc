@@ -14,7 +14,7 @@ On the Requirement path, gather design inputs for the mock before writing implem
 - **Dev:** file separation, structure, stack, API/data interfaces; runs the Existing Asset Scan (`phase2-existing-asset-scan.md`) and the Reuse Table (`phase2-reuse-table.md`).
 - **QA:** failure modes, edge and boundary values, security/auth, testability, which externals need mocks (`dev-qa-handoff.md`); and the **NFRs** the release gate will check: a performance budget for each hot path (k6 thresholds, e.g. p95 latency and error rate at a stated load) and which surfaces need a pen test. None → say "no NFR" so the gate knows.
 
-The main thread merges both sets of inputs into the plan and mock. Logic and UX/UI paths: design it yourself. Combined with the old
+The main thread merges both sets of inputs into the plan and mock and lists each conflict and how it was decided. Logic and UX/UI paths: design it yourself. Combined with the old
 pipeline's separate Dev/QA architecture split: decide here, in the same pass, **what
 needs QA coverage and why** — not the scenarios themselves (that's Phase 3), just
 which behaviors are worth a test at all. A design done in isolation from QA concerns

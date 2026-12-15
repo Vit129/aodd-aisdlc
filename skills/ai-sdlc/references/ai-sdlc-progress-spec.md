@@ -13,8 +13,6 @@
 - [Resume protocol](#resume-protocol)
 - [Incremental update rule](#incremental-update-rule)
 - [Rollback protocol](#rollback-protocol)
-- [When verification passes](#when-verification-passes)
-- [Lessons learnt](#lessons-learnt)
 
 Mechanics behind ai-sdlc's core fact "track multi-step work in `ai-sdlc-task-progress.md`
 (or legacy `dev-task-progress.md`/`qa-task-progress.md`), vertical slices not phases."
@@ -251,17 +249,3 @@ progress files make a resumed session redo finished work.
 | Dependent task breaks because task A broke | Re-sequence: fix A first, re-run B |
 | Architecture assumption was wrong | Escalate to re-design, then re-plan affected tasks |
 | Multiple tasks break at once | Stop, assess scope, re-break-down |
-
-Never mark a task ✅ while its test is still failing — completion means GREEN.
-
-## When verification passes
-
-Record pass/fail for the full suite in Phase 5. After verification passes, run code review
-(via `rules/coding/review-report.md`) against the full diff before merging. Resolve Critical/Important
-findings before merging.
-
-## Lessons learnt
-
-Before creating tasks, check the project's own notes and the loaded skills' Pitfalls
-sections for known gotchas on the components you will touch. Lessons learned in this
-feature go into the governing skill (`docs/skill-learning.md`), not a loose notes file.

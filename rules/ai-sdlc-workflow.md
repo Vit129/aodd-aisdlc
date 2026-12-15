@@ -43,8 +43,7 @@ Phase files live in `skills/ai-sdlc/phases/` (Phase map in `skills/ai-sdlc/SKILL
    Render from Markdown with an artifact tool when available. Otherwise, only on request, write a complete,
    self-contained `plan-<slug>.html` and verify HTML validity as described in `skills/ai-sdlc/phases/phase1-interview.md`.
    After writing a plan or mock, print its absolute path and the `open` or `xdg-open` command.
-   Skip interview questions for a settled requirement. Refine the plan until ready for coding before writing code.
-   Routine answers and one-step light changes that do not require a plan need no artifact.
+   Refine the plan until ready for coding before writing code.
 2. Read `skills/ai-sdlc/references/dev-qa-pattern.md` (tagging, invariants, test barriers), then complete a dev step and a QA testing step.
 3. Last step for changed work, after everything passes: nothing to refresh by hand; the search index (if a backend is configured) updates on
    its own and is never committed (`rules/ai-sdlc/git-ops.md`).
@@ -93,9 +92,7 @@ and relevant environment. Existing valid results count; no duplicate test, build
 One owner per phase; the main thread switches hats and dispatches the subagents. Dev Lead: Phase 2 dev half, Phase 4. QA Lead:
 Phase 2 QA half, Phase 3 (RED), Phase 5 (sign-off); never patches product code to pass a test. Reviewer: `rules/coding/review-report.md` on the Phase 4 diff after Phase 5 verification passes. Auditor: on the CEO's yes only (`docs/audit.md`).
 
-- **Phase 2 design (Requirement path):** two subagents in parallel with the same brief. Dev: structure, file separation, reuse,
-  invariants. QA: failure modes, edge cases, security boundaries, mocks, testability. The main thread merges both into one plan and
-  lists each conflict and how it was decided. Other paths: the main thread designs alone.
+- **Phase 2 design (Requirement path):** two subagents, Dev and QA, in parallel (`phase2-architect-design.md`). Other paths: the main thread designs alone.
 - **Phase 4 code:** one subagent, so no two agents write a shared file; split only along disjoint files, each with a stated scope.
 
 ## Documents

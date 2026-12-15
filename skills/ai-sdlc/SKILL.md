@@ -13,18 +13,16 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
 - Argument = feature slug. Read and reuse `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md`; create it only when missing
   (`AODD_PLANS` defaults to `~/.aodd/plans`; `python3 hooks/_aodd_paths.py plans` prints the resolved dir). Use the template in `references/ai-sdlc-progress-spec.md` and
   share the same file with the [standalone skills](references/phase-skills.md).
-- The 3 approval gates are real stops even in auto mode — the user opted in by invoking this.
+- The 2 approval gates are real stops even in auto mode — the user opted in by invoking this.
 - `aodd-hooks done-gate` tells the user once when that progress file still has `- [ ]` boxes at stop,
   so keep checkboxes current as you go, not at the end.
 - Runs as `chief-of-staff` full: Phase 1 starts `plan-<slug>.md`. The applicable design and QA
   phases refine it through their approvals, with `brief.md` handed off per the phase guidance.
   Each phase dispatches to its team, and the run ends with the report in `rules/ai-sdlc-workflow.md` § Boss mode. Risky work: propose the audit (`docs/audit.md`).
 - Which skill for which task: `references/skill-routing.md`.
-- Resume = read Phase status and continue at the first `- [ ]` in the shared progress file.
-  Update Phase status per `references/ai-sdlc-progress-spec.md` as each phase runs.
+- Resume and Phase status updates: `references/ai-sdlc-progress-spec.md` (§ Resume protocol, § Phase status).
 - A phase is never silently skipped. When its input already exists (the user wrote the requirements, a Logic-path change needs no design), tick its Phase status line as `skipped (<reason and where the evidence is>)` and move on.
 - End every phase with `Next: /<next-skill> <slug>` plus a proposed skip reason when one applies. The user types that command, says "continue" / "ทำต่อ" (invoke it yourself), or says skip (record the reason).
-- When the last task is ticked, write `## Retro` in the progress file before reporting Done.
 
 ## Phase map: load only the phase you are on
 

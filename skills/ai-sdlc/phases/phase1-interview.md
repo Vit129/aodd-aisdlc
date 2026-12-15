@@ -25,7 +25,7 @@ or the user says to stop. Having enough to start is not enough to end the interv
 
 When the selected workflow path requires a plan, create the agreed requirement and
 implementation plan at `$AODD_PLANS/<slug>/plan-<slug>.md`. The Markdown is the source of truth.
-If the requirement is complete, skip questions and represent the known scope in the plan.
+If the requirement is complete, represent the known scope in the plan.
 Routine answers and light changes with no plan requirement need no artifact.
 Continue refining the Markdown through the design and QA planning phases required by the
 chosen path until it is ready for coding. Do not ask for an extra "continue" between

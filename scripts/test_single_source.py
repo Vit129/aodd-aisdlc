@@ -22,6 +22,12 @@ SINGLE_HOME = {
     "skill routing table": (["skills/ai-sdlc/references/skill-routing.md"], [r"Skill-by-situation routing"]),
     "artifact/plan file locations": (["skills/ai-sdlc/references/ai-sdlc-progress-spec.md"], [
         r"agent-memory/plans/\[?<?(?:FEATURE|feature)"]),
+    "Playwright hard-wait ban": (["rules/playwright/pw-coding-standards.md"], [
+        r"Zero hard wait \(MANDATORY", r"waitForTimeout\(\)`? is (?:strictly )?forbidden"]),
+    "Playwright package.json script names": (["rules/playwright/pw-coding-standards.md"], [r"cliMode\|guiMode"]),
+    "testid naming segments": (["rules/data-testid-mapping.md"], [r"underscore-separated segments", r"\{type\}_\{context"]),
+    "LAYER-KIND definitions": (["skills/ai-sdlc/references/dev-qa-pattern.md"], [r"Business Logic: one rule"]),
+    "code-review report shape": (["rules/coding/review-report.md"], [r"`What this change does:`", r"Lean: -N lines"]),
 }
 # a signature in a per-vendor effort file is fine only for the vendor syntax, so no vendor exemption is listed
 

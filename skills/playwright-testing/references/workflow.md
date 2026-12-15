@@ -108,7 +108,7 @@ tests/web-testing/
 ```
 
 **Forbidden:**
-- `waitForTimeout()` — use smart waits
+- `waitForTimeout()`: no hard waits, use smart waits
 - Hardcoded credentials — use `.env`
 - CSS/XPath in UI mode — use hybrid: `getByTestId` to scope + `getByRole({ name: L.keyName })` to target
 - `nth()`/`first()` without a filter — use `filter({ hasText: '...' })`

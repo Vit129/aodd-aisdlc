@@ -2,8 +2,8 @@
 name: git-safety
 description: >
   Git and PR moves that lose or misplace work: "ลบ branch", "branch นี้ merge แล้วยัง", "push เพิ่มเข้า PR", "สร้าง worktree", "git push -u", "clean up branches", deleting a branch, pushing to a possibly merged PR, branching with uncommitted work. Not for resolving a merge conflict.
-version: 0.1.6
-last_improved: 2026-10-21
+version: 0.1.7
+last_improved: 2026-12-15
 origin: auto-captured
 ---
 
@@ -12,13 +12,13 @@ origin: auto-captured
 Basic rules apply (two tasks on two branches, never push main). These are the verified traps behind them.
 
 ## Before deleting a branch
-- **Merged = ancestor of `origin/main`, or `git cherry origin/main <b>` shows no `+` lines.** Never judge by commit subject or "a merged PR exists" — squash merges and follow-up commits make both lie (9 of 22 "merged" branches once had unique commits).
+- **Merged =** (squash, the default) its PR is MERGED **and** the PR's head sha (`gh api repos/<o>/<r>/pulls/<n> --jq .head.sha`) equals `git rev-parse origin/<b>`; or (merge commit, no PR) the branch is an ancestor of `origin/main` / `git cherry origin/main <b>` shows no `+` lines. A squashed branch is never an ancestor, so ancestry alone says "unmerged". Never judge by commit subject or "a merged PR exists" alone — follow-up commits after the merge make both lie (9 of 22 "merged" branches once had unique commits).
 - Re-check each branch right before deleting, with that strict test, even if a list says it is merged.
 - **"Both are merged" covers several PRs: check each one** (`gh pr view <n> --json state`) before deleting its branch. Deleting the head branch of an OPEN PR closes it. Recover: `git push origin <sha>:refs/heads/<b>` then `gh pr reopen <n>`.
 
 ## Before pushing more commits to a PR branch
 - **Check the PR is still open:** `gh pr view <n> --json state -q .state`. Pushing to a merged PR's branch leaves the commit off main silently.
-- After any merge: `git log origin/main..origin/<branch>` — anything listed needs its own PR (cherry-pick onto a fresh branch from main).
+- After any merge: `git log <PR head sha>..origin/<branch>` (merge commit: `git log origin/main..origin/<branch>`) — anything listed needs its own PR (cherry-pick onto a fresh branch from main).
 - An old PR branch far behind main: merge `origin/main` into it first, then commit; `gh pr ready <n>` before `gh pr merge` on a draft.
 - **PR CLI on a repo whose remote is an SSH host alias** (`git@<alias>:...`): the host's CLI (for example `az repos pr create`) may fail to infer the repo ("A valid repository name is required"). Pass organization, project and repository explicitly, read from `git remote get-url origin` (URL-decode `%20`).
 
@@ -36,4 +36,4 @@ Basic rules apply (two tasks on two branches, never push main). These are the ve
 - **Before any rewrite, list open PRs** (`gh pr list --state open`): a rewrite or fresh-history push closes them unmerged and their changes vanish silently. Merge them first, or re-apply each one's diff (`gh pr diff <n>`) on the new main.
 
 ## Check it worked
-`git status -sb`, `git worktree list`, and for a PR `gh pr view <n> --json state,mergedAt` plus `git log origin/main..origin/<b>` empty.
+`git status -sb`, `git worktree list`, and for a PR `gh pr view <n> --json state,mergedAt` plus `git log <PR head sha>..origin/<b>` empty.

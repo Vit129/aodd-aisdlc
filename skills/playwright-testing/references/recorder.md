@@ -9,12 +9,11 @@ Codegen always needs a real (headed) browser — run it on your own machine, not
 ```bash
 npx playwright codegen <url> \
   --target playwright-test \
-  --output tests/recordings/test-recording.spec.ts \
-  --save-har=tests/recordings/[feature].har
+  --output tests/recordings/test-recording.spec.ts
 ```
 
-- Opens a browser + inspector — every click/fill/navigate gets recorded as raw Playwright code, and network traffic is captured into the same HAR in one pass (don't split into two separate recording runs — one combined pass catches API + UI together and avoids re-driving the same flow twice)
-- Don't filter with `--save-har-glob` — capture every request first; the agent filters down to the relevant API calls later when converting to POM
+- Opens a browser + inspector — every click/fill/navigate gets recorded as raw Playwright code
+- API responses for mock data: capture with `playwright-cli requests` (`references/explore-to-test.md` Step 2), not from the recording
 - `--save-storage=auth.json` to also capture a logged-in session (reuse via `storageState`)
 - Save output under a scratch path (`tests/recordings/`) — it's a transform *input*, never a final spec file; delete the raw files after conversion, before committing
 - No GUI browser available (CI/headless env) → skip codegen, write the spec by hand using the Locator priority + Pattern Transformations below as the target shape

@@ -17,7 +17,7 @@ Always read `references/ts-design.md` (design guidelines + process + 9-column CS
 ## Requirements Source (before Step 1)
 
 Where the requirements come from is project-specific — this skill doesn't hardcode a tracker:
-- Already have them (a spec or requirements-gathering session) → use `$AODD_PLANS/<feature>/GLOSSARY.md` or the requirements doc directly
+- Already have them (a spec or requirements-gathering session) → use `$AODD_PLANS/<feature>/plan-<feature>.md` (legacy `GLOSSARY.md`) or the requirements doc directly
 - Tracked in GitHub Issues/Jira/Linear/etc. → pull with a script you write for that tracker's API, or paste the issue text manually
 - Neither → interview the requester (one question at a time) to extract them first
 

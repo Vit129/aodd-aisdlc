@@ -31,10 +31,9 @@ Continue refining the Markdown through the design and QA planning phases require
 chosen path until it is ready for coding. Do not ask for an extra "continue" between
 interview and artifact preparation.
 
-Who does what (tiers from `rules/ai-sdlc/delegation.md`): the big model asks the questions and judges
-readiness. The middle model writes the agreed plan text (or the big model when the plan is small).
-The small model (Haiku, `luna` on Codex) may render it without adding, dropping, or reinterpreting content. If the CEO explicitly assigns Luna to implementation, follow
-that assignment under the delegation rule; the main session checks the resulting diff and evidence.
+Who does what (tiers from `rules/ai-sdlc/delegation.md`): the big tier asks the questions and judges
+readiness. The middle tier writes the agreed plan text (or the big tier when the plan is small).
+The small tier may render it without adding, dropping, or reinterpreting content.
 
 Keep one `plan-<slug>.md` and update it as the phases progress. If resuming a feature with only
 an earlier HTML plan, recover its existing decisions into the Markdown and preserve the old artifact
@@ -55,6 +54,7 @@ needs a handoff brief, write it once the applicable plan is agreed.
 
 On the Requirement path, enter plan mode before Phase 2 design (`EnterPlanMode` in Claude
 Code; elsewhere the feature's Markdown plan for approval), even when questions were skipped.
+After approval, copy the direction into `plan-<slug>.md` (the plan-mode file does not persist) and build the mock from it.
 Handoff mechanics: `skills/ai-sdlc/references/dev-qa-handoff.md`. Record decisions and artifact
 links in the existing task progress file when required
 (`skills/ai-sdlc/references/ai-sdlc-progress-spec.md`); single-sitting work skips it.

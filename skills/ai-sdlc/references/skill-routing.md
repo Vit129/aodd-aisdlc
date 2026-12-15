@@ -11,7 +11,7 @@ the handling skill after triage, not a bypass around it.
 |---|---|
 | New feature / non-trivial refactor / bug fix, unclear scope | `ai-sdlc` skill (`/ai-sdlc`): the full phase spine with its 2 approval gates |
 | Epic too big for one session / complex unknowns | Chart the decision map directly as a written doc |
-| Codebase / ecosystem investigation | Haiku subagent(s) return facts + sources; the big model reads what it relies on |
+| Codebase / ecosystem investigation | small-tier subagent(s) return facts + sources; the big model reads what it relies on |
 | Exploratory spike / feasibility check | Throwaway spike in `.tmp/` or a scratch branch, deleted after it answers the question |
 | Deep interview / stress-test an idea or plan | `/sdlc-interview` for a single feature step |
 | Structured spec needed | Write it directly as a short markdown doc |
@@ -29,8 +29,8 @@ the handling skill after triage, not a bypass around it.
 | TDD implementation | `/implement` (`skills/ai-sdlc/phases/phase4-dev-implement.md`) |
 | Security concern (auth, permissions, user input, secrets) | `security` skill: secure-coding half in Phase 4, QA half in Phase 3 |
 | Hard technical decision, no clear answer | The `advisor` agent with a curated brief (decision, options, constraints) |
-| Bounded subtask: search files, read/summarize logs, classify, extract facts, run build/test/lint, git/ops mechanics | `Agent(model: "haiku")`, several in parallel; the big model plans and judges. See `rules/ai-sdlc-workflow.md` |
-| Read/map code ("where is X", "who calls Y") | `project_search` first, rg as the fallback, then a Haiku subagent for broad sweeps; the big model reads every file it will edit itself |
+| Bounded subtask: search files, read/summarize logs, classify, extract facts, run build/test/lint, git/ops mechanics | small-tier subagents, several in parallel; the big model plans and judges. See `rules/ai-sdlc/delegation.md` |
+| Read/map code ("where is X", "who calls Y") | `project_search` first, rg as the fallback, then a small-tier subagent for broad sweeps; the big model reads every file it will edit itself |
 | Verify an implemented feature | `/quality` for Phase 5 |
 | Review a diff, workspace or PR | `/sdlc-review`, with project standards and the originating spec |
 | Review a plan or design without a diff | Use `rules/coding/review-report.md` with the originating spec and project standards |

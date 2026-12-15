@@ -41,7 +41,7 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
 
 | Before | Read first |
 |---|---|
-| Any phase / "continue" | this feature's progress file → resume at its first `- [ ]` (session start lists unfinished ones) |
+| Any phase / "continue" | this feature's progress file, resumed per its § Resume protocol (session start lists unfinished ones) |
 | 1 Interview | `INDEX.md` → `knowledge/` notes for this domain; earlier plans of the same feature |
 | 2 Architect | `PRODUCT.md` / `ARCHITECTURE.md`, `knowledge/` decision records, the governing skills' pitfalls |
 | 3 QA design | `knowledge/` notes on known bugs in this area (each one gets a regression test) |

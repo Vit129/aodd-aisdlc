@@ -1,6 +1,6 @@
 # Explore-to-Test Workflow
 
-Combined workflow using Chrome DevTools MCP + HAR + Extension + AI to produce complete test suites (API + Web UI) from scratch.
+Combined workflow using Chrome DevTools MCP + Playwright CLI + Extension + AI to produce complete test suites (API + Web UI) from scratch.
 
 ## When to use
 - Starting QA automation for a new feature with no existing tests
@@ -13,7 +13,7 @@ Combined workflow using Chrome DevTools MCP + HAR + Extension + AI to produce co
 | Tool | Role | Token Cost | Output |
 |------|------|-----------|--------|
 | Chrome DevTools MCP | **Explore** — discover APIs + UI state | Medium | API spec knowledge |
-| HAR Record (Playwright CLI) | **Capture** — record network for replay | 0 (CLI) | `.har` file |
+| Playwright CLI (`requests`, `request <n>`) | **Capture** — responses for mock data | Low | mock data in `[feature]Mock.ts` |
 | Extension Record & Play | **Scaffold** — record user actions | 0 (human) | `.spec.ts` skeleton |
 | Playwright CLI (`@playwright/cli`) | **AI Navigate** — agent browses when needed | Low (file-based) | snapshots on disk |
 | AI agent | **Complete** — assertions + edge cases | Token-efficient | Final test code |
@@ -42,18 +42,18 @@ AI agent explores the app to discover API contracts:
 | GET | /api/dummy/dashboard/cards | — | card counts |
 ```
 
-### Step 2: Capture HAR
-
-Record network traffic for offline replay:
+### Step 2: Capture responses for mock data
 
 ```bash
-npx playwright open \
-  --save-har=tests/fixtures/har/[system]/[feature].har \
-  https://[app-url]/login
+playwright-cli open https://[app-url]/login
+# log in, walk every page the feature tests
+playwright-cli requests        # pick the feature's API calls only
+playwright-cli request 5       # request + response body of one call
+playwright-cli close
 ```
 
-- Login → navigate all pages that need testing → close browser
-- HAR captures all API responses for replay
+- Save each picked response as mock data keyed `METHOD:/path` in the feature's `[feature]Mock.ts`
+  (`references/workflow.md` § Mock Layer); skip analytics, assets and tracking.
 
 ### Step 3: Scaffold with Extension (optional)
 
@@ -63,19 +63,17 @@ Human records happy path actions in VS Code:
 
 ### Step 4: AI Completes the Test
 
-Using knowledge from Step 1 + HAR from Step 2 + scaffold from Step 3:
+Using knowledge from Step 1 + mock data from Step 2 + scaffold from Step 3:
 
 ```typescript
 import { test, expect } from '@playwright/test'
-import { isServiceUp } from '../../shared/mocks/healthCheck'
+import { isServiceUp, setupMock, mockResponses } from '../../shared/mocks/your-app/dashboard/dashboardMock'
 
 test.describe('Dashboard', () => {
   test.beforeAll(async ({ request, page }) => {
     const up = await isServiceUp(request, BASE_URL)
     if (!up) {
-      await page.routeFromHAR('tests/fixtures/har/your-app/dashboard.har', {
-        url: '**/api/**'
-      })
+      await setupMock(page, BASE_URL, mockResponses)
     }
   })
 
@@ -115,7 +113,7 @@ test.describe('Dashboard', () => {
   → Chrome DevTools MCP (explore)
 
 "I know the API and want to mock it"
-  → HAR Record (capture once)
+  → Playwright CLI requests (capture once) + setupMock
 
 "I want a test script fast"
   → Extension Record (scaffold actions)
@@ -129,27 +127,27 @@ test.describe('Dashboard', () => {
 
 ## Comparison: Explore Tools
 
-| Capability | Chrome DevTools MCP | Playwright CLI | HAR |
-|---|---|---|---|
-| See network requests | ✅ | ❌ | ✅ (after record) |
-| See request/response body | ✅ | ❌ | ✅ (after record) |
-| See DOM/UI state | ✅ (snapshot) | ✅ (snapshot) | ❌ |
-| See console logs | ✅ | ❌ | ❌ |
-| Interactive (real-time) | ✅ | ✅ | ❌ |
-| Replay in test | ❌ | ❌ | ✅ |
-| Token cost | Medium | Low | 0 |
+| Capability | Chrome DevTools MCP | Playwright CLI |
+|---|---|---|
+| See network requests | ✅ | ✅ (`requests`) |
+| See request/response body | ✅ | ✅ (`request <n>`) |
+| See DOM/UI state | ✅ (snapshot) | ✅ (snapshot) |
+| See console logs | ✅ | ✅ (`console`) |
+| Interactive (real-time) | ✅ | ✅ |
+| Mock a response live | ❌ | ✅ (`route`) |
+| Token cost | Medium | Low |
 
 ## Integration with Existing Skills
 
 This workflow feeds into:
-- **`rules/ai-sdlc-workflow.md`'s Architect phase** → API spec from Step 1 informs the design (`skills/ai-sdlc/references/dev-qa-handoff.md`'s Schema Consistency Check)
+- **Phase 2 (`skills/ai-sdlc/phases/phase2-architect-design.md`)** → API spec from Step 1 informs the design (`skills/ai-sdlc/references/dev-qa-handoff.md`'s Schema Consistency Check)
 - **playwright-testing/workflow.md** → Step 4 follows Write → Review → Execute → Heal
-- **playwright-testing/har-mocking.md** → Step 2-3 HAR patterns
+- **playwright-testing/workflow.md** § Mock Layer → Step 2-4 mock data and `setupMock`
 
 ## Rules
 - Always explore (Step 1) before designing architecture — never assume API contracts
-- HAR files are per-feature, stored in `tests/fixtures/har/[system]/`
+- Mock data is per-feature, stored in `tests/shared/mocks/[system]/[feature]/`
 - Extension scaffold is optional — AI can write from scratch using explore data
-- Error cases MUST use `page.route()` not HAR
+- Error cases MUST use `page.route()`, never the real service
 - Re-explore when API changes (new version, new fields)
 - Document discovered APIs in `$AODD_MEMORY/<project>/plans/` for team reference

@@ -4,18 +4,21 @@
 
 - [Artifact locations](#artifact-locations)
 - [Task granularity — vertical slices, not horizontal phases](#task-granularity--vertical-slices-not-horizontal-phases)
-- [Task tags (dashboard view, not phases)](#task-tags-dashboard-view-not-phases)
+- [Task tags (labels, not phases)](#task-tags-labels-not-phases)
 - [Sensitive data classification (QA, before writing fixture data)](#sensitive-data-classification-qa-before-writing-fixture-data)
 - [Mock strategy (QA, before writing mock/interceptor tasks)](#mock-strategy-qa-before-writing-mockinterceptor-tasks)
 - [Progress file — required sections](#progress-file--required-sections)
 - [Phase status](#phase-status)
+- [Retro](#retro)
 - [File behavior](#file-behavior)
 - [Resume protocol](#resume-protocol)
+- [Checkpoint rule](#checkpoint-rule)
+- [Changes after Gate 2 (append-only)](#changes-after-gate-2-append-only)
 - [Incremental update rule](#incremental-update-rule)
 - [Rollback protocol](#rollback-protocol)
 
-Mechanics behind ai-sdlc's core fact "track multi-step work in `ai-sdlc-task-progress.md`
-(or legacy `dev-task-progress.md`/`qa-task-progress.md`), vertical slices not phases."
+Mechanics behind ai-sdlc's core fact "track multi-step work in `ai-sdlc-task-progress.md`,
+vertical slices not phases."
 When breaking work into tickets, format the tasks directly into the vertical-slice checkbox structure documented
 below. Load this file when actually breaking a design into tasks.
 
@@ -95,13 +98,11 @@ encrypts/decrypts on insert/verify), except PCI-DSS fields which must be masked
 | Dependency | Mock type | Success | Edge case |
 |---|---|---|---|
 | External API | `page.route()` interceptor | fixture JSON | slow (>5s) → cached + warning |
-| External API (5+ endpoints) | HAR replay (`routeFromHAR`) | recorded responses | service down → auto-fallback |
+| External API (many endpoints) | `setupMock` with data captured by `playwright-cli requests` | captured responses | service down → auto-fallback |
 | Third-party service | mock service class | stub data | unavailable → fallback to fixture |
 | DB (brownfield) | real DB + `TEST_` prefix | real data | conflict → skip with warning |
 
-HAR vs `page.route()`: HAR when there are 5+ endpoints, backend isn't ready, or CI needs to
-run offline; `page.route()` when a specific error response or dynamic per-test-case
-response is needed.
+Mock layer and fallback: `skills/playwright-testing/references/workflow.md` § Mock Layer.
 
 Auth/security mocks: real encryption library in test env when validating encrypt/decrypt
 itself; mock response when testing business logic, not the security layer. Never mock an

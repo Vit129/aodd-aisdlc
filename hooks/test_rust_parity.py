@@ -12,7 +12,7 @@ HOOKS = ROOT / "hooks"
 
 
 # user-shell switches that silence a hook; a developer's DONE_GATE_ITEMS=0 must not change the expected output
-SWITCHES = ("DONE_GATE_ITEMS", "DONE_GATE_AUDIT", "AODD_DELEGATION_NUDGE")
+SWITCHES = ("DONE_GATE_ITEMS", "DONE_GATE_AUDIT", "DONE_GATE_PHANTOM", "DONE_GATE_DOCSYNC", "AODD_DELEGATION_NUDGE")
 
 
 def run_rs(subcmd, payload=None, args=(), env=None):

@@ -246,6 +246,92 @@ fn belongs_to_project(progress_file: &Path, cwd: &Path) -> bool {
     canon_p.starts_with(&canon_cwd) || canon_p.starts_with(&canon_root)
 }
 
+static PASS_ID_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\[(T[CS]-\d+)\]").unwrap());
+static UI_FILE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\.(tsx|jsx|vue|svelte|css|scss|html)$").unwrap());
+static TEST_PATH_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(^|/)(tests?|tests-web|tests-api|e2e|__tests__)/|\.(spec|test)\.").unwrap()
+});
+const SKIP_DIRS: &[&str] = &[".git", "node_modules", "target", "dist", "build", ".next", "coverage"];
+
+/// IDs marked PASS in the progress files (a line holding `[TC-..]`/`[TS-..]` and `PASS`, not `FAIL`).
+fn pass_ids(progress: &[PathBuf]) -> Vec<String> {
+    let mut ids = Vec::new();
+    for p in progress {
+        let Ok(txt) = fs::read_to_string(p) else { continue };
+        for l in txt.lines() {
+            if !l.contains("PASS") || l.contains("FAIL") {
+                continue;
+            }
+            for c in PASS_ID_RE.captures_iter(l).filter_map(|c| c.ok()) {
+                if let Some(m) = c.get(1) {
+                    let id = m.as_str().to_string();
+                    if !ids.contains(&id) {
+                        ids.push(id);
+                    }
+                }
+            }
+        }
+    }
+    ids
+}
+
+/// Remove from `ids` every ID found in a non-Markdown file under `dir`.
+fn strike_found(dir: &Path, ids: &mut Vec<String>, depth: usize) {
+    if ids.is_empty() || depth > 12 {
+        return;
+    }
+    let Ok(entries) = fs::read_dir(dir) else { return };
+    for e in entries.flatten() {
+        let p = e.path();
+        let name = e.file_name().to_string_lossy().to_string();
+        if p.is_dir() {
+            if !SKIP_DIRS.contains(&name.as_str()) {
+                strike_found(&p, ids, depth + 1);
+            }
+        } else if !name.ends_with(".md")
+            && fs::metadata(&p).map(|m| m.len() < 1_000_000).unwrap_or(false)
+        {
+            if let Ok(txt) = fs::read_to_string(&p) {
+                ids.retain(|id| !txt.contains(&format!("[{id}]")));
+            }
+        }
+        if ids.is_empty() {
+            return;
+        }
+    }
+}
+
+/// Phase 5 checks done by the hook, not by memory: PASS needs a test file, UI edits need DESIGN.md.
+pub(crate) fn verify_checks(progress: &[PathBuf], edited: &HashMap<String, String>, root: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    if env::var("DONE_GATE_PHANTOM").ok().as_deref() != Some("0") {
+        let mut missing = pass_ids(progress);
+        strike_found(root, &mut missing, 0);
+        if !missing.is_empty() {
+            out.push(format!(
+                "[done-gate] marked PASS but no test file holds the ID: {} (add the test or change the result)",
+                missing.join(", ")
+            ));
+        }
+    }
+    if env::var("DONE_GATE_DOCSYNC").ok().as_deref() != Some("0") && root.join("DESIGN.md").is_file() {
+        let ui: Vec<&String> = edited
+            .keys()
+            .filter(|f| UI_FILE_RE.is_match(f).unwrap_or(false) && !TEST_PATH_RE.is_match(f).unwrap_or(false))
+            .collect();
+        let design_edited = edited.keys().any(|f| f == "DESIGN.md" || f.ends_with("/DESIGN.md"));
+        if !ui.is_empty() && !design_edited {
+            out.push(format!(
+                "[done-gate] UI files edited but DESIGN.md not updated this session ({}); update it or add `- [ ] docs: <change>` to the progress file",
+                ui.iter().take(3).map(|s| s.as_str()).collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
+    out
+}
+
 pub fn decide(payload: &Value, reports: &Path) -> Option<String> {
     if payload
         .get("stop_hook_active")
@@ -282,6 +368,20 @@ pub fn decide(payload: &Value, reports: &Path) -> Option<String> {
         .collect();
     sorted_paths.sort();
 
+    let checks = verify_checks(&sorted_paths, &edited, &paths::repo_root(Some(&cwd_path)));
+    let checks = if !checks.is_empty() && !already_raised(transcript, None, "checks", &checks.join("\n")) {
+        checks.join("\n")
+    } else {
+        String::new()
+    };
+    let with_checks = |msg: Option<String>| -> Option<String> {
+        match (msg, checks.is_empty()) {
+            (Some(m), false) => Some(format!("{m}\n{checks}")),
+            (None, false) => Some(checks.clone()),
+            (m, true) => m,
+        }
+    };
+
     let mut open_items = Vec::new();
     for p in &sorted_paths {
         if let Ok(txt) = fs::read_to_string(p) {
@@ -307,7 +407,7 @@ pub fn decide(payload: &Value, reports: &Path) -> Option<String> {
         } else {
             ""
         };
-        return Some(format!("[done-gate] audit verdict {v}: {}{suffix}", r.display()));
+        return with_checks(Some(format!("[done-gate] audit verdict {v}: {}{suffix}", r.display())));
     }
 
     let items_on = env::var("DONE_GATE_ITEMS").ok().as_deref() != Some("0");
@@ -318,23 +418,23 @@ pub fn decide(payload: &Value, reports: &Path) -> Option<String> {
             && edited.keys().any(|fp| common::is_code_file(fp))
             && !already_raised(transcript, None, "no-progress", "no-progress")
         {
-            return Some(
+            return with_checks(Some(
                 "[done-gate] code files were edited with no ai-sdlc-task-progress.md touched; create a progress file or state the triage reason (e.g., Logic/Cosmetic).".to_string(),
-            );
+            ));
         }
-        return None;
+        return with_checks(None);
     }
 
     if !items_on || already_raised(transcript, None, "items", &open_items.join("\n")) {
-        return None;
+        return with_checks(None);
     }
 
     let shown: Vec<&str> = open_items.iter().take(8).map(String::as_str).collect();
-    Some(format!(
+    with_checks(Some(format!(
         "[done-gate] {} unchecked item(s) in progress files touched this session:\n{}",
         open_items.len(),
         shown.join("\n")
-    ))
+    )))
 }
 
 pub fn run() {

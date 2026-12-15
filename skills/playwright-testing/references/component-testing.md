@@ -25,9 +25,9 @@ test('renders flight info correctly', async ({ mount }) => {
     />
   )
 
-  await expect(component.getByTestId('flight-origin')).toHaveText('BKK')
-  await expect(component.getByTestId('flight-destination')).toHaveText('NRT')
-  await expect(component.getByTestId('flight-price')).toHaveText('$150.00')
+  await expect(component.getByTestId('lbl_origin_flightCard')).toHaveText('BKK')
+  await expect(component.getByTestId('lbl_destination_flightCard')).toHaveText('NRT')
+  await expect(component.getByTestId('lbl_price_flightCard')).toHaveText('$150.00')
 })
 ```
 
@@ -44,7 +44,7 @@ test('select button triggers callback', async ({ mount }) => {
     />
   )
 
-  await component.getByTestId('btn-select-flight-FL001').click()
+  await component.getByTestId('btn_selectFlight-FL001_flightCard').click()
   expect(selectedId).toBe('FL001')
 })
 ```
@@ -54,20 +54,20 @@ test('select button triggers callback', async ({ mount }) => {
 ```typescript
 test('shows loading skeleton', async ({ mount }) => {
   const component = await mount(<FlightResultList status="loading" />)
-  await expect(component.getByTestId('flight-result-loading')).toBeVisible()
+  await expect(component.getByTestId('lbl_loading_flightResultList')).toBeVisible()
 })
 
 test('shows empty state', async ({ mount }) => {
   const component = await mount(<FlightResultList status="empty" flights={[]} />)
-  await expect(component.getByTestId('flight-result-empty-state')).toBeVisible()
+  await expect(component.getByTestId('lbl_emptyState_flightResultList')).toBeVisible()
 })
 
 test('shows error state', async ({ mount }) => {
   const component = await mount(
     <FlightResultList status="error" message="Service unavailable" />
   )
-  await expect(component.getByTestId('flight-result-error-state')).toBeVisible()
-  await expect(component.getByTestId('btn-retry-search')).toBeVisible()
+  await expect(component.getByTestId('lbl_errorState_flightResultList')).toBeVisible()
+  await expect(component.getByTestId('btn_retrySearch_flightResultList')).toBeVisible()
 })
 ```
 
@@ -81,8 +81,8 @@ test('search form submits with correct values', async ({ mount }) => {
     <FlightSearchForm onSubmit={(values) => { submitted = values }} />
   )
 
-  await component.getByTestId('origin-input').fill('BKK')
-  await component.getByTestId('destination-input').fill('NRT')
+  await component.getByTestId('txt_origin_flightSearchForm').fill('BKK')
+  await component.getByTestId('txt_destination_flightSearchForm').fill('NRT')
   await component.getByTestId('btn_searchFlights_flightSearchPage').click()
 
   expect(submitted).toEqual({ origin: 'BKK', destination: 'NRT' })

@@ -70,7 +70,7 @@ page.on('requestfailed', request => {
 
 ```typescript
 // Check if element exists
-const element = page.getByTestId('submit-button');
+const element = page.getByTestId('btn_submit_checkoutPage');
 const count = await element.count();
 console.log('Element count:', count); // 0 = not found
 
@@ -118,7 +118,7 @@ const state = await page.evaluate(() => {
 await page.screenshot({ path: 'debug-screenshot.png', fullPage: true });
 
 // Screenshot of specific element
-await page.getByTestId('error-message').screenshot({ path: 'error.png' });
+await page.getByTestId('lbl_errorMessage_checkoutPage').screenshot({ path: 'error.png' });
 
 // Enable trace for full session recording
 // In playwright.config.ts:
@@ -159,8 +159,8 @@ test('should show error message when API fails', async ({ page }) => {
   await page.goto('/users');
 
   // Assert the error state is handled
-  await expect(page.getByTestId('error-message')).toBeVisible();
-  await expect(page.getByTestId('error-message')).toContainText('Something went wrong');
+  await expect(page.getByTestId('lbl_errorMessage_checkoutPage')).toBeVisible();
+  await expect(page.getByTestId('lbl_errorMessage_checkoutPage')).toContainText('Something went wrong');
 });
 ```
 

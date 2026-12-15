@@ -85,7 +85,7 @@ Only elements that are genuinely app-wide (not just repeated on two pages) quali
 ## Usage
 
 ```typescript
-await page.getByTestId('flight-result-item-FL001')
+await page.getByTestId('crd_flightResult-FL001_flightSearchPage')
   .getByRole('button', { name: L.btnSelectFlight })
   .click()
 ```

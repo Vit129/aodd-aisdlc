@@ -38,7 +38,7 @@ Then follow `rules/coding/review-report.md`'s Code Review Report Format process 
 - [ ] Auth token handling via fixture or helper — not inline
 
 ### Web UI Tests (if applicable)
-- [ ] `waitForLoadState` or auto-wait — no `page.waitForTimeout()`
+- [ ] Web-first assertions or a specific `waitForResponse`/`waitForURL` — no `page.waitForTimeout()`, no `networkidle`
 - [ ] No `Sleep` or hardcoded delays
 - [ ] Form interactions: fill → verify → submit → assert result
 - [ ] Navigation: verify URL or page element after navigation

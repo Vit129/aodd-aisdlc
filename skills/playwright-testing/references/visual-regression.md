@@ -16,13 +16,13 @@ import { test, expect } from '@playwright/test'
 
 test('flight search form looks correct', async ({ page }) => {
   await page.goto('/flights/search')
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByTestId('tbl_flightResults_flightSearchPage')).toBeVisible()  // wait for the data, not networkidle
 
   // Full page
   await expect(page).toHaveScreenshot('flight-search.png')
 
   // Specific element
-  const form = page.getByTestId('flight-search-form')
+  const form = page.getByTestId('frm_flightSearch_flightSearchPage')
   await expect(form).toHaveScreenshot('flight-search-form.png')
 })
 ```
@@ -63,8 +63,8 @@ test('dashboard screenshot', async ({ page }) => {
 
   await expect(page).toHaveScreenshot('dashboard.png', {
     mask: [
-      page.getByTestId('current-time'),    // mask dynamic timestamps
-      page.getByTestId('user-avatar'),     // mask user-specific content
+      page.getByTestId('lbl_currentTime_flightSearchPage'),    // mask dynamic timestamps
+      page.getByTestId('icn_userAvatar_shared'),     // mask user-specific content
     ],
     maskColor: '#ff00ff',  // visible mask color for debugging
   })
@@ -105,7 +105,7 @@ projects: [
 
 - Store baseline screenshots in version control (`__screenshots__/` folder)
 - Disable animations and transitions before taking screenshots
-- Use `waitForLoadState('networkidle')` to ensure page is fully loaded
+- Wait for the content the screenshot needs (a web-first assertion or `waitForResponse`), never `networkidle` (`rules/playwright/web-ui.md`)
 - Mask dynamic content (timestamps, user data, ads)
 - Run visual tests in a separate suite — don't mix with functional tests
 - Use consistent viewport sizes across team and CI

@@ -137,8 +137,8 @@ export const flightBookingLabels = {
 import { flightBookingLabels } from '../../fixtures/japan/flight-booking/flightBookingLabels'
 const L = flightBookingLabels[process.env.LANG ?? 'th']
 
-await page.getByTestId('flight-result-item-FL001')
-         .getByRole('button', { name: L.btnSelectFlight }).click()
+await page.getByRole('button', { name: L.btnSearchFlights }).click()
+// scoped list item: Hybrid pattern in rules/data-testid-mapping.md § Usage
 ```
 
 ## 2. Code Review
@@ -210,7 +210,7 @@ npx playwright show-trace test-results/trace.zip
 await page.screenshot({ path: 'step-01-initial.png', fullPage: true });
 
 // 4. Inspect the DOM/element in question (see runtime-inspection.md § 4)
-const count = await page.getByTestId('target-element').count();
+const count = await page.getByTestId('tbl_flightResults_flightSearchPage').count();
 ```
 
 Checklist:

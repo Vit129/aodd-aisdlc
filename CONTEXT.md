@@ -1,5 +1,7 @@
 # Context
 
+> Package scope only: see README.md.
+
 Terms used across this repo, as defined by `rules/ai-sdlc-workflow.md`.
 
 - **AODD (AI Orchestrator Driven Development):** the operating contract in `rules/ai-sdlc-workflow.md`: a human decides, the main agent orchestrates, and an independent auditor checks Done claims on request.

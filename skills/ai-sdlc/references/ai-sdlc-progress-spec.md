@@ -211,7 +211,7 @@ Resume ("ทำต่อ" / "continue") = read the feature's progress file and c
    If the sha is missing or the Checkpoint is older than the last ticked task, trust the ticks instead.
 4. Otherwise read Phase status and resume at the first `[ ]` task or applicable pending approval.
 
-**Writing `handoff.md`** (when stopping mid-feature, the user asks for a handoff, or context is about to run out): overwrite `$AODD_PLANS/[FEATURE]/handoff.md` with
+**Writing `handoff.md`** (when stopping mid-feature, blocked by an earlier step — record first, the fix may wait — the user asks for a handoff, or context is about to run out): overwrite `$AODD_PLANS/[FEATURE]/handoff.md` with
 - **State:** phase, current task, branch/worktree, last green command
 - **Tried:** what was attempted and why it failed (error text), so it is not retried
 - **Next:** the exact next step
@@ -237,11 +237,6 @@ A change that adds a new capability, not a change to this one, is a new feature 
 When a task starts, stamp it with the date of the newest `## Changes` row (or `plan: base` if none):
 `- [ ] <task> (plan: <date>)`. Before marking it done, compare: a newer row that names this task means the work
 was built on the old plan, so check it against that row first.
-
-## Record first
-
-When work is blocked by an earlier step, write the findings and the blocking reason in the progress file
-(or `handoff.md`) before anything else. The fix may wait; the record may not.
 
 ## Incremental update rule
 

@@ -29,7 +29,7 @@ proposed screens in a self-contained HTML page. For non-UI work, show the flow, 
 and data shapes in HTML. Validate and open it as described in
 `skills/ai-sdlc/phases/phase1-interview.md` § HTML validity. Show the result, using an artifact tool
 when available, and print its absolute path and the quoted `open` or `xdg-open` command.
-For UI work, also take screenshots at a mobile width (390px) and a desktop width (1440px) and look at both before
+For UI work, also take screenshots at the smallest and largest supported widths (`uxui-designer` responsive-design) and look at both before
 asking for approval: overflow, cut-off text, touch targets under 44px. Do not leave size checks to Phase 5.
 Use real-shaped data and the project's real colors, not invented ones.
 Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock path in the progress file. Iterate until the user explicitly approves the mock.

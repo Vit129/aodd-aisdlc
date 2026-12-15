@@ -25,7 +25,7 @@ without it; `DONE_GATE_DOCSYNC=0` turns it off); seam, layer or data model → `
 business number → `PRODUCT.md` (these two need judgment, so read `git diff`). Blocked → add
 `- [ ] docs: <what changed in code>` to the progress file instead of skipping it.
 
-**UI and auth checks:** UI work also gets a short a11y pass (keyboard reach, accessible names, contrast 4.5:1).
+**UI and auth checks:** UI work also gets the `uxui-designer` audit (WCAG AA included).
 Features with auth also run the access checks in `skills/security/references/rules.md` (401/403, no IDOR).
 
 After Phase 5 verification passes, run the pre-merge review on the full diff using `rules/coding/review-report.md`, checking two axes:

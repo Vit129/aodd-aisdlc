@@ -26,7 +26,7 @@ business number → `PRODUCT.md` (these two need judgment, so read `git diff`). 
 `- [ ] docs: <what changed in code>` to the progress file instead of skipping it.
 
 **UI and auth checks:** UI work also gets a short a11y pass (keyboard reach, accessible names, contrast 4.5:1).
-Features with auth also check 401/403 and that one user cannot read or change another user's data.
+Features with auth also run the access checks in `skills/security/references/rules.md` (401/403, no IDOR).
 
 After Phase 5 verification passes, run the pre-merge review on the full diff using `rules/coding/review-report.md`, checking two axes:
 - **Standards Axis**: conforms to the project's coding standards

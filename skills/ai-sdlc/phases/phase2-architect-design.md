@@ -34,8 +34,7 @@ asking for approval: overflow, cut-off text, touch targets under 44px. Do not le
 Use real-shaped data and the project's real colors, not invented ones.
 Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock path in the progress file. Iterate until the user explicitly approves the mock.
 Gate 1 is this approval. Before approval, keep design inputs in the plan and mock.
-Do not write colors, fonts or layout into `DESIGN.md` before Gate 1: design in the mock first, then document what was
-approved. Record the design evidence in the progress file and in `DESIGN.md`: the mock path (and artifact link),
+Record the design evidence in the progress file and in `DESIGN.md`: the mock path (and artifact link),
 screenshot paths at each size, the approver and date, so a later session finds the approved source instead of guessing.
 
 ## 2. Implementation design files (after Gate 1)
@@ -52,7 +51,7 @@ for reuse only when asked.
 2. Write `openapi.yaml` (in the repo's API docs folder, or `$AODD_PLANS/<slug>/` before one exists) for the endpoints
    the screens use, following `skills/backend-dev/references/api-design.md` (contract first, shared error envelope).
 3. Build the screens in the real frontend behind one mock data layer served from `openapi.yaml` (for example MSW with
-   the spec's examples). The first screen gets the mobile and desktop screenshots before more screens are built.
+   the spec's examples). The first screen gets the same two screenshots before more screens are built.
 4. Show only what differs from the approved mock and ask about those points; this is not a second full approval.
 5. Write `DESIGN.md` and `ARCHITECTURE.md` from the running screens, with the design evidence above.
 Phase 4 swaps the mock layer for the real API against the same spec (contract test) and deletes the mock layer;

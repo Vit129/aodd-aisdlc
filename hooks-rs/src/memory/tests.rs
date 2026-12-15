@@ -585,10 +585,10 @@ fn run_cli(args: &[&str], home: &Path, input: &str) -> (i32, serde_json::Value) 
 fn resolve_maps_projects_symlinked_workspace_and_refuses_company() {
     let t = scratch("resolve-cli");
     let (pers, vault, comp) = (t.join("P"), t.join("P/vault"), t.join("C"));
-    for d in [pers.join("proj/.git"), vault.join(".git"), vault.join("memory-vault"), vault.join("claude-config/scripts"), comp.join("acme/.git")] {
+    for d in [pers.join("proj/.git"), vault.join(".git"), vault.join("memory-vault"), vault.join("config/scripts"), comp.join("acme/.git")] {
         fs::create_dir_all(d).unwrap();
     }
-    std::os::unix::fs::symlink(vault.join("claude-config"), t.join(".claude")).unwrap();
+    std::os::unix::fs::symlink(vault.join("config"), t.join(".claude")).unwrap();
     let flags = |p: &Path| -> Vec<String> {
         ["memory", "resolve", "--vault", &vault.to_string_lossy(), "--personal", &pers.to_string_lossy(),
          "--company", &comp.to_string_lossy(), &p.to_string_lossy()].iter().map(|s| s.to_string()).collect()

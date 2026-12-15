@@ -574,3 +574,65 @@ fn paths_expand_env_path_preserves_utf8() {
         std::env::remove_var("AODD_UTF8_TEST");
     }
 }
+
+#[test]
+fn done_gate_flags_phantom_pass_and_missing_design_doc() {
+    let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let t = TestDir::new("done-gate-checks");
+    let root = t.path();
+    let state = root.join("state");
+    let reports = root.join("reports");
+    std::fs::create_dir_all(&reports).unwrap();
+    let proj = root.join("proj");
+    std::fs::create_dir_all(proj.join(".git")).unwrap();
+    std::fs::create_dir_all(proj.join("tests")).unwrap();
+    std::fs::write(proj.join("tests/a.spec.ts"), "test('[TC-0001] works', () => {});\n").unwrap();
+    std::fs::write(proj.join("DESIGN.md"), "# Design\n").unwrap();
+    let prog = proj.join("plans/f/ai-sdlc-task-progress.md");
+    std::fs::create_dir_all(prog.parent().unwrap()).unwrap();
+    std::fs::write(&prog, "- [x] [TC-0001] PASS\n- [x] [TC-0002] PASS\n- [x] [TC-0003] FAIL\n").unwrap();
+
+    unsafe {
+        std::env::remove_var("AODD_MEMORY");
+        std::env::set_var("AODD_PLANS", proj.join("plans"));
+        std::env::set_var("AODD_STATE", &state);
+        std::env::set_var("DONE_GATE_AUDIT", "0");
+        std::env::remove_var("DONE_GATE_ITEMS");
+        std::env::remove_var("DONE_GATE_PHANTOM");
+        std::env::remove_var("DONE_GATE_DOCSYNC");
+    }
+
+    // Phantom PASS through the full hook: TC-0002 has no test, TC-0001 does, TC-0003 is FAIL.
+    let tr = root.join("sess.jsonl");
+    std::fs::write(
+        &tr,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Edit", "input": {"file_path": prog}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+    let call = json!({"cwd": proj, "transcript_path": tr, "stop_hook_active": false});
+    let msg = crate::done_gate::decide(&call, &reports).expect("expected phantom PASS message");
+    assert!(msg.contains("TC-0002"), "phantom PASS missing: {msg}");
+    assert!(!msg.contains("TC-0001"), "TC-0001 has a test: {msg}");
+    assert!(!msg.contains("TC-0003"), "FAIL lines are not PASS: {msg}");
+    assert!(crate::done_gate::decide(&call, &reports).is_none(), "raised twice");
+
+    // Doc sync: UI edit without DESIGN.md is flagged; test files and a DESIGN.md edit are not.
+    let progs = vec![prog.clone()];
+    std::fs::write(proj.join("tests/b.spec.ts"), "test('[TC-0002] ok', () => {});\n").unwrap();
+    let mut edited = std::collections::HashMap::new();
+    edited.insert("/w/proj/src/App.tsx".to_string(), String::new());
+    let out = crate::done_gate::verify_checks(&progs, &edited, &proj);
+    assert_eq!(out.len(), 1, "{out:?}");
+    assert!(out[0].contains("DESIGN.md not updated"), "{out:?}");
+    edited.insert("/w/proj/DESIGN.md".to_string(), String::new());
+    assert!(crate::done_gate::verify_checks(&progs, &edited, &proj).is_empty());
+    let mut only_tests = std::collections::HashMap::new();
+    only_tests.insert("/w/proj/tests/login.spec.tsx".to_string(), String::new());
+    assert!(crate::done_gate::verify_checks(&progs, &only_tests, &proj).is_empty());
+    unsafe { std::env::set_var("DONE_GATE_DOCSYNC", "0") };
+    assert!(crate::done_gate::verify_checks(&progs, &edited, &proj).is_empty());
+    unsafe { std::env::remove_var("DONE_GATE_DOCSYNC") };
+}

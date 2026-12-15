@@ -15,16 +15,16 @@ found during verification goes back to Phase 3, it doesn't get patched in place.
 `--reporter=dot` or `line`; otherwise redirect output). Report each pass as one line `TEST PASSED: <spec>` and each
 failure as four lines: test name, locator or request, expected, received. No stack traces or log dumps in the report.
 
-**No phantom PASS:** before marking a scenario PASS, confirm its test file exists and contains its `[TC-XXXX]`/`[TS-XXXX]`
-ID (glob + grep). A PASS with no matching test is a gap, not a pass.
+**No phantom PASS:** a scenario marked PASS needs a test file holding its `[TC-XXXX]`/`[TS-XXXX]` ID. The done-gate
+hook checks this at session end (`DONE_GATE_PHANTOM=0` turns it off); a PASS with no matching test is a gap.
 
 **Retired tests:** when a new test replaces an old scenario, record the old ID, the new ID and the reason in the
 progress file, and delete the old test code in the same change.
 
-**Doc sync:** read `git diff` and check the paired living doc changed in the same change: UI → `DESIGN.md`;
-seam, layer or data model → `ARCHITECTURE.md`; user-visible rule or business number → `PRODUCT.md`. The feature is not
-Done while one is missing. If something blocks the doc update, add `- [ ] docs: <what changed in code>` to the progress
-file instead of skipping it.
+**Doc sync:** the paired living doc changes with the code: UI → `DESIGN.md` (the done-gate hook flags UI edits
+without it; `DONE_GATE_DOCSYNC=0` turns it off); seam, layer or data model → `ARCHITECTURE.md`; user-visible rule or
+business number → `PRODUCT.md` (these two need judgment, so read `git diff`). Blocked → add
+`- [ ] docs: <what changed in code>` to the progress file instead of skipping it.
 
 **UI and auth checks:** UI work also gets a short a11y pass (keyboard reach, accessible names, contrast 4.5:1).
 Features with auth also check 401/403 and that one user cannot read or change another user's data.

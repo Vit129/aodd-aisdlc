@@ -23,16 +23,21 @@ evidence fields below; `aodd-hooks check-agy-proposal` auto-rejects one without 
 Sources: Hermes Agent (background review, curator), Letta Skill Learning, Voyager, Agent
 Workflow Memory (AWM), ExpeL, Reflexion, SkillWeaver, SICA, Anthropic skill-creator.
 
-## When to learn (any one signal is enough)
+## When to learn
 
-- The user corrected the approach, the order of steps, the output style, tone or length.
-- A `fix:` / `revert:` commit was made: its cause belongs in the skill that governs that code or workflow.
+A rule written from one correction applies to every later task, so rules pile up and start to
+contradict each other. Learn from evidence, not from every remark:
 
-- A failure was found and fixed (its incident record names the cause).
+- **A correction fixes that task only.** It becomes a skill rule only when the user says so
+  ("make it a rule", "ทำเป็นกฎ"), or when the same problem appears again on a second task (cite both).
+- **Taste** (style, tone, length, look) never becomes a rule unless the user asks for one.
+- **A verified defect** becomes a lesson at once: a `fix:` / `revert:` commit, or a failure found and fixed
+  whose incident record names the cause. Patch the skill that governs that code or workflow.
+- **A plainly wrong skill step** (a command that fails, a path that does not exist) is fixed when noticed.
 
-One occurrence is enough; a lesson never waits to repeat. A session-end reviewer may file what it saw as a
-`skill-proposal-*.md` in `$AODD_REPORTS/` (listed at the workspace's session start until it is filed to `done/`);
-nothing is applied before the user approves. Ordinary tool errors are normal work, not lessons. A skill that turned out wrong or missing a step is patched when it is noticed, with or without the hook.
+A session-end reviewer may file what it saw as a `skill-proposal-*.md` in `$AODD_REPORTS/` (listed at the
+workspace's session start until it is filed to `done/`); nothing is applied before the user approves.
+Ordinary tool errors are normal work, not lessons.
 
 ## Where to write it (first rung that fits — Hermes order)
 

@@ -156,6 +156,7 @@ appium
 # === 🍏 iOS Test Execution (Robot Framework) ===
 
 # Run all tests in the default environment
+# from tests/mobile-testing/
 robot tests-mobile/ios/
 
 # Specify Environment (SIT / UAT)

@@ -38,6 +38,7 @@ the handling skill after triage, not a bypass around it.
 | Deploy a feature after QA and review | `/deploy` for the entry checks, then `delivery-workflow` for delivery stages |
 | Session handoff to another agent/session | Write `$AODD_PLANS/[FEATURE]/handoff.md` (sibling of, not the same file as, `ai-sdlc-task-progress.md`; format in `references/ai-sdlc-progress-spec.md` § Resume protocol) |
 | Bug or issue investigation | `/debug` before proposing or applying a fix |
+| Port, rewrite or test-suite migration that keeps behaviour | `references/port-parity.md`: differential harness against the old system, first divergence, fingerprinted bug classes, human-approved cutover |
 | Looping or context nearly full | `skills/ai-sdlc/references/course-check.md` (writes `$AODD_PLANS/[FEATURE]/handoff.md` per `references/ai-sdlc-progress-spec.md` § Resume protocol) |
 | Post-incident RCA | `/incident` after a verified fix |
 | Independent audit of a "Done" claim | on the CEO's yes, `python3 scripts/audit.py --confirmed` (never a worker-briefed subagent) |

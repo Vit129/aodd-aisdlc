@@ -226,11 +226,6 @@ stopping at an approval gate, and before ending a session mid-phase. Commit or p
 names first, so its sha exists on the branch. It is the durable resume point across sessions;
 `handoff.md` stays for the longer story (what was tried and failed).
 
-## Test results are not status
-
-Test runs are logged append-only per `qa-automation-loop.md` § Test Results; `## Checkpoint` stays overwrite-only.
-A failing test keeps the task In Progress; the failure lives in that log, not in `Status:`.
-
 ## Changes after Gate 2 (append-only)
 
 A scope or requirement change after Gate 2 (tasks handed to implementation) never rewrites the approved plan
@@ -257,7 +252,7 @@ progress files make a resumed session redo finished work.
 
 | Situation | Action |
 |---|---|
-| Task fails (test doesn't pass) | Mark ❌, note root cause, fix before proceeding |
+| Task fails (test doesn't pass) | Keep it `[ ]` (In Progress), log the run per `qa-automation-loop.md` § Test Results, note root cause, fix before proceeding |
 | Dependent task breaks because task A broke | Re-sequence: fix A first, re-run B |
 | Architecture assumption was wrong | Escalate to re-design, then re-plan affected tasks |
 | Multiple tasks break at once | Stop, assess scope, re-break-down |

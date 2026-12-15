@@ -75,7 +75,6 @@ A bug that recurs gets a guard, not a reminder in prose: add a lint rule, guard 
    - *Language Decoupling:* Core logic must NEVER hardcode human language strings. If a calculation produces labeled output, it accepts an optional `labels` parameter with defaults imported from a string module.
    - *Formula Parsing:* User formula inputs (e.g. `"65000+2500"`) must be evaluated through a safe arithmetic parser (`evalExpression`) in Core, never raw `eval()`.
 2. **Check Before Adding (Reuse Analysis):**
-   - Check what exists before adding (Existing Asset Scan / Reuse Table: `skills/ai-sdlc/phases/phase2-existing-asset-scan.md`, `skills/ai-sdlc/phases/phase2-reuse-table.md`).
    - Extending a shared function: additive and backward compatible, then re-run its callers' tests.
 3. **Single Source of Visual Truth (Tokens):**
    - All colors resolve from `COLORS.*` or semantic CSS variables (`var(--bg)`, `var(--surface)`). Never inline `#hex` or `rgba()`.
@@ -103,24 +102,21 @@ tests/
 
 1. **Three Batches (Scenario Design):**
    - Success, Alternative, Edge — approved one by one, then test data, then the scenario table.
-2. **Skeleton RED First:**
-   - Skeleton RED first at an agreed seam; no test at a seam nobody agreed to.
-3. **Shared Scenario Fixtures (`fixtures/`):**
+2. **Shared Scenario Fixtures (`fixtures/`):**
    - Business test scenarios (e.g. tax brackets, job switches, bonus types, boundary values) live in `fixtures/` as pure data.
    - Zero DOM locators and zero assertions inside fixtures.
    - Shared between headless logic tests and browser UI tests.
-4. **Headless Core Engine Tests (`tests-api/`):**
+3. **Headless Core Engine Tests (`tests-api/`):**
    - Directly executes Layer 1 (Pure Domain Core) without launching a browser.
    - Exhaustively tests the entire scenario matrix (tax brackets 0%–35%, ceilings, overflow rules) in milliseconds.
-5. **Page Object Model (`pages/`):**
+4. **Page Object Model (`pages/`):**
    - Encapsulates Layer 4 (Presentation UI) DOM locators (`getByTestId`, semantic buttons, form controls).
    - Test specs must NEVER call raw `page.locator(...)` directly; all interactions go through domain methods (e.g. `await pageObj.fillSalary('65000')`).
-6. **Browser E2E Tests (`tests-web/`):**
+5. **Browser E2E Tests (`tests-web/`):**
    - Runs against real browsers via Playwright to verify rendering, reactive state recalculations, and visual badges.
    - Tests key representative journeys (not exhaustive math permutations) to keep test runs fast and resilient.
-7. **Negative Controls & Self-Heal:**
+6. **Negative Controls:**
    - A parity/comparison harness needs a negative control: break one reference value and the run must FAIL.
-   - No fixed delays (`waitForTimeout` forbidden); one fix attempt on a failing test, then root-cause debugging.
 
 ---
 

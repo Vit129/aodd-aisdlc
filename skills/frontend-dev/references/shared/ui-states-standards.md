@@ -27,7 +27,7 @@
 | Empty | `lbl_emptyState_{page}` |
 | Error | `lbl_errorState_{page}` |
 
-Naming follows `rules/data-testid-mapping.md` (`{type}_{context+elementName}_{pageName}`).
+Naming follows `rules/data-testid-mapping.md`.
 
 ---
 

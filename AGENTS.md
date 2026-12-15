@@ -35,6 +35,7 @@ T=$(mktemp -d); CLAUDE_HOME=$T/c AODD_HOME=$T/a CODEX_HOME=$T/x ./install.sh --d
 - install.sh never deletes; a differing file is kept as `<file>.aodd-bak` (`--no-backup` / `AODD_NO_BACKUP=1` turns every backup off).
 - Keep the package neutral: no personal names, machine paths, project names or dated provenance. Check with
   `grep -rniE '/Users/|/home/|@[a-z0-9-]+\.(com|dev)' . -I --exclude-dir=.git` plus the names you know to avoid.
+- A rule change that drops or renames a term, tool, gate or path adds the old wording to `RETIRED` in `scripts/test_retired_terms.py` in the same PR; `make check` then lists every file still using it. A rule with one home file gets a signature in `SINGLE_HOME` (`scripts/test_single_source.py`); other files point to the home instead of restating it.
 - Do not push or commit to `main` without the owner's say-so.
 
 ## Public API (adapters depend on it)

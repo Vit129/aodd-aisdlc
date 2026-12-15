@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""A changed rule leaves its old wording behind in files nobody re-read. Every rule change that drops a
+term, tool, gate or path adds the old wording here in the same PR, so this check lists each leftover as
+file:line. `ban_only` terms may still appear in a line that forbids them (never, no, not, avoid, ...)."""
+import re, sys
+from rulescan import text_units
+
+# (regex, why it is retired, ban_only)
+RETIRED = [
+    (r"\bGate 3\b|\b(?:three|3) (?:approval )?gates\b|\bGates 1.3\b", "the workflow has 2 gates", False),
+    (r"\bHAR\b|\.har\b|routeFromHAR|recordHar", "QA mocks come from playwright-cli, not HAR files", False),
+    (r"\bpostman\b", "Postman migration was removed", False),
+    (r"networkidle", "wait for a specific response or a web-first assertion", True),
+    (r"waitForTimeout", "hard waits are forbidden (rules/playwright/pw-coding-standards.md)", True),
+    (r"^\s*Sleep\s{2,}|\bSleep\s{2,}\d", "Robot waits on a condition, never Sleep", True),
+    (r"getByTestId\(['\"][a-z]+-[a-z-]+['\"]\)|data-testid=\"[a-z]+-[a-z-]+\"",
+     "testids are {type}_{contextElement}_{page} (rules/data-testid-mapping.md)", False),
+    (r"agent-memory/plans", "plans live under $AODD_PLANS", False),
+]
+BAN = re.compile(r"\b(?:never|no|not|don't|do not|avoid|forbidden|instead of|replace[sd]?|without|zero)\b|❌|🚩", re.I)
+
+hits = []
+for rx, why, ban_only in RETIRED:
+    pat = re.compile(rx, re.I if "postman" in rx else 0)
+    for rel, ln, line in text_units():
+        if (m := pat.search(line)) and not (ban_only and BAN.search(line)):
+            hits.append(f"{rel}:{ln}: {m.group(0)!r} ({why})")
+if hits:
+    sys.exit(f"{len(hits)} retired term(s) still in use:\n  " + "\n  ".join(hits))
+print("ok - no retired term outside a prohibition")

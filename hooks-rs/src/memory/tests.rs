@@ -645,5 +645,8 @@ fn notes_write_read_find_refuse() {
     assert!(notes(&t, "read", r#"{"project": "demo", "path": "knowledge/auth.md"}"#).1.contains("tokens rotate daily"));
     assert!(notes(&t, "find", r#"{"project": "demo", "query": "ROTATE", "mode": "keyword"}"#).1.starts_with("knowledge/auth.md:"));
     assert!(t.join("memory-vault/demo/INDEX.md").is_file());
+    fs::write(t.join("memory-vault/demo/knowledge/th.md"), "# บันทึก\n\n## ภาษา\nเขียนเอกสารเป็นภาษาไทย\n").unwrap();
+    let (c, o) = notes(&t, "find", r#"{"scope": "all", "query": "ภาษาไทย", "mode": "keyword"}"#);
+    assert!(c == 0 && o.starts_with("demo/knowledge/th.md:4: [ภาษา]") && o.contains("(ranked sections;"), "{o}");
     let _ = fs::remove_dir_all(&t);
 }

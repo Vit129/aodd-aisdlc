@@ -523,6 +523,110 @@ fn scan_lines(files: &[(String, PathBuf)], q: &str, cap: usize) -> Vec<String> {
     hits
 }
 
+// ---- ranked full-text index, port of vault_index: SQLite FTS5 (trigram) in the state dir, rebuildable ----
+
+static HEADING_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^#{1,6}\s+(.+?)\s*#*\s*$").unwrap());
+const FTS_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, mtime_ns INTEGER, size INTEGER);
+CREATE VIRTUAL TABLE IF NOT EXISTS chunks USING fts5(path UNINDEXED, heading UNINDEXED, line UNINDEXED, body, tokenize='trigram');";
+
+/// Markdown -> [(heading, 1-based start line, body incl. heading line)].
+pub fn split_sections(text: &str) -> Vec<(String, i64, String)> {
+    let mut out = Vec::new();
+    let (mut heading, mut start, mut buf): (String, i64, Vec<&str>) = (String::new(), 1, Vec::new());
+    for (i, line) in text.lines().enumerate() {
+        if let Ok(Some(m)) = HEADING_RE.captures(line) {
+            let joined = buf.join("\n");
+            if !joined.trim().is_empty() {
+                out.push((heading.clone(), start, joined.trim_end().to_string()));
+            }
+            heading = m.get(1).map_or("", |x| x.as_str()).to_string();
+            start = i as i64 + 1;
+            buf.clear();
+        }
+        buf.push(line);
+    }
+    let joined = buf.join("\n");
+    if !joined.trim().is_empty() {
+        out.push((heading, start, joined.trim_end().to_string()));
+    }
+    out
+}
+
+fn mtime_ns(m: &fs::Metadata) -> i64 {
+    use std::os::unix::fs::MetadataExt;
+    m.mtime() * 1_000_000_000 + m.mtime_nsec()
+}
+
+fn hit_line(body: &str, start: i64, terms: &[String]) -> (i64, String) {
+    let lines: Vec<&str> = body.lines().collect();
+    for want_all in [true, false] {
+        for (i, l) in lines.iter().enumerate() {
+            let low = casefold(l);
+            let ok = if want_all { terms.iter().all(|t| low.contains(t.as_str())) } else { terms.iter().any(|t| low.contains(t.as_str())) };
+            if ok {
+                return (start + i as i64, l.to_string());
+            }
+        }
+    }
+    (start, lines.first().map_or(String::new(), |l| l.to_string()))
+}
+
+/// Ranked (BM25) sections holding every query term. Ok(None) when a term is under 3 chars (caller scans).
+fn fts_search(files: &[(String, PathBuf)], q: &str, limit: usize) -> rusqlite::Result<Option<Vec<String>>> {
+    let terms: Vec<String> = q.split_whitespace().map(casefold).collect();
+    if terms.is_empty() || terms.iter().any(|t| clen(t) < 3) {
+        return Ok(None);
+    }
+    let matcher = terms.iter().map(|t| format!("\"{}\"", t.replace('"', "\"\""))).collect::<Vec<_>>().join(" AND ");
+    let db = paths::state().join("vault-index.db");
+    let _ = fs::create_dir_all(paths::state());
+    let mut con = rusqlite::Connection::open(&db)?;
+    con.busy_timeout(std::time::Duration::from_secs(10))?;
+    con.pragma_update(None, "journal_mode", "WAL")?;
+    con.execute_batch(FTS_SCHEMA)?;
+    let tx = con.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    {
+        let mut known: HashMap<String, (i64, i64)> = HashMap::new();
+        let mut st = tx.prepare("SELECT path, mtime_ns, size FROM files")?;
+        for r in st.query_map([], |r| Ok((r.get::<_, String>(0)?, (r.get(1)?, r.get(2)?))))? {
+            let (p, v) = r?;
+            known.insert(p, v);
+        }
+        drop(st);
+        let mut seen = BTreeSet::new();
+        for (rel, f) in files {
+            seen.insert(rel.clone());
+            let Ok(m) = fs::metadata(f) else { continue };
+            let cur = (mtime_ns(&m), m.len() as i64);
+            if known.get(rel) == Some(&cur) {
+                continue;
+            }
+            tx.execute("DELETE FROM chunks WHERE path = ?", [rel])?;
+            for (h, ln, b) in split_sections(&read_lossy(f).unwrap_or_default()) {
+                tx.execute("INSERT INTO chunks(path, heading, line, body) VALUES (?, ?, ?, ?)", rusqlite::params![rel, h, ln, b])?;
+            }
+            tx.execute("INSERT OR REPLACE INTO files VALUES (?, ?, ?)", rusqlite::params![rel, cur.0, cur.1])?;
+        }
+        for rel in known.keys().filter(|k| !seen.contains(*k)) {
+            tx.execute("DELETE FROM chunks WHERE path = ?", [rel])?;
+            tx.execute("DELETE FROM files WHERE path = ?", [rel])?;
+        }
+    }
+    tx.commit()?;
+    let mut st = con.prepare("SELECT path, heading, line, body FROM chunks WHERE chunks MATCH ? ORDER BY bm25(chunks) LIMIT ?")?;
+    let rows = st.query_map(rusqlite::params![matcher, limit as i64], |r| {
+        Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?, r.get::<_, String>(3)?))
+    })?;
+    let mut out = Vec::new();
+    for r in rows {
+        let (path, heading, start, body) = r?;
+        let (n, line) = hit_line(&body, start, &terms);
+        let head = if heading.is_empty() { String::new() } else { format!("[{heading}] ") };
+        out.push(format!("{path}:{n}: {head}{}", clip(py_strip(&line), 300)));
+    }
+    Ok(Some(out))
+}
+
 const READ_FOOTER: &str = "(read one with memory_read project=<first path part>, path=<rest>)";
 
 pub fn find(a: &Map<String, Value>) -> R<String> {
@@ -544,12 +648,30 @@ pub fn find(a: &Map<String, Value>) -> R<String> {
         if !c.is_dir() {
             return Err(format!("central memory repo is not cloned: {}", vault::clone_hint()));
         }
-        let ranked = if mode == "semantic" { Vec::new() } else { scan_lines(&all_vault_files()?, &q, cap) };
+        let mut plain = false;
+        let ranked = if mode == "semantic" {
+            Vec::new()
+        } else {
+            let files = all_vault_files()?;
+            match fts_search(&files, &q, cap) {
+                Ok(Some(r)) => r,
+                Ok(None) => {
+                    plain = true;
+                    scan_lines(&files, &q, cap)
+                }
+                Err(e) => {
+                    eprintln!("memory_find: vault index unavailable ({e}); scanning instead");
+                    plain = true;
+                    scan_lines(&files, &q, cap)
+                }
+            }
+        };
+        let footer = if plain { READ_FOOTER.to_string() } else { format!("(ranked sections; {}", &READ_FOOTER[1..]) };
         if mode == "keyword" {
             return Ok(if ranked.is_empty() {
                 format!("no match for {} in the vault", py_repr(&raw_q))
             } else {
-                format!("{}\n{READ_FOOTER}", ranked.iter().take(limit).cloned().collect::<Vec<_>>().join("\n"))
+                format!("{}\n{footer}", ranked.iter().take(limit).cloned().collect::<Vec<_>>().join("\n"))
             });
         }
         let fts: Vec<Hit> = ranked.iter().map(|l| parse_fts_hit(l)).collect();
@@ -557,7 +679,7 @@ pub fn find(a: &Map<String, Value>) -> R<String> {
         if fused.is_empty() {
             return Ok(format!("no match for {} in the vault", py_repr(&raw_q)));
         }
-        return Ok(format!("{}\n{READ_FOOTER}", fused.iter().map(format_hit).collect::<Vec<_>>().join("\n")));
+        return Ok(format!("{}\n{footer}", fused.iter().map(format_hit).collect::<Vec<_>>().join("\n")));
     }
     if scope != "project" {
         return Err("scope must be 'project' or 'all'".into());

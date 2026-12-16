@@ -103,7 +103,7 @@ projects: [
 
 ## Best Practices
 
-- Store baseline screenshots in version control (`__screenshots__/` folder)
+- Store baseline screenshots in version control (`<spec>.spec.ts-snapshots/` folder)
 - Disable animations and transitions before taking screenshots
 - Wait for the content the screenshot needs (a web-first assertion or `waitForResponse`), never `networkidle` (`rules/playwright/web-ui.md`)
 - Mask dynamic content (timestamps, user data, ads)

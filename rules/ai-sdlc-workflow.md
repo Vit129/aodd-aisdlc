@@ -28,7 +28,7 @@ user-started (`/<name>`). When this contract routes work to a skill, invoke it a
 
 | What changes | Path | Enter at | Gates | Living docs |
 |---|---|---|---|---|
-| Wording, typo, config value | Light | Phase 4: edit, then Phase 5: run the existing tests (a config value that changes behavior adds a test) | none | none |
+| Wording, typo, config value | Light | Phase 4: edit, then Phase 5: run the existing tests as its QA step (a config value that changes behavior adds a test) | none | none |
 | Logic: a bug, a rule inside an existing requirement, a refactor | Logic | Phase 4: for a bug, invoke `/debug` first (`bug-hunt.md`), then `/implement`; failing test (RED), fix to GREEN, refactor, then invoke `/incident` once the fix is verified (not cosmetic fixes); Phase 5: the regression test, boundary and error cases, callers in the blast radius | none | `ARCHITECTURE.md` only if a seam or the data model changes |
 | UX/UI: look, layout, an on-screen flow | Design | Phase 4: read `DESIGN.md`, change; show a mock or screenshot first for a new screen, at the smallest and largest supported widths, before building further. Phase 5: look at every affected screen in a browser (sizes, long text, dark mode); a Playwright test when a user flow changes | none | `DESIGN.md` |
 | Requirement: a new or changed capability, a rule users see, a new integration | Requirement | Phase 1 (interview skipped if the requirement is complete), then 2 to 5 | Gates 1-2 | `PRODUCT.md`, `ARCHITECTURE.md`, `CONTEXT.md` (+ `DESIGN.md` with UI) |
@@ -55,9 +55,7 @@ many callers or screens it reaches, and whether it was "fixed" before (git log).
 Wide reach: list every affected place in a short plan; QA checks each. A multi-file change that adds or splits files states a
 file separation plan first. A new feature or "do it all and report back": `chief-of-staff` full, which invokes `ai-sdlc` itself.
 A port (same behaviour, new language, framework or test tool): the old system is the oracle, `skills/ai-sdlc/references/port-parity.md`.
-Failed once, or many small symptoms on one screen: stop patching; Phase 1 lists all symptoms, QA turns each into a check that
-fails now, find the shared cause, fix, re-run all (UI: `rules/gui-fixes.md`). When unsure between two sizes, pick the smaller,
-unless the change reaches many files or callers.
+Failed once on general logic, or many small symptoms on one screen: stop patching; Phase 1 lists all symptoms, QA turns each into a check that fails now, find the shared cause, fix, re-run all (GUI layout rounds: `rules/gui-fixes.md`; effort-ladder escalation: `rules/ai-sdlc/delegation.md`). When unsure between two sizes, pick the smaller, unless the change reaches many files or callers.
 
 **Baseline floor, any path:** `ARCHITECTURE.md` never collapses (`rules/product-design.md`); the Existing Asset Scan runs
 for anything that adds a function, component, helper or query (`skills/ai-sdlc/phases/phase2-existing-asset-scan.md`);
@@ -98,11 +96,11 @@ Phase 2 QA half, Phase 3 (RED), Phase 5 (sign-off); never patches product code t
 
 ## Documents
 
-Before Gate 1, keep decisions in the plan and mock and leave repo docs and code untouched.
+On the Requirement path before Gate 1, keep decisions in the plan and mock and leave repo docs and code untouched.
 After approval, write the implementation design files from `skills/ai-sdlc/phases/phase2-architect-design.md`.
 Keep the root docs short with one owner each: `PRODUCT.md` (scope, users, outcomes), `ARCHITECTURE.md` (stack,
 structure, seams, data model, tests), `DESIGN.md` (tokens, layout, UI projects only), and `CONTEXT.md` (glossary).
-Propose a `docs:` commit before any test or code. The second commit is Phase 4 GREEN (`feat:`/`fix:`) with test evidence.
+Propose a `docs:` commit (plus `feat(ui-proto):` for Requirement+UI real-stack prototype screens) before Phase 3/4. The Phase 4 GREEN commit is `feat:`/`fix:` with test evidence.
 Project runner: `rules/coding/project-blueprint.md` § 2.1.
 
 Shift-left: QA designs scenarios and the test skeleton BEFORE dev writes code; dev drives RED to GREEN; QA re-verifies.

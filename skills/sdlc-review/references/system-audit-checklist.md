@@ -69,6 +69,4 @@ Read-only audit checklist for multi-repo agent setups, hooks, sync scripts, sche
 - [ ] Verify documented CLI flags, paths, and defaults match the code.
 
 ## Report shape
-- Findings ranked by severity, each with its evidence tag (`tested` / `read in code` / `not checked`) and `file:line`.
-- A "Not checked" list naming unexamined areas.
-- Fixes proposed but not applied (review is read-only).
+Use the reporting format in `rules/coding/review-report.md` (plus `Coverage:` from `skills/ai-sdlc/references/review-coverage.md`), adding an evidence tag (`tested` / `read in code` / `not checked`) to each finding.

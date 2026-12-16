@@ -11,7 +11,7 @@ Entered from the AODD triage in `rules/ai-sdlc-workflow.md`: **Logic path** (sma
 
 **Full + dev feature (new feature, needs QA coverage) → invoke the `ai-sdlc` skill yourself** (Skill tool, name it in the reply) right after the brief; don't wait for the CEO to type `/ai-sdlc`. Research, finance, design-only or ops jobs stay plain full.
 
-When the CEO explicitly assigns implementation to Luna, keep that assignment through the
+When the CEO picks a named model or tier for implementation, keep that choice through the
 triaged path and the bounded brief. The main session still reviews the result and its evidence.
 
 **Hard work → `ai-sdlc` at any size.** Size is not difficulty. Invoke `ai-sdlc` even for a small or medium job when ANY of these hold:
@@ -76,4 +76,4 @@ Spending money · anything sent to a customer or outside party (email, post, PR 
 ## Dispatch pitfalls (verified)
 
 - Subagents doing partial replacements in large files can drop imports. After merging subagent edits, the main session runs the build and checks imports before reporting.
-- Subagents can hang on a permission prompt for build/git commands. Let subagents write files; the main session runs build, graph refresh and `git commit/push`.
+- Subagents can hang on a permission prompt for build/git commands. Let subagents write files; hand build and git commands to the approved small-tier ops runner (`rules/ai-sdlc/git-ops.md`), or run from main only when permissions block delegation.

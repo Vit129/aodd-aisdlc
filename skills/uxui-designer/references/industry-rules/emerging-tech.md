@@ -37,7 +37,7 @@ Emerging tech covers products built on technology most users can't yet form intu
 
 ## Style Priorities (5 Rules)
 
-### 6. Dark Mode as Default, Not Optional
+### 6. Dark Mode as Default, Not Optional *(Explicit sector override of SKILL.md § Color for monitoring/control-room apps)*
 - **Priority**: NFT/Web3, quantum computing, drone fleet management, and space tech all name "light mode default" as an explicit anti-pattern
 - **Rationale**: These are control-room and trading-style contexts (often used for extended monitoring sessions) where OLED-dark backgrounds reduce eye strain and make alert colors (red/green) pop correctly
 
@@ -63,12 +63,12 @@ Emerging tech covers products built on technology most users can't yet form intu
 
 ## Color Moods (3 Rules)
 
-### 11. Neon on Deep Black
+### 11. Neon on Deep Black *(Explicit sector override of SKILL.md § Color for HUD/monitoring contexts)*
 - **Primary**: #8B5CF6 purple + #FBBF24 gold (NFT/Web3), #00FFFF cyan (quantum), #00FF41 tactical green (drone fleet)
 - **Background**: Near-black (#0F0F23, #050510, #0D1117) across all three
 - **Rationale**: A single saturated neon accent on true-dark is legible for long monitoring sessions and reads as "advanced system," consistent with Rule 7's HUD aesthetic
 
-### 12. AI Purple + Aurora Gradients
+### 12. AI Purple + Aurora Gradients *(Explicit sector override of SKILL.md § Color for AI-native utilities)*
 - **Primary**: the AI-purple family from `creative.md` Rule 13, with a slow-morphing gradient rather than a flat fill
 - **Use Cases**: AI/chatbot platforms specifically — the same purple family recurs in AI-generation creative tools (see `creative.md` Rule 13), but here it's paired with a *minimal* chrome rather than an expressive one, since the product is a utility, not a creative canvas
 - **Caution**: Purple/pink AI gradients are flagged as an anti-pattern for trust-sensitive services (`services.md`: legal, B2B, senior care) precisely because they read as "generic AI product" — reserve this palette for products where that association is the goal
@@ -83,15 +83,15 @@ Emerging tech covers products built on technology most users can't yet form intu
 ## Typography Personality (3 Rules)
 
 ### 14. Futuristic Monospace/Technical Type
-- **Pairing**: Orbitron (heading) + Exo 2 (body) — the "Crypto/Web3" pairing; Share Tech Mono + Fira Code for HUD/sci-fi dashboards; Exo + Roboto Mono for science/tech contexts
+- **Pairing**: Orbitron (heading) + Exo 2 (body) — the "Crypto/Web3" pairing; Share Tech Mono + Fira Code for HUD/sci-fi dashboards; Exo + JetBrains Mono for science/tech contexts
 - **Rationale**: Monospace and geometric-futurist letterforms reinforce the "advanced system" genre signal from the Color Moods section — proportional humanist fonts would undercut it
 
 ### 15. Spatial Clear System Type
-- **Pairing**: Inter (heading) + Inter (body) — the "Spatial Clear" pairing, purpose-built for AR/VR and glassmorphism interfaces
+- **Pairing**: Sora (heading) + Source Sans 3 (body) — the "Spatial Clear" pairing, purpose-built for AR/VR and glassmorphism interfaces
 - **Rationale**: Spatial UI already carries visual complexity from depth and translucency; the type itself should stay neutral and highly legible against variable, moving backgrounds
 
 ### 16. Scientific/Academic Clarity
-- **Pairing**: Crimson Pro (heading) + Atkinson Hyperlegible (body) — the "Academic/Research" pairing
+- **Pairing**: Literata (heading) + Atkinson Hyperlegible (body) — the "Academic/Research" pairing
 - **Best For**: Biotech, biohacking, and climate-tech platforms that need to read as citation-backed rather than marketing-driven
 
 ---

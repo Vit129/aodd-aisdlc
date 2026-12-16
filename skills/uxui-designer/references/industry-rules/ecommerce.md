@@ -78,8 +78,8 @@ E-commerce is about conversion: reduce friction, build trust, and clear the path
 ## Typography Personality (3 Rules)
 
 ### 14. Product-Focused Clarity
-- **Headline**: Inter, Montserrat, or Roboto (modern, energetic)
-- **Body**: Lato, Open Sans (clear, approachable)
+- **Headline**: Bricolage Grotesque, Poppins, or Sora (modern, energetic)
+- **Body**: Source Sans 3, Manrope (clear, approachable)
 - **Weight**: Bold for prices, titles; regular for descriptions
 
 ### 15. Scannable Product Descriptions

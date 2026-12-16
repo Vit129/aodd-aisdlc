@@ -27,14 +27,7 @@ Then add based on needs:
 
 ## Step 3: Build
 
-Work in this order:
-1. Structure first (HTML/semantic, no styling)
-2. Layout and spacing
-3. Typography and color
-4. Interactive states (hover, focus, active, disabled)
-5. Edge case states (empty, loading, error, overflow)
-6. Motion (purposeful transitions)
-7. Responsive adaptation
+Follow the 7-step build order in `SKILL.md` § Implement Mode.
 
 During build:
 - Test with real/realistic data, not placeholder text

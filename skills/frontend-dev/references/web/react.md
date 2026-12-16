@@ -14,8 +14,8 @@ Guidelines for building React and Next.js applications.
 ## Component Design
 - Functional components only — no class components
 - One component per file, named export preferred
-- Keep components small: if >150 lines, split into sub-components
-- Co-locate related files: `Button.tsx`, `Button.test.tsx`, `Button.module.css`
+- Keep components focused: >150 lines is a signal to split by job into sub-components (`rules/coding.md` §4, §6)
+- Place tests under `tests/` (`rules/coding/project-blueprint.md`), or co-locate only when an enforced repo layout uses it (`Button.tsx`, `Button.module.css`)
 - No inline component definitions inside other components
 
 ## Hooks
@@ -66,7 +66,9 @@ src/
 ├── features/       — feature-based modules (auth/, dashboard/, settings/)
 ├── hooks/          — custom hooks
 ├── pages/          — route-level components (thin, compose features)
-├── data/           — data layer (API calls, stores, types)
+├── integrations/   — API clients and external boundaries
+├── models/         — domain types and schemas
+├── data/           — static/seed data only (no API calls or stores)
 ├── utils/          — pure utility functions
 └── assets/         — static files (images, fonts)
 ```

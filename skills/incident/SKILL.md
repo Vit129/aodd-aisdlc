@@ -8,12 +8,12 @@ description: >
 
 `rules/ai-sdlc-workflow.md` takes precedence.
 
-Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` first.
+Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` first when a progress file exists (single-sitting fixes skip it).
 Use `skills/ai-sdlc/references/phase-skills.md`. Require a fixed failure with
 validation evidence from `debug`, a resolved `deploy` failure, or the user.
 
 Follow `skills/ai-sdlc/references/incident-record.md` for preconditions, format,
-and destination. Record the incident location in the progress file and tick
-its incident task when the record is complete.
+and destination. When a progress file exists, record the incident location in it and tick
+the `incident` line in `## Phase status` when the record is complete.
 
 No next skill.

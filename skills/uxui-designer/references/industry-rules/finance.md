@@ -93,7 +93,7 @@ Finance products demand trust, security, data accuracy, and regulatory clarity. 
 
 ### 14. Traditional Yet Modern
 - **Headline**: Merriweather (serif) or Source Sans (sans)
-- **Monospace**: IBM Plex Mono for transaction IDs, account numbers
+- **Monospace**: JetBrains Mono for transaction IDs, account numbers
 - **Rationale**: Serif conveys heritage; sans conveys modern security
 
 ### 15. Numbers Are Content

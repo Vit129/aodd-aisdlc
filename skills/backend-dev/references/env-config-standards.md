@@ -90,8 +90,8 @@ export const config = schema.parse(process.env)
 # .env.sit
 PORT=3003
 SERVICE_NAME=ai-planner-service
-DATABASE_URL=postgresql+asyncpg://user:pass@localhost:5432/plannerdb_sit
-JWT_SECRET=sit-secret-change-in-prod
+DATABASE_URL=<set-in-ci>
+JWT_SECRET=<set-in-ci>
 LOG_LEVEL=debug
 API_TIMEOUT_MS=10000
 ```

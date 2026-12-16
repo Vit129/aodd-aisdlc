@@ -16,10 +16,10 @@ Follow `skills/ai-sdlc/phases/phase2-architect-design.md`, including the
 `skills/ai-sdlc/phases/phase2-existing-asset-scan.md`,
 `skills/ai-sdlc/phases/phase2-reuse-table.md`, and
 `skills/ai-sdlc/phases/phase2-reuse-retest.md` as applicable.
-On the Requirement path, build and show `$AODD_PLANS/<slug>/mock-<slug>.html` first.
-Validate that it opens as-is, print its absolute path and open command, and record
-it in the progress file. Iterate and stop at Gate 1 until the user approves the mock.
-Only then write the implementation design files named in the phase file and update
+On the Requirement path, build and show the mock (`$AODD_PLANS/<slug>/mock-<slug>.html` for Greenfield, or real-stack UI behind an `openapi.yaml` mock layer when a FE stack already exists) first.
+Validate that it opens as-is, print its absolute path and open command (or preview URL), and record
+it with `## Checkpoint` in the progress file. Iterate and stop at Gate 1 until the user approves.
+Only then write the implementation design files (and UI prototype screens if Greenfield) named in the phase file, and update
 `plan-<slug>.md` to Design approved.
 
 When the Requirement design is approved and recorded, print `Next: /test-plan <slug>`.

@@ -18,20 +18,20 @@ Add or modify test scripts without running the full QA workflow.
 
 | Check | Signal | Decision |
 |---|---|---|
-| Need new Service/Page/Keyword? | Multiple files affected | Escalate to Phase 2 |
-| Need new Service/Page/Keyword? | Single file, pattern clear | Phase 3 |
+| Need new Service/Page/Page Object method? | Multiple files affected | Escalate to Phase 2 |
+| Need new Service/Page/Page Object method? | Single file, pattern clear | Phase 3 |
 | Need new DB helper method? | Multiple tables / complex seed | Escalate to Phase 2 |
 | Need new DB helper method? | Single method, pattern clear | Phase 3 |
 | Locator broken? | nth/index style, affects multiple files | Escalate to Phase 2 |
 | Locator broken? | getByRole/TestId style OR single file | Phase 3 |
 | New page/screen? | Existing Page Object reusable | 🟢 Quick |
 | New page/screen? | Not reusable, needs new Page Object | Escalate to Phase 2 |
-| Mobile: new Keyword? | Exists in both platforms, name matches | 🟢 Quick |
-| Mobile: new Keyword? | Missing in one platform or name mismatch | Escalate to Phase 2 |
+| Mobile: new Page Object method? | Exists for both platforms, name matches | 🟢 Quick |
+| Mobile: new Page Object method? | Missing on one platform or name mismatch | Escalate to Phase 2 |
 | Input data / assertion only | Any | 🟢 Quick |
 
 ### Full workflow triggers
-- workflow_type changes (api → webui, android → ios)
+- workflow_type changes (api → webui, webui → mobile)
 - Feature scope changes entirely
 - Existing architecture violates rules
 - DB schema changed → affects entire DbService
@@ -63,3 +63,4 @@ Recommendation: run the full workflow starting from {phase name}
 |----------|-------|
 | Playwright API | Schema validation (AJV), auth via globalSetup, fixtures in .ts |
 | Playwright Web | Page Object Model, locator priority, storageState auth |
+| Mobilewright | Cross-platform Page Objects, iOS/Android testids (`rules/playwright/mobile.md`) |

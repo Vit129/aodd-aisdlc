@@ -5,22 +5,22 @@ Keep rules pure, put I/O at the edges, and keep presentation thin.
 Enforce every rule with an automated guard.
 
 ## Roles, not folder names
-- **core:** pure rules; no I/O or framework.
-- **io:** external boundaries, including storage, network, device and process.
-- **state:** holds app state and calls core; no rendering.
-- **ui:** renders and dispatches only; no rules or direct I/O.
+- **core** (`logic/` in `rules/coding/project-blueprint.md`): pure rules; no I/O or framework.
+- **io** (`integrations/` in `project-blueprint.md`): external boundaries, including storage, network, device and process.
+- **state** (`features/` in `project-blueprint.md`): holds app state and calls core; no rendering.
+- **ui** (`ui/` in `project-blueprint.md`): renders and dispatches only; no rules or direct I/O.
 - **composition root:** the single place that wires io into the app; the only file or target allowed to import both io and ui.
 
 ## Dependencies
 | From | Allowed dependencies |
 |---|---|
 | core | Nothing from io, state or ui. |
-| io | Core types only. |
+| io | Core types, `config/`, and `models/`. |
 | state | Core; access io only through ports. |
 | ui | Core types and state; receive ports wired by the composition root, never import io directly. |
 
 ## Literal policy
-The project map records which literal kinds are restricted, such as human-language text, colours or font sizes. Each chosen kind has one allowed place and an enforcing guard.
+Hardcoded colors and thresholds are forbidden outside `config/` (`rules/coding/project-blueprint.md` §6). The project map also records other restricted literal kinds (such as human-language text or font sizes); each has one allowed place and an enforcing guard.
 
 ## Guard rules
 - Run each automated guard in the project's default test command.
@@ -48,7 +48,7 @@ Before the first feature, require all of the following:
 - [ ] For each chosen literal policy, one guard and one allowed file.
 
 ## Project policy, not verified here
-Coverage percentages, bans on inline fallback values and bans on fixed waits are optional project policies. This reference does not establish that they are proven or common practice.
+Hard waits are forbidden (`rules/ai-sdlc-workflow.md` § Core facts), and inline fallback rules / coverage targets are defined per pattern in `skills/ai-sdlc/references/dev-qa-pattern.md`. Other project-specific coverage thresholds are optional unless stated there.
 
 ## Tagging
 See [dev/QA pattern section 1](../dev-qa-pattern.md#1-tagging-layer-kind) for `[LAYER-KIND]`.

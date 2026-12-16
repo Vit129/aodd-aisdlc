@@ -39,7 +39,7 @@ Lifestyle products are daily-use, personal, and often emotionally loaded — hab
 ## Style Priorities (5 Rules)
 
 ### 6. Playful & Rounded for Habit/Gamified Trackers
-- **Priority**: Habit trackers and family/chore apps use claymorphism-style rounded shapes, multi-layer soft shadows, and spring-bounce interactions
+- **Priority**: Habit trackers and family/chore apps use claymorphism-style rounded shapes, multi-layer soft shadows, and crisp exponential-easing (web) or critically damped spring (native, no overshoot) interactions
 - **Anti-Pattern**: "Muted colors" and "low energy" are named anti-patterns here — a habit tracker that feels flat and corporate undermines the motivational job it's meant to do
 
 ### 7. Ultra-Calm Pastels for Meditation & Wellness
@@ -83,11 +83,11 @@ Lifestyle products are daily-use, personal, and often emotionally loaded — hab
 ## Typography Personality (3 Rules)
 
 ### 14. Playful Rounded for Habit & Family Apps
-- **Pairing**: Nunito (heading) + DM Sans (body) — the "Claymorphism Mobile" pairing; Varela Round + Nunito Sans as a softer alternative
+- **Pairing**: Nunito (heading) + Figtree (body) — the "Claymorphism Mobile" pairing; Varela Round + Nunito Sans as a softer alternative
 - **Rationale**: Rounded letterforms reinforce the friendly, low-stakes tone that keeps a daily habit loop feeling like a game, not a chore
 
 ### 15. Calm Wellness Serif/Sans
-- **Pairing**: Lora (heading) + Raleway (body) — the "Wellness Calm" pairing
+- **Pairing**: Bitter (heading) + Raleway (body) — the "Wellness Calm" pairing
 - **Best For**: Meditation, health-adjacent lifestyle apps that need warmth without the playfulness of the habit-tracker register
 
 ### 16. Handwritten/Sketch for Journaling

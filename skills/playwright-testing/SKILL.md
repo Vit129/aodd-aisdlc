@@ -45,7 +45,7 @@ Selector/wait/`waitForTimeout` rules live in `rules/playwright/` (loaded via Req
 
 ## Gotchas
 
-- **Selector breaks after UI refactor** — hardcoded CSS/text selectors break silently. Use `getByTestId` as primary; add `data-testid` to components during dev.
+- **Selector breaks after UI refactor** — hardcoded CSS/text selectors break silently (`rules/playwright/` § Locators).
 - **Healing loop overwrites correct assertions** — auto-heal can change `toEqual` to `toContain` just to pass. Always review healed assertions before committing.
 - **Page Object state leak between tests** — shared PO instances carry state across tests. Instantiate fresh PO in each test's Arrange block.
 - **Screenshot baseline mismatch on CI** — macOS vs Linux font rendering differs. Always generate baselines on CI, not locally.
@@ -60,13 +60,13 @@ Selector/wait/`waitForTimeout` rules live in `rules/playwright/` (loaded via Req
 |---|---|
 | "I'll add tests later" | Later = never. Untested code is unverified code. |
 | "The test is flaky, I'll just skip it" | Flaky tests hide real bugs. Fix the flakiness, don't skip. |
-| "waitForTimeout is fine for now" | It's never fine — slow and flaky both. Use a real wait condition. |
+| "waitForTimeout is fine for now" | Forbidden (`rules/playwright/pw-coding-standards.md`). Use a real wait condition. |
 | "Auto-heal fixed it, ship it" | Auto-heal can mask real bugs by weakening assertions. Always review healed code before committing. |
 | "It works on my machine" | CI runs different fonts/rendering. Generate baselines on CI, test locally for logic only. |
 
 ## Red Flags
 
-- 🚩 `waitForTimeout()` anywhere in new code
+- 🚩 Hard-wait calls (`rules/playwright/pw-coding-standards.md`) anywhere in new code
 - 🚩 Test passes locally but fails on CI — don't ignore, it's an environment-specific issue
 - 🚩 No `data-testid` on interactive elements — will break on the next UI refactor
 - 🚩 POM instance shared across tests — instantiate fresh per test
@@ -76,8 +76,7 @@ Selector/wait/`waitForTimeout` rules live in `rules/playwright/` (loaded via Req
 
 Before declaring implementation complete:
 - [ ] `rules/playwright/` loaded before writing code
-- [ ] No `waitForTimeout()` in new code
-- [ ] `getByTestId` used as primary locator strategy
+- [ ] Zero hard waits and primary locators per `rules/playwright/`
 - [ ] POM instantiated fresh per test (no state leak)
 - [ ] DB seed has corresponding teardown in `afterEach`
 - [ ] Tests pass locally

@@ -78,8 +78,8 @@
 ### Internal Analysis (auto-run when loaded during test scenario design)
 
 1. **Codebase auth scan** — scan auth/permission implementation. Identify: middleware, roles defined, endpoints protected.
-2. **Adversarial review** (interview — doubt mode) — "How can auth be bypassed?", "What if attacker sends X?"
-3. **OWASP verification** (interview — source mode) — cross-check OWASP Top 10 table below. Each applicable item → 1 `[Security]` scenario.
+2. **Adversarial review** — "How can auth be bypassed?", "What if attacker sends X?"
+3. **OWASP verification** — cross-check OWASP Top 10 table below. Each applicable item → 1 `[Security]` scenario.
 
 ### [Security] Category Rules
 
@@ -139,15 +139,16 @@ Each ❌ = 1 `[Security]` scenario. Each "own only" = 1 IDOR scenario.
 ### Automation Patterns (Playwright)
 
 ```typescript
+// Note: In actual specs, wrap request.* inside *Service/*Helper per rules/playwright/api.md (shown inline here for brevity).
 // Unauthorized Access
-test('[TC-0001][BE-IT] reject without token [Security]', async ({ request }) => {
+test('[TC-0001][BE-IT] reject without token @Security', async ({ request }) => {
   const res = await request.get('/api/v1/orders', { headers: { Authorization: '' } });
   expect(res.status()).toBe(401);
 });
 
 // Permission Matrix (data-driven)
 for (const { role, action, resource, expectedStatus } of permissionMatrix) {
-  test(`[TC-0002][BE-IT] ${role} ${action} ${resource} → ${expectedStatus} [Security]`, async ({ request }) => {
+  test(`[TC-0002][BE-IT] ${role} ${action} ${resource} → ${expectedStatus} @Security`, async ({ request }) => {
     const token = await getTokenForRole(role);
     const res = await request[action.toLowerCase()](`/api/v1/${resource}`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -157,7 +158,7 @@ for (const { role, action, resource, expectedStatus } of permissionMatrix) {
 }
 
 // IDOR
-test('[TC-0003][BE-IT] cannot access other user resource [Security]', async ({ request }) => {
+test('[TC-0003][BE-IT] cannot access other user resource @Security', async ({ request }) => {
   const userAToken = await getTokenForUser('userA');
   const res = await request.get('/api/v1/orders/userB-order-id', {
     headers: { Authorization: `Bearer ${userAToken}` },
@@ -167,7 +168,7 @@ test('[TC-0003][BE-IT] cannot access other user resource [Security]', async ({ r
 
 // Injection (data-driven)
 for (const payload of injectionPayloads) {
-  test(`[TC-0004][BE-IT] reject: ${payload.label} [Security]`, async ({ request }) => {
+  test(`[TC-0004][BE-IT] reject: ${payload.label} @Security`, async ({ request }) => {
     const res = await request.post('/api/v1/search', { data: { query: payload.value } });
     expect(res.status()).not.toBe(500);
     expect(await res.text()).not.toContain(payload.errorSignal);
@@ -175,7 +176,7 @@ for (const payload of injectionPayloads) {
 }
 
 // Rate Limiting
-test('[TC-0005][BE-IT] enforce rate limit [Security]', async ({ request }) => {
+test('[TC-0005][BE-IT] enforce rate limit @Security', async ({ request }) => {
   const responses = await Promise.all(
     Array.from({ length: 11 }, () => // limit (10) + 1
       request.post('/api/v1/auth/login', { data: { email: 'x@x.com', password: 'wrong' } })
@@ -185,7 +186,7 @@ test('[TC-0005][BE-IT] enforce rate limit [Security]', async ({ request }) => {
 });
 
 // File Upload
-test('[TC-0006][BE-IT] reject executable [Security]', async ({ request }) => {
+test('[TC-0006][BE-IT] reject executable @Security', async ({ request }) => {
   const res = await request.post('/api/v1/upload', {
     multipart: { file: { name: 'x.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('MZ') } },
   });
@@ -198,14 +199,14 @@ test('[TC-0006][BE-IT] reject executable [Security]', async ({ request }) => {
 ```typescript
 import { test, expect } from '@mobilewright/test';
 
-test('[TC-0007][FE-IT] reject access when session expired @Auth @Critical @Error [Security]', async ({ screen }) => {
+test('[TC-0007][FE-IT] reject access when session expired @Auth @Critical @Error @Security', async ({ screen }) => {
   await loginAs(screen, 'valid_user');
   await expireSessionViaApi('valid_user');            // helper: revoke the token on the server
   await screen.getByTestId('btn_profile_homeScreen').tap();
   await expect(screen.getByText(L.sessionExpired)).toBeVisible();
 });
 
-test('[TC-0008][FE-IT] block deep link without auth @Orders @High @Error [Security]', async ({ device, screen }) => {
+test('[TC-0008][FE-IT] block deep link without auth @Orders @High @Error @Security', async ({ device, screen }) => {
   await openDeepLink(device, 'myapp://orders/123');   // helper wrapping your Mobilewright version's deep-link call
   await expect(screen.getByTestId('lbl_title_loginScreen')).toBeVisible();
   await expect(screen.getByText('Order #123')).toHaveCount(0);

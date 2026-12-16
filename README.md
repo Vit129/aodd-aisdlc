@@ -57,7 +57,7 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 | `aodd-hooks secret-read-guard` | PreToolUse hook: printing a secret file (`.env`, keys, configs with a real token shape) is denied and `--show <file>` gives a masked view; edits and key-name-only matches get one line of advice |
 | `aodd-hooks coding-rules-gate` | PreToolUse/PostToolUse hook: the first code edit of a session gets one reminder to read `rules/coding.md` (if you have one) and the project's `ARCHITECTURE.md`; the edit always goes through |
 | `aodd-hooks delegation-nudge` | PostToolUse hook: one reminder per session to hand lookups and big outputs to a Haiku subagent (`AODD_DELEGATION_NUDGE=0` turns it off). PreToolUse (Agent/Task, main session only): denies a subagent prompt that carries git/release ops (`git push`, `gh release`, ...) unless it runs on Haiku or holds `[model-override: user]` |
-| `aodd-hooks memory project-memory start\|stop [--runtime claude\|codex]` | SessionStart (`dispatch SessionStart`): injects the project's central vault INDEX; `stop` (Codex/agy adapters, not registered for Claude): one request per session to record distilled knowledge when the repo changed. Only Personal projects and tool workspaces; same vault gating as `unified-memory-guard`; `CLAUDE_PROJECT_MEMORY=0` disables `stop` |
+| `aodd-hooks memory project-memory start\|stop [--runtime claude\|codex\|antigravity]` | SessionStart (`dispatch SessionStart`): injects the project's central vault INDEX; `stop` (Codex/agy adapters, not registered for Claude): one request per session to record distilled knowledge when the repo changed. Only Personal projects and tool workspaces; same vault gating as `unified-memory-guard`; `CLAUDE_PROJECT_MEMORY=0` disables `stop` |
 | `aodd-hooks dirty-branch-switch-guard` | PreToolUse hook: one reminder per session before a branch switch or new worktree while earlier work is uncommitted; the command still runs |
 | `aodd-hooks code-search-guard` | tool-neutral code-search guard (replaces an older, tool-named hook; the installer drops the old registration): one `project_search` reminder per session before the first raw search, and, only with `AODD_INDEX_ON_STOP=1`, an index refresh at Stop when code changed; a silent no-op unless a search backend is configured (`AODD_INDEX_CMD`) |
 | `aodd-hooks work-log` | Stop hook: one record per session (tokens, tool calls, rework signals); `--report YYYY-MM` |
@@ -86,7 +86,7 @@ git clone https://github.com/<owner>/aodd-aisdlc.git && cd aodd-aisdlc
 ./install.sh                    # copy files, register hooks, import the workflow in CLAUDE.md
 ```
 
-`./install.sh --detect` lists the coding agents on this machine (Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Copilot, OpenCode, Hermes, Kiro, Aider, Goose, Grok, Pi, OpenClaw; found by binary on PATH or home dir). A terminal install offers Codex and Antigravity when found; the others are listed as having no installer yet. It also warns when neither `agy` nor `codex` is present, since the cross-family audit then falls back to a Claude auditor.
+`./install.sh --detect` lists the coding agents on this machine (Claude Code, Codex, Antigravity, Cursor, Copilot, OpenCode, Hermes, Kiro, Aider, Goose, Grok, Pi, OpenClaw; found by binary on PATH or home dir). A terminal install offers Codex and Antigravity when found; the others are listed as having no installer yet. It also warns when neither `agy` nor `codex` is present, since the cross-family audit then falls back to a Claude auditor.
 
 Update: `git pull && ./install.sh` (re-running is safe; changed files are kept as `.aodd-bak`). A non-terminal re-run (the post-merge hook) also updates a Codex or Antigravity home that already has an aodd install, but never adds a new one. `./install.sh --check` copies nothing: it prints `DRIFT <file>` for every installed file that differs from this checkout and exits 1 on any. To make it automatic after every pull, enable the post-merge hook (below).
 
@@ -161,9 +161,9 @@ Core works alone. Each module is a folder `optional/<module>/` with its own `ski
 | `memory` | agents recall past decisions and lessons across sessions and projects | these are `aodd-hooks memory recall` (UserPromptSubmit), `memory write-scan` (PreToolUse), `memory session-start` and `dispatch SessionStart` = `memory project-memory start` (SessionStart); `memory recall` adds up to 5 pointers + a one-line gist from `knowledge/*.md` under `$AODD_MEMORY` and from Claude's auto-memory notes; `memory write-scan` refuses to store a real credential in a memory file and only advises (once per session) on an injection phrase or invisible unicode; `memory session-start` shows the project's last session digest and, in the workspace only, new reports, agent proposals and audits that need you |
 | `schedules` | weekly team review, cleanup report and backups run by themselves at times you pick | `scripts/install-schedules.py` writes cron lines (Linux) or launchd agents (macOS) with absolute paths resolved at install time; jobs run `scripts/aodd_job.py` |
 
-Add one later: `./install.sh --with memory` (or `--with memory,schedules`).
+Add one later: `./install.sh --with memory` (or `--with memory,schedules`). For the standalone safety-guard plugin mod, see `optional/mods/safety-guard/`.
 
-Not included: cross-session full-text search (`session_search`) and the unified `recall.py`. The indexer reads five tools' private transcript formats and the unified query needs a code-search backend and an embedding model; neither is self-contained enough to ship neutral.
+Shared vault/notes and search tools ship in `aodd-hooks` (`memory resolve`, `memory notes`, `memory mcp [--fallback CMD]`, `secret-scan` — covering notes, FTS5 ranked find, wiki, session search over `AODD_SESSION_DB`, and `project_search`); optional external transcript indexers and semantic workers plug in via `AODD_SESSION_INDEX_CMD` and `AODD_VECTOR_CMD`.
 
 ### Schedules
 
@@ -197,7 +197,7 @@ On your yes, the work is checked by an independent auditor that never sees the w
 
 ## Skill capture (self-improving skills)
 
-After a user correction or a `fix:` commit, a Stop hook notes (once per session) that a patch to the skill that governs the work may be worth it; other agents raise evidence-gated proposals instead. Details: [docs/skill-learning.md](docs/skill-learning.md).
+Closing a feature records lessons in `## Retro` and patches the governing skill; other agents raise evidence-gated proposals (`aodd-hooks check-agy-proposal`). Details: [docs/skill-learning.md](docs/skill-learning.md).
 
 ## Codex
 

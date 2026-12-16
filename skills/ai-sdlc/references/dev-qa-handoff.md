@@ -88,7 +88,7 @@ a test fixture easier to write.
 `⚠️ DB unavailable — using mock data`:
 - API tests → hardcoded fixture data, tag the result `[PARTIAL_MOCK]`
 - Web UI tests → mock the API per `skills/playwright-testing/references/workflow.md` § Mock Layer
-- Mobile tests → YAML fixture with a mock flag
+- Mobile tests → fake in the backend's test environment or behind an app build flag (`rules/playwright/mobile.md` § Data, mocks and evidence)
 
 **File structure:** shared by default at `tests/db-scripts/[system]/[feature]/`; split under
 `tests/[api|web|mobile]-testing/db-scripts/[system]/[feature]/` only when a platform's

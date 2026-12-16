@@ -8,7 +8,7 @@
 - CI: <CI system or none>
 
 ## Adapter
-<Relative link to the matching references/layering/adapter-*.md>
+<Adapter name: adapter-js-ts.md | adapter-python.md | adapter-swift.md (from AODD skills/ai-sdlc/references/layering/)>
 
 ## Role to path
 Mark a missing role explicitly as `not present`; map every top-level source folder.
@@ -39,10 +39,8 @@ Empty for a new project. Track violations by identity and only shrink the baseli
 |---|---|---|
 | <kind> | <path> | <path> |
 
-## Known deviations
-| Path | Reason | Planned removal |
-|---|---|---|
-| <path> | <reason> | <date or condition> |
+## Structure deviations
+- §<rule> — <why> — <revisit when>
 
 Record every deviation; no silent exceptions.
 

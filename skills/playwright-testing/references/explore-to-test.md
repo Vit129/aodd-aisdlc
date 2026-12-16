@@ -45,7 +45,7 @@ AI agent explores the app to discover API contracts:
 ### Step 2: Capture responses for mock data
 
 ```bash
-playwright-cli open https://[app-url]/login
+playwright-cli -s={feature} open https://[app-url]/login --idle-timeout=0 --persistent
 # log in, walk every page the feature tests
 playwright-cli requests        # pick the feature's API calls only
 playwright-cli request 5       # request + response body of one call
@@ -70,10 +70,13 @@ import { test, expect } from '@playwright/test'
 import { isServiceUp, setupMock, mockResponses } from '../../../../shared-fixtures/your-app/dashboard/dashboardMock'
 import { L } from '../../../fixtures/your-app/dashboard/dashboardLabels'
 
-test.describe('Dashboard', () => {
-  test.beforeAll(async ({ request, page }) => {
-    const up = await isServiceUp(request, BASE_URL)
-    if (!up) {
+test.describe('[TS-0001] Dashboard', () => {
+  let serviceUp = true
+  test.beforeAll(async ({ request }) => {
+    serviceUp = await isServiceUp(request, BASE_URL)
+  })
+  test.beforeEach(async ({ page }) => {
+    if (!serviceUp) {
       await setupMock(page, BASE_URL, mockResponses)
     }
   })
@@ -142,8 +145,8 @@ test.describe('Dashboard', () => {
 
 This workflow feeds into:
 - **Phase 2 (`skills/ai-sdlc/phases/phase2-architect-design.md`)** → API spec from Step 1 informs the design (`skills/ai-sdlc/references/dev-qa-handoff.md`'s Schema Consistency Check)
-- **playwright-testing/workflow.md** → Step 4 follows Write → Review → Execute → Heal
-- **playwright-testing/workflow.md** § Mock Layer → Step 2-4 mock data and `setupMock`
+- **playwright-testing/references/workflow.md** → Step 4 follows Write → Review → Execute → Heal
+- **playwright-testing/references/workflow.md** § Mock Layer → Step 2-4 mock data and `setupMock`
 
 ## Rules
 - Always explore (Step 1) before designing architecture — never assume API contracts

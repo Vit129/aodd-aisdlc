@@ -3,10 +3,9 @@
 > Load when you start Phase 2 (Requirement path, or a file separation plan on any path). Parent: `rules/ai-sdlc-workflow.md`.
 
 
-Entry check (Requirement path): Phase 1 closed with stated scope and acceptance criteria, and — Claude Code — plan
-mode is active (end of `skills/ai-sdlc/phases/phase1-interview.md`). If either is missing, go back and do it first.
+Entry check (Requirement path): Phase 1 closed with stated scope and acceptance criteria in `plan-<slug>.md` (Draft). If missing, go back and do it first.
 
-Read `PRODUCT.md` and `ARCHITECTURE.md` when available. Size the design to the work.
+Read `PRODUCT.md`, `ARCHITECTURE.md`, and `DESIGN.md` when available. Size the design to the work.
 On paths without a gate, record the file separation plan when adding or splitting files.
 On the Requirement path, gather design inputs for the mock before writing implementation design files.
 
@@ -24,41 +23,35 @@ requirements, schema consistency) → `skills/ai-sdlc/references/dev-qa-handoff.
 
 ## 1. Mock and Gate 1 (Requirement path)
 
-Build an openable mock at `$AODD_PLANS/<slug>/mock-<slug>.html`. For UI work, show the
-proposed screens in a self-contained HTML page. For non-UI work, show the flow, structure,
-and data shapes in HTML. Validate and open it as described in
-`skills/ai-sdlc/phases/phase1-interview.md` § HTML validity. Show the result, using an artifact tool
-when available, and print its absolute path and the quoted `open` or `xdg-open` command.
+Run a brief Architecture/API/DB feasibility check alongside the mock so Gate 1 approves both UX and technical feasibility.
+- **Existing FE stack:** build the screens directly on the real frontend stack behind one mock data layer served from `openapi.yaml` (no throwaway HTML mock double-build), plus a compact `Screen | Covers Req | States (empty/loading/error)` table in `plan-<slug>.md`.
+- **Greenfield (no FE stack yet):** build an openable HTML mock at `$AODD_PLANS/<slug>/mock-<slug>.html` plus the `Screen | Covers Req | States` table in `plan-<slug>.md`. For non-UI work, show the flow, structure, and data shapes in HTML. Validate and open it as described in `skills/ai-sdlc/phases/phase1-interview.md` § HTML validity. Show the result, using an artifact tool when available, and print its absolute path and the quoted `open` or `xdg-open` command.
+
 For UI work, also take screenshots at the smallest and largest supported widths (`uxui-designer` responsive-design) and look at both before
 asking for approval: overflow, cut-off text, touch targets under 44px. Do not leave size checks to Phase 5.
 Use real-shaped data and the project's real colors, not invented ones.
-Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock path in the progress file. Iterate until the user explicitly approves the mock.
-Gate 1 is this approval. Before approval, keep design inputs in the plan and mock.
-Record the design evidence in the progress file and in `DESIGN.md`: the mock path (and artifact link),
-screenshot paths at each size, the approver and date, so a later session finds the approved source instead of guessing.
+Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock/prototype path and rewrite `## Checkpoint` in the progress file. Iterate until the user explicitly approves at Gate 1.
+Gate 1 is this approval. Before approval, keep design inputs in the plan and mock (or prototype branch), and leave root living docs untouched.
 
 ## 2. Implementation design files (after Gate 1)
 
-Record Gate 1 with the mock path, approver, scope, and timestamp. Write the agreed architecture
-at `$AODD_PLANS/<slug>/<slug>-architecture.md` next to the progress file. Include the affected
-files, separation plan, and applicable reuse table. Write `brief.md` with goals, scope,
-acceptance criteria, and decisions for `test-plan` and `implement`. For new work, check the project
-structure standard and `rules/coding.md` and record which parts apply. Look at other user projects
-for reuse only when asked.
+Record Gate 1 with the mock/prototype path, approver, scope, and timestamp. For new work, check `rules/coding/project-blueprint.md`, `skills/ai-sdlc/references/layering/principles.md`, and `rules/coding.md`, and record which parts apply. Look at other user projects for reuse only when asked.
 
-**UI work after Gate 1 — build on the real stack at once** (one rule, no choosing between mock and prototype):
-1. Choose the stack if the project has none.
+**UI work after Gate 1 — finalize on the real stack** (one rule, no choosing between mock and prototype):
+1. Choose the stack if the project has none (Greenfield).
 2. Write `openapi.yaml` (in the repo's API docs folder, or `$AODD_PLANS/<slug>/` before one exists) for the endpoints
-   the screens use, following `skills/backend-dev/references/api-design.md` (contract first, shared error envelope).
-3. Build the screens in the real frontend behind one mock data layer served from `openapi.yaml` (for example MSW with
-   the spec's examples). The first screen gets the same two screenshots before more screens are built.
+   the screens use, following `skills/backend-dev/references/api-design.md` (contract first, shared error envelope), and list the `### Components & testIds` map (`rules/data-testid-mapping.md`).
+3. Build or finalize the screens in the real frontend behind one mock data layer served from `openapi.yaml` (for example MSW with
+   the spec's examples), locking CSS variables/tokens in one tokens file from the first screen. The first screen gets the same two screenshots before more screens are built.
 4. Show only what differs from the approved mock and ask about those points; this is not a second full approval.
-5. Write `DESIGN.md` and `ARCHITECTURE.md` from the running screens, with the design evidence above.
+5. Write `<slug>-architecture.md`, `brief.md`, `DESIGN.md` (with the design evidence: mock/prototype path, screenshot paths per size, approver, date), and `ARCHITECTURE.md` from the agreed design and running screens.
 Phase 4 swaps the mock layer for the real API against the same spec (contract test) and deletes the mock layer;
 Phase 5 checks no import of it remains. A small change to an existing screen stays on the Design path.
 
+For non-UI work, write `$AODD_PLANS/<slug>/<slug>-architecture.md` (affected files, separation plan, reuse table) and `brief.md` (goals, scope, acceptance criteria, decisions for `test-plan` and `implement`).
+
 Record durable decisions in `PRODUCT.md`, `ARCHITECTURE.md`, `DESIGN.md` (UI only), and
-`CONTEXT.md` per `rules/ai-sdlc-workflow.md` § Documents. Then propose a `docs:` commit before Phase 3.
+`CONTEXT.md`, and propose the Phase 2 commit(s) per `rules/ai-sdlc-workflow.md` § Documents before Phase 3.
 
 ## Closing Phase 2
 
@@ -81,5 +74,5 @@ On the Requirement path, update `plan-<slug>.md` with the approved design, set *
 Gate 2 (scenarios and test seams) as pending. This is not yet Ready for coding.
 
 **Update `ai-sdlc-task-progress.md` now** — mark the implementation design ready, link its files,
-and log the vertical-slice task breakdown if multi-step
+log the vertical-slice task breakdown if multi-step, and rewrite `## Checkpoint`
 (§ Incremental Update Rule, `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`).

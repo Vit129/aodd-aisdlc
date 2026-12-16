@@ -10,7 +10,7 @@ This file defines the state that closes that gap: a per-project log of what was 
 
 ## State file location
 
-`.ui-designer/log.json` **at the root of the target project being designed** — never inside `$CLAUDE_HOME/skills/uxui-designer/`. (`ui-designer` in the log folder and the CSS stamp is the stable record name; keep it.) One ui-designer skill installation serves many different user projects; the memory must live with the project it describes, exactly like Hallmark's own `.hallmark/log.json` does for the codebase it's decorating.
+`.ui-designer/log.json` **at the root of the target project being designed** — never inside the installed `skills/uxui-designer/` folder. (`ui-designer` in the log folder and the CSS stamp is the stable record name; keep it.) One ui-designer skill installation serves many different user projects; the memory must live with the project it describes, exactly like Hallmark's own `.hallmark/log.json` does for the codebase it's decorating.
 
 Create `.ui-designer/` and the file on first write if they don't exist. Respect an existing `.gitignore` — don't fight the project's own convention on whether this file gets committed.
 

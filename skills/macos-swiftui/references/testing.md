@@ -122,9 +122,9 @@ No frameworks, no fixtures, no mocks — just the thing that breaks if the logic
 ## Running
 
 ```bash
-swift test                          # full suite
-swift test --filter ModelTests      # filtered
-swift test --filter "PaletteModel"  # by class name
+swift test                                        # full suite
+swift test --list-tests                           # inspect exact Module.Class names
+swift test --filter AppCoreTests.PaletteModelTests # multi-target filter (Module.ClassName)
 ```
 
 Run the UI tests separately with `xcodebuild test`; daemon integration tests need a built daemon binary.

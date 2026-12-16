@@ -22,24 +22,24 @@ hostingView.rootView = FileTreeView(rootPath: newPath)
 ## NSViewRepresentable — AppKit inside SwiftUI
 
 ```swift
-struct TerminalSurfaceView: NSViewRepresentable {
+struct TerminalSurfaceRepresentable: NSViewRepresentable {
     var onDrop: (URL) -> Void
 
-    func makeNSView(context: Context) -> TerminalSurfaceView {
-        let view = TerminalSurfaceView()
+    func makeNSView(context: Context) -> TerminalSurfaceNSView {
+        let view = TerminalSurfaceNSView()
         view.onFileDrop = context.coordinator.handleDrop
         return view
     }
 
-    func updateNSView(_ nsView: TerminalSurfaceView, context: Context) {
+    func updateNSView(_ nsView: TerminalSurfaceNSView, context: Context) {
         nsView.onFileDrop = context.coordinator.handleDrop
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     class Coordinator: NSObject {
-        var parent: TerminalSurfaceView
-        init(_ parent: TerminalSurfaceView) { self.parent = parent }
+        var parent: TerminalSurfaceRepresentable
+        init(_ parent: TerminalSurfaceRepresentable) { self.parent = parent }
         func handleDrop(_ url: URL) { parent.onDrop(url) }
     }
 }

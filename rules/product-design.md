@@ -131,7 +131,7 @@ Generate clean Mermaid flowcharts from user requirements.
 `gen user flow {name}` + paste requirement text → direct analysis
 
 ### Rules & Formatting
-- **Mermaid Nodes:** `([start])` Start/End | `[action]` Process | `{decision?}` Decision | `[/input/]` Input
+- **Mermaid Nodes:** `id([start])` Start/End | `id[action]` Process | `id{decision?}` Decision | `id[/input/]` Input
 - **Status Emoji:** ✅ Success | ❌ Error | ⚠️ Warning | 🔄 Retry
 - **Design rules:** Happy path first (error branches split separately), Decisions phrased as questions `{has access?}`, Short labels (no `<br/>`), 5-20 nodes per diagram (use subgraph if > 20), No dead ends (every path reaches End).
 
@@ -141,12 +141,12 @@ Generate clean Mermaid flowcharts from user requirements.
 
 ```mermaid
 flowchart LR
-    Start([Start]) --> [Main step]
-    [Main step] --> {Condition?}
-    {Condition?} -->|Yes| [Success]
-    {Condition?} -->|No| [❌ Error]
-    [Success] --> End([End])
-    [❌ Error] --> End
+    Start([Start]) --> Step1[Main step]
+    Step1 --> Cond{Condition?}
+    Cond -->|Yes| Ok[Success]
+    Cond -->|No| Err[❌ Error]
+    Ok --> End([End])
+    Err --> End
 ```
 
 💡 Export: FigJam Plugin "Mermaid to FigJam"

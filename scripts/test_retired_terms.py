@@ -17,6 +17,10 @@ RETIRED = [
     (r"getByTestId\(['\"][a-z]+-[a-z-]+['\"]\)|data-testid=\"[a-z]+-[a-z-]+\"",
      "testids are {type}_{contextElement}_{page} (rules/data-testid-mapping.md)", False),
     (r"agent-memory/plans", "plans live under $AODD_PLANS", False),
+    (r"\b(?:android|ios)_automation\b", "mobile tests use unified mobile_automation (Mobilewright)", False),
+    (r"\bResources Discovery\b", "use Existing Asset Scan (phase2-existing-asset-scan.md)", False),
+    (r"\bthree approvals\b", "the workflow has 2 approval gates", False),
+    (r"\bskill-capture-nudge\b", "skill-capture-nudge was retired (features close with ## Retro)", False),
 ]
 BAN = re.compile(r"\b(?:never|no|not|don't|do not|avoid|forbidden|instead of|replace[sd]?|without|zero)\b|❌|🚩", re.I)
 

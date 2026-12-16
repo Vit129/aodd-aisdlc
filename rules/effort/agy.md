@@ -6,7 +6,7 @@ Before writing any prompt or dispatching to `agy` or a Gemini model, read `rules
 
 ## Setting effort
 
-- **Command:** `agy -p --model <m> --effort <low|medium|high|xhigh|max> --mode accept-edits`, run in its own worktree.
+- **Command:** `agy --model <m> --mode accept-edits -p "<prompt>"`, run in its own worktree (for `gemini-4-<family>-<effort>` IDs the effort is baked into `--model`; omit `--effort`).
 - **Models:** check the list with `agy models` before use. Names change between releases. `--model` takes the full model id (e.g. `gemini-4-hydrogen-medium`); a bare tier name like `hydrogen` is rejected by the agy companion.
 
 ## Tier mapping (customizable)

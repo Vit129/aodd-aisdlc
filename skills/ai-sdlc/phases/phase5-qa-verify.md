@@ -10,9 +10,10 @@ when they cover the delivered source and relevant inputs; run missing or invalid
 test still carries its `[TS-XXXX]`/`[TC-XXXX]` ID and obeys the core facts in `rules/ai-sdlc-workflow.md`. This phase
 is verification only — no new scenarios get invented here; a genuinely missing case
 found during verification goes back to Phase 3, it doesn't get patched in place.
+Missing or empty test/E2E coverage is never N/A on its own (it needs a Gate 2-approved rationale and manual steps), and when an environment, device, or report is unavailable, keep the task `[ ]` open — never assume deferral or mark PASS.
 
-**Test runs:** run and report as the runner's skill says (`playwright-testing`
-§ Test Execution) and `skills/ai-sdlc/references/qa-automation-loop.md` § Test Results.
+**Test runs:** run and report as the runner's skill says (`skills/playwright-testing/references/workflow.md`
+§ 3. Test Execution) and `skills/ai-sdlc/references/qa-automation-loop.md` § Test Results.
 
 **No phantom PASS:** a scenario marked PASS needs a test file holding its `[TC-XXXX]`/`[TS-XXXX]` ID. The done-gate
 hook checks this at session end (`DONE_GATE_PHANTOM=0` turns it off); a PASS with no matching test is a gap.
@@ -25,10 +26,10 @@ without it; `DONE_GATE_DOCSYNC=0` turns it off); seam, layer or data model → `
 business number → `PRODUCT.md` (these two need judgment, so read `git diff`). Blocked → add
 `- [ ] docs: <what changed in code>` to the progress file instead of skipping it.
 
-**UI and auth checks:** UI work also gets the `uxui-designer` audit (WCAG AA included).
+**UI and auth checks:** UI work also gets the `uxui-designer` audit (WCAG AA included). If Phase 2 used an `openapi.yaml` mock data layer, verify no import of it remains in shipped code.
 Features with auth also run the access checks in `skills/security/references/rules.md` (401/403, no IDOR).
 
-After Phase 5 verification passes, run the pre-merge review on the full diff using `rules/coding/review-report.md`, checking two axes:
+After Phase 5 verification passes, invoke `/sdlc-review` on the full diff (using `skills/ai-sdlc/references/review-coverage.md`, `rules/coding/review-report.md`, and the matching domain checklist), checking two axes:
 - **Standards Axis**: conforms to the project's coding standards
 - **Spec Axis**: faithfully implements the originating spec produced in Phase 1
 

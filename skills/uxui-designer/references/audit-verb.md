@@ -2,7 +2,7 @@
 
 [source:github.com/Nutlope/hallmark] — adapted from [hallmark `references/verbs/audit.md`](https://github.com/Nutlope/hallmark/blob/main/skills/hallmark/references/verbs/audit.md). Mechanism ported as-is (score against anti-pattern list, stamp-vs-page check, no edits); prose translated from Hallmark's macrostructure/theme vocabulary to ui-designer's Anti-Patterns (Hard Bans) section and pattern/style vocabulary.
 
-This closes a real gap: `audit` was listed as an Implement Mode trigger keyword in SKILL.md's Modes table, but nothing routed it anywhere distinct — it fell through to the normal build/polish flow, which edits code. `audit` must never edit code. If you find yourself about to write or modify a file during an audit, stop — that's a different mode.
+Audit is a read-only mode: never write or modify files during an audit. If you find yourself about to write or modify a file, stop — that's a different mode.
 
 ## What `audit` does
 
@@ -27,7 +27,7 @@ If the audited file's CSS carries a `/* ui-designer · pattern: <name> · style:
 
 ## `design-system/<project>/MASTER.md` / `DESIGN.md` audit
 
-If the project has a locked system — `design-system/<project>/MASTER.md` (written by `scripts/design_system.py --persist`) or a `DESIGN.md`/`design.md` at the project root (see `rules/product-design.md` and Phase 0) — read it before grading, then check the audited page against it:
+If the project has a locked system — a `DESIGN.md` at the project root (see `rules/product-design.md` and Phase 0) or `design-system/<project>/MASTER.md` (written by `scripts/design_system.py --persist`) — read it before grading, then check the audited page against it:
 
 - **System drift.** The page's tokens/fonts/pattern don't match the locked system → `critical: design-system drift`. A per-page pattern/style pick is slop on a system-managed project even if that page would be fine standing alone — see `references/redesign-verb.md` § Diversification rule — inverted for multi-page for why consistency, not variety, is the goal once a system exists.
 - **No stamp on a system-managed project** → `major: missing system reference`. Every page on a project with a locked `MASTER.md`/`DESIGN.md` should be traceable to it.

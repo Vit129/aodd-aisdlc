@@ -11,7 +11,7 @@ MUST read `rules/playwright/` first to know the full standards.
 
 ## Review Process
 
-Load standards first: `rules/playwright/pw-coding-standards.md` + `api.md` or `web-ui.md` + `rules/data-testid-mapping.md`.
+Load standards first: `rules/playwright/pw-coding-standards.md` + `api.md`, `web-ui.md`, or `mobile.md` + `rules/data-testid-mapping.md`.
 Then follow `rules/coding/review-report.md`'s Code Review Report Format process shape.
 
 ## Checklist
@@ -26,7 +26,7 @@ Then follow `rules/coding/review-report.md`'s Code Review Report Format process 
 ### Locators (Critical)
 - [ ] Primary: `getByTestId` for scoping containers
 - [ ] Secondary: `getByRole` + `getByLabel` for semantic elements
-- [ ] Hybrid: `getByTestId('container').getByRole('button', { name: L.key })`
+- [ ] Hybrid: `getByTestId('crd_orderRow-1_orderListPage').getByRole('button', { name: L.key })`
 - [ ] Labels from `Labels.ts` — never hardcoded Thai/English text
 - [ ] No CSS selectors, no XPath, no `nth()` / `first()` without filter
 - [ ] No `page.locator('.class-name')` — use semantic locators
@@ -65,7 +65,7 @@ Then follow `rules/coding/review-report.md`'s Code Review Report Format process 
 
 Shared shape across every code-review checklist in this workspace — see
 `rules/coding/review-report.md`'s Code Review Report Format (QA column of the severity table).
-This file adds only the `Mode: API / Web UI` header line and a `Line` column
+This file adds only the `Mode: API / Web UI / Mobile (Mobilewright)` header line and a `Line` column
 (playwright specs are single-file enough that line numbers stay useful).
 
 **Severity criteria specific to Playwright:**

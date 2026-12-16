@@ -130,24 +130,11 @@ Embrace creativity, overlays are powerful.
 
 ### 3. Attach the recording to the pull request
 
-A hero script recording is the best proof of work for a user-facing change. GitHub accepts WebM as is, so once the recording looks right, attach it with `gh` 2.99+ instead of describing the flow in words:
-
-```bash
-gh pr create --title "feat(todo): add items inline" --body-file body.md --attach ./demo.webm
-gh pr comment 123 --body "Walkthrough of the new flow." --attach ./demo.webm
-gh issue comment 456 --body "Recording of the repro steps." --attach ./repro.webm
-```
-
-Keep the script focused, record at a modest size such as 1280x800 and drop chapters that do not add to the story; size limits and the full set of commands are in [pr-attachments.md](pr-attachments.md).
+A hero script recording is the best proof of work for a user-facing change. Keep the script focused, record at a modest size such as 1280x800 and drop chapters that do not add to the story; size limits and the `gh pr/issue --attach` commands are in [pr-attachments.md](pr-attachments.md).
 
 ## Tracing vs Video
 
-| Feature | Video | Tracing |
-|---------|-------|---------|
-| Output | WebM file | Trace file (viewable in Trace Viewer) |
-| Shows | Visual recording | DOM snapshots, network, console, actions |
-| Use case | Demos, documentation | Debugging, analysis |
-| Size | Larger | Smaller |
+See [tracing.md](tracing.md) § Trace vs Video vs Screenshot for when to choose video vs tracing.
 
 ## Limitations
 

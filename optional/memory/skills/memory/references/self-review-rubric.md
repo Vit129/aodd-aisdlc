@@ -26,7 +26,7 @@ Score the resolved problem on 3 criteria (yes/no):
 | 2 | **Recurrent** | Could this problem happen again (not a one-off typo)? |
 | 3 | **Non-trivial** | Did it take >1 attempt to solve, or would it waste >5 min next time? |
 
-**2/3 or better → patch the skill (`docs/skill-learning.md`). Otherwise → don't bother.**
+**2/3 or better AND meets `docs/skill-learning.md` § When to learn (verified defect, user ask, or 2nd occurrence) → patch the skill. Otherwise → fix this task only.**
 
 ## Skill Flag Rubric
 
@@ -43,8 +43,8 @@ After a task, evaluate if a skill could be improved:
 
 | Signal | Score | Action |
 |--------|-------|--------|
-| Skill was loaded but missing a pattern that would have helped | High | Patch the skill now |
-| Skill has outdated info that caused confusion | High | Rewrite that rule in place now |
+| Skill was loaded but missing a pattern (seen 2+ times or user-asked) | High | Patch the skill per `docs/skill-learning.md` |
+| Skill has outdated info that caused a verified failure | High | Rewrite that rule in place now |
 | Skill worked perfectly | — | No action |
 | Minor style preference | Low | Skip — not worth a proposal |
 

@@ -27,7 +27,7 @@ below. Load this file when actually breaking a design into tasks.
 - **AI-SDLC Feature Tracking** — everything under `$AODD_PLANS/[FEATURE]/` (default `~/.aodd/plans/[FEATURE]/`):
   - `ai-sdlc-task-progress.md` (this IS the unified implementation & verification plan — no separate Dev vs QA tracking files; legacy `dev-task-progress.md`/`qa-task-progress.md` remain supported).
   - Plan: `plan-<slug>.md` (source of truth). Requirement design mock: `mock-<slug>.html`.
-  - Design & Architecture: `[FEATURE]-architecture.md` (or `[FEATURE]-architecture/`, legacy `design.md`), test script skeletons under `test-scripts/`.
+  - Design & Architecture: `[FEATURE]-architecture.md` (or `[FEATURE]-architecture/`, legacy `design.md`), test script skeletons under `test-scripts/`, QA run log: `qa-audit.md`.
   - Handoff notes: `handoff.md`.
 - **QA Test Suite Artifacts** — under the project's `tests/` tree, never under `$AODD_HOME`: scenarios under
   `tests/test-scenario/[system]/[feature]/`, automation under `tests/{api,web,mobile}-testing/.../[system]/[feature]/`,
@@ -84,7 +84,7 @@ never implied by "Page Objects come before scripts" as a blanket phase rule.
 |---|---|---|
 | Sensitive → `.env` | `process.env.X` | credentials, tokens, passwords, login emails, API keys |
 | Encrypted → fixture (plain text) | hardcoded plain text | PDPA fields, health data, PII — DbService encrypts/decrypts |
-| Non-sensitive → fixture file | hardcoded in `.ts`/`.yaml` | companyCode, customerCode, invoiceNumber |
+| Non-sensitive → fixture file | hardcoded in `.ts` (or the repo's fixture format) | companyCode, customerCode, invoiceNumber |
 
 `process.env.X` in a fixture is allowed ONLY for sensitive fields — business data must be
 hardcoded in the fixture file, never read from `.env`.
@@ -192,7 +192,7 @@ Write `## Retro` once the last task is ticked, then tick the `retro` line. Each 
 evidence (the task, test, error or user correction it comes from); write `none` when there is
 nothing, never a generic lesson. A proposed change to a rule, skill or setting is a proposal: it is
 applied only after the user approves it. A lesson goes into the skill that governs the work
-(`docs/skill-learning.md`). The weekly memory consolidation reads these sections to find the
+(`docs/skill-learning.md`). The `agent-ops` review reads these sections to find the
 same problem across features.
 
 ## File behavior

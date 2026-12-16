@@ -1,0 +1,25 @@
+hooks-rs/src/memory/graph.rs
+  s_770f9d369453d9::t_5dc06a5bf02caf 1-151
+hooks-rs/src/memory/mod.rs
+  s_770f9d369453d9::t_bc31e01605fc22 11,41-42,44
+hooks-rs/src/memory/notes.rs
+  s_770f9d369453d9::t_2ddcc5395b19bf 421,859-861,864-865,867-869,882,900-908,924-925,935-939,964,1012-1015,1020
+hooks-rs/src/memory/tests.rs
+  s_770f9d369453d9::t_54ee6ba454fb04 870-910
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c50bab8a31f70a3f9b12536cf8c04852bf9b7455",
+  "prompts": {},
+  "sessions": {
+    "s_770f9d369453d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9a03537-b3c8-4480-9ec2-80798dbfebd0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

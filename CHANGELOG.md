@@ -3,31 +3,40 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.16.0] - 2026-12-16
+
+### Added
+- Fail make check on retired rule wording; release re-reads changed rule files (#179) (`42ca68c`)
+- Replace Robot Framework with Mobilewright for mobile tests (#180) (`2609969`) **BREAKING**
+- Port-parity reference for rewrites and test-suite migrations (#181) (`3101e4e`)
+- Add safety-guard mod and rea_check from the personal workspace (`a10ee91`)
+- Shared notes and memory MCP server in aodd-hooks (#184) (`d12b8e3`)
+- Ranked find (FTS5), semantic worker, MCP fallback (#185) (`18307ad`)
+- Wiki, session search and project_search in Rust (#186) (`2997f93`)
+- Build the session search index in Rust (memory session-index) (#187) (`f555896`)
+
+### Fixed
+- Drop rea_check.py and the personal author field (`f6887b6`)
+- 11-role agy-reread consistency fixes, Phase 2 UI-first tightening, and typography/docs updates (#188) (`c06e18b`)
+- Replace installed files instead of rewriting them in place (#189) (`10f2116`)
 
 ## [0.15.0] - 2026-12-15
 
-### Added
+### AI-SDLC
 - Design-first UI, real-stack Phase 2, stricter Phase 5 and review (#166) (`a555a71`)
 - Append-only Changes for scope changes after Gate 2 (#167) (`b96b9a7`)
 - Tasks record which plan change they started from (#168) (`15b3617`)
-- done-gate: flag phantom PASS and UI edits without DESIGN.md (#169) (`3bdbcc6`)
-
-### Changed
 - One source for test run and report rules (#170) (`38ec578`)
 - Remove repeated rules, fix one conflict (#171) (`7a03b6f`)
 - Second dedupe pass (#172) (`1994ac0`)
 - Third dedupe pass (core, SKILL, phases 1-5) (#173) (`9133f74`)
-- Dedupe, re-read fixes, QA mocks without HAR, squash merge default (#174) (`6a1e9de`)
-- Learning by evidence; mobile test layout; QA verifies logic (#176) (`52a6d74`)
-- release.py squash-merges and checks the PR is merged at the tested head (#177) (`c8322bf`)
-
-### Removed
-- Postman-to-Playwright migration references (#177) (`c8322bf`)
-- HAR-based mocking (#174) (`6a1e9de`)
+- Dedupe, re-read fixes, QA mocks without HAR, squash default (#174) (`6a1e9de`)
 
 ### Fixed
-- Rules and skills: conflicts from a repo-wide sweep (#175) (`72c0537`)
-- Rule conflicts found by a full read of all skills and rules (#177) (`c8322bf`)
+- Resolve rule conflicts found by a full read of all skills and rules (#177) (`c8322bf`)
+
+### done-gate
+- Flag phantom PASS and UI edits without DESIGN.md (#169) (`3bdbcc6`)
 
 ## [0.14.2] - 2026-12-11
 

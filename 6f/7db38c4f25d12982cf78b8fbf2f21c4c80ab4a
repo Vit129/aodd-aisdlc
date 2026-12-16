@@ -1,0 +1,54 @@
+rules/data-testid-mapping.md
+  h_c47042854e26db 68
+rules/product-design.md
+  h_c47042854e26db 134,144-149
+skills/uxui-designer/SKILL.md
+  h_c47042854e26db 32,58,115,118,121,126,285,287
+skills/uxui-designer/data/typography.csv
+  h_c47042854e26db 1-75
+skills/uxui-designer/references/audit-verb.md
+  h_c47042854e26db 5,30
+skills/uxui-designer/references/craft.md
+  h_c47042854e26db 30
+skills/uxui-designer/references/design-search/pro-rules.md
+  h_c47042854e26db 69
+skills/uxui-designer/references/design-search/quick-reference.md
+  h_c47042854e26db 3
+skills/uxui-designer/references/diversification-memory.md
+  h_c47042854e26db 13
+skills/uxui-designer/references/industry-rules/README.md
+  h_c47042854e26db 16
+skills/uxui-designer/references/industry-rules/creative.md
+  h_c47042854e26db 71,76,86,90
+skills/uxui-designer/references/industry-rules/ecommerce.md
+  h_c47042854e26db 81-82
+skills/uxui-designer/references/industry-rules/emerging-tech.md
+  h_c47042854e26db 40,66,71,86,90,94
+skills/uxui-designer/references/industry-rules/finance.md
+  h_c47042854e26db 96
+skills/uxui-designer/references/industry-rules/healthcare.md
+  h_c47042854e26db 90
+skills/uxui-designer/references/industry-rules/lifestyle.md
+  h_c47042854e26db 42,86,90
+skills/uxui-designer/references/industry-rules/services.md
+  h_c47042854e26db 45,93,98,102
+skills/uxui-designer/references/industry-rules/tech-saas.md
+  h_c47042854e26db 85,91
+skills/uxui-designer/references/redesign-verb.md
+  h_c47042854e26db 37-38
+skills/uxui-designer/references/study-verb.md
+  h_c47042854e26db 99,103,107,159-160
+skills/uxui-designer/scripts/design_system.py
+  h_c47042854e26db 414-415,975-976
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6f7db38c4f25d12982cf78b8fbf2f21c4c80ab4a",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

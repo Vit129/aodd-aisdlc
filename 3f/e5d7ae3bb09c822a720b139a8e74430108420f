@@ -1,0 +1,22 @@
+rules/coding/review-report.md
+  h_c47042854e26db 7,35-37,41-42,47-52,56-60,65,68
+skills/ai-sdlc/phases/phase5-qa-verify.md
+  h_c47042854e26db 14-15,28,31
+skills/ai-sdlc/references/qa-automation-loop.md
+  h_c47042854e26db 10,44,60,73
+skills/sdlc-review/SKILL.md
+  h_c47042854e26db 44
+skills/sdlc-review/references/system-audit-checklist.md
+  h_c47042854e26db 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3fe5d7ae3bb09c822a720b139a8e74430108420f",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

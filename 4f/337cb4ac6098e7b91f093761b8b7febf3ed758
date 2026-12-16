@@ -1,0 +1,28 @@
+skills/ai-sdlc/phases/phase2-architect-design.md
+  h_c47042854e26db 6,8,26-29,33-34,38,40-41,43-45,47,51-52,54,77
+skills/ai-sdlc/phases/phase2-reuse-retest.md
+  h_c47042854e26db 8
+skills/ai-sdlc/phases/phase2-reuse-table.md
+  h_c47042854e26db 58
+skills/ai-sdlc/references/layering/adapter-js-ts.md
+  h_c47042854e26db 12,36,44
+skills/ai-sdlc/references/layering/adapter-python.md
+  h_c47042854e26db 5,11
+skills/ai-sdlc/references/layering/principles.md
+  h_c47042854e26db 8-11,18,23,51
+skills/ai-sdlc/references/layering/project-map-template.md
+  h_c47042854e26db 11,42-43
+skills/design/SKILL.md
+  h_c47042854e26db 19-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4f337cb4ac6098e7b91f093761b8b7febf3ed758",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

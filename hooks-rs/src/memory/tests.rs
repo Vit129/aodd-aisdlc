@@ -755,3 +755,115 @@ done
     assert_eq!(out.matches("\"memory_list\"").count(), 1, "own tool listed once: {out}");
     let _ = fs::remove_dir_all(&t);
 }
+
+// ---- session-index (port of the vault's session_search_index.py) ----
+
+fn session_line(kind: &str, sid: &str, cwd: &Path, content: &str) -> String {
+    serde_json::json!({"type": kind, "sessionId": sid, "cwd": cwd, "timestamp": "2026-12-09T00:00:00Z",
+                       "message": {"role": kind, "content": content}})
+    .to_string()
+}
+
+fn fts_contents(db: &Path) -> String {
+    let con = rusqlite::Connection::open(db).unwrap();
+    let mut st = con.prepare("SELECT content FROM messages_fts").unwrap();
+    let rows: Vec<String> = st.query_map([], |r| r.get(0)).unwrap().flatten().collect();
+    rows.join(" ")
+}
+
+#[test]
+fn session_index_never_stores_company_sessions_and_purges_old_ones() {
+    let h = scratch("session-index-company");
+    let (work, side) = (h.join("Work"), h.join(".sidetool"));
+    let proj = h.join(".claude/projects");
+    let slug = |p: &Path| p.to_string_lossy().replace(['/', '.'], "-");
+    let personal = h.join("Personal/p");
+    write(&proj.join(slug(&personal)).join("a.jsonl"), &(session_line("user", "s1", &personal, "personal note alpha") + "\n"));
+    write(&proj.join(slug(&work.join("c"))).join("b.jsonl"), &session_line("user", "s2", &work.join("c"), "company secret beta"));
+    write(&proj.join(slug(&side)).join("c.jsonl"), &session_line("user", "s3", &side, "side workspace gamma"));
+    // A Company cwd inside a personal-looking project folder is still Company.
+    write(&proj.join("-scratch").join("d.jsonl"), &session_line("user", "s4", &work.join("c/sub"), "company cwd delta"));
+    // A Company assistant turn must not become the "why" of a later personal tool row.
+    let mixed = [
+        serde_json::json!({"type": "assistant", "sessionId": "m", "cwd": work.join("c"), "timestamp": "t1",
+                           "message": {"role": "assistant", "content": "company reason kappa"}}),
+        serde_json::json!({"type": "assistant", "sessionId": "m", "cwd": personal, "timestamp": "t2",
+                           "message": {"role": "assistant", "content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "notes.md"}}]}}),
+    ];
+    write(&proj.join(slug(&h.join("Personal/mixed"))).join("e.jsonl"), &mixed.iter().map(|v| v.to_string() + "\n").collect::<String>());
+
+    // Rows stored before the filter existed, in the DB and in an archive shard.
+    let state = h.join("state");
+    let db = state.join("session-search.db");
+    fs::create_dir_all(state.join("archives")).unwrap();
+    let schema = "CREATE VIRTUAL TABLE messages_fts USING fts5(content, session_id UNINDEXED, project UNINDEXED, role UNINDEXED, timestamp UNINDEXED, cwd UNINDEXED);";
+    let con = rusqlite::Connection::open(&db).unwrap();
+    con.execute_batch(schema).unwrap();
+    con.execute_batch(&format!(
+        "INSERT INTO messages_fts VALUES ('old company epsilon','s','{}','user','2026-12-01',''), \
+         ('old side agent zeta','s','sidetool:c','user','2026-12-01','/tmp/x'), ('old personal eta','s','{}','user','2026-12-01','');",
+        slug(&work.join("c")),
+        slug(&personal)
+    ))
+    .unwrap();
+    drop(con);
+    let shard = state.join("archives/session-search-2026-Q1.db");
+    let con = rusqlite::Connection::open(&shard).unwrap();
+    con.execute_batch(schema).unwrap();
+    con.execute_batch(&format!(
+        "INSERT INTO messages_fts VALUES ('archived company theta','s','','user','2026-01-02','{}'), ('archived personal iota','s','','user','2026-01-02','{}');",
+        work.join("c").display(),
+        personal.display()
+    ))
+    .unwrap();
+    drop(con);
+
+    let roots = std::env::join_paths([&work, &side]).unwrap();
+    let run = || {
+        let out = Command::new(hook_bin())
+            .args(["memory", "session-index", "--db"])
+            .arg(&db)
+            .arg("--company")
+            .arg(&roots)
+            .args(["--company-agents", "sidetool"])
+            .env("HOME", &h)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    };
+    run();
+    let (live, arch) = (fts_contents(&db), fts_contents(&shard));
+    for w in ["alpha", "eta", "notes.md"] {
+        assert!(live.contains(w), "{w} missing: {live}");
+    }
+    for w in ["beta", "gamma", "delta", "epsilon", "zeta", "kappa"] {
+        assert!(!live.contains(w), "{w} stored: {live}");
+    }
+    assert!(arch.contains("iota") && !arch.contains("theta"), "{arch}");
+
+    // A second run adds nothing (files unchanged); an appended line is indexed once.
+    let count = || rusqlite::Connection::open(&db).unwrap().query_row("SELECT count(*) FROM messages_fts", [], |r| r.get::<_, i64>(0)).unwrap();
+    let before = count();
+    run();
+    assert_eq!(count(), before);
+    let mut f = fs::OpenOptions::new().append(true).open(proj.join(slug(&personal)).join("a.jsonl")).unwrap();
+    writeln!(f, "{}", session_line("user", "s1", &personal, "second note omega")).unwrap();
+    drop(f);
+    run();
+    assert_eq!(count(), before + 1);
+    let _ = fs::remove_dir_all(&h);
+}
+
+#[test]
+fn session_index_python_compatible_helpers() {
+    use super::session_index::{py_repr, py_str, unquote, Company, J};
+    assert_eq!(py_str(&J::Arr(vec![J::Str("bash".into()), J::Str("it's".into())])), "['bash', \"it's\"]");
+    assert_eq!(py_repr(&J::Obj(vec![("b".into(), J::Bool(true)), ("a".into(), J::Null)])), "{'b': True, 'a': None}");
+    assert_eq!(py_str(&J::Float(2.0)), "2.0");
+    assert_eq!(unquote("/work/x/My%20Repo/%E0%B8%81"), "/work/x/My Repo/ก");
+    assert_eq!(unquote("100%"), "100%");
+    let co = Company::new(vec![PathBuf::from("/h/Work"), PathBuf::from("/h/.side")], vec!["side".into()]);
+    assert!(co.cwd("/h/Work/c") && co.cwd("/h/.side") && !co.cwd("/h/Workshop") && !co.cwd(""));
+    assert!(co.slug("-h-Work-c") && co.slug("-h--side") && !co.slug("-h-Workshop") && !co.slug("-h-Personal-side-plugin"));
+    assert!(co.row("", "side:x") && !co.row("", "sidecar:x"));
+}

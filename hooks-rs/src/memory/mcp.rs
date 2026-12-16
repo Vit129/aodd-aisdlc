@@ -1,12 +1,115 @@
 //! `aodd-hooks memory mcp [--vault DIR] [--personal DIR] [--company DIRS]`: the `memory` MCP server (stdio,
 //! newline-delimited JSON-RPC) for the shared project notes. Any MCP client (Claude Code, Codex, agy) points at
 //! this command; the vault comes from `--vault` or `AODD_VAULT_REPO`.
+//!
+//! `--fallback CMD` (shell command of another stdio MCP server, started on first use): tools this server does
+//! not have are listed from it and forwarded to it unchanged, so a client needs one `memory` entry while the
+//! rest of a vault's tools are still served elsewhere. Own tools always win on a name clash.
 
 use std::io::{self, BufRead, Write};
 
 use serde_json::{json, Map, Value};
 
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::mpsc::{channel, Receiver};
+use std::time::Duration;
+
 use super::notes;
+
+const OWN: [&str; 6] = ["memory_context", "memory_read", "memory_find", "memory_neighbors", "memory_list", "memory_write"];
+
+/// The fallback MCP server: a child process spoken to in newline-delimited JSON-RPC.
+pub struct Fallback {
+    cmd: String,
+    proc: Option<(Child, ChildStdin, Receiver<String>)>,
+    next_id: i64,
+}
+
+impl Fallback {
+    pub fn new(cmd: String) -> Self {
+        Fallback { cmd, proc: None, next_id: 0 }
+    }
+
+    fn start(&mut self) -> bool {
+        if self.proc.is_some() {
+            return true;
+        }
+        let Ok(mut child) = Command::new("sh").args(["-c", &self.cmd]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() else {
+            return false;
+        };
+        let (Some(stdin), Some(out)) = (child.stdin.take(), child.stdout.take()) else { return false };
+        let (tx, rx) = channel();
+        std::thread::spawn(move || {
+            for line in io::BufReader::new(out).lines().map_while(Result::ok) {
+                if tx.send(line).is_err() {
+                    break;
+                }
+            }
+        });
+        self.proc = Some((child, stdin, rx));
+        let init = self.request("initialize", json!({"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "aodd-hooks", "version": "1"}}), 30);
+        if init.is_none() {
+            self.stop();
+            return false;
+        }
+        self.notify("notifications/initialized");
+        true
+    }
+
+    fn stop(&mut self) {
+        if let Some((mut c, _, _)) = self.proc.take() {
+            let _ = c.kill();
+        }
+    }
+
+    fn notify(&mut self, method: &str) {
+        if let Some((_, w, _)) = self.proc.as_mut() {
+            let _ = writeln!(w, "{}", json!({"jsonrpc": "2.0", "method": method})).and_then(|_| w.flush());
+        }
+    }
+
+    /// One request; the result object, or None on error/timeout (the child is then stopped).
+    fn request(&mut self, method: &str, params: Value, timeout_s: u64) -> Option<Value> {
+        self.next_id += 1;
+        let id = self.next_id;
+        let (_, w, rx) = self.proc.as_mut()?;
+        let msg = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+        if writeln!(w, "{msg}").and_then(|_| w.flush()).is_err() {
+            self.stop();
+            return None;
+        }
+        loop {
+            let Ok(line) = rx.recv_timeout(Duration::from_secs(timeout_s)) else {
+                self.stop();
+                return None;
+            };
+            let Ok(v) = serde_json::from_str::<Value>(&line) else { continue };
+            if v.get("id").and_then(Value::as_i64) == Some(id) {
+                return v.get("result").cloned();
+            }
+        }
+    }
+
+    pub fn tools(&mut self) -> Vec<Value> {
+        if !self.start() {
+            return Vec::new();
+        }
+        let list = self.request("tools/list", json!({}), 30);
+        list.and_then(|r| r.get("tools").and_then(Value::as_array).cloned())
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|t| t.get("name").and_then(Value::as_str).is_some_and(|n| !OWN.contains(&n)))
+            .collect()
+    }
+
+    pub fn call(&mut self, params: Value) -> Value {
+        let unavailable = || json!({"content": [{"type": "text", "text": "error: fallback memory server unavailable"}], "isError": true});
+        if !self.start() {
+            return unavailable();
+        }
+        self.request("tools/call", params, 300).unwrap_or_else(unavailable)
+    }
+}
 
 fn tools() -> Value {
     let s = |d: &str| json!({"type": "string", "description": d});
@@ -34,7 +137,7 @@ fn tools() -> Value {
     ])
 }
 
-pub fn handle(msg: &Map<String, Value>) -> Option<Value> {
+pub fn handle(msg: &Map<String, Value>, fb: &mut Option<Fallback>) -> Option<Value> {
     let full = Value::Object(msg.clone());
     let id = msg.get("id").cloned().unwrap_or(Value::Null);
     let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
@@ -43,9 +146,19 @@ pub fn handle(msg: &Map<String, Value>) -> Option<Value> {
             let pv = full.pointer("/params/protocolVersion").cloned().unwrap_or_else(|| json!("2024-11-05"));
             json!({"protocolVersion": pv, "capabilities": {"tools": {}}, "serverInfo": {"name": "memory", "version": "1.0"}})
         }
-        "tools/list" => json!({"tools": tools()}),
+        "tools/list" => {
+            let mut all = tools().as_array().cloned().unwrap_or_default();
+            if let Some(f) = fb.as_mut() {
+                all.extend(f.tools());
+            }
+            json!({"tools": all})
+        }
         "tools/call" => {
             let name = full.pointer("/params/name").and_then(Value::as_str).unwrap_or("");
+            if let (false, Some(f)) = (OWN.contains(&name), fb.as_mut()) {
+                let params = full.get("params").cloned().unwrap_or_default();
+                return Some(json!({"jsonrpc": "2.0", "id": id, "result": f.call(params)}));
+            }
             let args = full.pointer("/params/arguments").and_then(Value::as_object).cloned().unwrap_or_default();
             let (text, err) = match notes::call(name, &args) {
                 Ok(t) => (t, false),
@@ -65,10 +178,21 @@ pub fn handle(msg: &Map<String, Value>) -> Option<Value> {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    if let Err(e) = notes::apply_flags(args) {
-        eprintln!("memory mcp: {e}");
-        return 1;
-    }
+    let rest = match notes::apply_flags(args) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("memory mcp: {e}");
+            return 1;
+        }
+    };
+    let mut fb = match rest.as_slice() {
+        [] => None,
+        [flag, cmd] if flag == "--fallback" => Some(Fallback::new(cmd.clone())),
+        _ => {
+            eprintln!("usage: aodd-hooks memory mcp [--vault DIR] [--personal DIR] [--company DIRS] [--fallback CMD]");
+            return 1;
+        }
+    };
     let stdin = io::stdin();
     let mut out = io::stdout();
     for line in stdin.lock().lines() {
@@ -77,7 +201,7 @@ pub fn run(args: &[String]) -> i32 {
             continue;
         }
         let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(Value::Object(m)) => handle(&m),
+            Ok(Value::Object(m)) => handle(&m, &mut fb),
             _ => Some(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "parse error"}})),
         };
         if let Some(r) = reply {
@@ -85,6 +209,9 @@ pub fn run(args: &[String]) -> i32 {
                 break;
             }
         }
+    }
+    if let Some(f) = fb.as_mut() {
+        f.stop();
     }
     0
 }

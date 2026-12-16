@@ -645,5 +645,55 @@ fn notes_write_read_find_refuse() {
     assert!(notes(&t, "read", r#"{"project": "demo", "path": "knowledge/auth.md"}"#).1.contains("tokens rotate daily"));
     assert!(notes(&t, "find", r#"{"project": "demo", "query": "ROTATE", "mode": "keyword"}"#).1.starts_with("knowledge/auth.md:"));
     assert!(t.join("memory-vault/demo/INDEX.md").is_file());
+    fs::write(t.join("memory-vault/demo/knowledge/th.md"), "# บันทึก\n\n## ภาษา\nเขียนเอกสารเป็นภาษาไทย\n").unwrap();
+    let (c, o) = notes(&t, "find", r#"{"scope": "all", "query": "ภาษาไทย", "mode": "keyword"}"#);
+    assert!(c == 0 && o.starts_with("demo/knowledge/th.md:4: [ภาษา]") && o.contains("(ranked sections;"), "{o}");
+    let _ = fs::remove_dir_all(&t);
+}
+
+#[test]
+fn notes_semantic_hits_come_from_the_vector_worker() {
+    let t = scratch("notes-vec");
+    fs::create_dir_all(t.join("memory-vault/demo/knowledge")).unwrap();
+    let worker = t.join("worker.sh");
+    fs::write(&worker, "echo '{\"ready\": true}'\nwhile read l; do echo '{\"hits\": [{\"path\": \"demo/knowledge/a.md\", \"line\": 3, \"heading\": \"H\", \"snippet\": \"s\"}]}'; done\n").unwrap();
+    let out = Command::new(hook_bin())
+        .args(["memory", "notes", "find", "--vault", &t.to_string_lossy(), r#"{"project": "demo", "query": "anything", "mode": "semantic"}"#])
+        .env("AODD_STATE", t.join(".state"))
+        .env("AODD_VECTOR_CMD", format!("sh {}", worker.display()))
+        .output()
+        .unwrap();
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "knowledge/a.md:3: [H] s (semantic)\n");
+    let _ = fs::remove_dir_all(&t);
+}
+
+#[test]
+fn mcp_forwards_unknown_tools_to_the_fallback() {
+    let t = scratch("mcp-fallback");
+    fs::create_dir_all(t.join("memory-vault")).unwrap();
+    let stub = t.join("stub.sh");
+    fs::write(&stub, r#"while read l; do
+  id=$(printf '%s' "$l" | sed -n 's/.*"id":\([0-9]*\).*/\1/p')
+  [ -z "$id" ] && continue
+  case "$l" in
+    *tools/list*) echo "{\"jsonrpc\":\"2.0\",\"id\":$id,\"result\":{\"tools\":[{\"name\":\"extra_tool\"},{\"name\":\"memory_list\"}]}}" ;;
+    *tools/call*) echo "{\"jsonrpc\":\"2.0\",\"id\":$id,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"from fallback\"}],\"isError\":false}}" ;;
+    *) echo "{\"jsonrpc\":\"2.0\",\"id\":$id,\"result\":{}}" ;;
+  esac
+done
+"#).unwrap();
+    let mut child = Command::new(hook_bin())
+        .args(["memory", "mcp", "--vault", &t.to_string_lossy(), "--fallback", &format!("sh {}", stub.display())])
+        .env("AODD_STATE", t.join(".state"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(
+        b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"extra_tool\",\"arguments\":{}}}\n",
+    ).unwrap();
+    let out = String::from_utf8_lossy(&child.wait_with_output().unwrap().stdout).into_owned();
+    assert!(out.contains("\"extra_tool\"") && out.contains("from fallback"), "{out}");
+    assert_eq!(out.matches("\"memory_list\"").count(), 1, "own tool listed once: {out}");
     let _ = fs::remove_dir_all(&t);
 }

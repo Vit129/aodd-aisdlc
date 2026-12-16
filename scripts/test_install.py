@@ -144,6 +144,11 @@ for f in ("c/skills/ai-sdlc/SKILL.md", "c/settings.json", "x/AGENTS.md", "x/hook
     (N / f).parent.mkdir(parents=True, exist_ok=True); (N / f).write_text("{}" if f.endswith(".json") else "mine\n")
 out = run("--no-backup", "--codex", "--agy", extra=nenv)
 assert "UPDATE" in out and not list(N.rglob("*.aodd-bak")), list(N.rglob("*.aodd-bak"))
+# An UPDATE replaces the file (new inode) instead of rewriting it: macOS kills a signed binary rewritten in place.
+upd = N / "c/skills/ai-sdlc/SKILL.md"
+upd.write_text("changed again\n"); ino = upd.stat().st_ino
+run("--no-backup", "--codex", "--agy", extra=nenv)
+assert upd.stat().st_ino != ino and upd.read_text() != "changed again\n" and not list(N.rglob("*.aodd-new")), "UPDATE must replace, not overwrite"
 print("ok - install self-test passed (incl. --no-backup)")
 
 # --- drift: a non-terminal re-run keeps an installed Codex current; --check reports drift; a bare home stays untouched ---

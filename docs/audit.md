@@ -22,7 +22,7 @@ Audit is on demand: the user asks, or the worker proposes it for risky work. Wit
 
 ### done-gate behaviour
 
-`aodd-hooks done-gate` is a Stop hook. It blocks stopping once per stop cycle, and only for progress files this session wrote to:
+`aodd-hooks done-gate` is a Stop hook. It emits a `systemMessage` note once per session (never blocks), and only for progress files this session wrote to:
 
 - a touched `ai-sdlc-task-progress.md` still has `- [ ]` boxes: finish them or say plainly the feature is not done;
 - the audit verdict is FAIL / UNVERIFIABLE / DISPUTED on a tracked or 5+ file session: report it to the CEO as it is;

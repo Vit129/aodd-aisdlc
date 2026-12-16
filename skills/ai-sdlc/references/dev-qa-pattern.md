@@ -130,7 +130,7 @@ describe('Architecture Guard (Logic / UI / Translator / Tokens)', () => {
   const allSrcFiles = getAllSourceFiles('src');
 
   // Guard 1: Zero Missing Translation Keys
-  it('enforces that all referenced UI string keys exist in translation dictionary', () => {
+  it('[TC-0001][FE-UT] enforces that all referenced UI string keys exist in translation dictionary', () => {
     const missing = [];
     for (const file of allSrcFiles) {
       const code = stripComments(fs.readFileSync(file, 'utf8'));
@@ -142,7 +142,7 @@ describe('Architecture Guard (Logic / UI / Translator / Tokens)', () => {
   });
 
   // Guard 2: Zero Hardcoded Language Literals Outside Translation Files
-  it('enforces zero hardcoded language characters outside designated strings files', () => {
+  it('[TC-0002][FE-UT] enforces zero hardcoded language characters outside designated strings files', () => {
     const violations = [];
     const languageRegex = /[\u0E01-\u0E3F\u0E40-\u0E7F]/; // Thai block. The range must cover the whole block, including U+0E3F (currency sign).
     for (const file of allSrcFiles) {
@@ -156,7 +156,7 @@ describe('Architecture Guard (Logic / UI / Translator / Tokens)', () => {
   });
 
   // Guard 3: Zero Hardcoded #Hex Colors Outside Design Tokens
-  it('enforces zero #hex color literals outside config/colors', () => {
+  it('[TC-0003][FE-UT] enforces zero #hex color literals outside config/colors', () => {
     const violations = [];
     const hexRegex = /#[0-9a-fA-F]{3,8}\b/;
     for (const file of allSrcFiles) {
@@ -170,7 +170,7 @@ describe('Architecture Guard (Logic / UI / Translator / Tokens)', () => {
   });
 
   // Guard 4: Zero Hardcoded Font Sizes or Inline Font Stacks
-  it('enforces that all fontSize and fontFamily reference TYPOGRAPHY tokens', () => {
+  it('[TC-0004][FE-UT] enforces that all fontSize and fontFamily reference TYPOGRAPHY tokens', () => {
     const violations = [];
     const fontRegex = /\b(fontSize|fontFamily)\s*:(?!\s*TYPOGRAPHY\.)/;
     for (const file of allSrcFiles) {

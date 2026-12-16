@@ -18,7 +18,7 @@ The conventions are in `AGENTS.md` under "Conventions".
 
 ## Structure deviations
 
-- §1 tests: tests sit next to each hook and script (`hooks/test_*.py`, `scripts/test_*.py`, `adapters/test_*.py`, `optional/*/hooks/test_*.py`) instead of a `tests/` directory. The installer copies hooks flat into the agent home, so a separate `tests/` tree would have to be excluded from every install. Revisit when `install.sh` can skip a test directory without special-casing.
+- §1 tests: tests sit next to each hook and script (`hooks/test_*.py`, `scripts/test_*.py`, `optional/*/scripts/test_*.py`, plus Rust tests in `hooks-rs/`) instead of a `tests/` directory. The installer copies hooks flat into the agent home, so a separate `tests/` tree would have to be excluded from every install. Revisit when `install.sh` can skip a test directory without special-casing.
 
 ## Commit preparation
 

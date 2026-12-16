@@ -37,7 +37,7 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 - **Overlap check before any hand-off (planned team or ad hoc):** list files touched by other open worktrees (`git worktree list`, then per worktree `git -C <wt> diff --name-only origin/main...` plus `git -C <wt> status --porcelain`). If they overlap the new task's files, run the task after that branch merges, not in parallel.
 - **Plan path & sequential integration:** pass the primary repo's resolved `<resolved-plans>/<slug>/` path in subagent briefs (both `hooks/_aodd_paths.py` and `aodd-hooks paths` resolve linked worktrees back to the primary repo name). Before merging, run an overlap/dry-run merge check, merge branches sequentially, and run a full post-merge build + test check on the integrated tree.
 - **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist (targeting existing suites/regressions, excluding unimplemented RED stubs), announce the run (§ Model split) and assign one `small`-tier worker starting at `low` effort (§ Effort ladder) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` (failing ID, repro, `file:line`, error excerpt — delete/archive on closeout) for Phase 4 Dev to fix (QA never patches product code to pass a test). Fan out multiple `small`-tier runners only across **disjoint test suites, each in its own worktree** (never duplicate models on the same suite), and cap at 1 report-fix cycle before escalating to Dev/main.
-- If the CEO explicitly names Luna as the implementer, honor that assignment for the
+- If the CEO explicitly names a specific model or tier (e.g. the small tier) as the implementer, honor that assignment for the
   requested implementation work (code, tests, rules, docs, configuration or other artifacts).
   The task still passes AODD triage, gets a bounded brief and acceptance checks, and the main
   session reviews the diff and verification evidence. This assignment does not authorize
@@ -72,7 +72,7 @@ Five levels, shared by every vendor: `low` < `medium` < `high` < `xhigh` < `max`
   `low` → `medium` → `high`. Count only attempts where the agent could change the outcome through its reasoning or implementation.
   Expected RED tests, unavailable dependencies/services, environment failures and missing permissions do not count; resolve or
   report those blockers instead. Still failing at `high`: stop and tell the user. No vendor switching.
-- `xhigh` and `max` run only when a ticket says so or the ai-sdlc review stage requires `xhigh`.
+- `xhigh` and `max` run only when a ticket says so.
 - A passing check returns the task to its starting level.
 
 ## Model escalation (proposal, not active)

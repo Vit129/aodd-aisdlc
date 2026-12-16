@@ -20,7 +20,7 @@ Update the living docs the change affects (for example product, architecture, de
 
 ## 4. Commit and merge
 
-1. Commit the feature with explicit paths (see [commit-push.md](commit-push.md)). Include refreshed tracked graph output in that same commit.
+1. Commit the feature with explicit paths (see [commit-push.md](commit-push.md)).
 2. Push the feature branch. Merge to main only through the repo's review or CI path, and only after its required checks pass. Never use an admin or bypass flag.
 3. Fetch main and confirm the merged commit is the one you expect. Everything after this step works from that commit.
 

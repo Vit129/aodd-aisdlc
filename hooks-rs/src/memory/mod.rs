@@ -8,6 +8,7 @@ pub mod notes;
 pub mod wiki;
 pub mod session;
 pub mod session_index;
+pub mod graph;
 pub mod code_search;
 pub mod recall;
 pub mod project_memory;
@@ -37,8 +38,10 @@ pub fn run(args: &[String]) -> i32 {
         Some("notes") => notes::run(&args[1..]),
         Some("mcp") => mcp::run(&args[1..]),
         Some("session-index") => session_index::run(&args[1..]),
+        Some("graph") => graph::run_graph(&args[1..]),
+        Some("backlinks") => graph::run_backlinks(&args[1..]),
         _ => {
-            eprintln!("usage: aodd-hooks memory <recall|write-scan|session-start|index|unified-memory-guard|project-memory|resolve|notes|mcp|session-index> [memory dir]");
+            eprintln!("usage: aodd-hooks memory <recall|write-scan|session-start|index|unified-memory-guard|project-memory|resolve|notes|mcp|session-index|graph|backlinks> [memory dir]");
             1
         }
     }

@@ -627,6 +627,74 @@ fn fts_search(files: &[(String, PathBuf)], q: &str, limit: usize) -> rusqlite::R
     Ok(Some(out))
 }
 
+// ---- optional semantic hits: a JSON-lines worker named by AODD_VECTOR_CMD (protocol: {"ready":true} first, then
+// one {"op":"search","query","limit","project"} -> {"hits":[{path,line,heading,snippet}]} per line) ----
+
+struct Vector {
+    child: std::process::Child,
+    rx: std::sync::mpsc::Receiver<String>,
+}
+
+static VECTOR: std::sync::Mutex<Option<Option<Vector>>> = std::sync::Mutex::new(None);
+
+fn start_vector() -> Option<Vector> {
+    use std::io::BufRead;
+    let cmd = std::env::var("AODD_VECTOR_CMD").ok().filter(|c| !c.trim().is_empty())?;
+    if std::env::var("MEMORY_VECTOR_DISABLE").as_deref() == Ok("1") {
+        return None;
+    }
+    let mut child = std::process::Command::new("sh")
+        .args(["-c", &cmd])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .ok()?;
+    let out = child.stdout.take()?;
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for line in std::io::BufReader::new(out).lines().map_while(Result::ok) {
+            if tx.send(line).is_err() {
+                break;
+            }
+        }
+    });
+    let ready = rx.recv_timeout(std::time::Duration::from_secs(25)).ok()?;
+    if serde_json::from_str::<Value>(&ready).ok()?.get("ready").and_then(Value::as_bool) != Some(true) {
+        let _ = child.kill();
+        return None;
+    }
+    Some(Vector { child, rx })
+}
+
+fn vector_hits(query: &str, limit: usize, project: Option<&str>, mode: &str) -> Vec<Hit> {
+    if mode != "semantic" && !paths::state().join("vault-vectors.db").is_file() {
+        return Vec::new();
+    }
+    let mut guard = VECTOR.lock().unwrap_or_else(|e| e.into_inner());
+    if guard.is_none() {
+        *guard = Some(start_vector());
+    }
+    let Some(Some(v)) = guard.as_mut() else { return Vec::new() };
+    let req = serde_json::json!({"op": "search", "query": query, "limit": limit, "project": project});
+    let sent = v.child.stdin.as_mut().is_some_and(|w| writeln!(w, "{req}").and_then(|_| w.flush()).is_ok());
+    let resp = if sent { v.rx.recv_timeout(std::time::Duration::from_secs(8)).ok() } else { None };
+    let Some(resp) = resp else {
+        let _ = v.child.kill();
+        *guard = Some(None);
+        return Vec::new();
+    };
+    let hits = serde_json::from_str::<Value>(&resp).ok().and_then(|r| r.get("hits").cloned());
+    hits.and_then(|h| h.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .map(|h| {
+            let s = |k: &str| h.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+            Hit { path: s("path"), line: h.get("line").and_then(Value::as_i64).unwrap_or(1), heading: s("heading"), snippet: s("snippet"), sources: vec![], score: 0.0 }
+        })
+        .collect()
+}
+
 const READ_FOOTER: &str = "(read one with memory_read project=<first path part>, path=<rest>)";
 
 pub fn find(a: &Map<String, Value>) -> R<String> {
@@ -675,16 +743,18 @@ pub fn find(a: &Map<String, Value>) -> R<String> {
             });
         }
         let fts: Vec<Hit> = ranked.iter().map(|l| parse_fts_hit(l)).collect();
-        let fused = rrf_fuse(&fts, &[], limit);
+        let vec = vector_hits(&raw_q, limit * 2, None, mode);
+        let fused = rrf_fuse(&fts, &vec, limit);
         if fused.is_empty() {
             return Ok(format!("no match for {} in the vault", py_repr(&raw_q)));
         }
+        let footer = if plain && vec.is_empty() { READ_FOOTER.to_string() } else { format!("(ranked sections; {}", &READ_FOOTER[1..]) };
         return Ok(format!("{}\n{footer}", fused.iter().map(format_hit).collect::<Vec<_>>().join("\n")));
     }
     if scope != "project" {
         return Err("scope must be 'project' or 'all'".into());
     }
-    let (_, d) = target(a, false)?;
+    let (name, d) = target(a, false)?;
     if !d.is_dir() {
         return Ok("(no notes for this project yet)".into());
     }
@@ -712,7 +782,15 @@ pub fn find(a: &Map<String, Value>) -> R<String> {
         }
     }
     let fts: Vec<Hit> = kw.iter().map(|l| parse_fts_hit(l)).collect();
-    let fused = rrf_fuse(&fts, &[], limit);
+    let prefix = format!("{name}/");
+    let vec: Vec<Hit> = vector_hits(&raw_q, limit * 2, Some(&name), mode)
+        .into_iter()
+        .filter_map(|mut h| {
+            h.path = h.path.strip_prefix(&prefix)?.to_string();
+            Some(h)
+        })
+        .collect();
+    let fused = rrf_fuse(&fts, &vec, limit);
     if fused.is_empty() {
         return Ok(format!("no match for {}", py_repr(&raw_q)));
     }

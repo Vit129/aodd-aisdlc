@@ -80,10 +80,10 @@ Use when:
 Responsibilities:
 - Compare the approach used in this session with the skill file content
 - If a novel, reusable, evidence-backed pattern is missing → propose the skill patch
-- If the same gap shows up in 2+ sessions → recommend applying the patch
+- If the same gap shows up in 2+ sessions → propose applying the patch (never auto-apply without user approval)
 
 Expected output:
-- Proposals created or recommended for auto-apply
+- Proposals created (nothing applied before user approval)
 - Rationale for each
 
 ## Invocation Pattern

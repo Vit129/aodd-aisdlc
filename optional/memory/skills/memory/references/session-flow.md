@@ -1,6 +1,6 @@
 # Session Flow
 
-Entirely agent-driven during a live session; no hook runs it.
+Knowledge capture and curation are agent-driven during a live session (and work without hooks; the `memory` module's hooks automate recall, write-scan, and session-start context).
 
 ```text
 Session Start
@@ -8,7 +8,7 @@ Session Start
   → Proceed with the user's request
 
 Mid-Session Work
-  → Problem resolved → patch the governing skill (Promotion flow in SKILL.md)
+  → Problem resolved / lesson verified → patch the governing skill (`docs/skill-learning.md`)
 
 Skill Evolve
   → A task reveals a skill is missing a good pattern or has a wrong rule:

@@ -7,12 +7,11 @@ version: 4.0.1
 
 # Unified Memory
 
-Set up and use a small, file-based memory for a project. It is agent-driven during a live session; no hook automates any of it
-(no hook is required).
+Knowledge capture and curation are agent-driven during a live session (and work without hooks). Installing the `memory` module adds automated recall, secret-scan, and session-start hooks (`aodd-hooks memory ...`), plus shared vault/notes tools via `aodd-hooks memory resolve|notes|mcp`.
 
 ## Memory structure
 
-The memory directory is `$AODD_PLANS`'s parent by default: `$AODD_HOME/` (see `hooks/_aodd_paths.py`; `python3 hooks/_aodd_paths.py plans` prints the plans path for the current project). Per project:
+The memory directory is `$AODD_MEMORY` by default (`$AODD_HOME/memory`; `python3 hooks/_aodd_paths.py memory` prints the resolved path, or `aodd-hooks memory resolve <cwd>` when using a central vault). Per project:
 
 ```text
 <memory dir>/
@@ -28,7 +27,7 @@ Files are UPPERCASE for the fixed ones (`INDEX.md`), lowercase topic names for `
 If the memory directory is missing, create it from `references/templates/` (idempotent: only add what is missing, never overwrite):
 
 ```bash
-M="$(dirname "$(python3 hooks/_aodd_paths.py plans)")"   # or your own location
+M="$(python3 hooks/_aodd_paths.py memory)"   # or aodd-hooks memory resolve <cwd> for a central vault
 mkdir -p "$M/plans" "$M/knowledge"; [ -f "$M/INDEX.md" ] || cp references/templates/INDEX.md "$M/INDEX.md"
 ```
 
@@ -48,13 +47,6 @@ Never skip silently when it is missing: create it, then continue.
 - **Skills** hold every reusable procedure, pitfall and correction. Procedure: `docs/skill-learning.md` (a feature's `## Retro` records them).
 - `knowledge/` holds reference facts that are not a procedure (a domain note, a decision record): flat topic files, no taxonomy.
 - `INDEX.md` lists every `knowledge/` and `plans/` file. Do not maintain it by hand: run `aodd-hooks memory index <memory dir>` after adding, moving or finishing files; it rebuilds only its marked block, so hand-written notes stay.
-
-### Promotion flow
-
-1. A problem is resolved, the user corrects an approach, or a loaded skill was wrong.
-2. Verify the fix (test/build/command passed, or the user confirmed).
-3. Patch the first skill that fits: a skill loaded this session > an existing umbrella skill > a `references/<topic>.md` under it > a new skill.
-4. Tell the user which skill changed.
 
 ## Rules
 

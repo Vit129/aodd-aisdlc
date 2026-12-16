@@ -2,7 +2,7 @@
 //! `get_observations` (full text of chosen #ids), the three-layer session tools of the `memory` MCP server.
 //!
 //! The session index is an SQLite FTS table `messages_fts(content, timestamp, project, role, session_id)` at
-//! `AODD_SESSION_DB` (default `$AODD_STATE/session-search.db`). This package only reads it: `AODD_SESSION_INDEX_CMD`
+//! `AODD_SESSION_DB` (default `$AODD_STATE/session-search.db`), built by `aodd-hooks memory session-index`. Searching only reads it: `AODD_SESSION_INDEX_CMD`
 //! (optional) is run before each search to refresh it from the agents' transcripts. `AODD_HISTORY_DB` (optional)
 //! names a cross-agent history DB with `session_fts(agent, repo_name, title, content)`.
 

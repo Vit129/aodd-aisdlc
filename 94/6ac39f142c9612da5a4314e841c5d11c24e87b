@@ -1,0 +1,30 @@
+hooks-rs/src/memory/session_index.rs
+  s_770f9d369453d9::t_9538198e0fea19 1-930
+  s_770f9d369453d9::t_5cd2f2743d43ef 931
+hooks-rs/Cargo.lock
+  s_770f9d369453d9::t_5588e0005c0137 31
+hooks-rs/Cargo.toml
+  s_770f9d369453d9::t_16da11c62bd714 11
+hooks-rs/src/memory/mod.rs
+  s_770f9d369453d9::t_26d565d944f44b 10,39,41
+hooks-rs/src/memory/session.rs
+  s_770f9d369453d9::t_afa8387c5ef4ab 5
+hooks-rs/src/memory/tests.rs
+  s_770f9d369453d9::t_22cf70e6c319a6 758-869
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "946ac39f142c9612da5a4314e841c5d11c24e87b",
+  "prompts": {},
+  "sessions": {
+    "s_770f9d369453d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9a03537-b3c8-4480-9ec2-80798dbfebd0",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

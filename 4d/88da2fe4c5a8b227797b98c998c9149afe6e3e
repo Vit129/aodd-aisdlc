@@ -1,0 +1,47 @@
+AGENTS.md
+  s_770f9d369453d9::t_6947bc89bacac9 3,12,20,25
+ARCHITECTURE.md
+  s_770f9d369453d9::t_556ca7c4e5edbb 21
+CONTEXT.md
+  s_770f9d369453d9::t_d9aea33d522b1c 10,14,17-18
+PRODUCT.md
+  s_770f9d369453d9::t_7e167ab2826de8 7
+docs/antigravity.md
+  s_770f9d369453d9::t_06282270af1543 18,36
+docs/audit.md
+  s_770f9d369453d9::t_5c6eb579fae649 25
+docs/codex.md
+  s_770f9d369453d9::t_b7c936b1a6ce36 9
+rules/ai-sdlc-workflow.md
+  s_770f9d369453d9::t_d5efa94478ae32 31,58,99,103
+rules/coding.md
+  s_6faeb8a2ff3cc9::t_2918d5b0ffafdc 161
+skills/ai-sdlc/references/dev-qa-handoff.md
+  s_6faeb8a2ff3cc9::t_77b618a9368892 91
+skills/ai-sdlc/references/dev-qa-pattern.md
+  s_6faeb8a2ff3cc9::t_9e8adebe6e9836 133,145,159,173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4d88da2fe4c5a8b227797b98c998c9149afe6e3e",
+  "prompts": {},
+  "sessions": {
+    "s_6faeb8a2ff3cc9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "705ca2bd-62e2-4c6e-ab24-94d2b98bf73b",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    },
+    "s_770f9d369453d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9a03537-b3c8-4480-9ec2-80798dbfebd0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

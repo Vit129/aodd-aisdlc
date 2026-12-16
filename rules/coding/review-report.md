@@ -4,7 +4,7 @@ Sub-file of `rules/coding.md`. Use `/sdlc-review` as the standalone entry for di
 and PR reviews. When called through that entry, report the findings and leave edits to the caller.
 
 Shared shape across every automated code-review checklist
-(`backend-dev`, `frontend-dev`, `playwright-testing`) — found
+(all domain checklists routed by `/sdlc-review`) — found
 duplicated near-verbatim across the coding-standards skills, extracted here as the one source.
 Each skill's own checklist content (what to actually check) stays in that skill's own
 reference file — this is only the process shape, report format, and severity-to-action
@@ -32,36 +32,39 @@ Review like the developer who will be paged when it breaks. Order: correct, safe
 otherwise write `Implemented, not verified: <why>`. No thanks or praise lines.
 **Whole-repo audit:** same method, but map first (README, entry points, deploy config, tests), trace the main flows, and go deep where a mistake costs most instead of file by file; say which parts you did not read. At most 20 findings.
 
-**Process (after loading the platform's own coding-standards reference and checklist):**
-check every file against the checklist → output the review report below → if
-NEEDS_FIX and auto-fixable → fix immediately, re-review → if APPROVED → proceed
-(to execution for QA test code, to PR for Dev code).
+**In-phase self-check process (not `/sdlc-review`):**
+check every file against the domain checklist → output the review report below → if
+NEEDS FIX and auto-fixable (QA test-code review only) → fix and re-review → if APPROVED → continue to build/verify. When invoked via `/sdlc-review` (post-Phase-5 diff review), stay read-only and leave fixes and delivery to the caller.
 
 ```markdown
 ### 🔍 [Skill] Code Review
-- Spec Fidelity: ✅ MATCHES SPEC / ⚠️ GAPS / ❌ SCOPE CREEP — checked first (wrong thing built → stop and return it, skip the standards review); against the originating
-  task/spec end-to-end, reported separately from the standards table below (clean code that
-  doesn't match what was asked, and a faithful implementation that's badly written, are two
-  different findings — don't conflate them)
+What this change does: {2–3 plain sentences}
+- Spec Fidelity: ✅ MATCHES SPEC / ⚠️ GAPS / ❌ SCOPE CREEP — checked first (wrong thing built → stop and return it, skip the standards review); against the originating task/spec end-to-end
 - Status: APPROVED ✅ / NEEDS FIX ⚠️
 - Files Reviewed: {N}
 - [Framework: X / Platform: Android|iOS / Mode: API|Web UI — whichever applies]
 
-| Severity | File | Issue | Fix |
-|----------|------|-------|-----|
-| 🔴 High | ... | ... | ... |
-| 🟡 Med | ... | ... | ... |
-| 🟢 Low | ... | ... | ... |
+Numbered findings across all severities (what it is, concrete failing case, fix, impact if skipped):
+| # | Severity | File | Issue | Fix |
+|---|----------|------|-------|-----|
+| 1 | 🔴 High | ... | ... | ... |
+| 2 | 🟡 Med | ... | ... | ... |
+| 3 | 🟢 Low | ... | ... | ... |
 
 [Auto-Fixable: {Y/N} — QA test-code review only, not Dev code review]
 🔴 High (blockers): {N}
+Verdict: {ship, or which numbered findings to fix first}
+Lean: -N lines possible (when lean findings exist)
+Not checked: {anything important not read or run}
+Questions: {ambiguous requirements, if any}
+Coverage: <reviewed>/<total> files (<pct>%) — see `skills/ai-sdlc/references/review-coverage.md` (include `Skipped:` when applicable)
 ```
 
 Severity → action (Dev vs QA phrasing differs slightly, meaning is identical):
 
-| Severity | Dev action (backend-dev/frontend-dev) | QA action (playwright-testing) |
+| Severity | Dev action (Dev checklists) | QA action (playwright-testing) |
 |---|---|---|
 | 🔴 High | Must fix before merge | Must fix before run |
-| 🟡 Medium | Fix before PR approval | Fix before PR |
+| 🟡 Med | Fix before PR approval | Fix before PR |
 | 🟢 Low | Fix when convenient | Fix when convenient |
 

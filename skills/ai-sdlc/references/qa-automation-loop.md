@@ -7,7 +7,7 @@ tables, locator/keyword conventions) stay in your framework's own docs — this 
 ## Test Execution → Heal escalation
 
 If a test run fails: trigger the healer, **1 attempt only — no retry loop**. Still failing
-→ stop immediately, route to a root-cause debugging pass (`skills/ai-sdlc/references/bug-hunt.md`) with the diagnosis (root cause +
+→ stop immediately, invoke `/debug` (which runs `skills/ai-sdlc/references/bug-hunt.md`) with the diagnosis (root cause +
 suggested fix already written to the Reflexion Log below, not re-derived from scratch).
 Apply a fix only after it validates a root cause — this is still gated by the existing
 "review healed assertions before committing" HITL step, self-healing never means auto-commit.
@@ -41,7 +41,7 @@ accessibility-identifier issues) — those tables stay in your framework's docs.
 
 ## Reflexion Log (every heal attempt, success or fail)
 
-**Location:** append to `audit.md` → `## Reflexion Log` section.
+**Location:** append to `$AODD_PLANS/<slug>/qa-audit.md` → `## Reflexion Log` section.
 
 ```
 ## [Timestamp] | Type: [ErrorCategory]
@@ -57,7 +57,7 @@ pattern for future features, a failed one is a documented dead end not worth ret
 
 ## Test Results (every run, appended to the audit trail)
 
-**Location:** `audit.md` → `### Test Results` section.
+**Location:** `$AODD_PLANS/<slug>/qa-audit.md` → `### Test Results` section.
 
 ```
 ### Test Results — [Timestamp]
@@ -70,7 +70,7 @@ Run the feature's own tests first, the full suite only after they pass.
 
 **Chat output (summary only — never dump the full report to chat):**
 ```
-✅ Tests recorded to audit.md
+✅ Tests recorded to $AODD_PLANS/<slug>/qa-audit.md
 Passed: [N]/[N] | Failed: [N]
 ```
 Each failure adds four lines: test name, locator or request, expected, received. No stack traces or log dumps.

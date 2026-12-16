@@ -867,3 +867,44 @@ fn session_index_python_compatible_helpers() {
     assert!(co.slug("-h-Work-c") && co.slug("-h--side") && !co.slug("-h-Workshop") && !co.slug("-h-Personal-side-plugin"));
     assert!(co.row("", "side:x") && !co.row("", "sidecar:x"));
 }
+
+// ---- vault link graph CLI (knowledge_graph.py backlinks, vault_graph.scan_graph) ----
+
+#[test]
+fn backlinks_write_relative_rows_and_drop_stale_blocks() {
+    let v = scratch("backlinks");
+    write(&v.join("proj/knowledge/a.md"), "---\ntitle: \"Alpha\"\n---\nSee [[b]] and [[wiki-page]].\n");
+    write(&v.join("proj/knowledge/b.md"), "# Beta\n");
+    write(&v.join("wiki/pages/wiki-page.md"), "# W\n");
+    write(&v.join("proj/plans/f/p.md"), "[[b]]\n"); // plans are not in the backlinks scope
+    let args = |apply: bool| -> Vec<String> {
+        let mut a = vec![v.to_string_lossy().into_owned()];
+        if apply {
+            a.push("--apply".into());
+        }
+        a
+    };
+    assert_eq!(super::graph::run_backlinks(&args(true)), 0);
+    let b = fs::read_to_string(v.join("proj/knowledge/b.md")).unwrap();
+    assert_eq!(b, "# Beta\n\n<!-- auto:backlinks -->\n## Linked from\n\n- [Alpha](a.md)\n<!-- /auto:backlinks -->\n");
+    let w = fs::read_to_string(v.join("wiki/pages/wiki-page.md")).unwrap();
+    assert!(w.contains("- [Alpha](../../proj/knowledge/a.md)"), "{w}");
+    assert!(!fs::read_to_string(v.join("proj/plans/f/p.md")).unwrap().contains("auto:backlinks"));
+    // the link goes away: so does the block
+    write(&v.join("proj/knowledge/a.md"), "---\ntitle: \"Alpha\"\n---\nNo links.\n");
+    assert_eq!(super::graph::run_backlinks(&args(true)), 0);
+    assert_eq!(fs::read_to_string(v.join("proj/knowledge/b.md")).unwrap(), "# Beta\n");
+    let _ = fs::remove_dir_all(&v);
+}
+
+#[test]
+fn graph_cli_includes_plans_and_inbound_links() {
+    let v = scratch("graph-cli");
+    write(&v.join("proj/knowledge/b.md"), "# Beta\n");
+    write(&v.join("proj/plans/f/p.md"), "[[b]]\n");
+    let out = Command::new(hook_bin()).args(["memory", "graph"]).arg(&v).output().unwrap();
+    let j: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(j["incoming"]["proj/knowledge/b.md"], serde_json::json!(["proj/plans/f/p.md"]));
+    assert_eq!(j["nodes"]["proj/knowledge/b.md"]["title"], "Beta");
+    let _ = fs::remove_dir_all(&v);
+}

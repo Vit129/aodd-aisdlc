@@ -418,7 +418,7 @@ static HEADING_PREFIX_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\[([^
 static SUPERSEDED_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\((superseded|historical)\)|status:\s*(superseded|historical)\b").unwrap());
 
-fn py_strip(s: &str) -> &str {
+pub(super) fn py_strip(s: &str) -> &str {
     s.trim_matches(|c: char| c.is_whitespace())
 }
 
@@ -856,17 +856,17 @@ static BLOCK_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)\n*<!-- auto:backlinks -->.*?<!-- /auto:backlinks -->\n*").unwrap());
 static SCHEME_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|/)").unwrap());
 
-struct Node {
-    title: String,
-    updated: String,
+pub(super) struct Node {
+    pub(super) title: String,
+    pub(super) updated: String,
 }
 
-struct Graph {
-    nodes: BTreeMap<String, Node>,
+pub(super) struct Graph {
+    pub(super) nodes: BTreeMap<String, Node>,
     /// node paths in scan order (Python dict insertion order: sorted by path parts)
-    order: Vec<String>,
-    outgoing: HashMap<String, Vec<String>>,
-    incoming: HashMap<String, Vec<String>>,
+    pub(super) order: Vec<String>,
+    pub(super) outgoing: HashMap<String, Vec<String>>,
+    pub(super) incoming: HashMap<String, Vec<String>>,
 }
 
 fn meta_str(v: &Value) -> String {
@@ -879,7 +879,7 @@ fn meta_str(v: &Value) -> String {
     }
 }
 
-fn split_frontmatter(text: &str) -> (HashMap<String, String>, String) {
+pub(super) fn split_frontmatter(text: &str) -> (HashMap<String, String>, String) {
     let mut meta = HashMap::new();
     if !(text.starts_with("---\n") && text[4..].contains("\n---\n")) {
         return (meta, text.to_string());
@@ -897,7 +897,15 @@ fn split_frontmatter(text: &str) -> (HashMap<String, String>, String) {
     (meta, body.to_string())
 }
 
-fn node_files(v: &Path) -> Vec<PathBuf> {
+/// Which notes are graph nodes. `Full`: wiki pages, knowledge and plans, skipping `_archive` and `archive`.
+/// `Knowledge`: wiki pages and knowledge only, skipping `_archive` (the backlinks scope).
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Scope {
+    Full,
+    Knowledge,
+}
+
+fn node_files(v: &Path, scope: Scope) -> Vec<PathBuf> {
     if !v.is_dir() {
         return vec![];
     }
@@ -913,7 +921,8 @@ fn node_files(v: &Path) -> Vec<PathBuf> {
         if !p.is_dir() || n.starts_with('_') || n.starts_with('.') || n == "wiki" {
             continue;
         }
-        for sub in ["knowledge", "plans"] {
+        let subs: &[&str] = if scope == Scope::Full { &["knowledge", "plans"] } else { &["knowledge"] };
+        for sub in subs {
             files.extend(super::files_under(&p.join(sub)).into_iter().filter(|f| super::is_md(&f.to_string_lossy())));
         }
     }
@@ -923,7 +932,11 @@ fn node_files(v: &Path) -> Vec<PathBuf> {
         .filter(|f| {
             f.is_file()
                 && !f.is_symlink()
-                && !f.components().any(|c| matches!(c.as_os_str().to_str(), Some("_archive" | "archive")))
+                && !f.components().any(|c| match c.as_os_str().to_str() {
+                    Some("_archive") => true,
+                    Some("archive") => scope == Scope::Full,
+                    _ => false,
+                })
                 && resolve(f).starts_with(&real)
                 && resolve(f) != real
         })
@@ -948,7 +961,7 @@ fn unquote(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn link_targets(body: &str) -> (Vec<String>, Vec<String>) {
+pub(super) fn link_targets(body: &str) -> (Vec<String>, Vec<String>) {
     let clean = BLOCK_RE.replace_all(body, "\n");
     let clean = CODE_RE.replace_all(&clean, "");
     let wiki: BTreeSet<String> = WIKI_LINK_RE
@@ -996,11 +1009,15 @@ fn stem(rel: &str) -> &str {
 }
 
 fn scan_graph(v: &Path) -> Graph {
+    scan_graph_in(v, Scope::Full)
+}
+
+pub(super) fn scan_graph_in(v: &Path, scope: Scope) -> Graph {
     let mut nodes = BTreeMap::new();
     let mut order = Vec::new();
     let mut by_stem: HashMap<String, Vec<String>> = HashMap::new();
     let mut raw: Vec<(String, (Vec<String>, Vec<String>))> = Vec::new();
-    for f in node_files(v) {
+    for f in node_files(v, scope) {
         let rel = rel_of(v, &f);
         let text = read_lossy(&f).unwrap_or_default();
         let (meta, body) = split_frontmatter(&text);

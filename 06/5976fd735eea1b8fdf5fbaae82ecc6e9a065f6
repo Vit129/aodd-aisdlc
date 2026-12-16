@@ -1,0 +1,38 @@
+skills/ai-sdlc/phases/phase4-dev-implement.md
+  h_c47042854e26db 11
+skills/backend-dev/SKILL.md
+  h_c47042854e26db 21-24,46,68,71,73
+skills/backend-dev/references/env-config-standards.md
+  h_c47042854e26db 93-94
+skills/backend-dev/references/logging-standards.md
+  h_c47042854e26db 60,62,65,70,113
+skills/frontend-dev/SKILL.md
+  h_c47042854e26db 56,58,69,80,83-84
+skills/frontend-dev/references/shared/frontend-code-review.md
+  h_c47042854e26db 28-30,66
+skills/frontend-dev/references/shared/testability-standards.md
+  h_c47042854e26db 8,21,28,33,67,74,76-78
+skills/frontend-dev/references/web/nextjs.md
+  h_c47042854e26db 168-170,172
+skills/frontend-dev/references/web/react.md
+  h_c47042854e26db 17-18,69-71
+skills/macos-swiftui/references/appkit-swiftui.md
+  h_c47042854e26db 25,28-29,34,41-42
+skills/macos-swiftui/references/drag-drop.md
+  h_c47042854e26db 16-17
+skills/macos-swiftui/references/testing.md
+  h_c47042854e26db 125-127
+skills/macos-swiftui/references/ui-components.md
+  h_c47042854e26db 28-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "065976fd735eea1b8fdf5fbaae82ecc6e9a065f6",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

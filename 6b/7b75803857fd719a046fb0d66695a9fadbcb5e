@@ -1,0 +1,21 @@
+install.sh
+  s_770f9d369453d9::t_49902927190167 139-140
+scripts/test_install.py
+  s_770f9d369453d9::t_fc2c761b7ed130 147-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b7b75803857fd719a046fb0d66695a9fadbcb5e",
+  "prompts": {},
+  "sessions": {
+    "s_770f9d369453d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9a03537-b3c8-4480-9ec2-80798dbfebd0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

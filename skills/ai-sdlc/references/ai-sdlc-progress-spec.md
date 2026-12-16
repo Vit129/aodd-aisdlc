@@ -12,6 +12,7 @@
 - [Retro](#retro)
 - [File behavior](#file-behavior)
 - [Resume protocol](#resume-protocol)
+- [Verification routing](#verification-routing)
 - [Checkpoint rule](#checkpoint-rule)
 - [Changes after Gate 2 (append-only)](#changes-after-gate-2-append-only)
 - [Incremental update rule](#incremental-update-rule)
@@ -217,6 +218,18 @@ Resume ("ทำต่อ" / "continue") = read the feature's progress file and c
 - **Open:** decisions waiting on the user, files to open first
 Keep it under 30 lines. Before deleting it when the feature is Done, move each **Tried:** item that
 was a real failure into the incident index (`incident-record.md` § Index), so the lesson outlives the feature.
+
+## Verification routing
+
+Route Phase 5 verification results and resumed work by recorded evidence:
+
+| Evidence / state | Next step |
+|---|---|
+| Phase 5 verification fails for a task | Return to Phase 4 on that same task (keep `[ ]`, log run and root cause per `## Rollback protocol` and `qa-automation-loop.md` § Test Results) |
+| Current task passes, but other tasks or pre-merge review remain unverified | Continue to the next `[ ]` task; do not mark the feature Done |
+| Missing case found during verification, stale scenarios, or unclear whether E2E/Playwright is needed | Return to Phase 3 (an empty E2E/scenario table is never N/A on its own) |
+| E2E/automation is not needed, with Gate 2-approved rationale and recorded manual verification results | Eligible to mark Done once all remaining tasks and review pass |
+| E2E fails, or required environment, device, or report is unavailable | Keep the task `[ ]` open; never assume deferral or mark PASS |
 
 ## Checkpoint rule
 

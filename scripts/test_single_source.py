@@ -28,6 +28,8 @@ SINGLE_HOME = {
     "testid naming segments": (["rules/data-testid-mapping.md"], [r"underscore-separated segments", r"\{type\}_\{context"]),
     "LAYER-KIND definitions": (["skills/ai-sdlc/references/dev-qa-pattern.md"], [r"Business Logic: one rule"]),
     "code-review report shape": (["rules/coding/review-report.md"], [r"`What this change does:`", r"Lean: -N lines"]),
+    "verification routing": (["skills/ai-sdlc/references/ai-sdlc-progress-spec.md"], [
+        r"never N/A on its own", r"never assume deferral"]),
 }
 # a signature in a per-vendor effort file is fine only for the vendor syntax, so no vendor exemption is listed
 

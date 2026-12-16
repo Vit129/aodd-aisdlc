@@ -72,6 +72,14 @@ pub fn advice(text: &str) -> Option<String> {
     })
 }
 
+pub fn deny_text(name: &str, reason: &str) -> String {
+    format!("memory-write-scan: blocked write to {name} — {reason}. Memory files auto-load into every future session and are pushed to a git remote; rewrite the entry without the credential.")
+}
+
+pub fn advice_text(name: &str, note: &str) -> String {
+    format!("memory-write-scan (advice, not a block): {name}: {note}. Memory files auto-load into every future session; check the content is what you mean to store.")
+}
+
 /// True once per (session, text). Records the digest in the session's state file.
 fn first_time(sid: &str, text: &str) -> bool {
     let safe: String = sid.chars().map(|c| if c.is_alphanumeric() || "_.-".contains(c) { c } else { '_' }).collect();
@@ -109,9 +117,7 @@ pub fn run() -> i32 {
     let name = Path::new(file_path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
 
     if let Some(reason) = secret(content) {
-        let reason = format!(
-            "memory-write-scan: blocked write to {name} — {reason}. Memory files auto-load into every future session and are pushed to a git remote; rewrite the entry without the credential."
-        );
+        let reason = deny_text(&name, &reason);
         println!(
             "{{\"hookSpecificOutput\": {{\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": {}}}}}",
             py_str(&reason, true)
@@ -121,9 +127,7 @@ pub fn run() -> i32 {
     let sid = data.get("session_id").and_then(Value::as_str).unwrap_or("");
     if let Some(note) = advice(content) {
         if !sid.is_empty() && first_time(sid, &note) {
-            let ctx = format!(
-                "memory-write-scan (advice, not a block): {name}: {note}. Memory files auto-load into every future session; check the content is what you mean to store."
-            );
+            let ctx = advice_text(&name, &note);
             println!(
                 "{{\"hookSpecificOutput\": {{\"hookEventName\": \"PreToolUse\", \"additionalContext\": {}}}}}",
                 py_str(&ctx, true)

@@ -134,13 +134,9 @@ fn one_line(v: Option<&Value>, field: &str, limit: usize, required: bool) -> R<S
 
 fn scan(text: &str) -> Option<String> {
     if let Some(r) = write_scan::secret(text) {
-        return Some(format!(
-            "memory-write-scan: blocked write to note.md — {r}. Memory files auto-load into every future session and are pushed to a git remote; rewrite the entry without the credential."
-        ));
+        return Some(write_scan::deny_text("note.md", &r));
     }
-    write_scan::advice(text).map(|n| {
-        format!("memory-write-scan (advice, not a block): note.md: {n}. Memory files auto-load into every future session; check the content is what you mean to store.")
-    })
+    write_scan::advice(text).map(|n| write_scan::advice_text("note.md", &n))
 }
 
 /// Python `repr()` of a str: single quotes unless the text holds a single quote and no double quote.

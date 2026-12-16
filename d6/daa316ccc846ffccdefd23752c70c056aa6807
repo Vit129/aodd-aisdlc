@@ -1,0 +1,21 @@
+skills/delivery-workflow/references/full-cycle.md
+  s_6faeb8a2ff3cc9::t_9968354a5fbd52 23
+skills/delivery-workflow/references/project-adapters.md
+  s_6faeb8a2ff3cc9::t_f56cfc82eb5d17 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d6daa316ccc846ffccdefd23752c70c056aa6807",
+  "prompts": {},
+  "sessions": {
+    "s_6faeb8a2ff3cc9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "705ca2bd-62e2-4c6e-ab24-94d2b98bf73b",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

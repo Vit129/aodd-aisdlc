@@ -14,8 +14,8 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 | Step | Who | Does |
 |---|---|---|
 | 1. Plan | big tier (main session) | always plans first: goal, approach, architecture, files in scope, acceptance checks |
-| 2. Brief | middle tier | turns the plan into a step-by-step execution brief: exact files, edits, commands, checks, "stop and report one blocker" |
-| 3. Execute | small tier | carries out the brief, code included; reports the diff and check output |
+| 2. Brief | middle tier | turns the plan into a step-by-step execution brief: phase/step, allowed files, exact edits, commands, checks, "stop and report one blocker" |
+| 3. Execute | small tier | carries out the brief within allowed files, code included; reports files created/changed/deleted (or none), check output, and deviations/blockers |
 | Very easy task | middle tier | skips the brief and does it itself (one small, obvious change) |
 | Search, lookup, research, summaries, and every command run: build, test, lint, install, git/ops, release, deploy, migrations, health checks | small tier | always; reports pass/fail + output excerpt; in parallel when independent, ≤9 items per batch; publish/irreversible steps still need the CEO's approval first |
 | Review | big tier | reviews every diff and every piece of verification evidence before anything is reported |

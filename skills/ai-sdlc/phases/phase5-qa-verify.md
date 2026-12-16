@@ -10,6 +10,7 @@ when they cover the delivered source and relevant inputs; run missing or invalid
 test still carries its `[TS-XXXX]`/`[TC-XXXX]` ID and obeys the core facts in `rules/ai-sdlc-workflow.md`. This phase
 is verification only — no new scenarios get invented here; a genuinely missing case
 found during verification goes back to Phase 3, it doesn't get patched in place.
+Missing or empty test/E2E coverage is never N/A on its own (it needs a Gate 2-approved rationale and manual steps), and when an environment, device, or report is unavailable, keep the task `[ ]` open — never assume deferral or mark PASS.
 
 **Test runs:** run and report as the runner's skill says (`skills/playwright-testing/references/workflow.md`
 § 3. Test Execution) and `skills/ai-sdlc/references/qa-automation-loop.md` § Test Results.

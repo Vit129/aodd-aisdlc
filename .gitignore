@@ -1,3 +1,4 @@
+# Package scope only: see README.md.
 __pycache__/
 *.pyc
 .DS_Store

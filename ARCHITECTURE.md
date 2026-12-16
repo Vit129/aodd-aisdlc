@@ -1,5 +1,7 @@
 # Architecture
 
+> Package scope only: see README.md.
+
 See `README.md` for what the package is. `./install.sh` copies the files in this repo into an agent home.
 
 ## Layout

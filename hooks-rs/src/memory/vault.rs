@@ -131,6 +131,12 @@ pub fn classify(path: &Path) -> (&'static str, Option<String>) {
     if let Some((_, ws)) = workspace_homes().iter().find(|(h, _)| *h == root) {
         return ("workspace", Some((*ws).to_string()));
     }
+    // A tool home that is a symlink into a larger checkout (e.g. ~/.claude -> <vault>/<config dir>): the checkout
+    // root is above the home, so match the path itself against the home instead.
+    let real = resolve(&abs(path));
+    if let Some((_, ws)) = workspace_homes().iter().find(|(h, _)| real.starts_with(h) && h.starts_with(&root) && *h != root) {
+        return ("workspace", Some((*ws).to_string()));
+    }
     if let Some(pers) = personal() {
         if root.parent() == Some(resolve(&pers).as_path()) {
             return if repo_name().as_deref() == Some(name_of(&root).as_str()) {
@@ -218,4 +224,55 @@ pub fn context(cwd: &str) -> Result<String, String> {
         body
     };
     Ok(format!("{head}\n{body}"))
+}
+
+/// `aodd-hooks memory resolve [--vault DIR] [--personal DIR] [--company DIR[:DIR...]] <path>`: where the project
+/// memory for `<path>` lives, as JSON `{"kind", "name", "project_root", "memory_dir", "error"}`. The flags override
+/// `AODD_VAULT_REPO`, `AODD_PERSONAL_ROOT` and `AODD_COMPANY_ROOTS` for this call, so a caller outside this package
+/// can point it at any vault. Exit 0 when `memory_dir` is set, 3 when the path has no central memory (Company,
+/// unknown, the vault itself, or no vault configured), 1 on bad arguments.
+pub fn cli_resolve(args: &[String]) -> i32 {
+    let mut path: Option<&str> = None;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let key = match a.as_str() {
+            "--vault" => "AODD_VAULT_REPO",
+            "--personal" => "AODD_PERSONAL_ROOT",
+            "--company" => "AODD_COMPANY_ROOTS",
+            p if !p.starts_with("--") && path.is_none() => {
+                path = Some(p);
+                continue;
+            }
+            other => {
+                eprintln!("memory resolve: unexpected argument '{other}'");
+                return 1;
+            }
+        };
+        let Some(v) = it.next() else {
+            eprintln!("memory resolve: {a} needs a value");
+            return 1;
+        };
+        // SAFETY: single-threaded CLI; set before any other code reads the environment.
+        unsafe { env::set_var(key, v) };
+    }
+    let Some(path) = path else {
+        eprintln!("usage: aodd-hooks memory resolve [--vault DIR] [--personal DIR] [--company DIRS] <path>");
+        return 1;
+    };
+    let p = expand_tilde(path);
+    let (kind, name) = classify(&p);
+    let (memory_dir, error) = match target(&abspath(&p).to_string_lossy()) {
+        Ok((_, d)) => (Some(d.to_string_lossy().into_owned()), None),
+        Err(e) => (None, Some(e)),
+    };
+    let ok = memory_dir.is_some();
+    let out = serde_json::json!({
+        "kind": kind,
+        "name": name,
+        "project_root": project_root(&p).to_string_lossy(),
+        "memory_dir": memory_dir,
+        "error": error,
+    });
+    println!("{out}");
+    if ok { 0 } else { 3 }
 }

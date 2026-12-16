@@ -1,4 +1,5 @@
 #!/bin/bash
+# Package scope only: see README.md.
 # Optional: after a merge/pull that changes the main branch of this repo, run ./install.sh (non-interactive)
 # and then, only if AODD_POST_INSTALL is set, that command. Off unless core.hooksPath points here:
 #   git config core.hooksPath scripts/git-hooks

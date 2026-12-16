@@ -562,3 +562,58 @@ fn e2e_dispatch_routes_vault_hooks() {
     let out = run("PreToolUse", serde_json::json!({"session_id": "d1", "tool_name": "Agent", "tool_input": {"model": "sonnet", "prompt": "gh release create v1"}}));
     assert_eq!(ctx_of(&out, "permissionDecision"), "deny");
 }
+
+// ---- memory resolve / secret-scan (CLIs for callers outside this package) ----
+
+fn run_cli(args: &[&str], home: &Path, input: &str) -> (i32, serde_json::Value) {
+    let mut child = Command::new(hook_bin())
+        .args(args)
+        .env_clear()
+        .env("HOME", home)
+        .env("PATH", std::env::var("PATH").unwrap_or_default())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+    let out = child.wait_with_output().unwrap();
+    (out.status.code().unwrap_or(-1), serde_json::from_slice(&out.stdout).unwrap_or(serde_json::Value::Null))
+}
+
+#[cfg(unix)]
+#[test]
+fn resolve_maps_projects_symlinked_workspace_and_refuses_company() {
+    let t = scratch("resolve-cli");
+    let (pers, vault, comp) = (t.join("P"), t.join("P/vault"), t.join("C"));
+    for d in [pers.join("proj/.git"), vault.join(".git"), vault.join("memory-vault"), vault.join("config/scripts"), comp.join("acme/.git")] {
+        fs::create_dir_all(d).unwrap();
+    }
+    std::os::unix::fs::symlink(vault.join("config"), t.join(".claude")).unwrap();
+    let flags = |p: &Path| -> Vec<String> {
+        ["memory", "resolve", "--vault", &vault.to_string_lossy(), "--personal", &pers.to_string_lossy(),
+         "--company", &comp.to_string_lossy(), &p.to_string_lossy()].iter().map(|s| s.to_string()).collect()
+    };
+    let call = |p: &Path| { let f = flags(p); run_cli(&f.iter().map(String::as_str).collect::<Vec<_>>(), &t, "") };
+    let (rc, v) = call(&pers.join("proj"));
+    assert_eq!((rc, v["kind"].as_str()), (0, Some("personal")), "{v}");
+    assert!(v["memory_dir"].as_str().unwrap().ends_with("memory-vault/proj"));
+    for p in [t.join(".claude"), t.join(".claude/scripts")] {
+        let (rc, v) = call(&p);
+        assert_eq!((rc, v["name"].as_str()), (0, Some("claude-workspace")), "{} {v}", p.display());
+    }
+    let (rc, v) = call(&comp.join("acme"));
+    assert_eq!((rc, v["kind"].as_str()), (3, Some("company")));
+    assert!(v["memory_dir"].is_null());
+    let (rc, v) = call(&vault);
+    assert_eq!((rc, v["kind"].as_str()), (3, Some("central")));
+}
+
+#[test]
+fn secret_scan_reports_shared_patterns() {
+    let t = scratch("secret-scan");
+    let (rc, v) = run_cli(&["secret-scan"], &t, "fine\nkey AKIAABCDEFGHIJKLMNOP here\n");
+    assert_eq!(rc, 2);
+    assert_eq!(v, serde_json::json!([{"name": "AWS access key", "line": 2}]));
+    let (rc, v) = run_cli(&["secret-scan"], &t, "nothing secret\n");
+    assert_eq!((rc, v), (0, serde_json::json!([])));
+}

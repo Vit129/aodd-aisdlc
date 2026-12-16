@@ -1,5 +1,7 @@
 # aodd-aisdlc
 
+> Scope: the files in this repo (README, ARCHITECTURE, CONTEXT, PRODUCT, CLAUDE.md, Makefile, .gitignore, git hooks) describe the aodd-aisdlc package itself. A workspace that installs the package may keep its own files with the same names for its own setup; those are separate files, not copies, and neither replaces the other.
+
 Two things for Claude Code that work together:
 
 - **AODD** (AI Orchestrator Driven Development): an operating contract. You are the CEO. The main agent is your chief of staff / orchestrator. Cheap models take the routine work. An auditor from a different model family checks on request, or when the agent proposes it for risky work.

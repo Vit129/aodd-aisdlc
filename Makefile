@@ -1,3 +1,4 @@
+# Package scope only: see README.md.
 .PHONY: start check preview patch minor major
 .SHELLFLAGS := -e -c
 ifneq ($(origin msg), undefined)

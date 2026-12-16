@@ -53,9 +53,9 @@ a dedicated skill). For a native mobile or Flutter task, fall back to `rules/ai-
 
 1. **Check prerequisites** — If design tokens/component specs don't exist yet, use `uxui-designer` skill first. This skill is for IMPLEMENTATION, not design decisions.
 2. **Identify the stack** — Match to ONE platform. React/Next.js 15/Tailwind CSS/Vite → load the corresponding `references/web/` reference. Android Kotlin/iOS Swift/Flutter → no dedicated reference exists (see Mobile section above) — apply general Kotlin/Swift/Dart knowledge plus the Shared Standards and `references/shared/frontend-code-review.md`'s Platform-Specific Checks.
-3. **Implement with testability** — Add `data-testid` on ALL interactive elements during component creation. Use platform equivalents: `accessibilityIdentifier` (iOS), `testTag` (Android).
+3. **Implement with testability** — Add `data-testid` on ALL interactive elements during component creation. Use platform equivalents: `accessibilityIdentifier` (iOS), `resource-id` / `testTag` with `testTagsAsResourceId = true` (Android), `Key` (Flutter).
 4. **Handle all 4 UI states** — Every component must handle: Loading, Success, Empty, and Error states. These are part of the component contract, not polish for later.
-5. **Write LLM-friendly comments** — Non-trivial functions get JSDoc/TSDoc with: what + why + who calls + params/return/throws.
+5. **Write WHY comments** — Non-trivial functions get JSDoc/TSDoc explaining why (business rules, constraints, side effects) plus params/return/throws (`rules/coding.md` § Code Comments).
 6. **Follow platform patterns** — React 19: useActionState, useOptimistic. Next.js 15: Server vs Client Components. Mobile: MVVM, proper state management.
 7. **Apply shared standards** — Environment config, error handling, logging, navigation, fresh provider/store per test.
 8. **fe-code-review** — check your own change against `references/shared/frontend-code-review.md` before the build; this is not the pre-merge `/sdlc-review`.
@@ -63,11 +63,10 @@ a dedicated skill). For a native mobile or Flutter task, fall back to `rules/ai-
 
 ## ⚠️ Gotchas
 
-- **Gemini introduces bugs on logic-heavy edits** — Gemini tends to fix one bug and introduce another (e.g., `null` vs `[]` conditional logic). Fix: use Claude Sonnet for any task graded 🟡 Medium or above. Never hand off Gemini output to Claude without flagging the cost.
 - **Component missing `data-testid`** — new components built without testability attributes break Playwright tests silently. Fix: always add `data-testid` during component creation, not as an afterthought.
 - **State not reset between renders** — shared state (context, store) leaks between component renders in tests. Fix: wrap each test in a fresh provider/store instance.
 - **Only success state handled** — components without loading/empty/error handling crash or show blank screens in production. Fix: all 4 UI states (Loading, Success, Empty, Error) are part of the component contract, not polish for later.
-- **LLM-Friendly comments omitted** — agent writes code without intent comments, making future AI edits error-prone. Fix: every non-trivial function needs a comment block with what + why + who calls it.
+- **Intent comments omitted** — agent writes code without explaining why, making future AI edits error-prone. Fix: non-trivial functions need a comment block explaining the business rule, constraints, or non-obvious side effects.
 
 ## LLM-Friendly Code Comments
 
@@ -78,13 +77,11 @@ Write comments that AI agents can understand — not just humans:
 // validate input
 
 // ✅ New style (for AI + humans):
-// Validates user input against business rules before saving to DB.
-// If validation fails, returns structured error with field-level messages.
-// Called by: handleSubmit() in FormComponent.
+// Validates against the 24h edit window before DB persistence so expired drafts return field-level errors.
 ```
 
-**Principles:**
-- State **what** + **why** + **who calls** — not just what
+**Principles (`rules/coding.md` § Code Comments):**
+- State **why** (business rules, constraints, non-obvious side effects), never restate what the code does
 - Include context AI needs to edit correctly (dependencies, side effects, constraints)
 - Function signatures: add JSDoc/TSDoc with params + return + throws
 - Complex logic: add comment block before section explaining the business rule
@@ -103,7 +100,6 @@ Write comments that AI agents can understand — not just humans:
 ## Red Flags
 
 - 🚩 Test file creates components without wrapping in fresh provider/store → Shared state leaks between tests causing flaky failures; isolate each test's state.
-- 🚩 Agent used Gemini for a logic-heavy edit without flagging the risk → Gemini introduces subtle bugs on medium+ complexity; escalate to Claude Sonnet for logic-heavy work.
 
 ---
 

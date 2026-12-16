@@ -18,6 +18,10 @@ Build and maintain backend services and APIs.
 | "set up auth", "JWT", "OAuth2", "RBAC", "sessions" | `references/authentication.md` |
 | "Docker", "Dockerfile", "docker-compose", "multi-stage build" | `references/docker.md` |
 | "code review", "review backend code", "check quality", "audit code" | `references/backend-code-review.md` |
+| "env", "config", ".env", "secrets" | `references/env-config-standards.md` |
+| "error handling", "error codes", "exceptions" | `references/error-handling-standards.md` |
+| "logging", "logger", "structlog", "winston" | `references/logging-standards.md` |
+| "validation", "Zod", "Pydantic", "schema validation" | `references/validation-standards.md` |
 
 ## Core
 
@@ -39,7 +43,7 @@ Build and maintain backend services and APIs.
 2. **Design contract first (API)** — Define resource schemas (request + response), error codes, pagination, versioning, and auth requirements per endpoint BEFORE writing implementation.
 3. **Implement with validation** — Every endpoint MUST validate input (Zod/Pydantic/FluentValidation) before processing. Apply auth middleware on all routes. No secrets in source code.
 4. **Database discipline** — Create migration files for EVERY schema change. Use batch queries (WHERE IN, JOIN) — never DB calls inside loops. Include timestamps on all resources.
-5. **Write LLM-friendly comments** — Every non-trivial function gets: what + why + who calls + params/return/throws.
+5. **Write WHY comments** — Non-trivial functions get docstrings/JSDoc explaining why (business rules, constraints, side effects) plus params/return/throws (`rules/coding.md` § Code Comments).
 6. **Framework patterns** — Node.js: Express/Fastify/NestJS. Python: FastAPI/Django. C#: ASP.NET Core + EF Core + Clean Architecture. C++: Modern C++17/20, CMake, RAII.
 7. **be-code-review** — self-check while building, against `references/backend-code-review.md` (the pre-merge `/sdlc-review` comes later, after Phase 5): validation present, auth applied, no N+1, no secrets, migrations exist, comments present.
 8. **Verify build** — `npm run build` / `dotnet build` / `python -m py_compile` passes clean.
@@ -61,14 +65,12 @@ Write comments that AI agents can understand — not just humans:
 # validate input
 
 # ✅ New style:
-# Validates user input against business rules before saving to DB.
-# Returns structured error dict with field-level messages on failure.
-# Called by: POST /api/users endpoint handler.
+# Validates against the 24h edit window before DB persistence; returns structured field errors on failure.
 ```
 
-**Principles:**
+**Principles (`rules/coding.md` § Code Comments):**
 
-- State **what** + **why** + **who calls** — not just what
+- State **why** (business rules, constraints, non-obvious side effects), never restate what the code does
 - Include context AI needs to edit correctly (dependencies, side effects, constraints)
 - Add docstrings/JSDoc with params + return + raises/throws
 - Complex business logic: add comment block explaining the rule before the code

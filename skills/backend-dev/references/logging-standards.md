@@ -57,16 +57,17 @@ Every log entry MUST be structured JSON in production:
 ### Node.js — Winston
 
 ```typescript
-// logger.ts — single access point
+// logger.ts — single access point (reads from config.ts)
 import winston from 'winston'
+import { config } from './config'
 
 export const logger = winston.createLogger({
-  level: process.env.LOG_LEVEL ?? 'info',
+  level: config.LOG_LEVEL ?? 'info',
   format: winston.format.combine(
     winston.format.timestamp(),
     winston.format.json()
   ),
-  defaultMeta: { service: process.env.SERVICE_NAME ?? 'api' },
+  defaultMeta: { service: config.SERVICE_NAME ?? 'api' },
   transports: [new winston.transports.Console()],
 })
 
@@ -109,7 +110,7 @@ structlog.configure(
     wrapper_class=structlog.make_filtering_bound_logger(logging.INFO),
 )
 
-logger = structlog.get_logger(service=os.getenv("SERVICE_NAME", "api"))
+logger = structlog.get_logger(service=config.SERVICE_NAME)
 
 # Request logging middleware (FastAPI)
 @app.middleware("http")

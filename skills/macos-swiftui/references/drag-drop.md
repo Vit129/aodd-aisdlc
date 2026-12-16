@@ -13,7 +13,8 @@ Label(node.name, systemImage: "doc")
 VStack { }
     .onDrop(of: [.fileURL], isTargeted: $isTargeted) { providers in
         for provider in providers {
-            provider.loadObject(ofClass: URL.self) { url, _ in
+            provider.loadObject(ofClass: URL.self) { url, error in
+                if let error { logger.error("Drop load failed: \(error)"); return }
                 guard let url else { return }
                 DispatchQueue.main.async { handleDrop(url: url) }
             }

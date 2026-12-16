@@ -8,7 +8,7 @@ Modification Retest actually executes**: read `skills/ai-sdlc/phases/phase2-reus
 moving on. It was only decided in Phase 2; it runs here, not there.
 
 Implement against the Phase 3 skeleton(s) until they pass, one vertical slice at a time,
-with the unit-level loop below. If code structure gets cluttered, refactor toward deep
+with the unit-level loop below. If Phase 2 used a mock data layer for UI screens, switch it to the live backend (contract test) and remove the mock layer before marking the slice GREEN. If code structure gets cluttered, refactor toward deep
 modules (small interface, real logic behind it) at the seams Phase 2/3 agreed, with tests green.
 
 **Subagents:** one implementation subagent runs the loop below (`rules/ai-sdlc-workflow.md` § Roles and subagents); a split gives each part its file list and the interface it must meet. When running a parallel **1-worktree-per-agent** team (e.g., Worktree 1 implementing a feature while Worktree 2 tests a committed branch/baseline), read the primary repo's resolved `<resolved-plans>/<slug>/bug-report.md` if present and fix reported bugs against the agreed seams before marking the slice GREEN.

@@ -25,9 +25,9 @@ React/Next.js: load `references/web/react.md` / `nextjs.md` first. Android/iOS/F
 
 ### Testability (Mandatory — see `testability-standards.md`, `rules/data-testid-mapping.md`)
 - [ ] All interactive elements have test identifiers
-- [ ] Naming follows `rules/data-testid-mapping.md`: `{type-abbr}_{context+element-name}_{page-name}` (`btn_searchFlights_flightSearchPage`)
-- [ ] Dynamic lists include item ID (`lbl_flightResultItem-{id}_flightSearchPage`)
-- [ ] No index-based identifiers (`item-0`, `item-1`)
+- [ ] Naming follows `rules/data-testid-mapping.md` (`btn_searchFlights_flightSearchPage`)
+- [ ] Dynamic lists prefer item ID (`crd_flightResult-{id}_flightSearchPage`)
+- [ ] Stable IDs used where available (fall back to `-{index}` only per `rules/data-testid-mapping.md`; never bare `item-0`)
 
 ### Error Handling (see `error-handling-standards.md`)
 - [ ] Every API call has error handling — no silent failures
@@ -63,7 +63,7 @@ React/Next.js: load `references/web/react.md` / `nextjs.md` first. Android/iOS/F
 - [ ] `sealed class` for UI states — not data class with nullable fields
 
 ### iOS (Swift / SwiftUI)
-- [ ] Small views — extract sub-views when >50 lines
+- [ ] Focused views — >50 lines is a signal to extract sub-views by job (`rules/coding.md` §4)
 - [ ] `@State` for local, `@StateObject` for owned VMs
 - [ ] `@Observable` macro (iOS 17+) preferred over `ObservableObject`
 - [ ] `async/await` for async operations — no completion handlers for new code

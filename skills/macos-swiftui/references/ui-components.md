@@ -25,15 +25,18 @@ struct FileNode: Identifiable {
 
 // Auto expand/collapse — built in, no delegate needed
 List(rootNodes, children: \.children, selection: $selection) { node in
-    Label(node.name, systemImage: node.isDirectory ? "folder" : "doc")
-        .onDrag {
-            NSItemProvider(contentsOf: node.url) ?? NSItemProvider()
-        }
-        .contextMenu {
-            Button("Copy Path") { copyPath(node) }
-            Button("Reveal in Finder") { reveal(node) }
-        }
-        .onTapGesture(count: 2) { openFile(node) }
+    HStack {
+        Image(systemName: "line.3.horizontal")
+            .onDrag {
+                NSItemProvider(contentsOf: node.url) ?? NSItemProvider()
+            }
+        Label(node.name, systemImage: node.isDirectory ? "folder" : "doc")
+            .onTapGesture(count: 2) { openFile(node) }
+    }
+    .contextMenu {
+        Button("Copy Path") { copyPath(node) }
+        Button("Reveal in Finder") { reveal(node) }
+    }
 }
 .listStyle(.sidebar)
 .scrollContentBackground(.hidden)

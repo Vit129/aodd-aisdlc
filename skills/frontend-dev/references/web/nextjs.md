@@ -165,9 +165,11 @@ components/
 ├── ui/                 ← Reusable primitives (Button, Input)
 └── features/           ← Feature-specific components
 
+integrations/
+└── db.ts               ← Prisma/Drizzle client (I/O boundary)
+
 lib/
-├── db.ts               ← Prisma/Drizzle client
-├── auth.ts             ← Auth helpers
+├── auth.ts             ← Pure auth helpers
 └── utils.ts
 ```
 

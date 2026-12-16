@@ -82,13 +82,13 @@ Tech & SaaS products prioritize clarity, efficiency, and data visualization. Use
 ## Typography Personality (4 Rules)
 
 ### 14. Sans-Serif + Monospace Combination
-- **Headline/Body**: Inter, Source Sans Pro, or Roboto (clean, modern)
+- **Headline/Body**: Sora, Bricolage Grotesque, or Source Sans 3 (clean, modern)
 - **Code**: JetBrains Mono, Fira Code, or Monaco (monospace)
 - **Rationale**: Matches tech aesthetic; monospace signals "code"
 
 ### 15. Clear Hierarchy
 - **h1**: 28–32px, bold (700); **h2**: 20–24px, bold (700); **h3**: 16–18px, bold (600)
-- **Body**: 14–16px, regular (400), max 75 characters per line
+- **Body**: 1rem (16px minimum; dense tables/lists may use 0.75–0.875rem per Rule 10), regular (400), max 75ch
 
 ### 16. Readability Over Personality
 - **Priority**: Speed of comprehension > Brand expression

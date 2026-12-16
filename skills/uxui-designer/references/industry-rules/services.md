@@ -42,7 +42,7 @@ Services products span two very different registers: high-trust professional ser
 ### 6. Trust & Authority for Professional Services
 - **Priority**: Legal, B2B, invoicing, and senior care read as competent and safe, not creative
 - **Colors**: Navy (#1E3A8A–#1E3A5F), muted gold/amber accents, neutral greys — no playful gradients
-- **Typography**: Formal serif/sans pairing (EB Garamond + Lato for legal; Lexend + Source Sans 3 for corporate-trust B2B)
+- **Typography**: Formal serif/sans pairing (EB Garamond + Karla for legal; Lexend + Source Sans 3 for corporate-trust B2B)
 - **Accessibility**: The underlying "Trust & Authority" style carries a WCAG AAA rating and is explicitly rated wrong for casual/entertainment/viral-first products — the inverse of Rule 7 below
 
 ### 7. Warm Hospitality for Consumer-Facing Services
@@ -90,16 +90,16 @@ Services products span two very different registers: high-trust professional ser
 ## Typography Personality (3 Rules)
 
 ### 14. Formal Authority Serif/Sans
-- **Pairing**: EB Garamond (heading) + Lato (body) — the "Legal Professional" pairing, formal and trustworthy
+- **Pairing**: EB Garamond (heading) + Karla (body) — the "Legal Professional" pairing, formal and trustworthy
 - **Alternative**: Lexend + Source Sans 3 for B2B/corporate-trust contexts needing higher accessibility
 - **Rationale**: Traditional serif headlines signal institutional gravity; a clean sans body keeps contracts and case detail readable
 
 ### 15. Warm Editorial for Hospitality
-- **Pairing**: Playfair Display SC (heading) + Karla (body) for restaurant menus; Great Vibes + Cormorant for wedding/romance contexts
+- **Pairing**: Cinzel (heading) + Karla (body) for restaurant menus; Great Vibes + Spectral for wedding/romance contexts
 - **Rationale**: Display serifs read as curated and appetizing/celebratory — never use them for operator dashboards in the same product
 
 ### 16. Clean Functional for Booking & Operator Tools
-- **Pairing**: Poppins (heading) + Open Sans (body) — the "Modern Professional" pairing
+- **Pairing**: Poppins (heading) + Source Sans 3 (body) — the "Modern Professional" pairing
 - **Rationale**: Booking flows, CRM pipelines, and invoicing tools are used repeatedly and quickly; personality takes a back seat to scan speed
 
 ---

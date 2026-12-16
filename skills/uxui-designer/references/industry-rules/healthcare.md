@@ -87,7 +87,7 @@ Healthcare products prioritize patient safety, empathy, accessibility, and caref
 
 ### 14. Clear, Accessible Fonts
 - **Headline**: Merriweather (serif) or Source Sans (modern, trustworthy)
-- **Body**: Georgia or Roboto (highly readable, even at small sizes)
+- **Body**: Georgia or Source Sans 3 (highly readable, even at small sizes)
 - **Rationale**: Serif is traditional (medical); sans is modern (tech)
 
 ### 15. Patient-Friendly Language

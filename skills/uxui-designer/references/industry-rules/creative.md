@@ -68,12 +68,12 @@ Creative products split into two modes: showcase surfaces that sell taste and ta
 - **Accent**: #0891B2 cyan, #F43F5E rose
 - **Use Cases**: Creative agency hero sections, gaming UI accents, generative-art minting flows
 
-### 12. Dark Studio + Neon Accents
+### 12. Dark Studio + Neon Accents *(Explicit sector override of SKILL.md § Color for studio/media editors)*
 - **Primary**: Near-black backgrounds (#0F172A, #0F0F23, #1C1917) across music streaming, photo/video editors, drawing canvases, and beat-makers
 - **Accent**: Vibrant single-hue pop — violet #7C3AED for editors, green #22C55E for "play"/waveform states, pink #EC4899 for video editing
 - **Rationale**: One saturated accent on a dark field reads as a professional studio tool, not a toy — multiple competing brights would undercut that
 
-### 13. AI Purple + Aurora Gradients
+### 13. AI Purple + Aurora Gradients *(Explicit sector override of SKILL.md § Color for AI-generation canvases)*
 - **Primary**: #7C3AED / #6366F1 AI-purple family
 - **Accent**: Pink #EC4899, flowing gradient (8–12s) rather than a static fill
 - **Use Cases**: AI photo/avatar generation flows specifically — the slow gradient motion signals "processing/generating" without needing a literal spinner
@@ -83,11 +83,11 @@ Creative products split into two modes: showcase surfaces that sell taste and ta
 ## Typography Personality (3 Rules)
 
 ### 14. Bold Expressive Display Type
-- **Pairing**: Bebas Neue (heading) + Source Sans 3 (body) for agency/portfolio impact; Syne + Manrope for fashion-forward creative work
+- **Pairing**: Bebas Neue (heading) + Source Sans 3 (body) for agency/portfolio impact; Unbounded + Manrope for fashion-forward creative work
 - **Rationale**: Display weight and unconventional proportions do the differentiation work that a safe, corporate sans cannot
 
 ### 15. Minimal/Elegant for Portfolio & Photography
-- **Pairing**: Archivo (heading) + Space Grotesk (body) — the "Minimalist Portfolio" pairing; Outfit + Work Sans as a geometric-modern alternative
+- **Pairing**: Archivo (heading) + Manrope (body) — the "Minimalist Portfolio" pairing; Sora + Work Sans as a geometric-modern alternative
 - **Rationale**: Restrained, geometric type keeps focus on the imagery rather than competing with it
 
 ### 16. Gaming & Music Impact Type

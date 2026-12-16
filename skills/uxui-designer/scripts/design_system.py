@@ -411,8 +411,8 @@ class DesignSystemGenerator:
                 "text": best_color.get("Foreground", "#1E293B"),
             },
             "typography": {
-                "heading": best_typography.get("Heading Font", "Inter"),
-                "body": best_typography.get("Body Font", "Inter"),
+                "heading": best_typography.get("Heading Font", "Bricolage Grotesque"),
+                "body": best_typography.get("Body Font", "Source Sans 3"),
                 "mood": best_typography.get("Mood/Style Keywords", reasoning.get("typography_mood", "")),
                 "best_for": best_typography.get("Best For", ""),
                 "google_fonts_url": best_typography.get("Google Fonts URL", ""),
@@ -972,8 +972,8 @@ def format_master_md(design_system: dict) -> str:
     # Typography
     lines.append("### Typography")
     lines.append("")
-    lines.append(f"- **Heading Font:** {typography.get('heading', 'Inter')}")
-    lines.append(f"- **Body Font:** {typography.get('body', 'Inter')}")
+    lines.append(f"- **Heading Font:** {typography.get('heading', 'Bricolage Grotesque')}")
+    lines.append(f"- **Body Font:** {typography.get('body', 'Source Sans 3')}")
     if typography.get("mood"):
         lines.append(f"- **Mood:** {typography.get('mood', '')}")
     if typography.get("google_fonts_url"):

@@ -96,15 +96,15 @@ Paper (background) lightness band — dark (L<30%), light (L>85%), or mid. Paper
 
 ### 2. Type
 
-Pick the role each face plays — display: serif / heavy sans / geometric sans / grotesque / monospace / script; body: serif / grotesque / geometric sans / monospace. **Image mode:** name roles only, don't guess exact typefaces — you'll be wrong often; propose 1-2 candidates by querying `python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<role keywords>" --domain typography`. **URL mode:** read actual declarations (`<link>` to Google Fonts, `@font-face`, hard-coded `font-family`) — these are authoritative; record both the role and the exact name.
+Pick the role each face plays — display: serif / heavy sans / geometric sans / grotesque / monospace / script; body: serif / grotesque / geometric sans / monospace. **Image mode:** name roles only, don't guess exact typefaces — you'll be wrong often; propose 1-2 candidates by querying `python3 <skill-dir>/scripts/search.py "<role keywords>" --domain typography`. **URL mode:** read actual declarations (`<link>` to Google Fonts, `@font-face`, hard-coded `font-family`) — these are authoritative; record both the role and the exact name.
 
 ### 3. Structure (pattern)
 
-Match the page to the closest pattern from `data/landing.csv` — query `python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<visible section order>" --domain product` (or the general `--design-system` search) to name the closest catalog pattern (e.g. "Hero + Features + CTA", "Hero + Testimonials + CTA"). If it's between two, name both and say which it leans toward. **URL mode override:** count `<section>`/`<article>`/`<main>` blocks and read the DOM directly for section order and nav/footer shape — the DOM is concrete, use it over guessing.
+Match the page to the closest pattern from `data/landing.csv` — query `python3 <skill-dir>/scripts/search.py "<visible section order>" --domain landing` (or the general `--design-system` search) to name the closest catalog pattern (e.g. "Hero + Features + CTA", "Hero + Testimonials + CTA"). If it's between two, name both and say which it leans toward. **URL mode override:** count `<section>`/`<article>`/`<main>` blocks and read the DOM directly for section order and nav/footer shape — the DOM is concrete, use it over guessing.
 
 ### 4. Motion
 
-**Image mode:** if static, note "motion not visible in static capture — assuming default reveals." **URL mode override:** read `<script src>` for motion libraries (framer-motion, gsap, lottie, lenis), `@keyframes` names, `transition: all` (flag as anti-pattern per SKILL.md Motion section), `transform: scale()` on `:hover` (flag as anti-pattern). Categorize the reveal pattern (none / fade-up / sweep / etc.) and easing voice (conservative exponential vs. bouncy — bouncy is an Anti-Pattern per SKILL.md).
+**Image mode:** if static, note "motion not visible in static capture — assuming default reveals." **URL mode override:** read `<script src>` for motion libraries (framer-motion, gsap, lottie, lenis), `@keyframes` names, `transition: all` (flag as anti-pattern per SKILL.md Motion section). Categorize the reveal pattern (none / fade-up / sweep / etc.) and easing voice (conservative exponential vs. bouncy — bouncy is an Anti-Pattern per SKILL.md).
 
 ### 5. Rhythm
 
@@ -156,8 +156,8 @@ Append a `.ui-designer/log.json` entry with `"style": "studied-DNA"` so a future
 
 Reuse ui-designer's **existing** locked-system mechanisms — do not invent a new file format:
 
-- `python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py ... --design-system -p "<Project Name>" --persist` writes `design-system/<project>/MASTER.md`, seeded with the studied values instead of a fresh BM25 search — hand-write the MASTER.md fields from the diagnosis if the script's own search wouldn't reproduce the studied DNA closely enough.
-- Or a `DESIGN.md`/`design.md` at the project root per `rules/product-design.md`, if the project already uses that convention.
+- `DESIGN.md` at the project root per `rules/product-design.md` (default for AODD repos).
+- Or `python3 <skill-dir>/scripts/search.py ... --design-system -p "<Project Name>" --persist --output-dir "<project-root>"` to write `design-system/<project>/MASTER.md` seeded with the studied values (hand-write fields if BM25 search wouldn't reproduce the studied DNA closely enough).
 
 ### Trigger phrases
 

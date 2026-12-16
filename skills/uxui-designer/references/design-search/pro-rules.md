@@ -66,7 +66,7 @@ Before delivering app UI code, verify every item below. Start with the process s
 
 ### Process
 - [ ] Ran `--domain ux "animation accessibility z-index loading"` as a validation pass before implementation
-- [ ] Reviewed `quick-reference.md` §1–§3 (CRITICAL + HIGH) as a final pass
+- [ ] Reviewed `quick-reference.md` §1–§5 and §9 (CRITICAL + HIGH) as a final pass
 - [ ] Tested on 375px (small phone) and in landscape orientation
 - [ ] Verified behavior with **reduced-motion** enabled and **Dynamic Type**/largest system text size
 - [ ] Checked dark mode contrast independently (never assume light-mode values carry over)

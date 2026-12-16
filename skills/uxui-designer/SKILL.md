@@ -29,7 +29,7 @@ Design and implement distinctive, production-grade interfaces — from aesthetic
 | **Color Palettes** | 192 | Psychology-backed, industry-aligned colors |
 | **Font Pairings** | 74 | Google Fonts, accessibility-tested combinations |
 | **Chart Types** | 25 | Data visualization for dashboards & analytics |
-| **UX Guidelines** | 98 | Detailed interactive patterns |
+| **UX Guidelines** | 99 | Detailed interactive patterns |
 | **Anti-Patterns** | 24+ | Explicit bans to avoid generic AI aesthetics |
 | **Slash Commands** | 17 | Targeted design operations (audit, polish, critique, etc.) |
 
@@ -55,7 +55,7 @@ All modes share the same principles and anti-patterns. `audit` and `study` never
 2. **Identify Industry** — SaaS, Finance, Healthcare, E-commerce, Services, Creative, Lifestyle, Emerging Tech
 3. **Run Design Search & Inspiration** — Pull real-world production references:
    - **Primary (Inspo MCP)**: If Inspo MCP is available, call `recommend(brief)` or `search_screens(query)` to ground decisions in real production sites with DOM-extracted palettes, typography, spacing scales, and JSX reference components (see "Inspo MCP Integration" below).
-   - **Fallback / Local (BM25 Engine)**: `python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<product type + industry + keywords>" --design-system -p "<Project Name>"` (see "Run the Design Search Engine" below).
+   - **Fallback / Local (BM25 Engine)**: `python3 <skill-dir>/scripts/search.py "<product type + industry + keywords>" --design-system -p "<Project Name>"` (see "Run the Design Search Engine" below).
 4. **Context Gathering** — Audience, use cases, brand personality/tone
 5. **Aesthetic Direction** — Commit to BOLD tone + differentiation
 6. **Run Reasoning Engine** — 4-stage analysis (search → match → generate → validate)
@@ -112,18 +112,18 @@ When Inspo MCP is configured (`https://inspomcp.dev/api/mcp`), prioritize using 
 
 ```bash
 # Full design system recommendation (pattern, style, colors, typography, effects, anti-patterns)
-python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<product type + industry + keywords>" --design-system -p "<Project Name>"
+python3 <skill-dir>/scripts/search.py "<product type + industry + keywords>" --design-system -p "<Project Name>"
 
 # Deep-dive a single dimension
-python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<keyword>" --domain <style|color|typography|product|ux|chart|icons|google-fonts|landing>
+python3 <skill-dir>/scripts/search.py "<keyword>" --domain <style|color|typography|product|ux|chart|icons|google-fonts|landing|gsap|react|web>
 
 # Stack-specific guidance (react, nextjs, vue, svelte, astro, swiftui, flutter, jetpack-compose, html-tailwind, shadcn, angular, laravel, and more)
-python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<keyword>" --stack <stack>
+python3 <skill-dir>/scripts/search.py "<keyword>" --stack <stack>
 ```
 
 If a search returns 0 results: retry once with broader/different keywords before falling back to the Anti-Patterns/Quick Reference sections below, and say explicitly that the recommendation came from defaults, not a database match — never present a 0-result search as if it returned data.
 
-For the full rule-category priority table and the pre-delivery checklist read `references/design-search/quick-reference.md` and `references/design-search/pro-rules.md`.
+For the full 10-category rule checklist and the native/mobile pre-delivery checklist read `references/design-search/quick-reference.md` and `references/design-search/pro-rules.md`.
 
 ## Context Gathering (REQUIRED)
 
@@ -282,9 +282,9 @@ PRE-DELIVERY CHECKLIST:
 | "copy", "labels", "error messages", "empty states" | `references/ux-writing.md` |
 | "craft", "build feature", "shape then build" | `references/craft.md` |
 | "extract", "design system", "tokens", "reusable components" | `references/extract.md` |
-| "industry rules", "finance", "healthcare", "SaaS", "product type" | Run `python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<query>" --design-system` (see "Run the Design Search Engine" above); for the full priority table read `references/design-search/quick-reference.md` |
+| "industry rules", "finance", "healthcare", "SaaS", "product type" | Run `python3 <skill-dir>/scripts/search.py "<query>" --design-system` (see "Run the Design Search Engine" above); for the full 10-category checklist read `references/design-search/quick-reference.md` |
 | "reasoning engine", "4-stage process" | `references/reasoning-engine/four-stage-process.md` |
-| "color palette options", "color index" | Run `python3 $CLAUDE_HOME/skills/uxui-designer/scripts/search.py "<query>" --domain color` |
+| "color palette options", "color index" | Run `python3 <skill-dir>/scripts/search.py "<query>" --domain color` |
 | "pre-delivery checklist", "app polish rules", "native/mobile UI" | `references/design-search/pro-rules.md` |
 | "tech stack", "React", "Flutter", "SwiftUI" | `references/tech-stacks.md` |
 | "figma", "existing design system" | `references/figma.md` |

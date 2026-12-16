@@ -65,7 +65,7 @@ container             → dlg, nav, frm, tst
 2. Type abbreviation always comes first: `btn_submitOrder_bookListPage`
 3. Context+element-name is camelCase: `searchPermission`; a dynamic element appends `-{index or id}` to it (`deleteRow-0`, rule 6). No `_` inside a segment
 4. Page name is camelCase with a `Page` suffix: `searchMapPermissionPage`, `createNewUserPage`
-5. If a name collides across sections, add context to disambiguate: `txt_billingEmail` vs `txt_shippingEmail`
+5. If a name collides across sections, add context to disambiguate: `txt_billingEmail_checkoutPage` vs `txt_shippingEmail_checkoutPage`
 6. Dynamic elements use an index/id placeholder: `btn_actionEditRow-{N}_{page}`, `chk_permView-{index}-{roleId}_{page}`
 7. Keep it short but legible
 

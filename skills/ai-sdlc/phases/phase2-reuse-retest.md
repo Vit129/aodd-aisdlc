@@ -5,7 +5,7 @@
 
 Extending a shared module/component can break every other caller/spec that already
 depends on it. This rule is defined here, next to the classification that triggers it,
-but **it cannot run in Phase 2** — no code has changed yet. If the Existing Asset Scan (`skills/ai-sdlc/phases/phase2-existing-asset-scan.md`)
+but **it runs in Phase 4** — extending shared code is retested after Phase 4 changes it (Requirement+UI may add prototype screens in Phase 2, not shared-code retests). If the Existing Asset Scan (`skills/ai-sdlc/phases/phase2-existing-asset-scan.md`)
 classified something `extend`, carry that flag into Phase 4 and execute there, right
 after this task's own change passes:
 

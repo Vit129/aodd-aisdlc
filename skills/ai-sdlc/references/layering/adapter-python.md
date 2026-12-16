@@ -2,13 +2,13 @@
 
 **Status: NEW, not used in any surveyed project; verify before adopting.**
 
-Use pytest in the default test command. Parse each module under `app/core/` using `ast`, not regex. Collect `Import` and `ImportFrom` module names and reject imports of `app/io/` and `app/ui/` package prefixes. Also reject direct `open` calls, modules such as `requests`, `socket` and `subprocess`, and `os.environ` access. Resolve relative imports in a production guard; account for aliases, alternate builtins access and other I/O APIs according to project policy.
+Use pytest in the default test command. Parse each module under `app/logic/` (`core` role) using `ast`, not regex. Collect `Import` and `ImportFrom` module names and reject imports of `app/integrations/` (`io`) and `app/ui/` package prefixes. Also reject direct `open` calls, modules such as `requests`, `socket` and `subprocess`, and `os.environ` access. Resolve relative imports in a production guard; account for aliases, alternate builtins access and other I/O APIs according to project policy.
 
 ```python
 import ast
 from pathlib import Path
 
-DENIED = ("app.io", "app.ui", "requests", "socket", "subprocess")
+DENIED = ("app.integrations", "app.ui", "requests", "socket", "subprocess")
 
 
 def scan(path):

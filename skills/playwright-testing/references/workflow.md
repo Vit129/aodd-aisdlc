@@ -9,27 +9,24 @@ Generate Playwright test files from architecture design.
 **Input:** Architecture Design + Test Structure Blueprint from implementation plan.
 
 **Steps:**
-1. Read coding rules from `rules/playwright/` (api.md or web-ui.md + pw-coding-standards.md) + `rules/data-testid-mapping.md` — ALL parts
+1. Read coding rules from `rules/playwright/` (`api.md`, `web-ui.md`, or `mobile.md` + `pw-coding-standards.md`) + `rules/data-testid-mapping.md` — ALL parts
 2. Read architecture and test structure blueprint from implementation plan
-3. Check discovery results — if Resources Discovery found reusable templates, import them instead of creating from scratch
+3. Check Existing Asset Scan results (`skills/ai-sdlc/phases/phase2-existing-asset-scan.md`) — reuse or import existing templates/helpers instead of creating from scratch
 4. Create directory structure (mkdir -p) — folders kebab-case
 5. Generate fixtures — `[feature]Data.ts` with environment-specific data and `[feature]Labels.ts` with TH/EN UI labels
 6. Generate schemas — `[feature]Schema.ts` (API mode, AJV)
 7. Generate helpers/pages — implement EXACTLY as designed in architecture
-8. **Generate mock interceptors (MANDATORY)** — see Mock Layer rule below
+8. **Generate mock interceptors (Web UI)** — see Mock Layer rule below (API uses `api.md` fallback; Mobile uses backend/app-flag fakes per `mobile.md`)
 9. Generate spec files — AAA pattern, mandatory tags, test.step()
-10. Update package.json — 4 scripts per feature (SIT/UAT × CLI/GUI):
-    - `api:sit:[feature]:cliMode` / `api:sit:[feature]:guiMode`
-    - `api:uat:[feature]:cliMode` / `api:uat:[feature]:guiMode`
-    - (or `ui:` prefix for Web UI)
+10. Update `package.json` — per `rules/playwright/pw-coding-standards.md` § Hybrid Execution Strategy
 
-## Mock Layer (MANDATORY — TDD Red Phase)
+## Mock Layer (Web UI — TDD Red Phase)
 
-Tests MUST be runnable before backend exists. Always create mock interceptors alongside test scripts.
+Web UI tests MUST be runnable before backend exists. Always create `page.route()` mock interceptors alongside Web UI specs (never intercept OAuth calls per `rules/playwright/web-ui.md`; API tests use `api.md` fallback; Mobilewright tests run against the real service or backend/build-flag fakes per `rules/playwright/mobile.md`).
 
 ### Rule
 
-Every spec file MUST have a corresponding mock handler. Tests use the real service when it is up and fall back to the mock when it is down (pattern below).
+Every Web UI spec file MUST have a corresponding mock handler. Tests use the real service when it is up and fall back to the mock when it is down (pattern below).
 
 ### Pattern: health check + auto-fallback
 
@@ -62,14 +59,21 @@ export async function isServiceUp(request: APIRequestContext, url: string): Prom
 ```
 
 ```typescript
-// In spec beforeAll — auto-switch mock ↔ real
-test.beforeAll(async ({ request, page }) => {
-  const up = await isServiceUp(request, BASE_URL)
-  if (!up) {
-    console.log('⚠️ Service unavailable — using mock data [PARTIAL_MOCK]')
-    await setupMock(page, BASE_URL, mockResponses)
+// Check service health once in beforeAll, then attach page.route() per test in beforeEach
+let serviceUp = true;
+
+test.beforeAll(async ({ request }) => {
+  serviceUp = await isServiceUp(request, BASE_URL);
+  if (!serviceUp) {
+    console.warn('⚠️ Service unavailable — using mock data [PARTIAL_MOCK]');
   }
-})
+});
+
+test.beforeEach(async ({ page }) => {
+  if (!serviceUp) {
+    await setupMock(page, BASE_URL, mockResponses);
+  }
+});
 ```
 
 ### Mock data location
@@ -84,47 +88,21 @@ tests/shared-fixtures/
 ### Rules
 
 - NEVER skip tests when service is down — always run with mock
-- Tag console output with `[PARTIAL_MOCK]` when using mock
-- Mock responses MUST match logical design response shapes exactly
+- Tag warning/annotation output with `[PARTIAL_MOCK]` when using mock
+- Capture real responses with `playwright-cli requests` / `request <n>` (`references/explore-to-test.md` Step 2) so mock responses match API shapes exactly
 - When the service comes up, the auto-switch needs no edit; keep the mock file for error and edge cases
-- Error scenarios (4xx, 5xx) MUST always use mock — never depend on real service to produce errors
+- Error scenarios (4xx, 5xx) on Web UI MUST always use mock — never depend on real service to produce errors
 
-**Naming:** Folders kebab-case, files lowerCamelCase.
-
-**Folder Structure (MANDATORY):**
-```
-tests/api-testing/
-├── tests-api/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature].spec.ts
-├── helpers/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Helper.ts
-├── schemas/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Schema.ts
-└── fixtures/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Data.ts
-
-tests/web-testing/
-├── tests-web/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature].spec.ts
-├── pages/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Page.ts
-├── helpers/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Helper.ts
-├── fixtures/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Data.ts
-└── fixtures/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Labels.ts  ← TH/EN UI labels
-```
-
-**Forbidden:**
-- `waitForTimeout()`: no hard waits, use smart waits
-- Hardcoded credentials — use `.env`
-- CSS/XPath in UI mode — use hybrid: `getByTestId` to scope + `getByRole({ name: L.keyName })` to target
-- `nth()`/`first()` without a filter — use `filter({ hasText: '...' })`
-- Hardcoded test data in spec — use fixtures
-- Static import from `pg` — use `await import('pg')` (Windows CI breaks)
-- Missing JSDoc comments in Thai on all public methods
-- Hardcoded Thai/English text in `getByRole({ name })` — use `L.keyName` from `Labels.ts`
+**Structure, Naming & Forbidden Patterns:** Follow `rules/playwright/pw-coding-standards.md` (§ Project Structure & Layer Roles, `api.md`, `web-ui.md`, `mobile.md`), `rules/data-testid-mapping.md`, and `skills/playwright-testing/references/db-writer.md` (dynamic `await import('pg')`).
 
 **Labels pattern (MANDATORY for Web UI):**
 ```typescript
 // fixtures/[SYSTEM_KEBAB]/[SYSTEM_FEATURE_KEBAB]/[systemFeature]Labels.ts
 export const flightBookingLabels = {
   th: {
-    btnSelectFlight:  'Select',
-    btnSearchFlights: 'Search flights',
-    btnConfirmBooking:'Confirm booking',
+    btnSelectFlight:  'เลือก',
+    btnSearchFlights: 'ค้นหาเที่ยวบิน',
+    btnConfirmBooking:'ยืนยันการจอง',
   },
   en: {
     btnSelectFlight:  'Select',
@@ -150,7 +128,7 @@ Static quality audit before execution — no running tests.
 - Architecture matches blueprint
 - DB methods follow strategy (seed/verify/cleanup)
 - No forbidden patterns
-- JSDoc comments present (Thai)
+- JSDoc/TSDoc on helper functions where helpful (project's documentation language)
 - Package.json scripts complete (SIT+UAT, CLI+GUI)
 - Lessons Applied from implementation plan
 - Self-Healing Ready: descriptive actions + proper logging
@@ -176,7 +154,7 @@ Run tests and capture results.
 3. Read the line output — total, passed, failed, error messages (add `--reporter=line,json` only when a report file is needed)
 4. On failure → `skills/ai-sdlc/references/qa-automation-loop.md`'s Test Execution → Heal escalation
 5. Record lessons to Reflexion Log — only technical patterns, ignore env issues
-6. Cleanup recordings: if all tests pass and webui_automation, offer to delete test-*.spec.ts recorder files
+6. Cleanup recordings: if all tests pass and Web UI, offer to delete `test-*.spec.ts` recorder files
 
 ## 4. Self-Healing (Reflexion Pattern)
 
@@ -193,17 +171,7 @@ across platforms, see `skills/ai-sdlc/references/qa-automation-loop.md`. Playwri
 
 **Visual-First Debugging (before changing code):**
 
-Follow `references/runtime-inspection.md`'s 8-step workflow to inspect the live app before modifying any code. **Take a screenshot after every action (mandatory):**
-
-```bash
-# 1. Reproduce in headed/debug mode
-npx playwright test --headed --grep "failing test name"
-npx playwright test --debug
-
-# 2. Full session trace (view with show-trace)
-npx playwright test --trace on
-npx playwright show-trace test-results/trace.zip
-```
+Follow `references/runtime-inspection.md` to reproduce in `--headed`/`--debug`/`--trace` mode and inspect the live app before modifying any code. **Take a screenshot after every action (mandatory):**
 
 ```typescript
 // 3. Screenshot at point of failure (see runtime-inspection.md § 6)
@@ -229,7 +197,7 @@ connection refused. Code (heal) = element not found, assertion failed, timeout (
 | Error | Fix |
 |-------|-----|
 | Element not found | Check locator priority, verify case-sensitivity and nested modal layers |
-| Timeout | Add waitForResponse, increase timeout |
+| Timeout | Check selector/endpoint/data, add `waitForResponse` or web-first assertion; fix cause rather than raising timeout |
 | Click intercepted | Close modal first, scroll into view |
 | Assertion failed | Verify test data, add waitFor assertion |
 | Flaky | Use fixed seed, mock external APIs |

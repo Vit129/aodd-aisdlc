@@ -9,7 +9,7 @@ record the reason, manual verification steps and expected result. Other paths fo
 
 Scenario: use your scenario skill or tool, or write it by hand — it produces the
 `[TS-XXXX]`/`[TC-XXXX]`-tagged scenario list Phase 4 implements
-against. If Phase 2 flagged a security concern, fold the security QA scenarios into this same scenario list rather than a separate pass.
+against. If Phase 2 flagged a security concern, fold the security QA scenarios into this same Gate 2 review pass (stored in their own `testScenario-{feature}-security.md` file per `skills/test-scenario/references/ts-design.md` §3).
 
 Next to each scenario, state the public seam it will be tested at (the boundary — an API endpoint,
 a public function, a UI element — not the internal steps behind it), or mark it manual with its

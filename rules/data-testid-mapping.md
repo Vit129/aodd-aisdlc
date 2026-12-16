@@ -67,7 +67,7 @@ container             → dlg, nav, frm, tst
 4. Page name is camelCase with a `Page` suffix: `searchMapPermissionPage`, `createNewUserPage`
 5. If a name collides across sections, add context to disambiguate: `txt_billingEmail_checkoutPage` vs `txt_shippingEmail_checkoutPage`
 6. Dynamic elements use an index/id placeholder: `btn_actionEditRow-{N}_{page}`, `chk_permView-{index}-{roleId}_{page}`
-7. Keep it short but legible
+7. Keep it short but legible (for isolated component tests, the component name may replace `{page-name}`, e.g. `lbl_origin_flightCard`)
 
 ## Shared Components
 

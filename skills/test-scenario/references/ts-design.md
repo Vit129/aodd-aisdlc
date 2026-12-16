@@ -37,11 +37,11 @@ Every scenario maps 1:1 to Markdown and RFC 4180 CSV:
 | 9 | `Automation Status` | `Automated` / `Automatable` / `Cannot automate` | Default: `Automatable` |
 
 ### Priority & Automation Matrix
-
-- **Critical:** Blocks core revenue/security flow (Login, Payment, Order submit). **Must automate (API + UI).**
-- **High:** Important business feature/credibility (Approve/Reject, Export, Notifications). **Must automate (API + UI).**
-- **Medium:** Supporting feature (Profile update, Filters/Search). **API mandatory, UI optional.**
-- **Low:** Cosmetic/styling/typos. **API only or manual.**
+Automation scope by priority lives in `rules/playwright/pw-coding-standards.md` § Priority & Scope. Business-impact definitions:
+- **Critical:** Blocks core revenue/security flow (Login, Payment, Order submit).
+- **High:** Important business feature/credibility (Approve/Reject, Export, Notifications).
+- **Medium:** Supporting feature (Profile update, Filters/Search).
+- **Low:** Cosmetic/styling/typos.
 
 ---
 
@@ -49,11 +49,11 @@ Every scenario maps 1:1 to Markdown and RFC 4180 CSV:
 
 1. **Paired Design (API + UI):** For features testable both ways, design both pairs and let user choose which platform to implement.
 2. **Platform File Separation:** Store scenarios in separate files per platform:
-   - `tests/test-scenario/{feature-kebab}/testScenario-{feature-kebab}-api.md` (+ `.csv`)
-   - `tests/test-scenario/{feature-kebab}/testScenario-{feature-kebab}-web-ui.md` (+ `.csv`)
-   - `tests/test-scenario/{feature-kebab}/testScenario-{feature-kebab}-mobile.md` (+ `.csv`)
+   - `tests/test-scenario/{system-kebab}/{feature-kebab}/testScenario-{feature-kebab}-api.md` (+ `.csv`)
+   - `tests/test-scenario/{system-kebab}/{feature-kebab}/testScenario-{feature-kebab}-web-ui.md` (+ `.csv`)
+   - `tests/test-scenario/{system-kebab}/{feature-kebab}/testScenario-{feature-kebab}-mobile.md` (+ `.csv`)
 3. **Security Scenarios ALWAYS Separate:**
-   - `tests/test-scenario/{feature-kebab}/testScenario-{feature-kebab}-security.md` (+ `.csv`)
+   - `tests/test-scenario/{system-kebab}/{feature-kebab}/testScenario-{feature-kebab}-security.md` (+ `.csv`)
    - Never mix `[Security]` scenarios into functional files (different review cycle and pipeline).
 
 ---

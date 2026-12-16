@@ -52,6 +52,7 @@ Shared environment, tooling, and architectural facts for Playwright test automat
 ```
 tests/api-testing/
 ├── tests-api/[system-kebab]/[feature-kebab]/[feature].spec.ts
+├── services/[system-kebab]/[domain]Service.ts
 ├── helpers/[system-kebab]/[feature-kebab]/[feature]Helper.ts
 ├── schemas/[system-kebab]/[feature-kebab]/[feature]Schema.ts
 └── fixtures/[system-kebab]/[feature-kebab]/[feature]Data.ts
@@ -62,6 +63,9 @@ tests/web-testing/
 ├── helpers/[system-kebab]/[feature-kebab]/[feature]Helper.ts
 ├── fixtures/[system-kebab]/[feature-kebab]/[feature]Data.ts
 └── fixtures/[system-kebab]/[feature-kebab]/[feature]Labels.ts
+
+tests/mobile-testing/
+└── (Mobilewright layout: pages/, fixtures/, tests-mobile/ — see rules/playwright/mobile.md)
 
 tests/shared-fixtures/
 └── [system-kebab]/[feature-kebab]/[feature]SharedData.ts
@@ -102,8 +106,8 @@ Before writing a suite, declare the layer split: Page Objects (`pages/`), Helper
 
 ## 3. Reference Links
 
-- 🌐 **Web UI Detailed Rules & Templates:** `rules/playwright/web-ui.md`
-- 🔌 **API Detailed Rules & Templates:** `rules/playwright/api.md`
+- 🌐 **Web UI Detailed Rules:** `rules/playwright/web-ui.md`
+- 🔌 **API Detailed Rules:** `rules/playwright/api.md`
 - 📱 **Mobile app rules (Mobilewright):** `rules/playwright/mobile.md`
 - 🏷️ **data-testid Naming Standard:** `rules/data-testid-mapping.md`
 

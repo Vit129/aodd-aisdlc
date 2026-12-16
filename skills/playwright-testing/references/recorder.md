@@ -42,18 +42,11 @@ npx playwright codegen <url> \
    - Forms → `fillForm(data)`
    - Tables → `clickRowAction(row, action)`
    - Wizards → `completeWizard(steps)`
-5. Transform to Page Object — methods from actions, improved locators, test data as JSON
+5. Transform to Page Object — methods from actions, improved locators, test data in `[feature]Data.ts` fixtures
 6. Replace hard waits with smart waits
 
 ## Locator priority
-`rules/playwright/pw-coding-standards.md` § Locators & Wait Rules (getByTestId first, CSS/XPath last).
-
-**Hybrid pattern (standard):**
-```typescript
-// scope by testId, target by role + label from Labels.ts
-page.getByTestId('crd_flightResult-FL001_flightSearchPage')
-    .getByRole('button', { name: L.btnSelectFlight }).click()
-```
+`rules/playwright/pw-coding-standards.md` § Locators & Wait Rules and `rules/data-testid-mapping.md` § Usage (Hybrid pattern).
 
 ## Pattern Transformations
 
@@ -78,6 +71,6 @@ page.getByTestId('crd_flightResult-FL001_flightSearchPage')
 ## Rules
 - Never copy recordings directly into spec files
 - Every recording must be analyzed and transformed to POM first
-- Replace all `waitForTimeout()` with smart waits
+- Replace all hard waits with smart waits (`rules/playwright/pw-coding-standards.md`)
 - Extract repeated sequences into reusable methods
 - Flag all locator violations with suggestions

@@ -47,11 +47,10 @@ Parse test scenario files (CSV or Markdown) and extract automatable test cases f
 ### How it works
 1. **Read CSV file** — locate `testScenario-{feature}.csv` or `testScenario-{feature}-{platform}.csv` in the test-scenario directory
 2. **Filter automatable** — keep only rows where `Automation Status` = "Automatable" (col 9)
-3. **Filter by type and priority** — there is no separate `Test_type` column; parse the `[TestType]` bracket from `Title` (col 2), e.g. `[UI][Success] ...` → `UI`. Match against the caller's `workflow_type` if one was passed:
+3. **Filter by type and priority** — there is no separate `Test_type` column; parse the `[TestType]` bracket from `Title` (col 2), e.g. `[UI][FE-IT][Success] ...` → `UI`. Match against the caller's `workflow_type` if one was passed:
    - `[API]` / `workflow_type = api_automation` → include all priorities (Critical, High, Medium, Low)
    - `[UI]` / `workflow_type = webui_automation` → include Critical and High only
-   - `[Mobile]` (Android) / `workflow_type = android_automation` → include Critical and High only
-   - `[Mobile]` (iOS) / `workflow_type = ios_automation` → include Critical and High only
+   - `[Mobile]` / `workflow_type = mobile_automation` → include Critical and High only
 4. **Extract metadata from MD file** — system name, feature name, business rules, invariants
 5. **Output as simple list** — write to implementation plan in this format, not a complex table
 

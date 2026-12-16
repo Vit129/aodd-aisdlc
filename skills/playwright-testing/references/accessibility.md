@@ -86,7 +86,10 @@ test('[TC-0005][FE-IT] accessibility scan with readable output', async ({ page }
   const { violations } = await new AxeBuilder({ page }).analyze()
 
   if (violations.length > 0) {
-    console.log('Violations:', JSON.stringify(formatViolations(violations), null, 2))
+    await test.info().attach('a11y-violations', {
+      body: JSON.stringify(formatViolations(violations), null, 2),
+      contentType: 'application/json',
+    })
   }
 
   expect(violations).toEqual([])
@@ -133,7 +136,7 @@ test('[TC-0006][FE-IT] booking flow is accessible throughout', async ({ page }) 
 ```typescript
 // Check ARIA roles
 await expect(page.getByRole('dialog')).toBeVisible()
-await expect(page.getByRole('button', { name: 'Search Flights' })).toBeEnabled()
+await expect(page.getByRole('button', { name: L.btnSearchFlights })).toBeEnabled()
 
 // Check ARIA attributes
 await expect(page.getByTestId('lbl_loading_shared')).toHaveAttribute('aria-busy', 'true')
@@ -148,7 +151,7 @@ await expect(page.getByTestId('lnk_skipToContent_bookingPage')).toBeFocused()
 
 ```yaml
 - name: Run accessibility tests
-  run: npx playwright test tests/accessibility/ --reporter=html
+  run: npx playwright test --grep @a11y --reporter=line,html
 
 - name: Upload accessibility report
   if: always()

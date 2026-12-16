@@ -36,7 +36,7 @@ tests/mobile-testing/
 └── fixtures/[system-kebab]/[feature-kebab]/[feature]Labels.ts
 ```
 
-package.json scripts use the prefix `mobile` and `mobilewright.config.ts`, with the same naming pattern as `pw-coding-standards.md` § Hybrid Execution Strategy. cliMode runs `npx mobilewright test --reporter=list`; add a guiMode script only if the installed CLI offers a UI mode (`npx mobilewright test --help`).
+package.json scripts use the prefix `mobile` and `mobilewright.config.ts`, with the same naming pattern as `pw-coding-standards.md` § Hybrid Execution Strategy. cliMode runs `npx mobilewright test --reporter=line`; add a guiMode script only if the installed CLI offers a UI mode (`npx mobilewright test --help`).
 
 ## Data, mocks and evidence
 

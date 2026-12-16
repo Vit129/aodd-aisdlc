@@ -44,11 +44,11 @@ Collect the generated code into a Playwright test:
 ```typescript
 import { test, expect } from '@playwright/test';
 
-test('login flow', async ({ page }) => {
+test('[TC-0001][FE-IT] login flow', async ({ page }) => {
   // Generated code from playwright-cli session:
   await page.goto('https://example.com/login');
   await page.getByRole('textbox', { name: 'Email' }).fill('user@example.com');
-  await page.getByRole('textbox', { name: 'Password' }).fill('password123');
+  await page.getByRole('textbox', { name: 'Password' }).fill(process.env.TEST_PASSWORD!);
   await page.getByRole('button', { name: 'Sign In' }).click();
 
   // Add assertions
@@ -320,8 +320,8 @@ Collect the generated code and write the test file at the path given in the spec
 // seed: tests/seed.spec.ts
 import { test, expect } from './fixtures';   // or '@playwright/test' if no fixtures file
 
-test.describe('Signing in and out', () => {
-  test('should sign in', async ({ page }) => {
+test.describe('[TS-0001] Signing in and out', () => {
+  test('[TC-0001][FE-IT] should sign in', async ({ page }) => {
     // 1. Navigate to the application
     // (handled by the seed fixture)
 
@@ -329,7 +329,7 @@ test.describe('Signing in and out', () => {
     await page.getByRole('textbox', { name: 'username' }).fill('John Doe');
 
     // 3. Type password
-    await page.getByRole('textbox', { name: 'password' }).fill('TestPassword');
+    await page.getByRole('textbox', { name: 'password' }).fill(process.env.TEST_PASSWORD!);
 
     // 4. Press Enter to submit
     await page.getByRole('textbox', { name: 'password' }).press('Enter');
@@ -341,7 +341,7 @@ test.describe('Signing in and out', () => {
 
 Rules:
 
-- **One test per file.** File path, describe name, and test name come verbatim from the spec (minus the ordinal). In an AODD project, the spec's paths and names follow `rules/playwright/pw-coding-standards.md` (§ Project Structure & Layer Roles, § Mandatory Naming & Tags: `[TC-xxxx][LAYER-KIND]`, lowerCamelCase files); the kebab-case paths in this file are generic examples.
+- **One test per file (upstream generator default).** In non-AODD projects, file path, describe name, and test name come verbatim from the spec. In an AODD project, group tests into one `lowerCamelCase` `[feature].spec.ts` per feature under `tests/web-testing/tests-web/[system]/[feature]/` per `rules/playwright/pw-coding-standards.md`; the `tests/...` paths in this file are generic upstream examples.
 - Prefix each numbered step with a `// N. <step text>` comment before its actions.
 - Use the describe group name verbatim from the spec (no `1.` ordinal).
 - Import from `./fixtures` if the project has one; otherwise `@playwright/test`.
@@ -356,21 +356,21 @@ Loop 2.2 over the targeted scenarios one at a time, restarting the seed between 
 After generation, run the new tests once:
 
 ```bash
-PLAYWRIGHT_HTML_OPEN=never npx playwright test tests/<group>/<scenario>.spec.ts
+PLAYWRIGHT_HTML_OPEN=never npx playwright test --reporter=line tests/<group>/<scenario>.spec.ts
 ```
 
-Any failure goes to Section 3.
+Any failure goes to Section 3 (1 heal attempt, Impact Analysis, Reflexion Log per `skills/ai-sdlc/references/qa-automation-loop.md`).
 
 ---
 
 ## 3. Heal
 
-Goal: fix failing tests, and update the spec if the app's intended behaviour changed.
+Goal: fix failing tests (1 attempt only per `qa-automation-loop.md`, then `/debug`), and update the spec if the app's intended behaviour changed.
 
 ### 3.1 Find failing tests
 
 ```bash
-PLAYWRIGHT_HTML_OPEN=never npx playwright test
+PLAYWRIGHT_HTML_OPEN=never npx playwright test --reporter=line
 ```
 
 Record the list of failing `<file>:<line>` entries and process them one at a time. Do not attempt parallel fixes — shared state and the single CLI session make that fragile.

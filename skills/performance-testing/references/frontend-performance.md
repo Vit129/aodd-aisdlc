@@ -22,7 +22,7 @@ Capture performance metrics during functional test execution without launching s
 ```typescript
 import { test, expect } from '@playwright/test';
 
-test.describe('@Performance Frontend Profiling', () => {
+test.describe('[TS-0001] @Performance Frontend Profiling', () => {
   test('[TC-0001][FE-IT] measure page load + API latency', async ({ page, context }) => {
     await context.tracing.start({ screenshots: true, snapshots: true });
 
@@ -47,12 +47,16 @@ test.describe('@Performance Frontend Profiling', () => {
         const metrics: Record<string, number> = {};
         new PerformanceObserver((entryList) => {
           for (const entry of entryList.getEntries()) {
-            if (entry.entryType === 'largest-contentful-paint') metrics.LCP = entry.startTime;
-            if (entry.entryType === 'layout-shift' && !(entry as any).hadRecentInput) {
+            metrics.LCP = entry.startTime;
+          }
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+        new PerformanceObserver((entryList) => {
+          for (const entry of entryList.getEntries()) {
+            if (!(entry as any).hadRecentInput) {
               metrics.CLS = (metrics.CLS || 0) + (entry as any).value;
             }
           }
-        }).observe({ type: 'largest-contentful-paint', buffered: true });
+        }).observe({ type: 'layout-shift', buffered: true });
         setTimeout(() => resolve(metrics), 2000); // fixed measurement window for buffered entries, not a test wait
       });
     });

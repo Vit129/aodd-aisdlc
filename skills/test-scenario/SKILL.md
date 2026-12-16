@@ -33,7 +33,7 @@ Step 6: CSV Self-Check & Finalize   → references/ts-design.md §7 (verify 9-co
 Step 7: Done ✅
 ```
 
-**Hard rules:** Reuse Analysis is mandatory before design. Each batch MUST pause for user approval. AI MUST NOT self-approve. As batches are approved, write directly to BOTH `.md` and `.csv` files. Data Gen and CSV export are never optional.
+**Hard rules:** Reuse Analysis is mandatory before design. Each batch MUST pause for user approval. AI MUST NOT self-approve. As batches are approved, write directly to BOTH `.md` and `.csv` files. Data Gen and CSV export are never optional. When invoked from Phase 3 (`/test-plan`), include each scenario's public seam or manual verification boundary and consolidate approval into Gate 2 (`rules/ai-sdlc-workflow.md`).
 
 ## Batch Skip Guard (fires immediately on any skip signal)
 

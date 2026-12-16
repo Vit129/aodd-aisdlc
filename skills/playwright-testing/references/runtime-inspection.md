@@ -81,8 +81,8 @@ const text = await element.textContent();
 console.log({ isVisible, isEnabled, text });
 
 // Dump accessibility tree (useful for screen reader issues)
-const snapshot = await page.accessibility.snapshot();
-console.log(JSON.stringify(snapshot, null, 2));
+const snapshot = await page.locator('body').ariaSnapshot();
+console.log(snapshot);
 
 // Get all matching elements (find duplicates)
 const all = await page.getByRole('button', { name: 'Submit' }).all();

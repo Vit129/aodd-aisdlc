@@ -7,9 +7,9 @@ Generate database config and service classes for Playwright test data management
 - Need to generate DbConfig and DbService files
 
 ## Steps
-1. Read DB Strategy from implementation plan (Phase 1 + Phase 2)
-2. Generate `[Feature]DbConfig.ts` — reads from `.env` (DB_HOST, DB_PORT, etc.)
-3. Generate `[Feature]DbService.ts` with methods:
+1. Read DB Strategy from implementation plan (Phase 1 + Phase 2); target directory: `tests/db-scripts/[system]/[feature]/` (`skills/ai-sdlc/references/dev-qa-handoff.md` § DB seed/verify/cleanup strategy)
+2. Generate `[feature]DbConfig.ts` — reads from `.env` (DB_HOST, DB_PORT, etc.)
+3. Generate `[feature]DbService.ts` with methods:
    - `connect()` — initialize connection
    - `checkConnection()` — health check for fallback logic
    - `seed[Feature](params, testId)` — insert test data tagged with testId

@@ -3,6 +3,16 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.17.0] - 2026-12-16
+
+### Added
+- Graph and backlinks commands for the vault link graph (#190) (`e9b6832`)
+
+### Documentation
+- Consolidate Verification routing into single home (#191) (`1c5f3f7`)
+- Define Gemini Neon/Hydrogen role mapping in agy.md (#192) (`5089979`)
+- Team mode rule (single, fan-out, team; runner owns git) (#193) (`0b7b51d`)
+
 ## [0.16.0] - 2026-12-16
 
 ### Added

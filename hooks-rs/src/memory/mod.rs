@@ -5,6 +5,7 @@ pub mod unified_memory_guard;
 pub mod index;
 pub mod mcp;
 pub mod notes;
+pub mod wiki;
 pub mod recall;
 pub mod project_memory;
 pub mod session_start;

@@ -652,6 +652,34 @@ fn notes_write_read_find_refuse() {
 }
 
 #[test]
+fn wiki_write_query_lint_and_sources() {
+    let t = scratch("wiki");
+    fs::create_dir_all(t.join("memory-vault/demo/knowledge")).unwrap();
+    fs::write(t.join("memory-vault/demo/knowledge/rust.md"), "# Rust port\n\nhooks in rust\n").unwrap();
+    let w = r#"{"slug": "rust-port", "title": "Rust port", "body": "See [[rust]] and [[missing]].", "sources": ["vlib:v1@00:01"], "source_ai": "claude"}"#;
+    let (c, o) = notes(&t, "wiki-write", w);
+    assert_eq!((c, o.trim_end()), (0, "created wiki/pages/rust-port.md; log.md appended, index.md rebuilt"));
+    assert!(notes(&t, "wiki-write", w).1.starts_with("updated"));
+    assert_eq!(notes(&t, "wiki-write", r#"{"slug": "Bad", "title": "x", "body": "y", "source_ai": "claude"}"#).0, 2);
+    assert!(notes(&t, "wiki-read", r#"{"slug": "rust-port"}"#).1.starts_with("---\ntitle: \"Rust port\""));
+    let (_, q) = notes(&t, "wiki-query", r#"{"q": "rust"}"#);
+    assert!(q.contains(r#""page": "rust-port""#) && q.contains(r#""path": "demo/knowledge/rust.md""#) && q.trim_end().ends_with(r#""vlib": "unavailable"}"#), "{q}");
+    let (_, l) = notes(&t, "wiki-lint", r#"{"today": "2020-01-01"}"#);
+    assert!(l.contains(r#""broken_links": [{"page": "rust-port", "link": "missing"}]"#) && l.contains(r#""uningested": "unavailable""#), "{l}");
+    let lib = t.join("lib.sh");
+    fs::write(&lib, "echo '[{\"id\": \"v1\", \"title\": \"a\"}, {\"id\": \"v2\", \"title\": \"b\"}]'\n").unwrap();
+    let out = Command::new(hook_bin())
+        .args(["memory", "notes", "wiki-queue", "--vault", &t.to_string_lossy()])
+        .env("AODD_STATE", t.join(".state"))
+        .env("AODD_WIKI_SOURCES_CMD", format!("sh {}", lib.display()))
+        .output()
+        .unwrap();
+    let o = String::from_utf8_lossy(&out.stdout);
+    assert!(o.starts_with(r#"{"pending": 1, "items": [{"id": "v2""#), "{o}");
+    let _ = fs::remove_dir_all(&t);
+}
+
+#[test]
 fn notes_semantic_hits_come_from_the_vector_worker() {
     let t = scratch("notes-vec");
     fs::create_dir_all(t.join("memory-vault/demo/knowledge")).unwrap();

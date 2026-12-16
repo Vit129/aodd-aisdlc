@@ -28,5 +28,5 @@ assert r.returncode == 3 and '"memory_dir":null' in r.stdout, (r.returncode, r.s
 r = subprocess.run([str(bin_path), "memory", "notes", "list", "--vault", "/nonexistent"], capture_output=True, text=True)
 assert r.returncode == 2 and r.stdout.startswith("error: central memory repo is not cloned"), (r.returncode, r.stdout)
 r = subprocess.run([str(bin_path), "memory", "mcp"], input='{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n', capture_output=True, text=True)
-assert '"memory_write"' in r.stdout and '"memory_neighbors"' in r.stdout, r.stdout[:200]
+assert all(f'"{t}"' in r.stdout for t in ('memory_write', 'memory_neighbors', 'wiki_query', 'wiki_write')), r.stdout[:200]
 print("ok")

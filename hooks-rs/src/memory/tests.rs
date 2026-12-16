@@ -617,3 +617,33 @@ fn secret_scan_reports_shared_patterns() {
     let (rc, v) = run_cli(&["secret-scan"], &t, "nothing secret\n");
     assert_eq!((rc, v), (0, serde_json::json!([])));
 }
+
+/// `aodd-hooks memory notes <op> <json>` against a temp vault; returns (exit code, stdout).
+fn notes(vault: &Path, op: &str, args: &str) -> (i32, String) {
+    let out = Command::new(hook_bin())
+        .args(["memory", "notes", op, "--vault", &vault.to_string_lossy(), args])
+        .env("AODD_STATE", vault.join(".state"))
+        .env_remove("AODD_HOME")
+        .output()
+        .unwrap();
+    (out.status.code().unwrap_or(-1), String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+#[test]
+fn notes_write_read_find_refuse() {
+    let t = scratch("notes");
+    fs::create_dir_all(t.join("memory-vault")).unwrap();
+    let w = r#"{"project": "demo", "topic": "auth", "kind": "fact", "text": "tokens  rotate daily", "source_ai": "claude"}"#;
+    let (c, o) = notes(&t, "write", w);
+    assert_eq!(c, 0, "{o}");
+    assert!(o.starts_with("added demo/knowledge/auth.md"), "{o}");
+    assert!(notes(&t, "write", w).1.starts_with("unchanged"));
+    let secret = format!(r#"{{"project": "demo", "topic": "auth", "kind": "fact", "text": "ghp_{}", "source_ai": "claude"}}"#, "a".repeat(36));
+    let (c, o) = notes(&t, "write", &secret);
+    assert!(c == 2 && o.contains("looks like a real"), "{o}");
+    assert_eq!(notes(&t, "read", r#"{"project": "demo", "path": "../x.md"}"#).0, 2);
+    assert!(notes(&t, "read", r#"{"project": "demo", "path": "knowledge/auth.md"}"#).1.contains("tokens rotate daily"));
+    assert!(notes(&t, "find", r#"{"project": "demo", "query": "ROTATE", "mode": "keyword"}"#).1.starts_with("knowledge/auth.md:"));
+    assert!(t.join("memory-vault/demo/INDEX.md").is_file());
+    let _ = fs::remove_dir_all(&t);
+}

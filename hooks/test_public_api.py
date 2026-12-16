@@ -25,4 +25,8 @@ for sub in ("paths", "dispatch", "auditor-readonly", "secret-read-guard", "codin
     assert r.returncode in (0, 1), (sub, r.returncode)
 r = subprocess.run([str(bin_path), "memory", "resolve", "/"], capture_output=True, text=True)
 assert r.returncode == 3 and '"memory_dir":null' in r.stdout, (r.returncode, r.stdout)
+r = subprocess.run([str(bin_path), "memory", "notes", "list", "--vault", "/nonexistent"], capture_output=True, text=True)
+assert r.returncode == 2 and r.stdout.startswith("error: central memory repo is not cloned"), (r.returncode, r.stdout)
+r = subprocess.run([str(bin_path), "memory", "mcp"], input='{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n', capture_output=True, text=True)
+assert '"memory_write"' in r.stdout and '"memory_neighbors"' in r.stdout, r.stdout[:200]
 print("ok")

@@ -15,7 +15,7 @@ use super::{clen, clip, files_under, is_md, py_str, read_lossy, stdin_json};
 use crate::paths;
 
 const MAX_HITS: usize = 3;
-const MAX_LINE: usize = 170;
+pub(super) const MAX_LINE: usize = 170;
 const MAX_GIST: usize = 200;
 const MIN_MATCHED_KEYWORDS: usize = 2;
 const MAX_KEYWORDS: usize = 15;

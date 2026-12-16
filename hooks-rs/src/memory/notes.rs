@@ -667,7 +667,7 @@ fn start_vector() -> Option<Vector> {
     Some(Vector { child, rx })
 }
 
-fn vector_hits(query: &str, limit: usize, project: Option<&str>, mode: &str) -> Vec<Hit> {
+pub(super) fn vector_hits(query: &str, limit: usize, project: Option<&str>, mode: &str) -> Vec<Hit> {
     if mode != "semantic" && !paths::state().join("vault-vectors.db").is_file() {
         return Vec::new();
     }
@@ -1166,7 +1166,10 @@ pub fn call(op: &str, a: &Map<String, Value>) -> R<String> {
         "list" | "memory_list" => list(a),
         "find" | "memory_find" => find(a),
         "neighbors" | "memory_neighbors" => neighbors(a),
-        other => super::wiki::call(other, a).unwrap_or_else(|| Err(format!("unknown tool {other}"))),
+        other => super::wiki::call(other, a)
+            .or_else(|| super::session::call(other, a))
+            .or_else(|| super::code_search::call(other, a))
+            .unwrap_or_else(|| Err(format!("unknown tool {other}"))),
     }
 }
 
@@ -1200,7 +1203,7 @@ pub fn run(args: &[String]) -> i32 {
         }
     };
     let Some(op) = rest.first() else {
-        eprintln!("usage: aodd-hooks memory notes <context|read|write|list|find|neighbors|wiki-read|wiki-write|wiki-query|wiki-lint|wiki-queue> [--vault DIR] [JSON args]");
+        eprintln!("usage: aodd-hooks memory notes <context|read|write|list|find|neighbors|wiki-read|wiki-write|wiki-query|wiki-lint|wiki-queue|search|timeline|get_observations|project_search> [--vault DIR] [JSON args]");
         return 1;
     };
     let a: Map<String, Value> = match rest.get(1).map(|s| serde_json::from_str::<Value>(s)) {

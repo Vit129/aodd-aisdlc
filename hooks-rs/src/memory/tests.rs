@@ -680,6 +680,36 @@ fn wiki_write_query_lint_and_sources() {
 }
 
 #[test]
+fn session_tools_and_project_search() {
+    let t = scratch("sess");
+    fs::create_dir_all(t.join("memory-vault/demo/knowledge")).unwrap();
+    fs::write(t.join("memory-vault/demo/knowledge/auth.md"), "# Auth\n\nWhy we rotate tokens daily\n").unwrap();
+    let db = t.join("s.db");
+    let con = rusqlite::Connection::open(&db).unwrap();
+    con.execute_batch("CREATE VIRTUAL TABLE messages_fts USING fts5(content, session_id UNINDEXED, project UNINDEXED, role UNINDEXED, timestamp UNINDEXED, cwd UNINDEXED);
+        INSERT INTO messages_fts(rowid, content, session_id, project, role, timestamp, cwd) VALUES
+        (1, 'rotate tokens', 's1', 'demo', 'user', '2026-01-02T03:04:05Z', '/x'), (2, 'done', 's1', 'demo', 'assistant', NULL, '/x');").unwrap();
+    drop(con);
+    let run = |op: &str, a: &str| {
+        let out = Command::new(hook_bin())
+            .args(["memory", "notes", op, "--vault", &t.to_string_lossy(), a])
+            .env("AODD_STATE", t.join(".state"))
+            .env("AODD_SESSION_DB", &db)
+            .env_remove("AODD_HOME")
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).trim_end().to_string()
+    };
+    let s = run("search", r#"{"query": "rotate"}"#);
+    assert!(s.ends_with("#1 [2026-01-02T03:04] demo user: [rotate] tokens"), "{s}");
+    assert_eq!(run("timeline", r#"{"id": 2}"#), "#1 [2026-01-02T03:04] demo user: rotate tokens\n#2 [?] demo assistant: done");
+    assert_eq!(run("get_observations", r#"{"ids": []}"#), "no rows");
+    let p = run("project_search", r#"{"project": "demo", "query": "why rotate", "mode": "memory"}"#);
+    assert!(p.starts_with(r#"{"mode":"memory","total":{"memory":1,"code":0},"shown":1,"hits":[{"src":"memory","path":"knowledge/auth.md","line":3"#), "{p}");
+    let _ = fs::remove_dir_all(&t);
+}
+
+#[test]
 fn notes_semantic_hits_come_from_the_vector_worker() {
     let t = scratch("notes-vec");
     fs::create_dir_all(t.join("memory-vault/demo/knowledge")).unwrap();

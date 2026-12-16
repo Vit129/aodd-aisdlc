@@ -50,22 +50,29 @@ pub enum J {
 
 impl J {
     pub fn dump(&self) -> String {
+        self.dumps(false)
+    }
+
+    /// `compact` = Python `separators=(",", ":")`.
+    pub fn dumps(&self, compact: bool) -> String {
+        let (item, kv) = if compact { (",", ":") } else { (", ", ": ") };
         match self {
             J::S(s) => py_str(s, false),
             J::N(n) => n.to_string(),
             J::Null => "null".into(),
-            J::A(v) => format!("[{}]", v.iter().map(J::dump).collect::<Vec<_>>().join(", ")),
-            J::O(v) => format!("{{{}}}", v.iter().map(|(k, x)| format!("{}: {}", py_str(k, false), x.dump())).collect::<Vec<_>>().join(", ")),
-            J::V(v) => dump_value(v),
+            J::A(v) => format!("[{}]", v.iter().map(|x| x.dumps(compact)).collect::<Vec<_>>().join(item)),
+            J::O(v) => format!("{{{}}}", v.iter().map(|(k, x)| format!("{}{kv}{}", py_str(k, false), x.dumps(compact))).collect::<Vec<_>>().join(item)),
+            J::V(v) => dump_value(v, compact),
         }
     }
 }
 
-fn dump_value(v: &Value) -> String {
+fn dump_value(v: &Value, compact: bool) -> String {
+    let (item, kv) = if compact { (",", ":") } else { (", ", ": ") };
     match v {
         Value::String(s) => py_str(s, false),
-        Value::Array(a) => format!("[{}]", a.iter().map(dump_value).collect::<Vec<_>>().join(", ")),
-        Value::Object(o) => format!("{{{}}}", o.iter().map(|(k, x)| format!("{}: {}", py_str(k, false), dump_value(x))).collect::<Vec<_>>().join(", ")),
+        Value::Array(a) => format!("[{}]", a.iter().map(|x| dump_value(x, compact)).collect::<Vec<_>>().join(item)),
+        Value::Object(o) => format!("{{{}}}", o.iter().map(|(k, x)| format!("{}{kv}{}", py_str(k, false), dump_value(x, compact))).collect::<Vec<_>>().join(item)),
         other => other.to_string(),
     }
 }
@@ -141,7 +148,7 @@ pub fn parse(text: &str) -> (Meta, String) {
 }
 
 fn render(meta: &Meta, body: &str) -> String {
-    let head: Vec<String> = FIELDS.iter().filter_map(|k| get(meta, k).map(|v| format!("{k}: {}", dump_value(v)))).collect();
+    let head: Vec<String> = FIELDS.iter().filter_map(|k| get(meta, k).map(|v| format!("{k}: {}", dump_value(v, false)))).collect();
     format!("---\n{}\n---\n\n{}\n", head.join("\n"), py_strip(body))
 }
 
@@ -472,6 +479,11 @@ fn first_line(body: &str, terms: &[String]) -> String {
 }
 
 pub fn query(a: &Map<String, Value>) -> R<String> {
+    Ok(J::O(query_j(a)?).dump())
+}
+
+/// The query result as ordered (key, value) pairs.
+pub fn query_j(a: &Map<String, Value>) -> R<Vec<(String, J)>> {
     let q = one_line(a.get("q"), "query", 200, true)?;
     let limit = a.get("limit").and_then(Value::as_i64).unwrap_or(8).max(0) as usize;
     let use_vlib = a.get("vlib").map(truthy).unwrap_or(true);
@@ -515,7 +527,7 @@ pub fn query(a: &Map<String, Value>) -> R<String> {
     }
     scored.sort_by(|x, y| (x.0, &x.1).cmp(&(y.0, &y.1)));
     k_scored.sort_by(|x, y| (x.0, &x.1).cmp(&(y.0, &y.1)));
-    let mut out = vec![
+    let mut out: Vec<(&str, J)> = vec![
         ("wiki", J::A(scored.into_iter().take(limit).map(|x| x.2).collect())),
         ("knowledge", J::A(k_scored.into_iter().take(limit).map(|x| x.2).collect())),
     ];
@@ -539,7 +551,7 @@ pub fn query(a: &Map<String, Value>) -> R<String> {
             },
         ));
     }
-    Ok(o(out).dump())
+    Ok(out.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
 }
 
 fn vault_link_ok(c: &Path, target: &str) -> bool {

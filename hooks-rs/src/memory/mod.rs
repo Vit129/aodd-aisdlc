@@ -6,6 +6,8 @@ pub mod index;
 pub mod mcp;
 pub mod notes;
 pub mod wiki;
+pub mod session;
+pub mod code_search;
 pub mod recall;
 pub mod project_memory;
 pub mod session_start;

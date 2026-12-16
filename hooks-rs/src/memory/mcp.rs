@@ -16,7 +16,8 @@ use std::time::Duration;
 
 use super::{notes, wiki};
 
-const OWN: [&str; 11] = [
+const OWN: [&str; 15] = [
+    "search", "timeline", "get_observations", "project_search",
     "memory_context", "memory_read", "memory_find", "memory_neighbors", "memory_list", "memory_write",
     "wiki_queue", "wiki_read", "wiki_write", "wiki_query", "wiki_lint",
 ];
@@ -149,7 +150,18 @@ fn tools() -> Value {
         {"name": "wiki_query", "description": "Search the wiki (pages ranked, title weighs double), knowledge notes and the source library (hits with timestamp citations). Answer from these with citations; save a worthwhile answer with wiki_write kind=answer.",
          "inputSchema": {"type": "object", "properties": {"q": {"type": "string"}, "limit": {"type": "integer"}, "vlib": {"type": "boolean"}}, "required": ["q"]}},
         {"name": "wiki_lint", "description": "Wiki health report (JSON): orphans, broken_links, missing_sources, uningested, stale (> stale_days), dead_code_refs, contradiction_candidates for you to judge.",
-         "inputSchema": {"type": "object", "properties": {"stale_days": {"type": "integer"}}, "required": []}}
+         "inputSchema": {"type": "object", "properties": {"stale_days": {"type": "integer"}}, "required": []}},
+        {"name": "search", "description": "Search past memory: notes plus every past session's turns and tool calls. Returns a compact index with #ids. Start here.",
+         "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}, "cwd": {"type": "string"}}, "required": ["query"]}},
+        {"name": "timeline", "description": "Show what happened around one #id in its session.",
+         "inputSchema": {"type": "object", "properties": {"id": {"type": "integer"}, "before": {"type": "integer"}, "after": {"type": "integer"}}, "required": ["id"]}},
+        {"name": "get_observations", "description": "Full text of chosen #ids (batch them).",
+         "inputSchema": {"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["ids"]}},
+        {"name": "project_search", "description": "One call over a project's code AND its memory notes; mode callers (or a 'who calls X' query) lists callers/impact. Compact JSON: total counts, path/line/symbol hits (<=200 char snippets), 'warning' if the code index lags HEAD. mode all = memory + code + knowledge wiki + source library. mode auto picks by query shape. Narrow the query when total > shown. snippets=N adds source for the top N graph hits; mode overview = architecture summary (no query); mode changed = blast radius of the branch diff (query = optional base ref). Replies stay under ~2.5 KB.",
+         "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "cwd": s("absolute project path"), "project": s("vault folder name instead of cwd"),
+            "mode": {"type": "string", "enum": ["auto", "memory", "code", "both", "all", "callers", "overview", "changed"]},
+            "limit": {"type": "integer", "description": "max hits, default 8, cap 20"},
+            "snippets": {"type": "integer", "description": "attach source (6 lines) to the top N graph hits, cap 5"}}, "required": []}}
     ])
 }
 

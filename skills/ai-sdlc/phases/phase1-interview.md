@@ -11,7 +11,7 @@ what it leaves open, challenge contradictions, and finish when every branch has 
 or the user says to stop. Having enough to start is not enough to end the interview.
 
 1. Order depends on the repo. **Extending existing code** (including a new idea in a repo that
-   already has code): skim the structure and read the relevant code and docs first, then
+   already has code): skim the structure and read the relevant code and docs first (including `CONTEXT.md`, `PRODUCT.md`, `ARCHITECTURE.md`, `DESIGN.md`, and project memory `INDEX.md`/`knowledge/` when present), then
    interview from what they show. **New work** (a new repo or module with no existing code):
    interview first. Never ask a question the code or docs can answer; use the codebase's terms
    and note any ADR-worthy decision. For version-sensitive framework/API facts, verify primary
@@ -52,9 +52,7 @@ explicitly asks for questions only or asks to stop, respect that narrower scope.
 For Requirement work, Phase 2 writes `brief.md` after mock approval. Where a path without gates
 needs a handoff brief, write it once the applicable plan is agreed.
 
-On the Requirement path, enter plan mode before Phase 2 design (`EnterPlanMode` in Claude
-Code; elsewhere the feature's Markdown plan for approval), even when questions were skipped.
-After approval, copy the direction into `plan-<slug>.md` (the plan-mode file does not persist) and build the mock from it.
+On the Requirement path, write the settled scope and acceptance criteria into `plan-<slug>.md` (Draft) before Phase 2 design, even when questions were skipped; no extra approval stop sits between Phase 1 and Phase 2 (Gate 1 sits after the Phase 2 mock).
 Handoff mechanics: `skills/ai-sdlc/references/dev-qa-handoff.md`. Record decisions and artifact
 links in the existing task progress file when required
 (`skills/ai-sdlc/references/ai-sdlc-progress-spec.md`); single-sitting work skips it.

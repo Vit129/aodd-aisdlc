@@ -16,5 +16,5 @@ Create the initial `plan-<slug>.md` when the path requires a plan and record its
 with scope and acceptance criteria. Print its absolute path and open command.
 Follow the phase file for any rendered view and reuse the existing plan when resuming.
 
-Update the interview's entries in the progress file. On the Requirement path, print
+Update the interview's entries and rewrite `## Checkpoint` in the progress file. On the Requirement path, print
 `Next: /design <slug>`. If triage selects another path, give that path's applicable entry.

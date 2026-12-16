@@ -10,6 +10,7 @@ one question at a time, before forming any hypothesis.
 
 ## 2. Reproduce first
 
+- Read `incidents/INDEX.md` first (`skills/ai-sdlc/references/incident-record.md` § Index) so recurring issues are guarded or tested rather than patched repeatedly.
 - Run the failing case yourself and capture the exact error, exit code, or wrong output.
 - **Flaky failure:** increase the reproduction rate first (repeat runs, isolate timing, seed
   randomness, or strip unrelated setup) until it fails reliably enough to test a hypothesis.
@@ -38,6 +39,7 @@ Never stack multiple speculative edits at once; test one variable per step.
 ## 5. Cross-check every clue before a fix
 
 Before writing a fix, verify that your confirmed root cause explains every observed symptom,
-log line, and caller in the blast radius. Then follow the Logic path in
-`rules/ai-sdlc-workflow.md`: write a failing regression test (RED), apply the minimal fix
-(GREEN), and confirm no other callers or invariants broke.
+log line, and caller in the blast radius. Then hand off to `/implement` on the Logic path
+(`rules/ai-sdlc-workflow.md`): write a failing regression test (RED), apply the minimal fix
+(GREEN), confirm no other callers or invariants broke, and invoke `/incident` once the fix is
+verified (exempting cosmetic fixes only).

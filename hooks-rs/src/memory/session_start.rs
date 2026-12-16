@@ -215,7 +215,7 @@ fn auto_reject(reports: &Path, agy: &[PathBuf]) -> Vec<String> {
             continue;
         }
         let done = reports.join("done");
-        let note = format!("{text}\n\n---\n**Auto-rejected (check_agy_proposal.py):** {}\n", why.join("; "));
+        let note = format!("{text}\n\n---\n**Auto-rejected (aodd-hooks check-agy-proposal):** {}\n", why.join("; "));
         if fs::create_dir_all(&done).is_err() || fs::write(p, note).is_err() {
             continue;
         }

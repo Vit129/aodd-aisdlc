@@ -136,7 +136,8 @@ copy_file() {  # copy_file <src> <dest>
   else
     echo "NEW     $d"
   fi
-  [ "$DRY" = 1 ] || { mkdir -p "$(dirname "$d")"; cp "$s" "$d"; if [ -x "$s" ]; then chmod +x "$d"; fi; }
+  # Replace, never overwrite in place: macOS kills a signed binary whose file was rewritten under the same inode.
+  [ "$DRY" = 1 ] || { mkdir -p "$(dirname "$d")"; cp "$s" "$d.aodd-new" && { if [ -x "$s" ]; then chmod +x "$d.aodd-new"; fi; mv -f "$d.aodd-new" "$d"; }; }
 }
 
 copy_tree() {  # copy_tree <relative dir> [dest root] [source root]: every file except tests and caches

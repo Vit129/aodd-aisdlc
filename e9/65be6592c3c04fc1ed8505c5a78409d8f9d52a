@@ -1,0 +1,62 @@
+rules/data-testid-mapping.md
+  h_c47042854e26db 70
+rules/playwright/mobile.md
+  h_c47042854e26db 39
+rules/playwright/pw-coding-standards.md
+  h_c47042854e26db 55,67-69,109-110
+scripts/test_retired_terms.py
+  h_c47042854e26db 20-23
+skills/ai-sdlc/phases/phase3-test-plan.md
+  h_c47042854e26db 12
+skills/performance-testing/references/frontend-performance.md
+  h_c47042854e26db 25,50-55,59
+skills/playwright-cli/SKILL.md
+  h_c47042854e26db 267,347
+skills/playwright-cli/references/playwright-tests.md
+  h_c47042854e26db 3,7
+skills/playwright-cli/references/session-management.md
+  h_c47042854e26db 52
+skills/playwright-cli/references/test-generation.md
+  h_c47042854e26db 47,51,323-324,332,344,359,362,368,373
+skills/playwright-cli/references/video-recording.md
+  h_c47042854e26db 133,137
+skills/playwright-testing/SKILL.md
+  h_c47042854e26db 48,63,69,79
+skills/playwright-testing/references/accessibility.md
+  h_c47042854e26db 89-92,139,154
+skills/playwright-testing/references/db-writer.md
+  h_c47042854e26db 10-12
+skills/playwright-testing/references/explore-to-test.md
+  h_c47042854e26db 48,73-79,148-149
+skills/playwright-testing/references/playwright-code-review.md
+  h_c47042854e26db 14,29,68
+skills/playwright-testing/references/quick-automation.md
+  h_c47042854e26db 21-22,29-30,34,66
+skills/playwright-testing/references/recorder.md
+  h_c47042854e26db 45,49,74
+skills/playwright-testing/references/runtime-inspection.md
+  h_c47042854e26db 84-85
+skills/playwright-testing/references/visual-regression.md
+  h_c47042854e26db 106
+skills/playwright-testing/references/workflow.md
+  h_c47042854e26db 12,14,19,21,23,25,29,62-74,76,91-92,94,96,103-105,131,157,174,200
+skills/security/references/rules.md
+  h_c47042854e26db 81-82,142,144,151,161,171,179,189,202,209
+skills/test-scenario/SKILL.md
+  h_c47042854e26db 36
+skills/test-scenario/references/ts-design.md
+  h_c47042854e26db 40-44,52-54,56
+skills/test-scenario/references/ts-maintenance.md
+  h_c47042854e26db 50,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e965be6592c3c04fc1ed8505c5a78409d8f9d52a",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

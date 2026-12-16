@@ -1,0 +1,23 @@
+scripts/test_single_source.py
+  s_770f9d369453d9::t_519d4ad4d797c9 31-32
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_770f9d369453d9::t_f2f7416cd51bda 15,222-233
+skills/progress/SKILL.md
+  s_770f9d369453d9::t_660e45df824a9e 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "32ed9f4923109302aec2f236861eb93548f793de",
+  "prompts": {},
+  "sessions": {
+    "s_770f9d369453d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9a03537-b3c8-4480-9ec2-80798dbfebd0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

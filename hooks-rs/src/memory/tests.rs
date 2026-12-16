@@ -652,6 +652,64 @@ fn notes_write_read_find_refuse() {
 }
 
 #[test]
+fn wiki_write_query_lint_and_sources() {
+    let t = scratch("wiki");
+    fs::create_dir_all(t.join("memory-vault/demo/knowledge")).unwrap();
+    fs::write(t.join("memory-vault/demo/knowledge/rust.md"), "# Rust port\n\nhooks in rust\n").unwrap();
+    let w = r#"{"slug": "rust-port", "title": "Rust port", "body": "See [[rust]] and [[missing]].", "sources": ["vlib:v1@00:01"], "source_ai": "claude"}"#;
+    let (c, o) = notes(&t, "wiki-write", w);
+    assert_eq!((c, o.trim_end()), (0, "created wiki/pages/rust-port.md; log.md appended, index.md rebuilt"));
+    assert!(notes(&t, "wiki-write", w).1.starts_with("updated"));
+    assert_eq!(notes(&t, "wiki-write", r#"{"slug": "Bad", "title": "x", "body": "y", "source_ai": "claude"}"#).0, 2);
+    assert!(notes(&t, "wiki-read", r#"{"slug": "rust-port"}"#).1.starts_with("---\ntitle: \"Rust port\""));
+    let (_, q) = notes(&t, "wiki-query", r#"{"q": "rust"}"#);
+    assert!(q.contains(r#""page": "rust-port""#) && q.contains(r#""path": "demo/knowledge/rust.md""#) && q.trim_end().ends_with(r#""vlib": "unavailable"}"#), "{q}");
+    let (_, l) = notes(&t, "wiki-lint", r#"{"today": "2020-01-01"}"#);
+    assert!(l.contains(r#""broken_links": [{"page": "rust-port", "link": "missing"}]"#) && l.contains(r#""uningested": "unavailable""#), "{l}");
+    let lib = t.join("lib.sh");
+    fs::write(&lib, "echo '[{\"id\": \"v1\", \"title\": \"a\"}, {\"id\": \"v2\", \"title\": \"b\"}]'\n").unwrap();
+    let out = Command::new(hook_bin())
+        .args(["memory", "notes", "wiki-queue", "--vault", &t.to_string_lossy()])
+        .env("AODD_STATE", t.join(".state"))
+        .env("AODD_WIKI_SOURCES_CMD", format!("sh {}", lib.display()))
+        .output()
+        .unwrap();
+    let o = String::from_utf8_lossy(&out.stdout);
+    assert!(o.starts_with(r#"{"pending": 1, "items": [{"id": "v2""#), "{o}");
+    let _ = fs::remove_dir_all(&t);
+}
+
+#[test]
+fn session_tools_and_project_search() {
+    let t = scratch("sess");
+    fs::create_dir_all(t.join("memory-vault/demo/knowledge")).unwrap();
+    fs::write(t.join("memory-vault/demo/knowledge/auth.md"), "# Auth\n\nWhy we rotate tokens daily\n").unwrap();
+    let db = t.join("s.db");
+    let con = rusqlite::Connection::open(&db).unwrap();
+    con.execute_batch("CREATE VIRTUAL TABLE messages_fts USING fts5(content, session_id UNINDEXED, project UNINDEXED, role UNINDEXED, timestamp UNINDEXED, cwd UNINDEXED);
+        INSERT INTO messages_fts(rowid, content, session_id, project, role, timestamp, cwd) VALUES
+        (1, 'rotate tokens', 's1', 'demo', 'user', '2026-01-02T03:04:05Z', '/x'), (2, 'done', 's1', 'demo', 'assistant', NULL, '/x');").unwrap();
+    drop(con);
+    let run = |op: &str, a: &str| {
+        let out = Command::new(hook_bin())
+            .args(["memory", "notes", op, "--vault", &t.to_string_lossy(), a])
+            .env("AODD_STATE", t.join(".state"))
+            .env("AODD_SESSION_DB", &db)
+            .env_remove("AODD_HOME")
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).trim_end().to_string()
+    };
+    let s = run("search", r#"{"query": "rotate"}"#);
+    assert!(s.ends_with("#1 [2026-01-02T03:04] demo user: [rotate] tokens"), "{s}");
+    assert_eq!(run("timeline", r#"{"id": 2}"#), "#1 [2026-01-02T03:04] demo user: rotate tokens\n#2 [?] demo assistant: done");
+    assert_eq!(run("get_observations", r#"{"ids": []}"#), "no rows");
+    let p = run("project_search", r#"{"project": "demo", "query": "why rotate", "mode": "memory"}"#);
+    assert!(p.starts_with(r#"{"mode":"memory","total":{"memory":1,"code":0},"shown":1,"hits":[{"src":"memory","path":"knowledge/auth.md","line":3"#), "{p}");
+    let _ = fs::remove_dir_all(&t);
+}
+
+#[test]
 fn notes_semantic_hits_come_from_the_vector_worker() {
     let t = scratch("notes-vec");
     fs::create_dir_all(t.join("memory-vault/demo/knowledge")).unwrap();

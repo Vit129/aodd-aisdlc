@@ -14,9 +14,13 @@ use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::Duration;
 
-use super::notes;
+use super::{notes, wiki};
 
-const OWN: [&str; 6] = ["memory_context", "memory_read", "memory_find", "memory_neighbors", "memory_list", "memory_write"];
+const OWN: [&str; 15] = [
+    "search", "timeline", "get_observations", "project_search",
+    "memory_context", "memory_read", "memory_find", "memory_neighbors", "memory_list", "memory_write",
+    "wiki_queue", "wiki_read", "wiki_write", "wiki_query", "wiki_lint",
+];
 
 /// The fallback MCP server: a child process spoken to in newline-delimited JSON-RPC.
 pub struct Fallback {
@@ -133,7 +137,31 @@ fn tools() -> Value {
             "topic": s("slug, e.g. auth-flow; reuse an existing topic when it fits"), "kind": {"type": "string", "enum": notes::KINDS},
             "text": s("one line, at most 1200 chars"), "source_ai": s("the AI writing this, e.g. claude or agy (provenance)"),
             "status": {"type": "string", "enum": notes::STATUSES}, "evidence": s("file:line, command + result, commit hash"),
-            "title": s("note title, used when the note is created")}, "required": ["topic", "kind", "text", "source_ai"]}}
+            "title": s("note title, used when the note is created")}, "required": ["topic", "kind", "text", "source_ai"]}},
+        {"name": "wiki_queue", "description": "Ingest to-do: source-library items no wiki page cites yet, plus pending inbox captures.",
+         "inputSchema": {"type": "object", "properties": {}, "required": []}},
+        {"name": "wiki_read", "description": "Read one wiki page (front matter + body) by slug; wiki/index.md lists them.",
+         "inputSchema": {"type": "object", "properties": {"slug": {"type": "string"}}, "required": ["slug"]}},
+        {"name": "wiki_write", "description": "Create or replace one wiki page (whole body, markdown with [[slug]] links). Cite sources as 'vlib:<id>@mm:ss' or URLs, code as '<project>:<symbol>'. Appends wiki/log.md, rebuilds index.md. No chat text or secrets.",
+         "inputSchema": {"type": "object", "properties": {"slug": s("e.g. rust-port-notes"), "title": {"type": "string"}, "body": {"type": "string"},
+            "sources": {"type": "array", "items": {"type": "string"}}, "code": {"type": "array", "items": {"type": "string"}},
+            "projects": {"type": "array", "items": {"type": "string"}}, "kind": {"type": "string", "enum": wiki::KINDS, "description": "answer = a saved query answer"},
+            "source_ai": {"type": "string"}}, "required": ["slug", "title", "body", "source_ai"]}},
+        {"name": "wiki_query", "description": "Search the wiki (pages ranked, title weighs double), knowledge notes and the source library (hits with timestamp citations). Answer from these with citations; save a worthwhile answer with wiki_write kind=answer.",
+         "inputSchema": {"type": "object", "properties": {"q": {"type": "string"}, "limit": {"type": "integer"}, "vlib": {"type": "boolean"}}, "required": ["q"]}},
+        {"name": "wiki_lint", "description": "Wiki health report (JSON): orphans, broken_links, missing_sources, uningested, stale (> stale_days), dead_code_refs, contradiction_candidates for you to judge.",
+         "inputSchema": {"type": "object", "properties": {"stale_days": {"type": "integer"}}, "required": []}},
+        {"name": "search", "description": "Search past memory: notes plus every past session's turns and tool calls. Returns a compact index with #ids. Start here.",
+         "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}, "cwd": {"type": "string"}}, "required": ["query"]}},
+        {"name": "timeline", "description": "Show what happened around one #id in its session.",
+         "inputSchema": {"type": "object", "properties": {"id": {"type": "integer"}, "before": {"type": "integer"}, "after": {"type": "integer"}}, "required": ["id"]}},
+        {"name": "get_observations", "description": "Full text of chosen #ids (batch them).",
+         "inputSchema": {"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["ids"]}},
+        {"name": "project_search", "description": "One call over a project's code AND its memory notes; mode callers (or a 'who calls X' query) lists callers/impact. Compact JSON: total counts, path/line/symbol hits (<=200 char snippets), 'warning' if the code index lags HEAD. mode all = memory + code + knowledge wiki + source library. mode auto picks by query shape. Narrow the query when total > shown. snippets=N adds source for the top N graph hits; mode overview = architecture summary (no query); mode changed = blast radius of the branch diff (query = optional base ref). Replies stay under ~2.5 KB.",
+         "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "cwd": s("absolute project path"), "project": s("vault folder name instead of cwd"),
+            "mode": {"type": "string", "enum": ["auto", "memory", "code", "both", "all", "callers", "overview", "changed"]},
+            "limit": {"type": "integer", "description": "max hits, default 8, cap 20"},
+            "snippets": {"type": "integer", "description": "attach source (6 lines) to the top N graph hits, cap 5"}}, "required": []}}
     ])
 }
 

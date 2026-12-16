@@ -36,9 +36,9 @@ look things up, memory_write(cwd, topic, kind, text, source_ai, status, evidence
 fix or open item. Never store chat text or prompts.";
 
 static TOPIC_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z0-9][a-z0-9-]{0,63}$").unwrap());
-static SOURCE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z][a-z0-9.-]{1,31}$").unwrap());
+pub(super) static SOURCE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z][a-z0-9.-]{1,31}$").unwrap());
 static PROJECT_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$").unwrap());
-static RAW_CHAT: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static RAW_CHAT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r#"(?i)(^|\n)\s*(user|assistant|human|system|ai)\s*:|"role"\s*:|<\|im_(start|end)\|>|"type"\s*:\s*"(user|assistant|tool_use|tool_result)""#,
     )
@@ -57,7 +57,7 @@ fn vault_repo() -> R<PathBuf> {
     vault::repo().filter(|r| r.is_dir()).ok_or_else(|| format!("central memory repo is not cloned: {}", vault::clone_hint()))
 }
 
-fn central() -> R<PathBuf> {
+pub(super) fn central() -> R<PathBuf> {
     Ok(vault_repo()?.join("memory-vault"))
 }
 
@@ -117,7 +117,7 @@ fn inside(base: &Path, rel: Option<&Value>) -> R<PathBuf> {
 }
 
 /// Python `" ".join(s.split())` with the length check of `_one_line`.
-fn one_line(v: Option<&Value>, field: &str, limit: usize, required: bool) -> R<String> {
+pub(super) fn one_line(v: Option<&Value>, field: &str, limit: usize, required: bool) -> R<String> {
     let s = match v {
         None | Some(Value::Null) => String::new(),
         Some(Value::String(s)) => s.split_whitespace().collect::<Vec<_>>().join(" "),
@@ -132,7 +132,7 @@ fn one_line(v: Option<&Value>, field: &str, limit: usize, required: bool) -> R<S
     Ok(s)
 }
 
-fn scan(text: &str) -> Option<String> {
+pub(super) fn scan(text: &str) -> Option<String> {
     if let Some(r) = write_scan::secret(text) {
         return Some(write_scan::deny_text("note.md", &r));
     }
@@ -160,11 +160,11 @@ pub fn py_repr(s: &str) -> String {
     out
 }
 
-fn casefold(s: &str) -> String {
+pub(super) fn casefold(s: &str) -> String {
     s.to_lowercase()
 }
 
-struct Lock(File);
+pub(super) struct Lock(File);
 impl Drop for Lock {
     fn drop(&mut self) {
         // SAFETY: flock on an owned, open descriptor.
@@ -181,7 +181,7 @@ unsafe fn libc_flock(f: &File, op: i32) {
     unsafe { flock(f.as_raw_fd(), op) };
 }
 
-fn lock(name: &str) -> R<Lock> {
+pub(super) fn lock(name: &str) -> R<Lock> {
     let f = OpenOptions::new().create(true).write(true).truncate(true).open(state_dir().join(format!("{name}.lock")))
         .map_err(|e| format!("cannot open lock: {e}"))?;
     // SAFETY: LOCK_EX on an owned descriptor; released in Drop.
@@ -189,7 +189,7 @@ fn lock(name: &str) -> R<Lock> {
     Ok(Lock(f))
 }
 
-fn atomic_write(path: &Path, text: &str) -> R<()> {
+pub(super) fn atomic_write(path: &Path, text: &str) -> R<()> {
     let dir = path.parent().ok_or("no parent dir")?;
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let tmp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
@@ -667,7 +667,7 @@ fn start_vector() -> Option<Vector> {
     Some(Vector { child, rx })
 }
 
-fn vector_hits(query: &str, limit: usize, project: Option<&str>, mode: &str) -> Vec<Hit> {
+pub(super) fn vector_hits(query: &str, limit: usize, project: Option<&str>, mode: &str) -> Vec<Hit> {
     if mode != "semantic" && !paths::state().join("vault-vectors.db").is_file() {
         return Vec::new();
     }
@@ -1166,7 +1166,10 @@ pub fn call(op: &str, a: &Map<String, Value>) -> R<String> {
         "list" | "memory_list" => list(a),
         "find" | "memory_find" => find(a),
         "neighbors" | "memory_neighbors" => neighbors(a),
-        other => Err(format!("unknown tool {other}")),
+        other => super::wiki::call(other, a)
+            .or_else(|| super::session::call(other, a))
+            .or_else(|| super::code_search::call(other, a))
+            .unwrap_or_else(|| Err(format!("unknown tool {other}"))),
     }
 }
 
@@ -1200,7 +1203,7 @@ pub fn run(args: &[String]) -> i32 {
         }
     };
     let Some(op) = rest.first() else {
-        eprintln!("usage: aodd-hooks memory notes <context|read|write|list|find|neighbors> [--vault DIR] [JSON args]");
+        eprintln!("usage: aodd-hooks memory notes <context|read|write|list|find|neighbors|wiki-read|wiki-write|wiki-query|wiki-lint|wiki-queue|search|timeline|get_observations|project_search> [--vault DIR] [JSON args]");
         return 1;
     };
     let a: Map<String, Value> = match rest.get(1).map(|s| serde_json::from_str::<Value>(s)) {

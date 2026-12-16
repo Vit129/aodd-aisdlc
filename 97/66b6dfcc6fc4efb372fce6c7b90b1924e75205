@@ -1,0 +1,21 @@
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_6faeb8a2ff3cc9::t_dddfd294f2bf6f 30,87,195
+skills/progress/SKILL.md
+  s_6faeb8a2ff3cc9::t_f145fc91dc42b7 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9766b6dfcc6fc4efb372fce6c7b90b1924e75205",
+  "prompts": {},
+  "sessions": {
+    "s_6faeb8a2ff3cc9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "705ca2bd-62e2-4c6e-ab24-94d2b98bf73b",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

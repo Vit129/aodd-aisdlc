@@ -1,0 +1,24 @@
+README.md
+  h_c47042854e26db 60,89,164,166,200
+optional/memory/skills/memory/SKILL.md
+  h_c47042854e26db 10,14,30
+optional/memory/skills/memory/references/self-review-rubric.md
+  h_c47042854e26db 29,46-47
+optional/memory/skills/memory/references/session-flow.md
+  h_c47042854e26db 3,11
+optional/memory/skills/memory/references/subagent-patterns.md
+  h_c47042854e26db 83,86
+optional/memory/skills/memory/references/templates/INDEX.md
+  h_c47042854e26db 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c45d9cf40082304fedbd898bb64429852cfd7a34",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+skills/git-safety/SKILL.md
+  s_9d3151034e6a26::t_5952a653942acb 5,22
+skills/macos-swiftui/SKILL.md
+  s_9d3151034e6a26::t_a55e22d27352ee 9,54
+skills/progress/SKILL.md
+  s_9d3151034e6a26::t_acdb0429f00d6e 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "de1aff0f573a026d568a854078d45b4d24b29c2a",
+  "prompts": {},
+  "sessions": {
+    "s_9d3151034e6a26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bdfda704-2922-4a03-ae22-4c697a8c6d44",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

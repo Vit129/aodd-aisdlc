@@ -15,8 +15,8 @@ Use the smallest applicable path; not every request needs an artifact or the ful
 | Request | Do |
 |---|---|
 | Bug or issue investigation, with or without a file change | Invoke `/debug` (it runs `skills/ai-sdlc/references/bug-hunt.md`) before diagnosing or proposing a fix, then follow the applicable route |
-| A question or explanation, no file change | Answer it |
-| Read-only research, review, or planning | Use the matching route in `skills/ai-sdlc/references/skill-routing.md`; return findings with evidence |
+| A question or explanation, no file change | Answer concisely; ask when unsure, never guess or fabricate |
+| Read-only research, review, or planning | Use `skills/ai-sdlc/references/skill-routing.md`; search recursively (never infer absence from top-level dirs), stay read-only, cite evidence |
 | Any file change (code, config, tests, UI) | The path table below picks the entry phase; the dev step and the QA testing step never skip |
 | Multiple request kinds | Combine the applicable routes and checks; do not drop a requested deliverable |
 | Spends money, reaches an outside party, irreversible | Stop and ask the CEO first |

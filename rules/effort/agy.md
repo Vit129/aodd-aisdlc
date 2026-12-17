@@ -2,8 +2,6 @@
 
 Scope: only for Antigravity (`agy`). Ladder rules: `rules/ai-sdlc/delegation.md` § Effort ladder.
 
-Before writing any prompt or dispatching to `agy` or a Gemini model, read `rules/gemini-prompting.md` in full.
-
 ## Setting effort
 
 - **Command:** `agy --model <m> --mode accept-edits -p "<prompt>"`, run in its own worktree (for `gemini-4-<family>-<effort>` IDs the effort is baked into `--model`; omit `--effort`).

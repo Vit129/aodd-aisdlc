@@ -1,5 +1,5 @@
 # Package scope only: see README.md.
-.PHONY: start check preview patch minor major
+.PHONY: start check preview patch minor major eval-triggers
 .SHELLFLAGS := -e -c
 ifneq ($(origin msg), undefined)
 export COMMIT_MESSAGE := $(msg)
@@ -29,3 +29,6 @@ patch minor major:
 # Local preview: the installer's dry run. Writes nothing outside .tmp/ (gitignored).
 preview:
 	mkdir -p .tmp && T=$$(mktemp -d "$$PWD/.tmp/preview.XXXX"); CLAUDE_HOME=$$T/c AODD_HOME=$$T/a CODEX_HOME=$$T/x ./install.sh --dry-run --all --codex
+
+eval-triggers:
+	python3 scripts/skill_trigger_eval.py evals/trigger-cases.json --rounds $${ROUNDS:-1} --model $${EVAL_MODEL:-haiku} --runner $${RUNNER:-claude}

@@ -21,7 +21,7 @@ import os
 import re
 import sys
 from collections import Counter
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 for _d in (Path(__file__).resolve().parent.parent / "hooks", Path(__file__).resolve().parent.parent.parent / "hooks"):
@@ -33,6 +33,7 @@ STATE = _aodd_paths.state()
 CALL = re.compile(r'"name":\s*"Skill",\s*"input":\s*\{[^{}]*?"skill":\s*"([^"]+)"'
                   r'|"file_path":\s*"[^"]*/skills/([\w.-]+)/SKILL\.md"'      # Read/Edit of the SKILL.md (skill_view)
                   r'|<command-name>/?([\w:.-]+)</command-name>')            # /slash-command invocation
+AGY_SKILL = re.compile(r"skills/([^/\s'\"\\]+)/SKILL\.md")
 LEDGER = STATE / "skill-usage.json"  # last use per skill; outlives transcript cleanup
 UNUSED_AFTER_DAYS = 14
 STALE_DAYS, ARCHIVE_DAYS = 14, 30
@@ -69,16 +70,62 @@ def auto_captured_skills():
             yield md.parent.name, date.fromisoformat(created.group(1)) if created else date.fromtimestamp(md.stat().st_mtime)
 
 
-def skill_calls():
-    """[(date, skill_name)] for every Skill tool call in every transcript (date = transcript mtime)."""
-    calls = []
+def agy_dirs():
+    raw = os.environ.get("AODD_AGY_TRANSCRIPTS")
+    dirs = raw.split(os.pathsep) if raw else [str(Path.home() / ".gemini" / d / "brain") for d in ("antigravity", "antigravity-cli")]
+    return [Path(os.path.expandvars(d)).expanduser() for d in dirs if d]
+
+
+def session_skill_map():
+    """Return ([(date, skill)], {sid: (date, {skill, ...})}) across Claude and Antigravity transcripts."""
+    calls, sid_map = [], {}
     for f in (HOME / "projects").glob("*/*.jsonl"):
         day = date.fromtimestamp(f.stat().st_mtime)
         try:
             text = f.read_text(errors="ignore")
         except OSError:
             continue
-        calls += [(day, next(g for g in m.groups() if g).split(":")[-1]) for m in CALL.finditer(text)]
+        names = [next(g for g in m.groups() if g).split(":")[-1] for m in CALL.finditer(text)]
+        calls += [(day, n) for n in names]
+        if names:
+            prev_day, prev_set = sid_map.get(f.stem, (day, set()))
+            sid_map[f.stem] = (max(day, prev_day), prev_set | set(names))
+
+    for base in agy_dirs():
+        if not base.is_dir():
+            continue
+        files = [*base.glob("*/.system_generated/logs/transcript.jsonl"), *base.glob("*/.system_generated/messages/*")]
+        for f in files:
+            if not f.is_file():
+                continue
+            day = date.fromtimestamp(f.stat().st_mtime)
+            try:
+                text = f.read_text(errors="ignore")
+            except OSError:
+                continue
+            rel = f.relative_to(base)
+            sid = rel.parts[0] if len(rel.parts) > 1 else f.stem
+            found = set(AGY_SKILL.findall(text))
+            for line in text.splitlines():
+                try:
+                    rec = json.loads(line)
+                except ValueError:
+                    continue
+                tcs = rec.get("tool_calls") if isinstance(rec, dict) else None
+                if isinstance(tcs, list):
+                    for c in tcs:
+                        if isinstance(c, dict) and c.get("name") == "Skill" and isinstance(c.get("args"), dict) and c["args"].get("skill"):
+                            found.add(str(c["args"]["skill"]).split(":")[-1])
+            if found:
+                calls += [(day, n) for n in sorted(found)]
+                prev_day, prev_set = sid_map.get(sid, (day, set()))
+                sid_map[sid] = (max(day, prev_day), prev_set | found)
+    return calls, sid_map
+
+
+def skill_calls():
+    """[(date, skill_name)] for every Skill tool call across Claude and agy transcripts."""
+    calls, _ = session_skill_map()
     return calls
 
 
@@ -206,11 +253,87 @@ def recall_use(transcripts: dict) -> tuple[int, int, Counter]:
     return surfaced, opened, cases
 
 
+def work_log_sessions(wl_dir: Path | None = None) -> dict[str, tuple[date, bool]]:
+    """Aggregate Work Log JSONL into {session_id: (latest_date, has_rework)}."""
+    root = wl_dir or _aodd_paths.worklog()
+    sessions: dict[str, tuple[date, bool]] = {}
+    if not root.is_dir():
+        return sessions
+    for f in sorted(root.glob("*.jsonl")):
+        for rec in records(f):
+            sid = str(rec.get("session") or "")
+            if not sid:
+                continue
+            ts = str(rec.get("ts") or "")[:10]
+            try:
+                day = date.fromisoformat(ts)
+            except ValueError:
+                day = date.fromtimestamp(f.stat().st_mtime)
+            rework = bool(rec.get("signals"))
+            prev_day, prev_rew = sessions.get(sid, (day, False))
+            sessions[sid] = (max(day, prev_day), prev_rew or rework)
+    return sessions
+
+
+def rework_by_skill(sid_to_skills: dict, wl_sessions: dict, patched: list[tuple[str, str]],
+                    window_days: int = 14, known_skills: set[str] | None = None):
+    """Join session skill usage with Work Log rework and compute before/after rates for patched skills."""
+    totals: dict[str, list[int]] = {}  # skill -> [sessions_used, sessions_with_rework]
+    for sid, (_day, skills) in sid_to_skills.items():
+        if sid not in wl_sessions:
+            continue
+        _, had_rework = wl_sessions[sid]
+        for s in skills:
+            if known_skills is not None and s not in known_skills:
+                continue
+            pair = totals.setdefault(s, [0, 0])
+            pair[0] += 1
+            pair[1] += int(had_rework)
+
+    per_skill = [
+        {"skill": s, "sessions_used": u, "sessions_with_rework": r, "rework_rate": round(r / u, 4) if u else 0.0}
+        for s, (u, r) in sorted(totals.items(), key=lambda kv: (-kv[1][1], -kv[1][0], kv[0]))
+    ]
+
+    before_after = []
+    for s, imp_str in patched:
+        try:
+            imp_day = date.fromisoformat(imp_str)
+        except ValueError:
+            continue
+        b_tot = b_rew = a_tot = a_rew = 0
+        for sid, (t_day, skills) in sid_to_skills.items():
+            if s not in skills or sid not in wl_sessions:
+                continue
+            wl_day, had_rework = wl_sessions[sid]
+            day = wl_day or t_day
+            if imp_day - timedelta(days=window_days) <= day < imp_day:
+                b_tot += 1
+                b_rew += int(had_rework)
+            elif imp_day <= day <= imp_day + timedelta(days=window_days):
+                a_tot += 1
+                a_rew += int(had_rework)
+        if b_tot or a_tot:
+            b_rate = round(b_rew / b_tot, 4) if b_tot else None
+            a_rate = round(a_rew / a_tot, 4) if a_tot else None
+            delta = round(a_rate - b_rate, 4) if (b_rate is not None and a_rate is not None) else None
+            before_after.append({
+                "skill": s, "last_improved": imp_str,
+                "before": {"sessions": b_tot, "rework": b_rew, "rate": b_rate},
+                "after": {"sessions": a_tot, "rework": a_rew, "rate": a_rate},
+                "delta": delta,
+            })
+    return per_skill, before_after
+
+
 def main():
     days = int(sys.argv[sys.argv.index("--days") + 1]) if "--days" in sys.argv else 30
     skills = list(auto_captured_skills())
     patched = patched_skills(days)
-    calls = skill_calls()
+    calls, sid_to_skills = session_skill_map()
+    wl_sessions = work_log_sessions()
+    known = {md.parent.name for md in skill_files()} or None
+    skill_rework, before_after = rework_by_skill(sid_to_skills, wl_sessions, patched, known_skills=known)
     transcripts = {f.stem: f for f in (HOME / "projects").glob("*/*.jsonl")}
     surfaced, opened, cases = recall_use(transcripts)
     rows = []
@@ -223,6 +346,7 @@ def main():
     moved = archive(cur) if "--archive" in sys.argv else []
     out = {"skills_created": len(skills), "skills": rows, "skills_patched": [{"skill": n, "last_improved": d} for n, d in patched],
            "curator": {"skills": cur, "overlap": overlap, "archived": moved},
+           "skill_rework": skill_rework, "before_after": before_after,
            "recall": {"surfaced_with_session": surfaced, "opened": opened}}
     if "--json" in sys.argv:
         print(json.dumps(out, indent=2))
@@ -230,6 +354,13 @@ def main():
     print(f"recall: {surfaced} hits with a session id, {opened} opened afterwards"
           + " (the gist is inline, so a low open rate is expected)")
     print(f"skills patched in place (last {days}d): {len(patched)}" + (f"  {', '.join(f'{n} {d}' for n, d in patched)}" if patched else ""))
+    if skill_rework:
+        top = ", ".join(f"{r['skill']} {r['sessions_with_rework']}/{r['sessions_used']}" for r in skill_rework[:5])
+        print(f"rework by skill (joined w/ work-log): {top}")
+    for ba in before_after:
+        b, a = ba["before"], ba["after"]
+        d_str = f" (delta {ba['delta']:+.2%})" if ba["delta"] is not None else ""
+        print(f"  patch effect {ba['skill']} ({ba['last_improved']}): before {b['rework']}/{b['sessions']} -> after {a['rework']}/{a['sessions']}{d_str}")
     print(f"auto-captured skills on disk: {len(skills)}")
     for r in rows:
         print(f"  {r['verdict']:7} {r['skill']:32} created {r['created']} ({r['age_days']}d)  calls since: {r['calls_since']}")

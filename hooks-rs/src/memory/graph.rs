@@ -57,7 +57,7 @@ fn relpath(to: &str, from_dir: &str) -> String {
     let t: Vec<&str> = to.split('/').collect();
     let f: Vec<&str> = from_dir.split('/').filter(|p| !p.is_empty()).collect();
     let common = t.iter().zip(&f).take_while(|(a, b)| a == b).count();
-    let mut out: Vec<&str> = vec![".."; f.len() - common];
+    let mut out: Vec<&str> = vec![".."; f.len().saturating_sub(common)];
     out.extend(&t[common..]);
     out.join("/")
 }
@@ -148,4 +148,19 @@ pub fn run_backlinks(args: &[String]) -> i32 {
     }
     eprintln!("{changed} file(s) {}", if apply { "changed" } else { "would change (dry run)" });
     0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::relpath;
+
+    #[test]
+    fn relpath_handles_root_sibling_and_parent_dirs() {
+        assert_eq!(relpath("proj/knowledge/a.md", "proj/knowledge"), "a.md");
+        assert_eq!(relpath("proj/knowledge/a.md", "wiki/pages"), "../../proj/knowledge/a.md");
+        assert_eq!(relpath("proj/INDEX.md", "proj/knowledge/sub"), "../../INDEX.md");
+        assert_eq!(relpath("INDEX.md", ""), "INDEX.md");
+        assert_eq!(relpath("a.md", "/"), "a.md");
+        assert_eq!(relpath("a", "a/b"), "..");
+    }
 }

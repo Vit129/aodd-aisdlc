@@ -34,6 +34,39 @@ fn first_truthy(d: &Value, keys: &[&str], default: Value) -> Value {
         .unwrap_or(default)
 }
 
+/// Extract replacement text from agy edit tools (`replace_file_content`, `multi_replace_file_content`, `edit_file`).
+fn edit_new_string(args: &Value) -> String {
+    if let Some(s) = first_truthy(
+        args,
+        &["ReplacementContent", "Replacement", "new_string", "content"],
+        Value::Null,
+    )
+    .as_str()
+    {
+        return s.to_string();
+    }
+    for (arr_key, item_keys) in [
+        ("ReplacementChunks", ["ReplacementContent", "Replacement"]),
+        ("Edits", ["Replacement", "ReplacementContent"]),
+    ] {
+        if let Some(items) = args.get(arr_key).and_then(Value::as_array) {
+            let joined: Vec<&str> = items
+                .iter()
+                .filter_map(|item| {
+                    item_keys
+                        .iter()
+                        .filter_map(|k| item.get(*k).and_then(Value::as_str))
+                        .find(|s| !s.is_empty())
+                })
+                .collect();
+            if !joined.is_empty() {
+                return joined.join("\n");
+            }
+        }
+    }
+    String::new()
+}
+
 pub fn to_claude_payload(agy: &Value) -> Value {
     let tool_call = get_or(agy, "toolCall", json!({}));
     let name = tool_call.get("name").and_then(Value::as_str).unwrap_or("");
@@ -67,7 +100,10 @@ pub fn to_claude_payload(agy: &Value) -> Value {
         }
         "replace_file_content" | "multi_replace_file_content" | "edit_file" => {
             tool_name = json!("Edit");
-            tool_input = json!({"file_path": first_truthy(&args, &["TargetFile", "Path"], json!(""))});
+            tool_input = json!({
+                "file_path": first_truthy(&args, &["TargetFile", "Path"], json!("")),
+                "new_string": edit_new_string(&args),
+            });
         }
         _ => {}
     }
@@ -203,7 +239,15 @@ fn handle_pre_with(
     // Backup snapshot at the first tool call when SessionStart did not run (fail-open, never blocks).
     let _ = runner("memory", &cp, &["project-memory", "start", "--runtime", "antigravity"]);
     let res = runner("dispatch", &cp, &["PreToolUse"]);
-    pre_response(res.as_ref())
+    let dec = pre_response(res.as_ref());
+    if dec.get("decision").and_then(Value::as_str) == Some("deny") {
+        return dec;
+    }
+    if matches!(cp.get("tool_name").and_then(Value::as_str), Some("Write" | "Edit")) {
+        let ws = runner("memory", &cp, &["write-scan"]);
+        return pre_response(ws.as_ref());
+    }
+    dec
 }
 
 pub fn handle_pre(agy: &Value) -> Value {
@@ -474,5 +518,55 @@ mod tests {
             crate::secret_read_guard::decide(&to_claude_payload(&single))
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn pre_runs_write_scan_for_agy_file_write_tools_and_denies_the_same_way() {
+        let token = format!("AKIA{}", "IOSFODNN7EXAMPLE");
+        let mem_file = "/tmp/vault/memory-vault/proj/knowledge/note.md";
+        let cases = [
+            json!({"toolCall": {"name": "write_to_file", "args": {"TargetFile": mem_file, "CodeContent": token}}}),
+            json!({"toolCall": {"name": "write_file", "args": {"Path": mem_file, "Content": token}}}),
+            json!({"toolCall": {"name": "replace_file_content", "args": {"TargetFile": mem_file, "ReplacementContent": token}}}),
+            json!({"toolCall": {"name": "multi_replace_file_content", "args": {"TargetFile": mem_file, "ReplacementChunks": [{"ReplacementContent": token}]}}}),
+            json!({"toolCall": {"name": "edit_file", "args": {"Path": mem_file, "Edits": [{"Target": "old", "Replacement": token}]}}}),
+        ];
+        for case in &cases {
+            let calls: RefCell<Vec<(String, Vec<String>)>> = RefCell::new(Vec::new());
+            let out = handle_pre_with(case, |sub, cp, args| {
+                calls.borrow_mut().push((
+                    sub.to_string(),
+                    args.iter().map(|s| (*s).to_string()).collect(),
+                ));
+                if sub == "memory" && args == ["write-scan"] {
+                    let fp = cp["tool_input"]["file_path"].as_str().unwrap_or("");
+                    let content = ["content", "new_string"]
+                        .iter()
+                        .filter_map(|k| cp["tool_input"][k].as_str())
+                        .find(|s| !s.is_empty())
+                        .unwrap_or("");
+                    assert!(crate::memory::write_scan::is_memory_path(fp), "{case}");
+                    if let Some(reason) = crate::memory::write_scan::secret(content) {
+                        return Some(json!({
+                            "hookSpecificOutput": {
+                                "hookEventName": "PreToolUse",
+                                "permissionDecision": "deny",
+                                "permissionDecisionReason": crate::memory::write_scan::deny_text("note.md", &reason),
+                            }
+                        }));
+                    }
+                }
+                Some(json!({"hookSpecificOutput": {"hookEventName": "PreToolUse"}}))
+            });
+            assert_eq!(out["decision"], "deny", "{case}: {out}");
+            assert!(
+                out["reason"].as_str().unwrap_or("").starts_with("memory-write-scan: blocked write to note.md"),
+                "{case}: {out}"
+            );
+            assert!(
+                calls.borrow().iter().any(|(s, a)| s == "memory" && a == &vec!["write-scan"]),
+                "{case}"
+            );
+        }
     }
 }

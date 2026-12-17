@@ -15,14 +15,14 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::resolve;
-use crate::paths::{expand_tilde, user_home};
+use crate::paths::{expand_env_path, user_home};
 
 pub const VAULT_ROOT_NAME: &str = "memory-vault";
 const CURATED: [&str; 6] = ["PLAYBOOK.md", "SKILL-LOG.md", "INDEX.md", "SESSION-TOPICS.md", "knowledge", "plans"];
 const MAX_CONTEXT: usize = 6000;
 
 fn env_path(key: &str) -> Option<PathBuf> {
-    env::var(key).ok().filter(|v| !v.is_empty()).map(|v| expand_tilde(&v))
+    env::var(key).ok().filter(|v| !v.is_empty()).map(|v| expand_env_path(&v))
 }
 
 /// The folder that holds Personal projects. None unless `AODD_PERSONAL_ROOT` is set.
@@ -69,7 +69,7 @@ fn local_dirs() -> Vec<PathBuf> {
 /// Company folders from `AODD_COMPANY_ROOTS` only. Empty when unset: nothing is treated as Company by default.
 fn company_roots() -> Vec<PathBuf> {
     match env::var_os("AODD_COMPANY_ROOTS").filter(|v| !v.is_empty()) {
-        Some(raw) => env::split_paths(&raw).map(|p| expand_tilde(&p.to_string_lossy())).collect(),
+        Some(raw) => env::split_paths(&raw).map(|p| expand_env_path(&p.to_string_lossy())).collect(),
         None => Vec::new(),
     }
 }
@@ -187,7 +187,7 @@ pub fn workspace_of(file: &Path) -> &'static str {
 
 /// (name, central dir) for a Personal project or tool workspace; Company/unknown/central are refused.
 pub fn target(cwd: &str) -> Result<(String, PathBuf), String> {
-    let p = expand_tilde(cwd);
+    let p = expand_env_path(cwd);
     if cwd.is_empty() || !p.is_absolute() {
         return Err("cwd must be the absolute path of the project you are working in".into());
     }
@@ -259,7 +259,7 @@ pub fn cli_resolve(args: &[String]) -> i32 {
         eprintln!("usage: aodd-hooks memory resolve [--vault DIR] [--personal DIR] [--company DIRS] <path>");
         return 1;
     };
-    let p = expand_tilde(path);
+    let p = expand_env_path(path);
     let (kind, name) = classify(&p);
     let (memory_dir, error) = match target(&abspath(&p).to_string_lossy()) {
         Ok((_, d)) => (Some(d.to_string_lossy().into_owned()), None),

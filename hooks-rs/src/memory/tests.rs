@@ -407,6 +407,31 @@ fn e2e_memory_session_start() {
     assert!(run(&proj, &[]).contains("pbi-7"));
     write(&local, "Moved to: 2026SP22/pbi-7\n- [ ] Phase 2.1\n");
     assert!(!run(&proj, &[]).contains("pbi-7"));
+
+    // $HOME and ${VAR} in cwd and AODD_DIGEST are expanded
+    write(&t.join("vdigests/proj/SESSION-TOPICS.md"), "## x\nenv var digest");
+    let env_out = hook(
+        "session-start",
+        r#"{"cwd": "${WORK_DIR}/proj"}"#,
+        &env(&[
+            ("HOME", t.to_string_lossy().into_owned()),
+            ("WORK_DIR", t.join("work").to_string_lossy().into_owned()),
+            ("DIGEST_ROOT", t.join("vdigests").to_string_lossy().into_owned()),
+            ("AODD_DIGEST", "${DIGEST_ROOT}/{project}/SESSION-TOPICS.md".into()),
+        ]),
+    )
+    .1;
+    assert!(env_out.contains("env var digest"), "{env_out}");
+    let home_out = hook(
+        "session-start",
+        r#"{"cwd": "$HOME/work/proj"}"#,
+        &env(&[
+            ("HOME", t.to_string_lossy().into_owned()),
+            ("AODD_DIGEST", "$HOME/vdigests/{project}/SESSION-TOPICS.md".into()),
+        ]),
+    )
+    .1;
+    assert!(home_out.contains("env var digest"), "{home_out}");
 }
 
 // ---- vault hooks (unified-memory-guard.py, project-memory.py): run the binary with HOME = a scratch dir ----
@@ -606,6 +631,79 @@ fn resolve_maps_projects_symlinked_workspace_and_refuses_company() {
     assert!(v["memory_dir"].is_null());
     let (rc, v) = call(&vault);
     assert_eq!((rc, v["kind"].as_str()), (3, Some("central")));
+
+    // $HOME and ${VAR} in AODD_COMPANY_ROOTS, AODD_PERSONAL_ROOT, AODD_VAULT_REPO, and path do not bypass Company detection
+    let extra_corp = t.join("Corp2");
+    fs::create_dir_all(extra_corp.join("beta/.git")).unwrap();
+    let env_run = |args: &[&str]| {
+        let child = Command::new(hook_bin())
+            .args(args)
+            .env_clear()
+            .env("HOME", &t)
+            .env("CORP_VAR", &extra_corp)
+            .env("PATH", std::env::var("PATH").unwrap_or_default())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let out = child.wait_with_output().unwrap();
+        (out.status.code().unwrap_or(-1), serde_json::from_slice::<serde_json::Value>(&out.stdout).unwrap_or(serde_json::Value::Null))
+    };
+    let comp_spec = format!("$HOME/C:${{CORP_VAR}}");
+    for p in ["$HOME/C/acme", "${CORP_VAR}/beta"] {
+        let (rc, v) = env_run(&[
+            "memory", "resolve",
+            "--vault", "$HOME/P/vault",
+            "--personal", "$HOME/P",
+            "--company", &comp_spec,
+            p,
+        ]);
+        assert_eq!((rc, v["kind"].as_str()), (3, Some("company")), "{p}: {v}");
+        assert!(v["memory_dir"].is_null(), "{p}: {v}");
+    }
+    let (rc, v) = env_run(&[
+        "memory", "resolve",
+        "--vault", "$HOME/P/vault",
+        "--personal", "$HOME/P",
+        "--company", &comp_spec,
+        "$HOME/P/proj",
+    ]);
+    assert_eq!((rc, v["kind"].as_str()), (0, Some("personal")), "{v}");
+    assert!(v["memory_dir"].as_str().unwrap_or("").ends_with("memory-vault/proj"), "{v}");
+}
+
+#[test]
+fn e2e_agy_pre_runs_write_scan_for_all_file_write_tools() {
+    let t = scratch("agy-write-scan");
+    let mem_file = t.join("memory-vault/proj/knowledge/note.md");
+    fs::create_dir_all(mem_file.parent().unwrap()).unwrap();
+    let mem_s = mem_file.to_string_lossy().into_owned();
+    let token = format!("AKIA{}", "IOSFODNN7EXAMPLE");
+    let cases = [
+        serde_json::json!({"toolCall": {"name": "write_to_file", "args": {"TargetFile": mem_s, "CodeContent": token}}}),
+        serde_json::json!({"toolCall": {"name": "write_file", "args": {"Path": mem_s, "Content": token}}}),
+        serde_json::json!({"toolCall": {"name": "replace_file_content", "args": {"TargetFile": mem_s, "ReplacementContent": token}}}),
+        serde_json::json!({"toolCall": {"name": "multi_replace_file_content", "args": {"TargetFile": mem_s, "ReplacementChunks": [{"ReplacementContent": token}]}}}),
+        serde_json::json!({"toolCall": {"name": "edit_file", "args": {"Path": mem_s, "Edits": [{"Target": "a", "Replacement": token}]}}}),
+    ];
+    for case in &cases {
+        let mut child = Command::new(hook_bin())
+            .args(["agy", "pre"])
+            .env_clear()
+            .env("HOME", &t)
+            .env("AODD_STATE", t.join("state"))
+            .env("PATH", std::env::var("PATH").unwrap_or_default())
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child.stdin.take().unwrap().write_all(case.to_string().as_bytes()).unwrap();
+        let out = child.wait_with_output().unwrap();
+        assert_eq!(out.status.code(), Some(0));
+        let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(v["decision"], "deny", "{case}: {v}");
+        assert!(v["reason"].as_str().unwrap_or("").starts_with("memory-write-scan: blocked write to note.md"), "{case}: {v}");
+    }
+    let _ = fs::remove_dir_all(&t);
 }
 
 #[test]

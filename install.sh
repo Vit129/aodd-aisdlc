@@ -518,6 +518,8 @@ PY
     echo "CLAUDE.md routes through AGENTS.md"
   elif [ -f "$DEST/CLAUDE.md" ] && grep -qxF "$IMPORT" "$DEST/CLAUDE.md"; then
     echo "CLAUDE.md already imports $IMPORT"
+  elif [ -f "$DEST/settings.json" ] && python3 -c "import json,sys; ex=json.load(open(sys.argv[1])).get('claudeMdExcludes',[]); sys.exit(0 if any('ai-sdlc-workflow.md' in str(x) for x in ex) else 1)" "$DEST/settings.json" 2>/dev/null; then
+    echo "CLAUDE.md skips $IMPORT (excluded in settings.json)"
   else
     echo "APPEND  $DEST/CLAUDE.md <- $IMPORT"
     [ "$DRY" = 1 ] || { mkdir -p "$DEST"; printf '\n%s\n' "$IMPORT" >> "$DEST/CLAUDE.md"; }

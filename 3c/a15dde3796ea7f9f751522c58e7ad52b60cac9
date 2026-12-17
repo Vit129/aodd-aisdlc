@@ -1,0 +1,24 @@
+Makefile
+  h_c47042854e26db 2,32-34
+evals/trigger-cases.json
+  h_c47042854e26db 1-100
+scripts/skill_learning_report.py
+  h_c47042854e26db 24,36,73-81,88-128,256-328,333-336,349,357-363
+scripts/skill_trigger_eval.py
+  h_c47042854e26db 2,11,13-16,22,25,28-30,35,41,43-50,54-63,76-97,99,101,105-110,114-137,140-158,164-165,174-177,180-192,196
+scripts/test_skill_learning_report.py
+  h_c47042854e26db 41-79
+scripts/test_skill_trigger_eval.py
+  h_c47042854e26db 2-3,11,17-18,24-25,38-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3ca15dde3796ea7f9f751522c58e7ad52b60cac9",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

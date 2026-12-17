@@ -3,6 +3,17 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.17.1] - 2026-12-17
+
+### Added
+- Trigger ai-sdlc and debug on intent, not exact phrases (#194) (`ade3270`)
+- Narrow playwright-testing to hands-on test work; point full audits to security-audit (#195) (`b137dee`)
+- Adopt 4-doc model with PROJECT_STRUCTURE.md and retire CONTEXT.md (#196) (`a209696`)
+- Lessons from 2026-12-16 sessions (XCUITest layout, stale plan index, macOS staging check) (#198) (`e642a16`)
+
+### Fixed
+- Audit 2026-12-08 leftovers in agy write-scan, env path expansion, and relpath (#197) (`e91fee6`)
+
 ## [0.17.0] - 2026-12-16
 
 ### Added

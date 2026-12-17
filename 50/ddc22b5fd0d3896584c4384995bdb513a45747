@@ -1,0 +1,21 @@
+skills/playwright-testing/SKILL.md
+  s_f2ee9c54a7c1d2::t_d4ff1b90d3ad4b 4-5
+skills/security/SKILL.md
+  s_f2ee9c54a7c1d2::t_727b9c64b666f6 4-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "50ddc22b5fd0d3896584c4384995bdb513a45747",
+  "prompts": {},
+  "sessions": {
+    "s_f2ee9c54a7c1d2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_f2ee9c54a7c1d2",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

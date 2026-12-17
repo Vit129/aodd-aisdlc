@@ -1,0 +1,16 @@
+install.sh
+  h_c47042854e26db 521-522
+scripts/test_install.py
+  h_c47042854e26db 303
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "adc4679aaf18b0d1c65e490b8abcb25bfae2688f",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

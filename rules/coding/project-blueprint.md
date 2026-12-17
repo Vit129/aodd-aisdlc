@@ -26,16 +26,16 @@ Repos with their own enforced layout (Maven, a team template, `pw-coding-standar
 
 Every rule is one of these three. Anything not listed is not governed by this file.
 
-**Deviation:** one line in the project's `ARCHITECTURE.md` under `## Structure deviations`:
+**Deviation:** one line in `PROJECT_STRUCTURE.md` under `## Structure deviations`:
 `- §<rule> — <why> — <revisit when>`. A recorded deviation reports as `ACCEPTED`. Deviations are for real
 constraints, not convenience.
 
 **MUST:** one dir = one role (§1) · dependency direction (§4) · no hardcoded colors/thresholds outside config (§6) ·
 secrets and runtime cache gitignored (§6) · **`tests/` exists, outside source (§1)** · framework's `<source-root>` name kept (§2) ·
-`README.md`, `.gitignore`, `ARCHITECTURE.md` at root (§2) · **project `.claude/settings*.json` never excludes the installed rules wholesale**
+`README.md`, `.gitignore`, `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md` at root (§2) · **project `.claude/settings*.json` never excludes the installed rules wholesale**
 (no blanket `**/.claude/rules/**` in `claudeMdExcludes`; it silently drops them) · **publishable projects have a local release profile, entry point, and plan/retry test (§2.2)**.
 **STRONG:** size matches the file count (§3, including which size to start at) · `[layer]/[feature]` nesting inside a role dir (§3) ·
-no stray files at root (§2) · deterministic JSON (§6) · `CLAUDE.md`, `AGENTS.md`, `CONTEXT.md` present.
+no stray files at root (§2) · deterministic JSON (§6) · `CLAUDE.md`, `AGENTS.md` present.
 **SHOULD:** canonical role names over aliases (§1) · `docs/` and `scripts/` exist · naming conventions (§5; root docs are UPPERCASE.md) ·
 extra dirs (`plans/` `spikes/` ...) each have one clear purpose · one project runner entry point (§2.1).
 
@@ -57,7 +57,7 @@ One directory = one role. A catch-all (`data/` holding config + logic + services
 ## 2. Root layout (every project)
 
 ```
-README.md  CLAUDE.md  AGENTS.md  ARCHITECTURE.md  CONTEXT.md  [PRODUCT.md  DESIGN.md]  .gitignore
+README.md  CLAUDE.md  AGENTS.md  PROJECT_STRUCTURE.md  ARCHITECTURE.md  [PRODUCT.md  DESIGN.md]  .gitignore
 [CHANGELOG.md  cliff.toml  Makefile]
 docs/ (adr/)   scripts/ (tooling only)   <source-root>/   tests/   <- tests/ is MUST
 ```
@@ -114,7 +114,7 @@ logic: NO import of ui/integrations/features.  models, config: import nothing.
 
 ## 5. Naming
 
-- Root-level documentation files are UPPERCASE with `.md`, like `ARCHITECTURE.md`: `README` `ARCHITECTURE` `CONTEXT` `PRODUCT` `DESIGN` `AGENTS` `CLAUDE` `CHANGELOG` `SECURITY` (+ `LICENSE`). Files under `docs/` keep their own convention (ADRs: `docs/adr/NNNN-kebab-title.md`).
+- Root-level documentation files are UPPERCASE with `.md`, like `ARCHITECTURE.md`: `README` `PROJECT_STRUCTURE` `ARCHITECTURE` `PRODUCT` `DESIGN` `AGENTS` `CLAUDE` `CHANGELOG` `SECURITY` (+ `LICENSE`). Files under `docs/` keep their own convention (ADRs: `docs/adr/NNNN-kebab-title.md`).
 - Dirs: kebab-case (`[feature-kebab]`); Swift targets PascalCase. Files: the language's convention; small size uses `[Feature][Role]`.
 - Integration files name the system: `PaymentGatewayBridge`, `CliRunner`, `mail_client.py`.
 - Config files: `config/theme/colors.json`, `config/metrics/[domain].json` (`display`, `definition`, `thresholds[].level`).

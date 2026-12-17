@@ -1,4 +1,6 @@
-# Architecture map
+# Project structure map (`PROJECT_STRUCTURE.md`)
+
+See `ARCHITECTURE.md` for system constraints, domain language, and testing invariants.
 
 ## Stack
 - Language: <language>

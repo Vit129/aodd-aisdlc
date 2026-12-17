@@ -1,96 +1,78 @@
-# PRODUCT.md / ARCHITECTURE.md / DESIGN.md Convention
+# Living Docs Convention (`PRODUCT` / `DESIGN` / `PROJECT_STRUCTURE` / `ARCHITECTURE`)
 
 ## Contents
 
 - [What each file is](#what-each-file-is)
+- [Cross-linking and progressive split](#cross-linking-and-progressive-split)
 - [Same file everywhere, scale the content not the format](#same-file-everywhere-scale-the-content-not-the-format)
 - [How skills use these files](#how-skills-use-these-files)
-- [Authoring](#authoring)
+- [Authoring and Brownfield Sync](#authoring-and-brownfield-sync)
 - [FigJam to Markdown Converter](#figjam-to-markdown-converter)
 - [User Flow Generator — Mermaid from Requirements](#user-flow-generator--mermaid-from-requirements)
 
-PRODUCT.md and DESIGN.md are optional per-project docs — genuinely not needed where there's
-no product vision or UX to speak of (a backend-only CLI tool has neither). ARCHITECTURE.md
-is different: **every project gets one**, small or large — only its *content* scales with
-project size, from a one-bullet stack note to a full living doc (see § Same file
-everywhere below). When present at project root, these are the canonical source for
-their domain — read them before designing, don't re-derive from scratch or guess. Named
-so each one signals its own role at a glance:
+`PRODUCT.md` and `DESIGN.md` are optional per-project docs — genuinely not needed where there is no product vision or UI (a backend-only CLI tool has neither). `PROJECT_STRUCTURE.md` and `ARCHITECTURE.md` belong in **every project**, small or large — only their *content* scales with project size. `README.md` is the short front door (summary, setup, run commands, and links to these four living docs).
 
 | File | Role | Answers |
 |---|---|---|
-| **PRODUCT.md** | PO | "what are we building, for whom, why" |
-| **ARCHITECTURE.md** | Architect + Dev + QA | "how is it built, what do things get called" |
-| **DESIGN.md** | UX/UI | "what should it look/feel like" |
+| **PRODUCT.md** | PO | "what are we building, for whom, why, and how success is measured" |
+| **DESIGN.md** | UX/UI | "what should it look/feel like, and which `.html` mock/artifact backs it" |
+| **PROJECT_STRUCTURE.md** | Dev + QA Map | "where files, modules, role-to-path guards, entry points, and tests live" |
+| **ARCHITECTURE.md** | Architect + Dev + QA | "how it works, constraints, domain language, testing invariants, and decisions" |
 
-Three files, one per role — not more, plus the domain glossary file (`CONTEXT.md` at project root, or `CONTEXT-MAP.md` pointing to per-context `CONTEXT.md` files in a multi-context repo). Don't invent a different `GLOSSARY.md`/`ADR-*.md` pile outside that convention.
+Four root living docs, one per role — not more. Do not create a separate glossary or testing markdown file; fold those sections into their owning doc below.
 
 ## What each file is
 
-- **PRODUCT.md** — Product Context: vision, target users, core problems, core features, out of scope, success metrics. **Business numbers** (package counts, prices, limits, rates): one table here or in one config file; every screen, test and doc refers to it and never repeats the value.
-- **ARCHITECTURE.md** — System Architecture: constraints, stack decision (with reasoning — pattern: dated entries, "why not the alternative" reasoning, not just a bare tech list), data model, hosting. Living doc, appended to as real decisions/bugs get found — not rewritten from scratch each time. Does **not** hold the domain-term dictionary — that's `CONTEXT.md` (below).
-- **DESIGN.md** — Design Language: design direction, colors, typography, layout, components, avoid-list. **Copy and units:** one short list of text and unit conventions (e.g. price per person is written `/คน`, never `ต่อคน`; currency sign; date format); every screen follows it.
+- **PRODUCT.md** — Product Context: vision, target users, core problems, scope (`In` / `Out` / `Non-Goals`), success metrics (`Baseline -> Target`), business numbers table (prices, caps, rates — cited by screens and tests without repeating values), and **business/user-facing domain terms**.
+- **DESIGN.md** — Design Language (UI projects only): design direction, tokens (colors, typography, spacing), layout rules, components, copy/unit conventions, avoid-list, UI surface/screen terms, and a compact screen index linking to attached `.html` prototypes, design artifacts, or screenshots (never maintain a separate ASCII screenflow markdown file).
+- **PROJECT_STRUCTURE.md** — Project Map: fenced folder tree, Module Inventory (for multi-module repos), `## Role to path` (single source for architecture guards), `## Structure deviations`, entry points (`make start` / composition root), and test locations + run commands (`Unit`, `Integration`, `E2E`, `Guards`).
+- **ARCHITECTURE.md** — System Architecture: constraints, stack decisions (dated entries with rejected alternatives / YAGNI), data/persistence model (computed vs persisted, retention), communication flows, security boundaries, `## Domain Language` (system/technical terms with `_Avoid_` synonyms), `## Testing & Invariants` (per-layer test strategy, critical edge cases/recovery, mock boundaries, NFR budgets), and `## Decisions & ADRs` index.
 
-### Domain glossary: CONTEXT.md
+### Domain terminology tie-breaker
 
-The project's domain-term dictionary lives in `CONTEXT.md` (project root, or per-context under `src/{context}/CONTEXT.md` for multi-context repos pointed at by a root `CONTEXT-MAP.md`) — keep terms sharp: challenge vague words, cross-reference related terms, list words to avoid under `_Avoid_`. This rule only draws the boundary: ARCHITECTURE.md holds constraints/stack/data-model/hosting, `CONTEXT.md` holds the term dictionary — don't let either drift into the other's job.
+Each term has one canonical definition owner; other docs reference the term without redefining it:
+- Business rule or user-facing mode -> `PRODUCT.md`
+- UI surface, screen, or copy convention -> `DESIGN.md`
+- System boundary, technical concept, or `_Avoid_` rule -> `ARCHITECTURE.md`
 
-> **Not the same file as** the feature's requirements source, `$AODD_PLANS/<feature>/plan-<feature>.md` (legacy: `GLOSSARY.md` there), which is read by `test-scenario` and allowed to hold specs/findings that `CONTEXT.md`'s glossary-only rule would otherwise forbid. Don't apply `CONTEXT.md`'s "glossary only" discipline to the per-feature file, and don't write feature-specific requirement notes into `CONTEXT.md`.
+> **Not the same file as** the feature's working spec, `$AODD_PLANS/<feature>/plan-<feature>.md`, which holds active requirements and provisional findings during a feature run before durable facts sync into the root living docs.
 
-### ADRs stay separate files, deliberately
+## Cross-linking and progressive split
 
-Architecture Decision Records (`docs/adr/NNNN-title.md`) are NOT folded into ARCHITECTURE.md — they're individual, dated, immutable records of one hard-to-reverse decision each, which is a different shape than a living "current state of the architecture" doc. Record one only when all three are true: hard to reverse, surprising without context, and a real trade-off existed. This bar is already selective by design — most projects will have zero or very few ADRs, so this isn't the "too many markdown files" problem the PRODUCT/ARCHITECTURE/DESIGN consolidation targets.
+Cross-link the root docs so every reader can navigate in one hop: `README.md` links to all four; `PRODUCT.md` links to `DESIGN.md` and `ARCHITECTURE.md`; `DESIGN.md` links to `PRODUCT.md` and `PROJECT_STRUCTURE.md`; `PROJECT_STRUCTURE.md` and `ARCHITECTURE.md` link mutually; `ARCHITECTURE.md` indexes `docs/adr/`.
 
-### Feature & project planning: `$AODD_PLANS/<feature>/<feature>-architecture.md`
-
-Keep the feature's architecture next to `ai-sdlc-task-progress.md` in the plans directory.
-For Requirement work, write the architecture after mock approval as specified in
-`skills/ai-sdlc/phases/phase2-architect-design.md`. Use `<feature>-architecture.md` (or
-`<feature>-architecture/` when the architecture needs a directory). `ARCHITECTURE.md`
-at the project root stays the living overview of the whole system.
-
+Keep `docs/` empty on day one and split out of root only when a project outgrows an overview:
+- **ADRs (`docs/adr/NNNN-title.md`):** individual, dated, immutable records created only when all three hold: hard to reverse, surprising without context, and a real trade-off existed; indexed in `ARCHITECTURE.md`.
+- **API / DB specs (`docs/api/openapi.yaml`, `docs/<database>.md`):** split only when full endpoint schemas or multi-table migrations become too detailed for `ARCHITECTURE.md`, which links to them instead of duplicating schemas.
+- **Feature plans (`$AODD_PLANS/<feature>/<feature>-architecture.md`):** active design plans live next to `ai-sdlc-task-progress.md` outside root docs until Phase 2/5 syncs durable facts.
 
 ## Same file everywhere, scale the content not the format
 
-Every project gets an `ARCHITECTURE.md` — small or large, script or full app. What scales
-with project size is how much goes in it, not whether the file exists: this is the same
-"size the design to the work" rule Phase 2 (`skills/ai-sdlc/phases/phase2-architect-design.md`) applies to design in general.
+Every project gets `PROJECT_STRUCTURE.md` and `ARCHITECTURE.md` — small or large, script or full app. What scales with size is how much goes in them, not whether they exist (matching Phase 2 design sizing).
 
-- **Trivial project** (single-file script, one-off CLI tool, config-only repo): `ARCHITECTURE.md`
-  can be one bullet ("stdlib `argparse`, no framework needed") — still a real
-  file at project root, not a note buried in chat history that's gone once the session ends.
-- **Real project** (works with AI agents often, multiple pages/features, consistent
-  branding needed, multiple contributors, or long-lived): the same file grows into the
-  living doc described above (dated entries, "why not the alternative" reasoning, data
-  model, hosting).
+- **Trivial project** (single-file script, one-off CLI, config repo): `PROJECT_STRUCTURE.md` can be a 5-line tree + test command, and `ARCHITECTURE.md` one bullet ("stdlib `argparse`, no framework needed") — still real committed files at root.
+- **Real project** (long-lived, multi-feature, AI-maintained): both grow into the full living docs above with guards, invariants, and dated decision entries.
 
-The failure mode this replaces: a project starting "too small to bother," the decision
-never written down anywhere durable, then growing past the point where anyone remembers
-*why* a choice was made. One committed bullet on day one costs nothing; reconstructing
-the reasoning after the fact, or re-deriving it from git blame, does.
-
-**Making the actual decision** (not just recording it) — for a real stack/interface
-choice with genuine trade-offs (not "which of two nearly-identical libraries"), design deep modules with a small interface and a clear seam before writing
-it into `ARCHITECTURE.md`. For a trivial one-line note, nothing more is needed.
+For a real stack or interface choice with genuine trade-offs, design deep modules with a small interface and clear seam before recording the decision in `ARCHITECTURE.md`.
 
 ## How skills use these files
 
-- Phase 2 (`skills/ai-sdlc/phases/phase2-architect-design.md`) — reads `PRODUCT.md` if present, checks new feature scope against it before designing; writes/updates ARCHITECTURE.md, and updates `CONTEXT.md` as design resolves bounded contexts and terms.
-- `uxui-designer` — Phase 0 reads `DESIGN.md` if present as the existing design system (skip regenerating tokens); Context Gathering reads `PRODUCT.md` for target audience/use cases instead of asking when already documented.
-- Any skill starting new-feature or UI work on a project root containing these files should read them first.
+- Phase 2 (`skills/ai-sdlc/phases/phase2-architect-design.md`) reads `PRODUCT.md` and `PROJECT_STRUCTURE.md` before designing, updates `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, and `DESIGN.md` (with `.html`/artifact mock evidence), and resolves domain terms into their owning doc.
+- `uxui-designer` reads `DESIGN.md` first (skip regenerating existing tokens) and `PRODUCT.md` for audience/use cases.
 
 ### Reading Priority for Agents & Devs
 
-When exploring, developing, or testing in any repo containing these standard files:
-1. **Understand the concept or feature:** read `CONTEXT.md` (domain glossary / ubiquitous language) to learn the system's vocabulary and concept model without reading code, and use its standard terms (avoid the words listed under `_Avoid_`).
-2. **Write code, design architecture, or write automated tests:** read `ARCHITECTURE.md` (Architect + Dev + QA) for constraints, stack decisions with reasoning, data model/persistence, subsystems, and QA verification invariants / regression suites, before writing code or tests.
-3. **Check scope and design:** read `PRODUCT.md` for PO vision/scope and `DESIGN.md` for the UX/UI design system and tokens.
+1. **Locate code and tests:** read `PROJECT_STRUCTURE.md` for folder layout, role mapping, entry points, and test commands.
+2. **Understand boundaries, terms, and QA rules:** read `ARCHITECTURE.md` for constraints, domain language (`_Avoid_`), data flows, and testing invariants before coding or writing tests.
+3. **Check scope and UI system:** read `PRODUCT.md` for PO scope/metrics and `DESIGN.md` for tokens, layout, and attached `.html`/artifact prototypes.
 
-## Authoring
+## Authoring and Brownfield Sync
 
-Write from real repo facts (README, package.json/deps, existing color/font/component code, docs) — don't invent vision or tokens not evidenced in the repo. If a section would be pure invention, say so plainly and keep it thin rather than padding.
+Write from verified repo evidence (`package.json`/manifests, routes, config, tests) — never invent vision, tokens, or stack versions. If a section has no real data yet, write one plain factual sentence instead of placeholders.
 
-For the writing itself (not the facts): use a predictable structure, wording that reliably triggers the right read, and context pointers rather than inlined material, the same way you would write a skill or CLAUDE.md.
+When existing code lacks or outgrew its docs (**Brownfield / Reverse Sync**):
+1. **Pass 1 (Read code first):** inspect manifests for exact versions, routes/handlers for flows, and test suites for guards/invariants; flag ambiguities as `Open Questions` instead of guessing.
+2. **Pass 2 (Sync structure & front door):** update `PROJECT_STRUCTURE.md` and `README.md` last so paths, entry points, and commands match reality.
 
 ---
 

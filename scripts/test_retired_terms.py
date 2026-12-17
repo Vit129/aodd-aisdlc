@@ -21,6 +21,8 @@ RETIRED = [
     (r"\bResources Discovery\b", "use Existing Asset Scan (phase2-existing-asset-scan.md)", False),
     (r"\bthree approvals\b", "the workflow has 2 approval gates", False),
     (r"\bskill-capture-nudge\b", "skill-capture-nudge was retired (features close with ## Retro)", False),
+    (r"\bCONTEXT\.md\b|\bCONTEXT-MAP\.md\b",
+     "CONTEXT.md was retired; fold terms into PRODUCT.md, DESIGN.md, and ARCHITECTURE.md", False),
 ]
 BAN = re.compile(r"\b(?:never|no|not|don't|do not|avoid|forbidden|instead of|replace[sd]?|without|zero)\b|❌|🚩", re.I)
 

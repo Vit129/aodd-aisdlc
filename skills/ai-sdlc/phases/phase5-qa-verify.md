@@ -19,8 +19,7 @@ hook checks this at session end (`DONE_GATE_PHANTOM=0` turns it off); a PASS wit
 progress file, and delete the old test code in the same change.
 
 **Doc sync:** the paired living doc changes with the code: UI → `DESIGN.md` (the done-gate hook flags UI edits
-without it; `DONE_GATE_DOCSYNC=0` turns it off); seam, layer or data model → `ARCHITECTURE.md`; user-visible rule or
-business number → `PRODUCT.md` (these two need judgment, so read `git diff`). Blocked → add
+without it; `DONE_GATE_DOCSYNC=0` turns it off); folder tree, entry points or test paths → `PROJECT_STRUCTURE.md`; seam, layer, data model or testing invariants → `ARCHITECTURE.md`; user-visible rule or business number → `PRODUCT.md` (read `git diff` to check). Blocked → add
 `- [ ] docs: <what changed in code>` to the progress file instead of skipping it.
 
 **UI and auth checks:** UI work also gets the `uxui-designer` audit (WCAG AA included). If Phase 2 used an `openapi.yaml` mock data layer, verify no import of it remains in shipped code.

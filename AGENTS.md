@@ -4,15 +4,7 @@ This repo is an installable package for Claude Code, OpenAI Codex, and Antigravi
 
 ## Layout
 
-- `rules/` the ai-sdlc workflow `ai-sdlc-workflow.md`, the one always-loaded rule file (inlined into Codex `AGENTS.md`, imported by Claude `CLAUDE.md`); `ai-sdlc/` (delegation, git-ops) and `effort/` (per-vendor syntax) are read by path on demand, so Codex and agy get them copied
-- `skills/` chief-of-staff, ai-sdlc (+ `references/`), agent-ops, reverse-engineer-anything (REA; install.sh also runs `rea setup` per client, core not a module)
-- `agents/` auditor and advisor subagent definitions
-- `hooks/` the core hooks are subcommands of the Rust `aodd-hooks` binary (`hooks-rs/`; they advise, and only the hard-safety set in the README denies): done-gate, auditor-readonly, secret-read-guard, coding-rules-gate, dirty-branch-switch-guard, code-search-guard, work-log, delegation-nudge, subagent-rules (Claude only), `agy` (Antigravity adapter), `memory` (module). The Python file left here is `_aodd_paths.py` (path resolver, used by scripts and modules as the fallback when the binary is absent), plus the `test_*.py` files; `test_rust_parity.py` checks the binary against it
-- `scripts/` `audit.py` (cross-family audit), `fetch-hooks-binary.sh` (prebuilt `aodd-hooks` download when cargo is absent), `skill_learning_report.py` (curator), `skill_trigger_eval.py` (does a model open a model-invoked skill on its own), `agent_ops_gather.py`, REA version and registration check is `aodd-hooks rea-check` (`--update` to fix), agy-proposal evidence check is `aodd-hooks check-agy-proposal`, install test
-- `optional/<module>/{skills,rules,hooks,scripts,schedules}/` modules the installer adds only when chosen: `memory` (its hooks are `aodd-hooks memory` subcommands) and `schedules` (`aodd_job.py` runner, `install-schedules.py`, `schedules/jobs.json` + prompt templates). Everything under a module is installed flat into the same top-level folder as core (`optional/schedules/scripts/x.py` -> `<home>/scripts/x.py`); a module hook finds `_aodd_paths.py` next to itself when installed and in the repo's `hooks/` when run from here. `optional/mods/safety-guard/` is a standalone Claude plugin mod (installed directly, not via `install.sh --with`).
-- `docs/` skill-learning procedure, audit procedure, Codex and Antigravity notes
-- `scripts/git-hooks/` `pre-commit` (neutrality scan) and an optional `post-merge` (re-install after main changes, then `AODD_POST_INSTALL`; active only when `core.hooksPath` points here AND `AODD_AUTO_INSTALL=1`)
-- `install.sh` installer (`--dry-run`, `--check` drift report, `--detect`, `--claude-md`, `--codex`, `--agy`, `--with <modules>`, `--all`, `--core-only`, `--yes`; `--project <repo>` deploys the same files into that repo's `.claude/` instead, see README)
+The folder-by-folder layout, role mapping, and test commands live in `PROJECT_STRUCTURE.md` (single source). Note: `optional/mods/safety-guard/` is a standalone Claude plugin mod (installed directly, not via `install.sh --with`), and `scripts/git-hooks/` holds `pre-commit` (neutrality scan) and optional `post-merge`.
 
 ## Check your change
 

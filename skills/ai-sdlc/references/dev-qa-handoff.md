@@ -107,5 +107,5 @@ otherwise-shared fixture (e.g. an `ApiSetup.ts` that Web UI uses to seed via API
 
 If Phase 2 design work resolves or challenges a domain term, note it in the plan's
 **Terms** list as it is resolved (challenge conflicting terms, propose canonical names, one
-term at a time, never batch). After Gate 1, write the list into `CONTEXT.md` (see `rules/product-design.md`) with the other living docs, rather than letting the
+term at a time, never batch). After Gate 1, write each resolved term into its owning doc (`PRODUCT.md`, `DESIGN.md`, or `ARCHITECTURE.md` per `rules/product-design.md`) rather than letting the
 term drift undocumented.

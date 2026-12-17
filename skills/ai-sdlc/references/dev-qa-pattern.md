@@ -209,7 +209,7 @@ A feature adhering to this pattern is only **Done** when:
 - [ ] **Zero Rogue Fonts:** All font sizes and stacks resolve through typography tokens.
 - [ ] **Automated Guard Green:** `tests/architectureGuard.test.*` executes and passes cleanly with 0 violations.
 - [ ] **Decoupled Tests:** QA verifies the business-logic matrix in `tests-api/` (or `tests-web/` when there is no API), Web E2E flows use Page Objects in `tests-web/`, and scenarios reside in `shared-fixtures/`; Dev's core unit tests are separate.
-- [ ] **Per-Project Mapping:** Each project specifies which folders are BE and FE in its own docs (`ARCHITECTURE.md` or `DEV_QA_PATTERN.md`).
+- [ ] **Per-Project Mapping:** Each project specifies which folders are BE and FE in `PROJECT_STRUCTURE.md`.
 
 ---
 
@@ -218,7 +218,7 @@ A feature adhering to this pattern is only **Done** when:
 Repositories span multiple stacks and styles — for example **Swift**, **JS/TS**, **Python**, and **Python + Vanilla JS** hybrids. Syntax and folder names differ, **but the underlying separation principle is identical**:
 
 1. **Analyze Role Before Writing or Moving Code:**
-   - Read the repo's `ARCHITECTURE.md` first and classify every target file by **role** (`core`, `io`/`storage`, `state`, `tokens`, `strings`, `ui`, `composition root`, `tests & guard`), not by file extension or folder name alone.
+   - Read the repo's `PROJECT_STRUCTURE.md` and `ARCHITECTURE.md` first and classify every target file by **role** (`core`, `io`/`storage`, `state`, `tokens`, `strings`, `ui`, `composition root`, `tests & guard`), not by file extension or folder name alone.
    - Apply the placement test: if a rule runs without DOM, UI framework, filesystem, network, or environment state, it belongs in `core` (whether `*.py`, `*.js`, `*.ts`, or a Swift `*Core` target).
 2. **Test Every Pure `core` Layer Directly (`[BE-UT]` / `[FE-UT]`):**
    - Static architecture guards alone do not verify behavior (placement per § 3.1). Every pure `core` module must have headless unit tests in its native test runner (`unittest`/`pytest`, `node --test`/`Vitest`, or `XCTest`).

@@ -1,10 +1,19 @@
 # Product
 
-> Package scope only: see README.md.
+> Package scope only.
+
+- Overview: [README.md](README.md)
+- Structure: [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)
+- Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Purpose
 
-AODD and ai-sdlc are installable agent-workflow packages. They provide operating rules, skills, hooks, scripts, and optional modules for Claude Code, OpenAI Codex, and Antigravity. AODD keeps the human responsible for decisions and requires evidence of completion; an independent audit runs when requested or proposed and approved. ai-sdlc routes changes by kind, preserves Dev and QA responsibilities, and applies two approval gates to Requirement work. Clarification produces an evolving Markdown plan (`plan-<slug>.md`), and Requirement design is approved on an openable HTML mock at Gate 1; delivery can reuse covering scenario results. The governing contract is `rules/ai-sdlc-workflow.md`.
+AODD and ai-sdlc are installable agent-workflow packages. They provide operating rules, skills, hooks, scripts, and optional modules across Claude Code, Codex, and Antigravity. AODD keeps the human responsible for decisions and requires evidence of completion; an independent audit runs when requested or proposed and approved. ai-sdlc routes changes by kind, preserves Dev and QA responsibilities, and applies two approval gates to Requirement work. Clarification produces an evolving Markdown plan (`plan-<slug>.md`), and Requirement design is approved on an openable HTML mock at Gate 1; delivery can reuse covering scenario results. The governing contract is `rules/ai-sdlc-workflow.md`.
+
+## Product Terms
+
+- **AODD (AI Orchestrator Driven Development):** human decides (`CEO / judge`), main agent orchestrates (`chief-of-staff`), cheap models handle mechanics, independent `auditor` checks Done claims on request, and `advisor` gives second opinions on hard decisions.
+- **Triage & Paths:** the gate in `rules/ai-sdlc-workflow.md` classifying requests into `Light`, `Logic`, `Design`, or `Requirement` (only `Requirement` has the 2 approval gates).
 
 ## Users and interface
 

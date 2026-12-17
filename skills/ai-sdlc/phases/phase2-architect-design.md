@@ -5,13 +5,13 @@
 
 Entry check (Requirement path): Phase 1 closed with stated scope and acceptance criteria in `plan-<slug>.md` (Draft). If missing, go back and do it first.
 
-Read `PRODUCT.md`, `ARCHITECTURE.md`, and `DESIGN.md` when available. Size the design to the work.
+Read `PRODUCT.md`, `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md`, and `DESIGN.md` when available. Size the design to the work.
 On paths without a gate, record the file separation plan when adding or splitting files.
 On the Requirement path, gather design inputs for the mock before writing implementation design files.
 
 **Two design subagents (Requirement path):** dispatch in parallel, each with the Phase 1 scope and acceptance criteria:
 - **Dev:** file separation, structure, stack, API/data interfaces; runs the Existing Asset Scan (`phase2-existing-asset-scan.md`) and the Reuse Table (`phase2-reuse-table.md`).
-- **QA:** failure modes, edge and boundary values, security/auth, testability, which externals need mocks (`dev-qa-handoff.md`); and the **NFRs** the release gate will check: a performance budget for each hot path (k6 thresholds, e.g. p95 latency and error rate at a stated load) and which surfaces need a pen test. None → say "no NFR" so the gate knows.
+- **QA:** failure modes, edge and boundary values (including concurrency, recovery, and data preservation), security/auth, testability, which externals need mocks (`dev-qa-handoff.md`); and the **NFRs** the release gate will check: a performance budget for each hot path (k6 thresholds, e.g. p95 latency and error rate at a stated load) and which surfaces need a pen test. None → say "no NFR" so the gate knows.
 
 The main thread merges both sets of inputs into the plan and mock and lists each conflict and how it was decided. Logic and UX/UI paths: design it yourself. Combined with the old
 pipeline's separate Dev/QA architecture split: decide here, in the same pass, **what
@@ -23,7 +23,7 @@ requirements, schema consistency) → `skills/ai-sdlc/references/dev-qa-handoff.
 
 ## 1. Mock and Gate 1 (Requirement path)
 
-Run a brief Architecture/API/DB feasibility check alongside the mock so Gate 1 approves both UX and technical feasibility.
+Run a brief Architecture/API/DB feasibility check alongside the mock so Gate 1 approves both UX and technical feasibility. Classify technical readiness from observed evidence as one of: `Ready`, `Local prerequisite` (one parent task), `Cross-cutting prerequisite` (shared baseline/infra), `Technical change` (requires an ADR), or `Blocked dependency` (stop and name what blocks).
 - **Existing FE stack:** build the screens directly on the real frontend stack behind one mock data layer served from `openapi.yaml` (no throwaway HTML mock double-build), plus a compact `Screen | Covers Req | States (empty/loading/error)` table in `plan-<slug>.md`.
 - **Greenfield (no FE stack yet):** build an openable HTML mock at `$AODD_PLANS/<slug>/mock-<slug>.html` plus the `Screen | Covers Req | States` table in `plan-<slug>.md`. For non-UI work, show the flow, structure, and data shapes in HTML. Validate and open it as described in `skills/ai-sdlc/phases/phase1-interview.md` § HTML validity. Show the result, using an artifact tool when available, and print its absolute path and the quoted `open` or `xdg-open` command.
 
@@ -50,14 +50,13 @@ Phase 5 checks no import of it remains. A small change to an existing screen sta
 
 For non-UI work, write `$AODD_PLANS/<slug>/<slug>-architecture.md` (affected files, separation plan, reuse table) and `brief.md` (goals, scope, acceptance criteria, decisions for `test-plan` and `implement`).
 
-Record durable decisions in `PRODUCT.md`, `ARCHITECTURE.md`, `DESIGN.md` (UI only), and
-`CONTEXT.md`, and propose the Phase 2 commit(s) per `rules/ai-sdlc-workflow.md` § Documents before Phase 3.
+Record durable decisions in `PRODUCT.md`, `DESIGN.md` (UI only), `PROJECT_STRUCTURE.md`, and `ARCHITECTURE.md`, and propose the Phase 2 commit(s) per `rules/ai-sdlc-workflow.md` § Documents before Phase 3.
 
 ## Closing Phase 2
 
 Deep DDD work (bounded contexts, aggregates/events, sync-vs-async integration tradeoffs)
 is model judgment applied directly here — there's no separate skill for it. Domain-term
-discipline specifically (writing/updating `CONTEXT.md`) →
+discipline specifically (routing resolved terms into their owning doc per `rules/product-design.md`) →
 `skills/ai-sdlc/references/dev-qa-handoff.md`'s Domain Language note.
 
 Task breakdown: for multi-step tasks, slice the design and spec into vertical slices and

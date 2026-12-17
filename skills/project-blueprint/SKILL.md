@@ -16,7 +16,7 @@ Full rule: `rules/coding/project-blueprint.md` (roles, root layout, size trees, 
 4. Config/tokens first (§1 Config), then logic, then UI — dependency direction §4.
 
 ## Bend a rule
-Record `- §<rule> — <why> — <revisit when>` (MUST needs an external constraint; STRONG needs a revisit date) under `## Structure deviations` in the project's ARCHITECTURE.md. Never silently skip.
+Record `- §<rule> — <why> — <revisit when>` (MUST needs an external constraint; STRONG needs a revisit date) under `## Structure deviations` in the project's `PROJECT_STRUCTURE.md`. Never silently skip.
 
 ## Review (existing project)
 Run the §7 checklist and, when it has a release/deploy target, map its current pipeline against `references/release-profiles.md`; report PASS/FAIL/WARN/ACCEPTED per line with file evidence (MUST = fail, STRONG = fail unless fixed or recorded with a revisit date, SHOULD = warn, recorded deviation = accepted). Do not refactor without the user's approval; list violations with the smallest fix. Repo with its own enforced layout, or a read-only clone? Stop.

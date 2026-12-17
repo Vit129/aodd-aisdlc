@@ -2,7 +2,7 @@
 name: git-safety
 description: >
   Git and PR moves that lose or misplace work: "ลบ branch", "branch นี้ merge แล้วยัง", "push เพิ่มเข้า PR", "สร้าง worktree", "git push -u", "clean up branches", deleting a branch, pushing to a possibly merged PR, branching with uncommitted work. Not for resolving a merge conflict.
-version: 0.1.7
+version: 0.1.8
 last_improved: 2026-12-15
 origin: auto-captured
 ---
@@ -19,6 +19,7 @@ Basic rules apply (two tasks on two branches, never push main). These are the ve
 ## Before pushing more commits to a PR branch
 - **Check the PR is still open:** `gh pr view <n> --json state -q .state`. Pushing to a merged PR's branch leaves the commit off main silently.
 - After any merge: `git log <PR head sha>..origin/<branch>` (merge commit: `git log origin/main..origin/<branch>`) — anything listed needs its own PR (cherry-pick onto a fresh branch from main).
+- **Before committing on macOS (case-insensitive):** run `git diff --cached --stat` and confirm every intended file is staged; a wrong-case `git add` path silently skips the tracked file.
 - An old PR branch far behind main: merge `origin/main` into it first, then commit; `gh pr ready <n>` before `gh pr merge` on a draft.
 - **PR CLI on a repo whose remote is an SSH host alias** (`git@<alias>:...`): the host's CLI (for example `az repos pr create`) may fail to infer the repo ("A valid repository name is required"). Pass organization, project and repository explicitly, read from `git remote get-url origin` (URL-decode `%20`).
 

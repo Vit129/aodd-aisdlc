@@ -6,7 +6,7 @@ description: >
   SwiftUI drag-drop, OutlineGroup, NavigationSplitView, @Observable, Transferable,
   XCTest unit/integration testing for macOS Swift packages and apps,
   or any macOS UI component integration with AppKit.
-version: 1.2.2
+version: 1.2.3
 ---
 
 # macOS SwiftUI Skill
@@ -51,6 +51,7 @@ xctest, swift test, swift unit test
 | Force-unwrap NSItemProvider loads | Always check error + nil |
 | `FileRepresentation`-only Transferable | Always add a `CodableRepresentation` or `DataRepresentation` fallback (`references/drag-drop.md`) |
 | Fat `@EnvironmentObject` re-rendering all | Break into focused models; use `@Observable` per-property tracking |
+| Flat XCUITest suite | Follow `dev-qa-pattern` like Playwright/Mobilewright: `SharedFixtures/` (identifiers, timeouts), `Screens/` (Screen Objects), `Tests/` (`[FE-IT]` specs that call only Screen Objects) |
 
 ---
 

@@ -11,6 +11,7 @@ description: >
 Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` for the feature slug using
 `skills/ai-sdlc/references/phase-skills.md` and
 `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`. This skill is read-only.
+Never report a plan as unfinished from `plans/INDEX.md` alone: open its `ai-sdlc-task-progress.md` first; the index can be stale.
 
 Report `## Checkpoint` (and `handoff.md` if present), plus the `## Phase status` checklist with its artifact paths and skip reasons. On older progress files
 with the older status table or without the block, use recorded gates, artifacts, and completed tasks. Show the first `- [ ]` task and the next skill, or report completion when there

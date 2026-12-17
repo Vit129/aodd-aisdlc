@@ -38,4 +38,43 @@ assert (date(2026, 9, 1), "x") in rep.with_ledger([(date(2026, 9, 1), "x")], led
 assert (date(2026, 9, 1), "x") in rep.with_ledger([], led)                          # survives transcript cleanup
 m = [next(g for g in mm.groups() if g) for mm in rep.CALL.finditer('"file_path": "/srv/u/.claude/skills/foo/SKILL.md" <command-name>/bar:baz</command-name>')]
 assert m == ["foo", "bar:baz"]
+
+# Antigravity transcript parsing + rework_by_skill before/after last_improved
+import os
+agy_root = root / "agy-brain"
+s1 = agy_root / "sess-1" / ".system_generated" / "logs"
+s2 = agy_root / "sess-2" / ".system_generated" / "logs"
+s3 = agy_root / "sess-3" / ".system_generated" / "logs"
+for s in (s1, s2, s3):
+    s.mkdir(parents=True)
+(s1 / "transcript.jsonl").write_text('{"content":"read skills/debug/SKILL.md"}\n')
+(s2 / "transcript.jsonl").write_text(json.dumps({"tool_calls": [{"name": "Skill", "args": {"skill": "debug"}}]}) + "\n")
+(s3 / "transcript.jsonl").write_text('{"content":"read skills/debug/SKILL.md"}\n')
+
+wl_dir = root / "work-log"
+wl_dir.mkdir()
+(wl_dir / "2026-12.jsonl").write_text("\n".join([
+    json.dumps({"session": "sess-1", "signals": ["correction"], "ts": "2026-12-05T10:00:00"}),
+    json.dumps({"session": "sess-2", "signals": [], "ts": "2026-12-12T10:00:00"}),
+    json.dumps({"session": "sess-3", "signals": [], "ts": "2026-12-15T10:00:00"}),
+]) + "\n")
+
+prev_agy = os.environ.get("AODD_AGY_TRANSCRIPTS")
+prev_home = rep.HOME
+try:
+    os.environ["AODD_AGY_TRANSCRIPTS"] = str(agy_root)
+    rep.HOME = root / "empty-claude"
+    calls, sid_map = rep.session_skill_map()
+    assert ("debug" in {s for _, s in calls}) and set(sid_map) == {"sess-1", "sess-2", "sess-3"}, (calls, sid_map)
+    wl_s = rep.work_log_sessions(wl_dir)
+    sr, ba = rep.rework_by_skill(sid_map, wl_s, [("debug", "2026-12-10")])
+    assert sr == [{"skill": "debug", "sessions_used": 3, "sessions_with_rework": 1, "rework_rate": 0.3333}], sr
+    assert len(ba) == 1 and ba[0]["before"]["rate"] == 1.0 and ba[0]["after"]["rate"] == 0.0 and ba[0]["delta"] == -1.0, ba
+finally:
+    rep.HOME = prev_home
+    if prev_agy is None:
+        os.environ.pop("AODD_AGY_TRANSCRIPTS", None)
+    else:
+        os.environ["AODD_AGY_TRANSCRIPTS"] = prev_agy
+
 print("ok - skill_learning_report self-test passed")

@@ -1,0 +1,100 @@
+{
+  "ai-sdlc": {
+    "positive": [
+      "Build a new CSV export endpoint and UI button for invoices",
+      "Add multi-currency filtering to the portfolio summary page",
+      "เพิ่มระบบแจ้งเตือนราคาหุ้นลงในแอป",
+      "I want users to save custom dashboard layouts",
+      "Implement role-based permissions for workspace admins"
+    ],
+    "negative": [
+      "Fix a typo in README.md line 12",
+      "What is the difference between rebase and merge?",
+      "Check why this unit test returns 404 instead of 200"
+    ]
+  },
+  "debug": {
+    "positive": [
+      "Trace why the export job crashes with exit code 1",
+      "กดปุ่ม save แล้วข้อมูลไม่ขึ้นเลย",
+      "Why does this test flake on CI?",
+      "The sync script hung silently last night",
+      "Fix this TypeError in the parser"
+    ],
+    "negative": [
+      "Add a dark mode toggle to the settings screen",
+      "Explain how the cache invalidation algorithm works",
+      "Commit and push these documentation updates"
+    ]
+  },
+  "delivery-workflow": {
+    "positive": [
+      "The PR checks passed, ship this change to production",
+      "Commit, push, and create a release tag for v1.2.0",
+      "เอาโค้ดที่แก้เสร็จแล้วขึ้น staging แล้ว deploy ให้หน่อย",
+      "Prepare the release notes and publish this version",
+      "Run the final delivery checks and merge the branch"
+    ],
+    "negative": [
+      "Write a new unit test for date formatting",
+      "Design the database schema for invoices",
+      "Is the old feature branch merged yet?"
+    ]
+  },
+  "git-safety": {
+    "positive": [
+      "Delete these old feature branches from local and origin",
+      "Is this branch already squash-merged into main?",
+      "สร้าง worktree ใหม่จากโค้ดที่ยังแก้ค้างอยู่ตรงนี้",
+      "Push more commits onto that PR from last week",
+      "Clean up stale branches in this repo"
+    ],
+    "negative": [
+      "Show me the last 5 commit messages",
+      "Why is the login page returning 500?",
+      "Add a search input to the navbar"
+    ]
+  },
+  "incident": {
+    "positive": [
+      "Write up the root cause and verification for the fix we just shipped",
+      "บันทึกเหตุการณ์หลังแก้บั๊กหน้า checkout เสร็จแล้ว",
+      "Create a post-incident record for yesterday's outage",
+      "Document why the nightly cron missed and how we verified the fix",
+      "สรุปเหตุการณ์ที่ webhook พังพร้อมหลักฐานการแก้"
+    ],
+    "negative": [
+      "The app crashes when I click export",
+      "Review this PR diff for style issues",
+      "Add a new endpoint for user profiles"
+    ]
+  },
+  "sdlc-review": {
+    "positive": [
+      "Review PR #42 against our coding and security standards",
+      "ช่วยรีวิว diff ใน workspace นี้ก่อนเปิด PR หน่อย",
+      "Check this branch for correctness and missing edge cases",
+      "Do a read-only code review of the latest commits",
+      "ตรวจโค้ดที่เพิ่งแก้ว่ามีปัญหาตรงไหนไหม"
+    ],
+    "negative": [
+      "Fix the failing test in auth_test.py",
+      "Deploy this release to production",
+      "Explain what this regex matches"
+    ]
+  },
+  "destructive-ops-verify": {
+    "positive": [
+      "Delete all files listed in cleanup-targets.txt",
+      "Overwrite the production sqlite database with this fresh dump",
+      "ล้างโฟลเดอร์ build เก่าทั้งหมดตามรายชื่อที่เอเจนต์อีกตัวทำไว้",
+      "Write a cleanup function that calls rmtree on the user-provided path",
+      "Bulk remove every stale directory matching this pattern"
+    ],
+    "negative": [
+      "Read the contents of config.json",
+      "Add a new button to the header",
+      "Run pytest on the tests directory"
+    ]
+  }
+}

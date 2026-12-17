@@ -1,0 +1,14 @@
+rules/ai-sdlc-workflow.md
+  h_c47042854e26db 4-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f21937fb711bf09a4a1fcd2bd8298e7b568c472c",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+hooks-rs/src/agy.rs
+  h_c47042854e26db 37-69,103-106,242-250,522-571
+hooks-rs/src/memory/graph.rs
+  h_c47042854e26db 60,152-166
+hooks-rs/src/memory/session_start.rs
+  h_c47042854e26db 19,24,92-93,113
+hooks-rs/src/memory/tests.rs
+  h_c47042854e26db 410-434,634-706
+hooks-rs/src/memory/vault.rs
+  h_c47042854e26db 18,25,72,190,262
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cbe86b56afb58c81621a66f1d0f882c528dc1532",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

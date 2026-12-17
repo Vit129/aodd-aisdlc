@@ -10,7 +10,7 @@ from rulescan import root, markdown_files, hook_files, hook_strings, norm_words
 CORE = ("rules/ai-sdlc/", "rules/effort/", "rules/coding", "docs/", "agents/", "skills/ai-sdlc/", "skills/chief-of-staff/",
         "skills/agent-ops/", "skills/delivery-workflow/", "skills/housekeeping/",
         "hooks/", "optional/")  # plus rules/*.md and the root files, see is_core
-ROOT_FILES = {"AGENTS.md", "README.md", "ARCHITECTURE.md", "CONTEXT.md"}
+ROOT_FILES = {"AGENTS.md", "README.md", "PRODUCT.md", "PROJECT_STRUCTURE.md", "ARCHITECTURE.md"}
 # sibling domain skills (stack and test-framework skills) share templated sections of their own; an identical sentence
 # that occurs only among them is allowed. A sentence shared with any core file is still flagged.
 SIBLING_SKILLS = ("skills/backend-dev/", "skills/frontend-dev/", "skills/performance-testing/",

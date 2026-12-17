@@ -1,6 +1,11 @@
 # aodd-aisdlc
 
-> Scope: the files in this repo (README, ARCHITECTURE, CONTEXT, PRODUCT, CLAUDE.md, Makefile, .gitignore, git hooks) describe the aodd-aisdlc package itself. A workspace that installs the package may keep its own files with the same names for its own setup; those are separate files, not copies, and neither replaces the other.
+> Scope: the files in this repo (README, PRODUCT, PROJECT_STRUCTURE, ARCHITECTURE, CLAUDE.md, Makefile, .gitignore, git hooks) describe the aodd-aisdlc package itself. A workspace that installs the package may keep its own files with the same names for its own setup; those are separate files, not copies, and neither replaces the other.
+>
+> - Product: `PRODUCT.md`
+> - Structure: `PROJECT_STRUCTURE.md`
+> - Architecture: `ARCHITECTURE.md`
+> - Working guide: `AGENTS.md`
 
 Two things for Claude Code that work together:
 

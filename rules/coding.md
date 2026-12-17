@@ -168,7 +168,7 @@ Each step names what to read or call next. **[hook]** means a hook reminds you a
 
 | Step | Do | Read / call |
 |---|---|---|
-| 1. Orient | Project root `ARCHITECTURE.md`, `CONTEXT.md`; find code with `project_search` (or rg); past decisions in the project's memory (`knowledge/`, `plans/`) | `rules/product-design.md` |
+| 1. Orient | Project root `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md`; find code with `project_search` (or rg); past decisions in the project's memory (`knowledge/`, `plans/`) | `rules/product-design.md` |
 | 2. Size it | Medium: Architecture-First (§1, § Anti-Monolith), `chief-of-staff` light. AODD triage is in `rules/ai-sdlc-workflow.md`. Large: `chief-of-staff` full. Every change takes a path in `rules/ai-sdlc-workflow.md` | `skills/chief-of-staff` |
 | 3. Branch | New branch from `main` before the first edit (rule only; the hook reminds you once before switching away from uncommitted work, not about editing on `main`) | your project's git conventions |
 | 4. Place code | Logic vs UI vs Tests split (§6) & Anti-Monolith pattern (target 300–400 lines); structure work → blueprint | `rules/coding/project-blueprint.md`, `project-blueprint` skill |

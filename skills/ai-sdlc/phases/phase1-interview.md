@@ -11,7 +11,7 @@ what it leaves open, challenge contradictions, and finish when every branch has 
 or the user says to stop. Having enough to start is not enough to end the interview.
 
 1. Order depends on the repo. **Extending existing code** (including a new idea in a repo that
-   already has code): skim the structure and read the relevant code and docs first (including `CONTEXT.md`, `PRODUCT.md`, `ARCHITECTURE.md`, `DESIGN.md`, and project memory `INDEX.md`/`knowledge/` when present), then
+   already has code): skim the structure and read the relevant code and docs first (including `PRODUCT.md`, `DESIGN.md`, `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md`, and project memory `INDEX.md`/`knowledge/` when present), then
    interview from what they show. **New work** (a new repo or module with no existing code):
    interview first. Never ask a question the code or docs can answer; use the codebase's terms
    and note any ADR-worthy decision. For version-sensitive framework/API facts, verify primary

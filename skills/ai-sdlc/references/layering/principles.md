@@ -32,7 +32,7 @@ Hardcoded colors and thresholds are forbidden outside `config/` (`rules/coding/p
 For an existing project, check in current violations as a baseline. The count for each rule and file may only shrink; a new violation fails, even if another is removed. Report reductions so the baseline can be updated.
 
 ## Project map as guard input
-`ARCHITECTURE.md` maps roles to paths. A guard checks that each mapped path exists and every top-level source folder is mapped; explicitly absent roles are excluded from path checks.
+`PROJECT_STRUCTURE.md` maps roles to paths. A guard checks that each mapped path exists and every top-level source folder is mapped; explicitly absent roles are excluded from path checks.
 
 ## Stack adapters
 Implement guards using [JavaScript/TypeScript](adapter-js-ts.md), [Python](adapter-python.md), or [Swift](adapter-swift.md). For an uncovered stack, write an adapter from these rules, mark it "new", and add a negative control. Apps Script and other stacks are not yet covered.

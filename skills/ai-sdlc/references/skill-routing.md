@@ -15,14 +15,14 @@ the handling skill after triage, not a bypass around it.
 | Exploratory spike / feasibility check | Throwaway spike in `.tmp/` or a scratch branch, deleted after it answers the question |
 | Deep interview / stress-test an idea or plan | `/sdlc-interview` for a single feature step |
 | Structured spec needed | Write it directly as a short markdown doc |
-| Domain language / `CONTEXT.md` | `references/dev-qa-handoff.md` § Domain Language |
+| Domain language / terminology | `references/dev-qa-handoff.md` § Domain Language |
 | Interface & seam design (deep modules, adapters) | `/design` for Phase 2 architecture. UI visual polish uses `uxui-designer` |
 | Project / feature architecture plan | `/design`, following the timing and artifact paths in `skills/ai-sdlc/phases/phase2-architect-design.md` |
 | Ticket slicing | Write vertical slices directly into `$AODD_PLANS/[feature]/ai-sdlc-task-progress.md` |
 | Feature scenarios and verification boundaries | `/test-plan` for Phase 3 |
 | QA test skeletons (RED, shift-left) | `test-scenario` (scenario design), then `playwright-testing` (web, API and mobile); name testids per `rules/data-testid-mapping.md` |
 | Stack coding conventions | `backend-dev`, `frontend-dev` (with `uxui-designer` when there are no design tokens), `macos-swiftui`; always `rules/coding.md` |
-| Project folder structure / scaffolding | `project-blueprint` skill and `rules/coding/project-blueprint.md`; `ARCHITECTURE.md`/`PRODUCT.md`/`DESIGN.md` per `rules/product-design.md` |
+| Project folder structure / scaffolding | `project-blueprint` skill and `rules/coding/project-blueprint.md`; `PRODUCT.md`/`DESIGN.md`/`PROJECT_STRUCTURE.md`/`ARCHITECTURE.md` per `rules/product-design.md` |
 | Load / performance test | `performance-testing` |
 | UI layout bug | `rules/gui-fixes.md` |
 | Delete / overwrite / bulk cleanup; branch deletion, PR pushes | `destructive-ops-verify`; `git-safety` |

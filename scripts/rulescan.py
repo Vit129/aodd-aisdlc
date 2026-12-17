@@ -15,7 +15,7 @@ def _ok(p):
 def markdown_files():
     pats = ["rules/**/*.md", "skills/**/*.md", "agents/*.md", "docs/*.md"]
     fs = [f for pat in pats for f in root.glob(pat)]
-    fs += [root / n for n in ("README.md", "ARCHITECTURE.md", "AGENTS.md", "CONTEXT.md")]
+    fs += [root / n for n in ("README.md", "PRODUCT.md", "PROJECT_STRUCTURE.md", "ARCHITECTURE.md", "AGENTS.md")]
     return sorted({f for f in fs if _ok(f)})
 
 

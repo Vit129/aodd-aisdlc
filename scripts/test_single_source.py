@@ -30,6 +30,8 @@ SINGLE_HOME = {
     "code-review report shape": (["rules/coding/review-report.md"], [r"`What this change does:`", r"Lean: -N lines"]),
     "verification routing": (["skills/ai-sdlc/references/ai-sdlc-progress-spec.md"], [
         r"never N/A on its own", r"never assume deferral"]),
+    "living docs convention": (["rules/product-design.md"], [
+        r"Domain terminology tie-breaker", r"Authoring and Brownfield Sync"]),
 }
 # a signature in a per-vendor effort file is fine only for the vendor syntax, so no vendor exemption is listed
 

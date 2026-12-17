@@ -20,7 +20,7 @@ These are the setup targets. A repo that lacks one is fixed in its own repo, not
 2. Dev / test server: a local dev server and, where the repo has one, a separate test server on its own port. Neither has release side effects.
 3. Release gate: declared verification requirements, including the test command and build where the project requires them. Evidence reuse follows `rules/ai-sdlc-workflow.md` § Verification evidence. If QA exists, its test layers are named in the repo's adapter.
 4. Version scheme: semver in every surface that shows it, plus a build number where the app needs one.
-5. Living docs (PRODUCT / ARCHITECTURE / DESIGN / CONTEXT) updated before a release starts when the change affects them.
+5. Living docs (PRODUCT / DESIGN / PROJECT_STRUCTURE / ARCHITECTURE) updated before a release starts when the change affects them.
 6. Changelog: `CHANGELOG.md` exists, and its generator is declared (`cliff.toml` / git-cliff or the repo's own tool). Every commit that changes behaviour adds its entry; a semver release generates the version heading, `skip` writes under `Unreleased`. Only one generator per repo.
 
 If the repo is missing one of these, report it as a gap. Do not invent the missing piece. Per-repo values (commands, ports, version files, changelog generator) and the gaps found in real repos are in [references/project-adapters.md](references/project-adapters.md).

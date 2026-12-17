@@ -1,8 +1,8 @@
 ---
 name: playwright-testing
 description: >
-  Playwright test work: "write Playwright tests", "เขียน Playwright tests", "review test code", "run tests", "fix failing tests", "heal failures", "visual regression", "accessibility test", "axe-core", "component test", "Playwright rules", "mobile test", "Mobilewright", "iOS/Android app test". Covers write, review, run and auto-heal for web, API and mobile (Mobilewright).
-version: 1.2.2
+  Write, run, fix or heal Playwright / Mobilewright tests for web, API and mobile: "เขียน Playwright test", "รัน e2e", "test fail แก้ให้", "fix failing tests", visual regression, axe-core accessibility, component tests. Not for discussion-only questions about testing, or unit tests outside Playwright.
+version: 1.3.0
 last_improved: 2026-11-30
 ---
 

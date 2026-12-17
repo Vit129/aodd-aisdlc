@@ -3,6 +3,20 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.17.2] - 2026-12-17
+
+### Added
+- Add negative/baseline trigger evals and per-skill rework tracking (#199) (`12d58a6`)
+
+### Changed
+- Retire gemini-prompting.md and fold universal guardrails into shared rules (#200) (`3f26b78`)
+
+### Documentation
+- Remove stale always-loaded claim in ai-sdlc-workflow.md (#201) (`2b1d5b0`)
+
+### Fixed
+- Skip appending @rules/ai-sdlc-workflow.md when excluded (#202) (`9fdfdbe`)
+
 ## [0.17.1] - 2026-12-17
 
 ### Added

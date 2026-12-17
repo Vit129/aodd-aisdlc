@@ -1,0 +1,53 @@
+rules/ai-sdlc-workflow.md
+  s_9d3151034e6a26::t_064b19545dcdd1 32,34,101
+rules/coding.md
+  s_9d3151034e6a26::t_b0fdded9bcc6ca 171
+rules/coding/project-blueprint.md
+  s_9d3151034e6a26::t_218fb288c53d09 29,35,38,60,117
+scripts/rulescan.py
+  s_9d3151034e6a26::t_5bc4bb70a77238 18
+scripts/test_retired_terms.py
+  s_9d3151034e6a26::t_6b580a0efa77d1 24-25
+scripts/test_rule_duplicates.py
+  s_9d3151034e6a26::t_184504c4efdd7e 13
+scripts/test_single_source.py
+  s_9d3151034e6a26::t_f3ac2014f7c4a3 33-34
+skills/ai-sdlc/SKILL.md
+  s_9d3151034e6a26::t_c8921c27d79c99 46
+skills/ai-sdlc/phases/phase1-interview.md
+  s_9d3151034e6a26::t_e1b400670d8cfe 14
+skills/ai-sdlc/phases/phase2-architect-design.md
+  s_9d3151034e6a26::t_b00b4832094be1 8,14,26,53,59
+skills/ai-sdlc/phases/phase5-qa-verify.md
+  s_9d3151034e6a26::t_494ed7be126b2e 22
+skills/ai-sdlc/references/dev-qa-handoff.md
+  s_9d3151034e6a26::t_4152c15a1d650c 110
+skills/ai-sdlc/references/dev-qa-pattern.md
+  s_9d3151034e6a26::t_1b3aecb8f2d91e 212,221
+skills/ai-sdlc/references/layering/principles.md
+  s_9d3151034e6a26::t_70b8b64f158385 35
+skills/ai-sdlc/references/layering/project-map-template.md
+  s_9d3151034e6a26::t_5283c2b4a42384 1-3
+skills/ai-sdlc/references/skill-routing.md
+  s_9d3151034e6a26::t_b8c5671bba4402 18,25
+skills/delivery-workflow/SKILL.md
+  s_9d3151034e6a26::t_af74a3e2e7587d 23
+skills/project-blueprint/SKILL.md
+  s_9d3151034e6a26::t_4cd03546a71b65 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "757b87fa00441a0027a78257c2c44e5d3d8358b5",
+  "prompts": {},
+  "sessions": {
+    "s_9d3151034e6a26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bdfda704-2922-4a03-ae22-4c697a8c6d44",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

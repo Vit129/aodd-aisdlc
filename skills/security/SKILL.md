@@ -1,8 +1,8 @@
 ---
 name: security
 description: >
-  Security for Dev and QA on every platform: "เช็คความปลอดภัย", "ช่องโหว่", "security", "OWASP", "auth test", "permission matrix", "injection", "secure coding", "security scenarios", "Trivy", "CodeQL", "Gitleaks", "SAST", "SCA", "security gate in pipeline", "สแกน secret".
-version: 2.2.2
+  Security for Dev and QA on every platform: "เช็คความปลอดภัย", "ช่องโหว่", "security", "OWASP", "auth test", "permission matrix", "injection", "secure coding", "security scenarios", "Trivy", "CodeQL", "Gitleaks", "SAST", "SCA", "security gate in pipeline", "สแกน secret". Not for a full codebase audit or pen test (security-audit).
+version: 2.2.3
 last_improved: 2026-11-09
 ---
 

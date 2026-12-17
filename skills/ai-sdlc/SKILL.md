@@ -1,8 +1,8 @@
 ---
 name: ai-sdlc
 description: >
-  Change behaviour with tests: "build a feature" / "เพิ่มฟีเจอร์" in new or existing code; "refactor across files" needing QA coverage. Vague feature requests and idea questioning use Phase 1 interview; continue into an artifact refined until ready for coding. Whole jobs across disciplines: chief-of-staff.
-version: 1.1.0
+  Use when a request would add or change what software does, even unnamed: features, screens, endpoints, integrations, behaviour changes ("build/add/implement X", "ทำระบบ…", "เพิ่ม…", "อยากให้มัน…ได้"), cross-file refactors needing QA. Vague ideas: Phase 1 interview. Not for typo/config/one-line fixes or bugs (debug). Whole jobs across disciplines: chief-of-staff.
+version: 1.2.0
 ---
 
 # ai-sdlc

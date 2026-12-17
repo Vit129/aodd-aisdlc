@@ -1,7 +1,7 @@
 ---
 name: debug
 description: >
-  Investigate a concrete bug or failed test before editing; the first step of every bug fix. Use for "หาบั๊ก", "แก้บั๊ก", "มีบั๊ก", "พัง", "error", "bug", "fix this bug", a failing test, a reproducible symptom, or a root cause on the AI-SDLC Logic path.
+  Use when the user reports something not working, even without saying "bug": a symptom ("กดแล้วไม่…", "ไม่ขึ้น", "ไม่ทำงาน", "ทำไมมันไม่…", "ค้าง", "doesn't work"), a pasted error/log, a failing test or job, wrong output, a failure alert; also "บั๊ก", "พัง", "error", "fix this". Find the root cause before editing; first step of every fix. Not for feature requests (ai-sdlc).
 ---
 
 # Debug

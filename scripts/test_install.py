@@ -300,6 +300,7 @@ assert "mine/**" in ex and "**/rules/ai-sdlc-workflow.md" in ex and "**/rules/ai
 assert len(ex) == len(set(ex))
 snap = (W / "c3/settings.json").read_text()
 assert "claudeMdExcludes" not in run("--core-only", extra={"CLAUDE_HOME": str(W / "c3")}) and (W / "c3/settings.json").read_text() == snap
+assert not (W / "c3/CLAUDE.md").exists(), "excluded workflow must not be appended to CLAUDE.md"
 ag = (W / "x/AGENTS.md").read_text()                                                                   # (d)
 wf = (ROOT / "rules/ai-sdlc-workflow.md").read_text().rstrip("\n")
 assert wf in ag and "# AODD: the operating contract" not in ag

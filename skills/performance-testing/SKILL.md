@@ -2,12 +2,9 @@
 disable-model-invocation: true
 name: performance-testing
 description: >
-  This skill should be used when the user asks to "load test", "ทำ load test",
-  "stress test", "ทำ stress test", "performance test", "ทดสอบ performance",
-  "k6", "write k6 script", "เขียน k6 script", "test API under load", "ทดสอบ API ภายใต้ load",
-  "check response time", "เช็ค response time", "find bottleneck", "หา bottleneck",
-  "simulate concurrent users", "จำลอง concurrent users",
-  "spike test", "soak test", or needs to validate system performance before release.
+  Use for load, stress, spike, soak, or performance tests, k6 scripts, response-time bottlenecks,
+  benchmarks, and speedup checks ("ทำ load test", "ทดสอบ performance", "เขียน k6 script",
+  "หา bottleneck", "เทียบ benchmark").
 version: 2.0.0
 ---
 
@@ -21,11 +18,11 @@ Load and performance testing with K6 and Playwright — script, profile, triage 
 |-----------|------|
 | "write k6 script", "load test API", "simulate users", "k6 thresholds", "run in CI", "k6 CI gate" | `references/k6-scripting.md` |
 | "frontend performance", "Core Web Vitals", "LCP", "CLS", "playwright performance", "render performance" | `references/frontend-performance.md` |
-| "find bottleneck", "high TTFB", "slow query", "database performance", "mobile performance", "analyze k6 results", "p95/p99" | `references/triage.md` |
+| "find bottleneck", "high TTFB", "slow query", "database performance", "mobile performance", "analyze k6 results", "p95/p99", "benchmark", "speedup" | `references/triage.md` |
 
 - **K6 Scripting & CI Gates** — Standard SLA thresholds, ramping VUs, dynamic auth in `setup()`, pipeline gating on code 99. (Read `references/k6-scripting.md`)
 - **Frontend Performance** — Core Web Vitals targets, Playwright tracing/timing capture, self-contained reports. (Read `references/frontend-performance.md`)
-- **Bottleneck Triage & Analysis** — Quick layer isolation, API/Database profiling (EXPLAIN, connection pools), payload/mobile triage. (Read `references/triage.md`)
+- **Bottleneck Triage & Benchmarks** — Quick layer isolation, API/Database profiling (EXPLAIN, connection pools), payload/mobile triage, and speedup sanity checks. (Read `references/triage.md`)
 
 ## Inline Process
 

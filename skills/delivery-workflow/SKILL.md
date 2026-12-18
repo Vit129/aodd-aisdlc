@@ -128,6 +128,7 @@ This section is the single source for release and deploy requirements. The refer
 - Do not install over a running app without a backup unless the install path makes one. After deployment, check `git status --porcelain`. Use `npm ci` in deploy hooks rather than `npm install` when a lockfile must remain unchanged.
 - For deploy-only, deploy an identified tagged or released artifact to a named target. Arbitrary snapshots are separate, labelled actions outside production.
 - On retry, inspect the existing version, commit, tag, hosted release, and deployment, then finish the missing step for that same candidate. Never bump because a publish or deploy step failed. Never force-push a production ref to recover.
+- **Idempotent deploy and ops steps:** derive each action by comparing actual live state against the target (not what an earlier attempt meant to do), write via temp path plus atomic rename where supported, and make stale locks or partial runs identifiable so re-running after a crash at any point converges cleanly.
 - If failure occurs before the release commit and metadata edits are ambiguous, preserve them, report affected paths, and give a safe recovery path.
 - Verify the live version, build, and commit (or equivalent health/revision signal). A successful CLI exit is not proof. Check every related component and confirm they agree.
 - If the live check fails, inspect the check itself (expected SHA/commit variable names, the deploy environment's tag policy, e.g. `v*`) before blaming propagation delay or redeploying.

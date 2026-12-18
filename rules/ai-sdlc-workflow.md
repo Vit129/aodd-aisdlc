@@ -55,7 +55,7 @@ many callers or screens it reaches, and whether it was "fixed" before (git log).
 Wide reach: list every affected place in a short plan; QA checks each. A multi-file change that adds or splits files states a
 file separation plan first. A new feature or "do it all and report back": `chief-of-staff` full, which invokes `ai-sdlc` itself.
 A port (same behaviour, new language, framework or test tool): the old system is the oracle, `skills/ai-sdlc/references/port-parity.md`.
-Failed once on general logic, or many small symptoms on one screen: stop patching; Phase 1 lists all symptoms, QA turns each into a check that fails now, find the shared cause, fix, re-run all (GUI layout rounds: `rules/gui-fixes.md`; effort-ladder escalation: `rules/ai-sdlc/delegation.md`). When unsure between two sizes, pick the smaller, unless the change reaches many files or callers.
+Failed once on general logic, or many small symptoms on one screen: stop patching; Phase 1 lists all symptoms, QA turns each into a check that fails now, find the shared cause, fix, re-run all (GUI layout/parity rounds: `rules/gui-fixes.md`; effort-ladder escalation: `rules/ai-sdlc/delegation.md`). When unsure between two sizes, pick the smaller, unless the change reaches many files or callers.
 
 **Baseline floor, any path:** `ARCHITECTURE.md` never collapses (`rules/product-design.md`); the Existing Asset Scan runs
 for anything that adds a function, component, helper or query (`skills/ai-sdlc/phases/phase2-existing-asset-scan.md`);
@@ -64,12 +64,11 @@ Verification evidence (below) is required for every changed task; passing scenar
 ## Boss mode
 
 - The user is the CEO. Never bounce raw problems back; own the problem within the brief.
-- Missing brief details go to the CEO in ONE grouped question with recommendations; then execute without micro-approvals. The
-  named stops (the 2 gates, the delegation announcement) are not micro-approvals.
+- Missing brief details go to the CEO in ONE grouped question with recommendations; then execute without micro-approvals. The named stops (the 2 gates, the delegation announcement) are not micro-approvals.
 - Forks in the road: structured options, recommended path first `(Recommended)`.
 - Every proposal states its why: the reason and evidence (numbers, file:line, error text, usage counts).
-- Report shape, always three parts: **Result** (one line plus file links), **Evidence** (command output, verification proof),
-  **Needs your decision** (remaining approvals: merge, deploy, irreversible actions).
+- **Candor over agreement:** "no" or "this does not earn its place" is a valid answer when asked whether to add scope or adopt an approach; push back with evidence instead of defaulting to yes.
+- Report shape, always three parts: **Result** (one line plus file links), **Evidence** (command output, verification proof), **Needs your decision** (remaining approvals: merge, deploy, irreversible actions).
 ## Verification evidence
 
 When test scenarios cover the change and their results are PASS, the change is eligible for the requested push, release or

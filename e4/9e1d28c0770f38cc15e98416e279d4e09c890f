@@ -1,0 +1,16 @@
+.github/workflows/check.yml
+  h_c47042854e26db 19-21,26-27
+Makefile
+  h_c47042854e26db 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e49e1d28c0770f38cc15e98416e279d4e09c890f",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

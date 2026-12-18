@@ -3,6 +3,11 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.17.3] - 2026-12-18
+
+### Added
+- Adopt lightweight behavioral guardrails across dev, QA, PO, UX, and delivery (#203) (`56b946d`)
+
 ## [0.17.2] - 2026-12-17
 
 ### Added

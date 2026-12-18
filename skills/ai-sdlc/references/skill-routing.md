@@ -23,8 +23,8 @@ the handling skill after triage, not a bypass around it.
 | QA test skeletons (RED, shift-left) | `test-scenario` (scenario design), then `playwright-testing` (web, API and mobile); name testids per `rules/data-testid-mapping.md` |
 | Stack coding conventions | `backend-dev`, `frontend-dev` (with `uxui-designer` when there are no design tokens), `macos-swiftui`; always `rules/coding.md` |
 | Project folder structure / scaffolding | `project-blueprint` skill and `rules/coding/project-blueprint.md`; `PRODUCT.md`/`DESIGN.md`/`PROJECT_STRUCTURE.md`/`ARCHITECTURE.md` per `rules/product-design.md` |
-| Load / performance test | `performance-testing` |
-| UI layout bug | `rules/gui-fixes.md` |
+| Load, performance, or benchmark test | `performance-testing` |
+| UI layout bug or visual-parity refactor | `rules/gui-fixes.md` |
 | Delete / overwrite / bulk cleanup; branch deletion, PR pushes | `destructive-ops-verify`; `git-safety` |
 | TDD implementation | `/implement` (`skills/ai-sdlc/phases/phase4-dev-implement.md`) |
 | Security concern (auth, permissions, user input, secrets) | `security` skill: secure-coding half in Phase 4, QA half in Phase 3 |

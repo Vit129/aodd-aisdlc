@@ -76,3 +76,13 @@ Measure (Baseline) → Isolate Layer (TTFB vs Transfer vs Render) → Profile Ro
 - **`http_req_failed` Rate:** Percentage of HTTP requests returning error status (≥ 400). Target: `< 0.01` (< 1%).
 - **Throughput (RPS):** Requests per second handled without latency degradation.
 - **Degradation Knee:** The point where adding more concurrent users causes throughput to plateau and latency to spike exponentially.
+
+---
+
+## 6. Benchmark & Speedup Sanity Check
+
+Before reporting a speedup or comparing options, verify four things from real runs:
+1. **The real work ran:** confirm payloads, DB writes, or endpoints were not hitting errors, stubs, or an unintended cache.
+2. **Same runtime configuration:** compare production/release builds, flags, and warm vs. cold caches evenly across sides.
+3. **Repeatability:** run alternating A/B trials (≥ 5 runs when choosing between options), report median and range, and mark differences within run-to-run noise as inconclusive.
+4. **Measured limiter:** identify the bottleneck from a separate profiler or counter run (CPU, I/O wait, lock, query, or load generator), never from reading code and never report timings from a profiled run.

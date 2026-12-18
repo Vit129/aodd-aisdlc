@@ -36,6 +36,8 @@ Before implementing:
 
 Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
+- **Minimize reader load:** shrink both trace layers and mutable scope (`returns > locals > fields > globals`), deriving values instead of syncing duplicate state so a reader can answer "where does X come from?" and "what changes X?" in under 30 seconds.
+
 **Before writing code, stop at the first rung that holds** (after you understand the problem, not instead of it):
 1. Does this need to be built at all?
 2. Does it already exist in this codebase? Reuse the helper or pattern that is there.
@@ -66,6 +68,8 @@ Find code with `project_search` (one call returns text hits and, when a graph ba
 | rename a symbol | `rg` every use, change each, run the tests |
 
 `rg` is the final check for a change that must reach every caller (a graph can miss dynamic or attribute calls) and for files a backend does not index (YAML, config, scripts). Skip all of this for trivial changes (typos, config values, docs).
+
+- **Look where grep stops:** trace contracts that symbol search misses (wire JSON keys, DB columns, config or env names, teardown and async order), and when replacing an internal API you control, migrate every caller and delete the legacy path in the same change.
 
 **After modifying code:** nothing to refresh by hand; the index (when configured) updates on its own.
 
@@ -114,6 +118,7 @@ Transform tasks into verifiable goals:
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
 - **Spec-to-test mapping:** each behaviour bullet in the spec gets at least one test, and the final report maps each bullet to its covering test or screen check; an unmapped bullet is reported as not done. A removal is proven by a search showing the name is gone from shipped code (tests asserting its absence may still name it). When code parses another program's output or stored data, run it once and test against that real output (shapes and values), not only the spec's sample; a chart of stored snapshots checks its latest point against the live figure shown beside it.
+- **Test behavior, not implementation:** assert what callers observe (return values, error types callers branch on, persisted or external effects) rather than internal helper calls or test-computed expectations; breaking behavior must fail the test, while an internal refactor keeps it green.
 
 For multi-step tasks, state a brief plan:
 ```
@@ -172,7 +177,7 @@ Each step names what to read or call next. **[hook]** means a hook reminds you a
 | 2. Size it | Medium: Architecture-First (§1, § Anti-Monolith), `chief-of-staff` light. AODD triage is in `rules/ai-sdlc-workflow.md`. Large: `chief-of-staff` full. Every change takes a path in `rules/ai-sdlc-workflow.md` | `skills/chief-of-staff` |
 | 3. Branch | New branch from `main` before the first edit (rule only; the hook reminds you once before switching away from uncommitted work, not about editing on `main`) | your project's git conventions |
 | 4. Place code | Logic vs UI vs Tests split (§6) & Anti-Monolith pattern (target 300–400 lines); structure work → blueprint | `rules/coding/project-blueprint.md`, `project-blueprint` skill |
-| 5. Domain skill | Web/mobile UI → `frontend-dev` (+ `uxui-designer` if no design tokens); API/DB → `backend-dev`; SwiftUI → `macos-swiftui`; auth/input/secrets → `security`; UI layout bug → `rules/gui-fixes.md` | the skill |
+| 5. Domain skill | Web/mobile UI → `frontend-dev` (+ `uxui-designer` if no design tokens); API/DB → `backend-dev`; SwiftUI → `macos-swiftui`; auth/input/secrets → `security`; UI layout bug or visual-parity refactor → `rules/gui-fixes.md` | the skill |
 | 6. Verify | Use covering PASS scenario results; otherwise run applicable tests/checks (`rules/ai-sdlc-workflow.md` § Verification evidence). Reuse valid evidence without duplicate runs | — |
 | 7. Review | Medium+: review the diff against the brief (an independent reviewer if available); **[done-gate hook notes a non-PASS verdict]** | `/sdlc-review` |
 | 8. Close | Tick progress boxes **[done-gate hook]**, `## Retro` in the progress file, lessons patched into the governing skill | `docs/skill-learning.md` |
@@ -197,6 +202,7 @@ Each step names what to read or call next. **[hook]** means a hook reminds you a
 
 - Comments explain **WHY**, never WHAT.
 - No commented-out code in commits.
+- In touched code, drop `WHAT` comments you find when editing; if a `do not remove` or ordering comment guards an invariant we control, encode it as a type, assertion, or test before deleting the comment, and keep comments about external constraints we cannot change.
 
 ## Commit Style
 

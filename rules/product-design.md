@@ -70,6 +70,8 @@ For a real stack or interface choice with genuine trade-offs, design deep module
 
 Write from verified repo evidence (`package.json`/manifests, routes, config, tests) — never invent vision, tokens, or stack versions. If a section has no real data yet, write one plain factual sentence instead of placeholders.
 
+- Keep docs concrete and scannable: name the mechanism, file, or number instead of filler prose or generic wrap-ups, and cut any sentence that could appear unchanged in another project's docs.
+
 When existing code lacks or outgrew its docs (**Brownfield / Reverse Sync**):
 1. **Pass 1 (Read code first):** inspect manifests for exact versions, routes/handlers for flows, and test suites for guards/invariants; flag ambiguities as `Open Questions` instead of guessing.
 2. **Pass 2 (Sync structure & front door):** update `PROJECT_STRUCTURE.md` and `README.md` last so paths, entry points, and commands match reality.

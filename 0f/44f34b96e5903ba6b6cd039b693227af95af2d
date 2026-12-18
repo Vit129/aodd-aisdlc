@@ -1,0 +1,30 @@
+rules/ai-sdlc-workflow.md
+  h_c47042854e26db 58,67,70-71
+rules/coding.md
+  h_c47042854e26db 39-40,72-73,121,180,205
+rules/gui-fixes.md
+  h_c47042854e26db 3,7
+rules/product-design.md
+  h_c47042854e26db 73-74
+skills/ai-sdlc/references/bug-hunt.md
+  h_c47042854e26db 39-40
+skills/ai-sdlc/references/skill-routing.md
+  h_c47042854e26db 26-27
+skills/delivery-workflow/SKILL.md
+  h_c47042854e26db 131
+skills/performance-testing/SKILL.md
+  h_c47042854e26db 5-7,21,25
+skills/performance-testing/references/triage.md
+  h_c47042854e26db 79-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0f44f34b96e5903ba6b6cd039b693227af95af2d",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

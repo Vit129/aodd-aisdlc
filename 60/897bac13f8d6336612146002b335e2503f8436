@@ -1,0 +1,14 @@
+rules/effort/agy.md
+  h_c47042854e26db 16-18,24-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "60897bac13f8d6336612146002b335e2503f8436",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

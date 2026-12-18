@@ -28,7 +28,7 @@ aodd-aisdlc/
 | hooks runtime | `hooks-rs/src/` | Compiled `aodd-hooks` binary + Rust unit/integration tests |
 | path & CLI helpers | `hooks/_aodd_paths.py`, `scripts/` | Python 3.10+ stdlib only; no third-party dependencies |
 | optional modules | `optional/<module>/` | Installed flat into target agent home only when chosen |
-| tests | `hooks/test_*.py`, `scripts/test_*.py`, `optional/*/scripts/test_*.py`, `hooks-rs/` | Co-located per structure deviation below |
+| tests | `hooks/test_*.py`, `scripts/test_*.py`, `optional/*/scripts/test_*.py`, `optional/mods/*/tests/*.test.ts`, `hooks-rs/` | Co-located per structure deviation below |
 
 ## Structure deviations
 
@@ -39,5 +39,6 @@ aodd-aisdlc/
 - **Package entrypoint:** `make start` (interactive menu) or `make check` (CI/non-interactive gate)
 - **Installer:** `./install.sh` (`--dry-run`, `--check`, `--detect`, `--with`, `--all`, `--yes`, `--project <repo>`)
 - **Python tests:** `for t in hooks/test_*.py scripts/test_*.py optional/*/scripts/test_*.py; do python3 "$t" || exit 1; done`
+- **Mod TypeScript tests:** `for m in optional/mods/*; do [ -d "$m/tests" ] && claude plugin test "$m"; done`
 - **Rust build & tests:** `cargo build --manifest-path hooks-rs/Cargo.toml && cargo test --manifest-path hooks-rs/Cargo.toml`
 - **Syntax & dry-run:** `python3 -m py_compile hooks/*.py scripts/*.py optional/*/scripts/*.py && bash -n install.sh install-agy.sh`

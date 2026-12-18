@@ -29,6 +29,7 @@ Technical and package terms used across `aodd-aisdlc` (see `PRODUCT.md` for user
 
 - **Rule-hygiene guards (`scripts/test_*.py`):** `test_retired_terms.py` (no retired paths/terms), `test_rule_duplicates.py` (no repeated sentences or 8-word core overlaps), `test_single_source.py` (signature phrases stay in their single home).
 - **Hook & parity guards:** `hooks/test_public_api.py` (every public `aodd-hooks` command and `_aodd_paths.py` function exists), `hooks/test_rust_parity.py` (Rust binary matches Python fallback), `cargo test` in `hooks-rs/`.
+- **Optional mod tests:** `optional/mods/safety-guard/tests/safety-guard.test.ts` runs via `claude plugin test optional/mods/safety-guard` in `make check` and CI.
 - **Install safety:** `scripts/test_install.py` and `optional/schedules/scripts/test_install_schedules.py` use temp dirs and fake `crontab`/`launchctl` binaries (`AODD_SCHEDULES_DRY_RUN=1`), never real host cron or user homes.
 
 ## Decisions & ADRs

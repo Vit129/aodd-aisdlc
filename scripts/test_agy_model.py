@@ -119,7 +119,7 @@ with tempfile.TemporaryDirectory() as td:
     assert am.resolve("big", "xhigh") == "gemini-4-neon-high"  # nearest lower
     assert am.resolve("small", "low") == "gemini-4-neon-medium"  # no lower -> first listed
 
-    # 5. Multiple listed families match after dropping versions: prefer exact unnormalised, else first listed
+    # 5. Multiple listed families: exact version preferred; distinct versions stay separate
     set_cache(tmp, [
         {"id": "fam-3-med", "label": "Alpha 3 Beta (Medium)"},
         {"id": "fam-3-high", "label": "Alpha 3 Beta (High)"},
@@ -131,7 +131,16 @@ with tempfile.TemporaryDirectory() as td:
     assert am.resolve("big", "high") == "fam-4-high"
     assert am.resolve("middle") == "fam-4-med"
     set_settings(tmp, {"model": "Alpha 5 Beta (High)"})
-    assert am.resolve("big") == "fam-3-high"  # first listed family
+    res, err = call_with_stderr(am.resolve, "big")
+    assert res is None and len(err.strip().splitlines()) == 1
+
+    # 5b. Shared contract fixture (kept in sync with agent-bridge/tests/fixtures/agy-model-cases.json)
+    cases_path = Path(__file__).with_name("agy-model-cases.json")
+    for case in json.loads(cases_path.read_text(encoding="utf-8"))["cases"]:
+        set_cache(tmp, case["models"])
+        set_settings(tmp, case["settings"])
+        got, _ = call_with_stderr(am.resolve, case["tier"], case["effort"])
+        assert got == case["expected"], f"{case['name']}: expected {case['expected']!r}, got {got!r}"
 
     # 6. Stale cache (>24h) refreshes via agy models
     calls.clear()

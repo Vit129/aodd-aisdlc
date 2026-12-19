@@ -264,6 +264,32 @@ fn ops_model_guard() {
     assert!(d(&json!({"tool_name": "Bash", "tool_input": {"prompt": "git push"}})).is_none());
 }
 
+/// TC-MPS-24: the git/release guard names the small-tier model from the policy file.
+#[test]
+fn ops_deny_names_policy_models() {
+    use crate::delegation_nudge::decide_ops_model as d;
+    let reason = d(&agent_call(Some("sonnet"), "gh release create v1", None)).unwrap();
+    assert!(reason.contains("go to haiku") && reason.contains("(sonnet)") && reason.contains("[model-override: user]"), "{reason}");
+}
+
+#[test]
+fn pick_reads_work_tier_and_model() {
+    let p = json!({"schema": 1, "work": {"read": {"tier": "small", "effort": "high"}}, "tools": {"claude": {"small": "tiny"}}});
+    let got = crate::models::pick_from(&p, "claude", "read").unwrap();
+    assert_eq!((got.model.as_str(), got.effort.as_str()), ("tiny", "high"));
+    assert!(crate::models::pick_from(&p, "codex", "read").is_none());
+    assert!(crate::models::pick_from(&p, "claude", "nope").is_none());
+}
+
+#[test]
+fn repo_policy_matches_the_tables() {
+    for (tool, work, model, effort) in [("claude", "read", "haiku", "medium"), ("claude", "command", "haiku", "low"), ("claude", "code-complex", "sonnet", "high"), ("claude", "plan", "opus", "medium"), ("codex", "read", "luna", "medium")] {
+        let p = crate::models::pick(tool, work).unwrap();
+        assert_eq!((p.model.as_str(), p.effort.as_str()), (model, effort), "{tool} {work}");
+    }
+    assert_eq!(crate::models::tier_model("codex", "middle").as_deref(), Some("terra"));
+}
+
 static DONE_GATE_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 #[test]

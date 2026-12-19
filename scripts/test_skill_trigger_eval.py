@@ -64,14 +64,22 @@ with tempfile.TemporaryDirectory() as d:
     parsed = json.loads(p.stdout)
     assert parsed["baseline_diff"]["git-safety"]["regressed"] is True
 
-    # agy runner resolves haiku -> agy_model.resolve("small", "low") and omits --model when null
+    # defaults come from rules/effort/models.json (work "command": small tier, low effort)
     os.environ.pop("AODD_TRIGGER_CMD", None)
-    with patch.object(ste.agy_model, "resolve", return_value="resolved-small-low") as res_mock:
-        c = ste.cli("haiku", "agy")
-    res_mock.assert_called_once_with("small", "low")
+    cc = ste.cli()
+    assert cc[cc.index("--model") + 1] == "haiku" and cc[cc.index("--effort") + 1] == "low"
+    cc = ste.cli("custom-model", "claude", "high")  # explicit values win, each independently
+    assert cc[cc.index("--model") + 1] == "custom-model" and cc[cc.index("--effort") + 1] == "high"
+    cc = ste.cli(None, "claude", "high")
+    assert cc[cc.index("--model") + 1] == "haiku" and cc[cc.index("--effort") + 1] == "high"
+    # agy runner resolves the small tier through agy_model and omits --model when null
+    fake = {"tool": "agy", "model": "resolved-small-low", "effort": "low"}
+    with patch.object(ste.model_policy, "resolve", return_value=fake) as res_mock:
+        c = ste.cli(None, "agy")
+    assert res_mock.call_args.kwargs["work"] == "command"
     assert c[:3] == ["agy", "--model", "resolved-small-low"] and "--effort" not in c
-    with patch.object(ste.agy_model, "resolve", return_value=None):
-        c_none = ste.cli("haiku", "agy")
+    with patch.object(ste.model_policy, "resolve", return_value={**fake, "model": None}):
+        c_none = ste.cli(None, "agy")
     assert c_none[0] == "agy" and "--model" not in c_none and "--effort" not in c_none
 
     # A case that contains the skill's own name is a leaked exam question.

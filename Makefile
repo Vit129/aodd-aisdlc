@@ -32,4 +32,4 @@ preview:
 	mkdir -p .tmp && T=$$(mktemp -d "$$PWD/.tmp/preview.XXXX"); CLAUDE_HOME=$$T/c AODD_HOME=$$T/a CODEX_HOME=$$T/x ./install.sh --dry-run --all --codex
 
 eval-triggers:
-	python3 scripts/skill_trigger_eval.py evals/trigger-cases.json --rounds $${ROUNDS:-1} --model $${EVAL_MODEL:-haiku} --runner $${RUNNER:-claude}
+	python3 scripts/skill_trigger_eval.py evals/trigger-cases.json --rounds $${ROUNDS:-1} $${EVAL_MODEL:+--model $$EVAL_MODEL} --runner $${RUNNER:-claude}

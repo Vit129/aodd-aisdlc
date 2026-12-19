@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Scheduled AODD jobs. Run by cron / launchd (see install-schedules.py), or by hand:
 
-  aodd_job.py agent-ops [--days N]   gather inputs, have Haiku (no tools) write the weekly team review
-  aodd_job.py housekeeping           read-only scan of the Claude home and AODD state, Haiku writes the report
+  aodd_job.py agent-ops [--days N]   gather inputs, have a cheap model (no tools) write the weekly team review
+  aodd_job.py housekeeping           read-only scan of the Claude home and AODD state, a cheap model writes the report
   aodd_job.py pending-work           uncommitted / unpushed / unmerged work in $AODD_REPOS (no model)
   aodd_job.py memory-backup          commit (and push, if a remote exists) $AODD_MEMORY (no model)
 
 Rules for unattended runs: the shell side gathers inputs and writes the output file; the model only sees
-the data on stdin (`claude -p --model haiku --tools ""`), so it has no permission to write anything. A
+the data on stdin (`claude -p --model <read model> --effort <read effort> --tools ""`, both from rules/effort/models.json), so it has no permission to write anything. A
 failed model call (non-zero exit or empty answer) writes NO report and exits 1 so the next tick retries and
 the failure is visible in the log. Binaries: CLAUDE_BIN (default: `claude` on PATH). Reports go to
 $AODD_REPORTS (hooks/_aodd_paths.py). Exit 0 = done or nothing to do, 1 = failed, 2 = bad usage.
@@ -24,6 +24,13 @@ HERE = Path(__file__).resolve().parent
 for _d in (HERE.parent / "hooks", HERE.parents[2] / "hooks"):  # installed: <home>/hooks; in the repo: hooks/
     sys.path.append(str(_d))
 import _aodd_paths as paths  # noqa: E402
+
+# installed: <home>/scripts next to this file; in the repo: scripts/ (core, so this module may import it)
+for _d in (HERE, HERE.parents[2] / "scripts"):
+    if (_d / "model_policy.py").is_file():
+        sys.path.append(str(_d))
+        break
+import model_policy  # noqa: E402
 
 # installed: <home>/schedules next to scripts/; in the repo: optional/schedules/schedules
 TEMPLATES = HERE.parent / "schedules"
@@ -42,8 +49,13 @@ def ask_model(prompt: str):
         log("claude not found (set CLAUDE_BIN)")
         return None
     try:
+        pick = model_policy.resolve("claude", work="read")  # a report from gathered data: reading, no tools
+    except model_policy.PolicyError as e:
+        log(f"model policy unusable: {e}")
+        return None
+    try:
         # prompt on stdin, not argv: a prompt that starts with "-" would be parsed as an option
-        r = subprocess.run([exe, "-p", "--model", "haiku", "--tools", ""], input=prompt,
+        r = subprocess.run([exe, "-p", "--model", pick["model"], "--effort", pick["effort"], "--tools", ""], input=prompt,
                            capture_output=True, text=True, timeout=MODEL_TIMEOUT)
     except (OSError, subprocess.TimeoutExpired) as e:
         log(f"model call failed: {e}")

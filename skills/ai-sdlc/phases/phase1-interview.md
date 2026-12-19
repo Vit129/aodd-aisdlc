@@ -31,7 +31,7 @@ Continue refining the Markdown through the design and QA planning phases require
 chosen path until it is ready for coding. Do not ask for an extra "continue" between
 interview and artifact preparation.
 
-Who does what (tiers from `rules/ai-sdlc/delegation.md`, efforts from `rules/effort/<tool>.md`):
+Who does what (tiers from `rules/ai-sdlc/delegation.md`, models and efforts from `rules/effort/models.json`):
 - **Pre-interview sweep (read-heavy):** delegate repo scanning, reading `PRODUCT.md`/`ARCHITECTURE.md`/memory, and listing open gaps to the `small` tier (`medium` effort) to save tokens on cold reads.
 - **Interview Q&A and plan:** the `big` tier (default `medium` effort, or app-selected effort; escalate to `high` only when complex) asks the questions, judges readiness, and writes the agreed plan and brief. For small, clear features, the `middle` tier (`medium` effort) may run the Q&A and hand a summary to the `big` tier to confirm before Phase 2.
 - **Rendering:** the `small` tier may render the agreed plan without adding, dropping, or reinterpreting content.

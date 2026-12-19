@@ -321,6 +321,29 @@ fn e2e_memory_write_scan() {
     }
 }
 
+/// TC-MPS-11 (hook side): a pending model choice is shown at session start, without running agy; cleared file = silent.
+#[test]
+fn e2e_session_start_shows_pending_model_choice() {
+    let t = scratch("session-start-choice");
+    let state = t.join("state");
+    fs::create_dir_all(&state).unwrap();
+    let proj = t.join("work/proj");
+    fs::create_dir_all(&proj).unwrap();
+    let env = vec![
+        ("AODD_HOME", t.join("aodd").to_string_lossy().into_owned()),
+        ("CLAUDE_HOME", t.join("claude").to_string_lossy().into_owned()),
+        ("AODD_STATE", state.to_string_lossy().into_owned()),
+        ("PATH", "/nonexistent".to_string()), // no agy could run even if the hook tried
+    ];
+    let payload = serde_json::json!({"cwd": proj.to_string_lossy()}).to_string();
+    assert_eq!(hook("session-start", &payload, &env).1, "");
+    fs::write(state.join("agy-pending-choice.json"), r#"{"new":["Acme Mirth"],"message":"agy model families changed. New family: Acme Mirth."}"#).unwrap();
+    let out = hook("session-start", &payload, &env).1;
+    assert!(out.contains("Model choice pending") && out.contains("New family: Acme Mirth.") && out.contains("do not run agy"), "{out}");
+    fs::remove_file(state.join("agy-pending-choice.json")).unwrap();
+    assert_eq!(hook("session-start", &payload, &env).1, "");
+}
+
 #[test]
 fn e2e_memory_session_start() {
     let t = scratch("session-start");
@@ -575,6 +598,7 @@ fn e2e_dispatch_routes_vault_hooks() {
     let run = |ev: &str, p: serde_json::Value| {
         let mut cmd = Command::new(hook_bin());
         cmd.args(["dispatch", ev]).env("HOME", &home).env("AODD_STATE", home.join("st"))
+            .env("AODD_MODELS_FILE", concat!(env!("CARGO_MANIFEST_DIR"), "/../rules/effort/models.json"))
             .env("AODD_VAULT_REPO", home.join("my-memory")).env("AODD_PERSONAL_ROOT", home.join("code")).env("AODD_COMPANY_ROOTS", home.join("company"));
         let mut c = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
         c.stdin.take().unwrap().write_all(p.to_string().as_bytes()).unwrap();
@@ -586,6 +610,42 @@ fn e2e_dispatch_routes_vault_hooks() {
     assert_eq!(ctx_of(&out, "permissionDecision"), "deny");
     let out = run("PreToolUse", serde_json::json!({"session_id": "d1", "tool_name": "Agent", "tool_input": {"model": "sonnet", "prompt": "gh release create v1"}}));
     assert_eq!(ctx_of(&out, "permissionDecision"), "deny");
+}
+
+/// Run `dispatch PreToolUse` for a git/release Agent call; returns the deny reason ("" = allowed).
+fn ops_decision(bin: &Path, home: &Path, models_file: Option<&Path>) -> String {
+    let mut cmd = Command::new(bin);
+    cmd.args(["dispatch", "PreToolUse"]).env_clear().env("HOME", home).env("AODD_STATE", home.join("st"));
+    if let Some(f) = models_file {
+        cmd.env("AODD_MODELS_FILE", f);
+    }
+    let mut c = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let p = serde_json::json!({"session_id": "o1", "tool_name": "Agent", "tool_input": {"model": "sonnet", "prompt": "gh release create v1"}});
+    c.stdin.take().unwrap().write_all(p.to_string().as_bytes()).unwrap();
+    let out = c.wait_with_output().unwrap();
+    assert_eq!(out.status.code(), Some(0), "{}", String::from_utf8_lossy(&out.stderr));
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    if text.trim().is_empty() { String::new() } else { ctx_of(&text, "permissionDecisionReason") }
+}
+
+/// TC-MPS-05/24: an unreadable policy allows the call (no crash); a binary at <home>/hooks/ finds <home>/rules/effort/models.json with no env var.
+#[test]
+fn e2e_ops_guard_policy_lookup() {
+    let t = fs::canonicalize(scratch("ops-policy")).unwrap();
+    let repo_policy = Path::new(env!("CARGO_MANIFEST_DIR")).join("../rules/effort/models.json");
+    fs::write(t.join("broken.json"), "{not json").unwrap();
+    assert_eq!(ops_decision(&hook_bin(), &t, Some(&t.join("broken.json"))), "");
+    assert_eq!(ops_decision(&hook_bin(), &t, Some(&t.join("missing.json"))), "");
+    // installed layout: <home>/hooks/aodd-hooks + <home>/rules/effort/models.json, no env var
+    let home = t.join("installed");
+    fs::create_dir_all(home.join("hooks")).unwrap();
+    fs::create_dir_all(home.join("rules/effort")).unwrap();
+    fs::copy(hook_bin(), home.join("hooks/aodd-hooks")).unwrap();
+    let mut policy: serde_json::Value = serde_json::from_str(&fs::read_to_string(&repo_policy).unwrap()).unwrap();
+    policy["tools"]["claude"]["small"] = serde_json::json!("tinymodel");
+    fs::write(home.join("rules/effort/models.json"), policy.to_string()).unwrap();
+    let reason = ops_decision(&home.join("hooks/aodd-hooks"), &t.join("elsewhere"), None);
+    assert!(reason.contains("go to tinymodel"), "{reason}");
 }
 
 // ---- memory resolve / secret-scan (CLIs for callers outside this package) ----

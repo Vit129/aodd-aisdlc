@@ -8,20 +8,8 @@ Scope: only for Codex. Ladder rules: `rules/ai-sdlc/delegation.md` § Effort lad
 - **Per run:** `codex exec -m <m> -c model_reasoning_effort=<level>`.
 - **Stdin:** a background `codex exec` run needs `</dev/null` so it cannot hang waiting on stdin (see `docs/codex.md`).
 
-## Start effort
+## Start effort and tier mapping
 
-| Work | Who | Start effort | Rules |
-|---|---|---|---|
-| Second opinion, rescue, or an independent check from another family | Codex (`codex:rescue` or `codex exec`) | `low` | returns a diff or findings; main reviews before anything is reported |
+Both live in `rules/effort/models.json` (customizable there, nowhere else): `tools.codex` names the model per tier, `work` the start effort per kind of work, and `exceptions.second-opinion.codex` the start effort of a second opinion, rescue, or an independent check from another family (`codex:rescue` or `codex exec`; it returns a diff or findings, and main reviews before anything is reported). Read them with `python3 scripts/model_policy.py resolve --tool codex --work <work>`.
 
-## Tier mapping (customizable)
-
-Which Codex model fills each `rules/ai-sdlc/delegation.md` tier; change the rows to suit.
-
-| Tier | Codex | Does |
-|---|---|---|
-| big | `sol` | main session: plans, writes the brief, reviews every diff |
-| middle | `terra` | writes code from the brief (general, multi-file, or complex coding) |
-| small | `luna` | reads, searches, lookups, summaries, and runs commands and tests (list in `rules/ai-sdlc/delegation.md`) |
-
-Delegate with `spawn_agent` (model per the table, effort per the ladder).
+Delegate with `spawn_agent` (model and effort from that command, effort per the ladder).

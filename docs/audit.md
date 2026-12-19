@@ -15,8 +15,8 @@ Audit is on demand: the user asks, or the worker proposes it for risky work. Wit
 
    Naming the same model as the worker is allowed and is not treated as a fallback. If the chosen `agy` or `codex` binary is not installed, `claude-opus` runs instead and the report labels it as a missing-binary `same-family` fallback.
 
-   - **`agy`:** `--model <id>` wins, else `AODD_AUDITOR_MODEL`, else `scripts/agy_model.py resolve("big", effort)`. When unresolved, `--model` is omitted so `agy` uses the app's selection. `--effort` is never passed to `agy` together with a resolved id.
-   - **Claude (`claude-opus`, `claude-sonnet`, `claude-haiku`):** alias from the auditor name (or exact id from `--model`); `--effort` is always passed (default `medium`).
+   - **`agy`:** `--model <id>` wins, else `AODD_AUDITOR_MODEL`, else `scripts/agy_model.py resolve("big", effort)`. When it cannot be resolved, `--model` is omitted so `agy` uses the app's selection; when the selected family is no longer listed, the audit does not run and prints the choices (`scripts/model_policy.py choices`). `--effort` is never passed to `agy` together with a resolved id.
+   - **Claude (`claude-opus`, `claude-sonnet`, `claude-haiku`):** alias from the auditor name (or exact id from `--model`); `--effort` is always passed (default: the `review` effort in `rules/effort/models.json`).
    - **Report label:** records the chosen auditor plus `model=` and `effort=`.
 
 3. **Verifier and the DISPUTED rule.** agy and Codex sometimes invent evidence, so when either audits, a cold Claude Opus re-checks every row. They have also caught real Claude mistakes, so a Claude verifier may not clear their FAIL on its own: auditor FAIL + verifier PASS = **DISPUTED**, and the CEO decides. The verifier can only add failures, never erase one silently. Combined verdicts: PASS, FAIL, DISPUTED, UNVERIFIABLE.

@@ -10,7 +10,7 @@ description (tuning a description against the same sentences it is tested on ove
 well on those and still misses new phrasings). Every case runs in a fresh, one-turn session, so no
 earlier pick is remembered.
 
-Usage: skill_trigger_eval.py cases.json [--rounds N] [--model haiku] [--runner claude|agy] [--json] [--baseline prev.json]
+Usage: skill_trigger_eval.py cases.json [--rounds N] [--model M] [--effort E] [--runner claude|agy] [--json] [--baseline prev.json]
 cases.json:
   Legacy: {"<skill-name>": ["pos 1", "pos 2", ...], ...}
   Full:   {"<skill-name>": {"positive": [...], "negative": [...]}, ...}
@@ -21,21 +21,29 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agy_model  # noqa: E402
+import model_policy  # noqa: E402
 
 THRESHOLD = 0.5
 SKILL_PATH_RE = re.compile(r"skills/([\w.-]+)/SKILL\.md")
 
 
-def cli(model, runner="claude"):
+EVAL_WORK = "command"  # a one-turn classification run: the cheapest tier at its lowest start effort
+
+
+def cli(model=None, runner="claude", effort=None):
+    """Command line for one run. Without --model/--effort the defaults come from rules/effort/models.json."""
     if os.environ.get("AODD_TRIGGER_CMD"):
         return shlex.split(os.environ["AODD_TRIGGER_CMD"])
+    r = model_policy.resolve(runner, work=EVAL_WORK, model=model, effort=effort)
+    if r.get("status") == "vanished":  # never fall back to the app's own selection
+        raise model_policy.PolicyError(r["message"])
     if runner == "agy":
-        m = model if model != "haiku" else agy_model.resolve("small", "low")
+        m = r["model"]
         cmd = ["agy"]
         if m:
             cmd += ["--model", m]
         return [*cmd, "--mode", "plan", "--dangerously-skip-permissions", "-p"]
-    return ["claude", "-p", "--model", model, "--output-format", "stream-json", "--verbose", "--max-turns", "1"]
+    return ["claude", "-p", "--model", r["model"], "--effort", r["effort"], "--output-format", "stream-json", "--verbose", "--max-turns", "1"]
 
 
 def skills_opened(stream):
@@ -94,8 +102,8 @@ def _invoke(cmd, skill, prompt):
         return ""
 
 
-def run(cases, rounds=1, model="haiku", runner="claude"):
-    cmd, res = cli(model, runner), {}
+def run(cases, rounds=1, model=None, runner="claude", effort=None):
+    cmd, res = cli(model, runner, effort), {}
     for skill, spec in cases.items():
         pos, neg = normalize_case_spec(spec)
         r = res[skill] = {
@@ -177,14 +185,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cases")
     ap.add_argument("--rounds", type=int, default=1)
-    ap.add_argument("--model", default="haiku")
+    ap.add_argument("--model", help="exact model (default: the policy model for the runner)")
+    ap.add_argument("--effort", help="effort (default: the policy effort)")
     ap.add_argument("--runner", choices=("claude", "agy"), default="claude")
     ap.add_argument("--json", action="store_true", dest="as_json")
     ap.add_argument("--baseline")
     ap.add_argument("--fail-on-regression", action="store_true")
     a = ap.parse_args()
-    with open(a.cases, encoding="utf-8") as f:
-        res = run(json.load(f), a.rounds, a.model, a.runner)
+    try:
+        with open(a.cases, encoding="utf-8") as f:
+            res = run(json.load(f), a.rounds, a.model, a.runner, a.effort)
+    except model_policy.PolicyError as exc:
+        print(f"skill_trigger_eval: {exc}", file=sys.stderr)
+        return 2
     base = json.load(open(a.baseline, encoding="utf-8")) if a.baseline else None
     diffs = compare_baseline(res, base) if base is not None else {}
     if a.as_json:

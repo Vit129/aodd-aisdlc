@@ -25,6 +25,16 @@ Technical and package terms used across `aodd-aisdlc` (see `PRODUCT.md` for user
 - **Git ops runner:** the cheap-model routine for git and ops mechanics (`rules/ai-sdlc/git-ops.md`).
 - **Skill learning:** the procedure turning a correction or verified fix into a patch on the governing skill (`docs/skill-learning.md`).
 
+## Model selection
+
+- **Source:** `rules/effort/models.json` holds every default: work type -> tier and effort, tier -> model per tool. Hooks (`hooks-rs/src/models.rs`), `scripts/model_policy.py`, `audit.py`, `skill_trigger_eval.py` and the schedules job read it; `scripts/test_model_hardcode.py` fails with file:line when a model alias or default effort is written anywhere else.
+- **Flow:** `model_policy.py resolve` takes tool + work (or tier). For `agy` it asks `agy_model.py`, which maps the tier to the app's planner or executor selection and finds the listed id.
+- **Override order:** an explicit model or effort (flag, then env) wins, each independently; the other value comes from the policy. A full model id is never changed. `AODD_MODELS_FILE` points at another policy file.
+- **New version, same family:** `agy_model.py` takes the highest listed version, compared numerically, at the effort already in use; no question.
+- **New family:** the current model keeps running and `agy-pending-choice.json` (under `AODD_STATE`) holds a ready message; session start shows it and asks. `model_policy.py choose` records the answer in the app settings; `choose --keep` stops the question for the families now listed.
+- **Selected family gone, or only older versions listed than the selected one:** same message, and `resolve` exits 3 instead of falling back to the app's own selection, so unattended callers fail with the reason and the options. A cached list that lacks the selected family is refreshed once first; a failed or empty `agy models` is never read as "gone".
+- **Unreadable policy:** scripts exit 1 with one line; hooks fail open and name only the tier.
+
 ## Testing & Invariants
 
 - **Rule-hygiene guards (`scripts/test_*.py`):** `test_retired_terms.py` (no retired paths/terms), `test_rule_duplicates.py` (no repeated sentences or 8-word core overlaps), `test_single_source.py` (signature phrases stay in their single home).

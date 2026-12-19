@@ -1,0 +1,25 @@
+ARCHITECTURE.md
+  s_655e9c17fa11cb::t_86b32a5d9a86b7 28-52,55-56
+DESIGN.md
+  s_655e9c17fa11cb::t_1b2ef8c57e027e 15-23
+PROJECT_STRUCTURE.md
+  s_655e9c17fa11cb::t_00f367eacc282a 16,30
+scripts/test_agy_model.py
+  s_655e9c17fa11cb::t_5823a91f936cf2 59-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "766ad38db14e5357e698810d64031cc11bf0b429",
+  "prompts": {},
+  "sessions": {
+    "s_655e9c17fa11cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f26dbed-7e63-449b-a5b9-788a06d10168",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

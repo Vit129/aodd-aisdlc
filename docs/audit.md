@@ -1,20 +1,23 @@
 # How the audit works
 
-`python3 scripts/audit.py --transcript <session.jsonl> --repo <repo> --claims "<your Done claims>" --confirmed`
+`python3 scripts/audit.py --transcript <session.jsonl> --auditor <choice> [--model <id>] [--effort <level>] --repo <repo> --claims "<your Done claims>" --confirmed`
 
 Audit is on demand: the user asks, or the worker proposes it for risky work. Without `--confirmed` nothing runs (exit 2). The flag records the worker's word, it does not prove the user said yes.
 
 1. **The worker never writes the brief.** `audit.py` builds it from the CEO's own messages (verbatim, from the transcript), the git log and diff of the session (including uncommitted and untracked files), and the worker's claims, labelled untrusted.
-2. **Cross-family auditor.** The auditor is a different model family than the worker:
+2. **User-chosen auditor.** An audit by another model is always the user's choice, never automatic. Pass `--auditor` or set `AODD_AUDITOR_PICK` to one of `agy`, `codex`, `claude-opus`, `claude-sonnet`, or `claude-haiku`. If neither is set (or the value is invalid), `audit.py` prints one recommendation line and exits 2 without running any model:
 
-   | Worker | Auditor |
+   | Worker | Recommended auditor |
    |---|---|
-   | Claude Opus / Fable | agy (Gemini, `--sandbox`) |
-   | Codex | Claude Opus |
-   | Claude Sonnet / Haiku | Claude Opus |
-   | Claude Opus / Fable, agy not installed | Claude Opus, reported as same-family |
+   | Claude Opus / Fable | `agy` |
+   | Codex | `claude-opus` |
+   | Claude Sonnet / Haiku | `claude-opus` |
 
-   `AODD_AUDITOR_PICK` = `agy` / `codex` / `claude-opus` overrides the table (Codex runs only this way). `AODD_AUDITOR_MODEL` sets the agy model (default `gemini-4-neon-medium`; its id carries the effort).
+   Naming the same model as the worker is allowed and is not treated as a fallback. If the chosen `agy` or `codex` binary is not installed, `claude-opus` runs instead and the report labels it as a missing-binary `same-family` fallback.
+
+   - **`agy`:** `--model <id>` wins, else `AODD_AUDITOR_MODEL`, else `scripts/agy_model.py resolve("big", effort)`. When unresolved, `--model` is omitted so `agy` uses the app's selection. `--effort` is never passed to `agy` together with a resolved id.
+   - **Claude (`claude-opus`, `claude-sonnet`, `claude-haiku`):** alias from the auditor name (or exact id from `--model`); `--effort` is always passed (default `medium`).
+   - **Report label:** records the chosen auditor plus `model=` and `effort=`.
 
 3. **Verifier and the DISPUTED rule.** agy and Codex sometimes invent evidence, so when either audits, a cold Claude Opus re-checks every row. They have also caught real Claude mistakes, so a Claude verifier may not clear their FAIL on its own: auditor FAIL + verifier PASS = **DISPUTED**, and the CEO decides. The verifier can only add failures, never erase one silently. Combined verdicts: PASS, FAIL, DISPUTED, UNVERIFIABLE.
 4. **Read-only, void on write.** The auditor runs with `AODD_AUDITOR=1`; `aodd-hooks auditor-readonly` denies edits and Bash commands that write files or git history. Afterwards `audit.py` compares `git status` and `HEAD` and the reports directory; any change voids the audit (verdict FAIL, "Audit void").

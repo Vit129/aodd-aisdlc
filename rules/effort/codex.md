@@ -20,8 +20,8 @@ Which Codex model fills each `rules/ai-sdlc/delegation.md` tier; change the rows
 
 | Tier | Codex | Does |
 |---|---|---|
-| big | `sol` | main session: always plans first, reviews every diff |
-| middle | `terra` | writes the execution brief from the plan; does a very easy change itself |
-| small | `luna` | executes the brief (code included), search, lookup, summaries and all command runs (list in `rules/ai-sdlc/delegation.md`) |
+| big | `sol` | main session: plans, writes the brief, reviews every diff |
+| middle | `terra` | writes code from the brief (general, multi-file, or complex coding) |
+| small | `luna` | reads, searches, lookups, summaries, and runs commands and tests (list in `rules/ai-sdlc/delegation.md`) |
 
 Delegate with `spawn_agent` (model per the table, effort per the ladder).

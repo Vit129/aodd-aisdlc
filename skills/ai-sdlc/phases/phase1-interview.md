@@ -31,9 +31,9 @@ Continue refining the Markdown through the design and QA planning phases require
 chosen path until it is ready for coding. Do not ask for an extra "continue" between
 interview and artifact preparation.
 
-Who does what (tiers from `rules/ai-sdlc/delegation.md`): the big tier asks the questions and judges
-readiness. The middle tier writes the agreed plan text (or the big tier when the plan is small).
-The small tier may render it without adding, dropping, or reinterpreting content.
+Who does what (tiers from `rules/ai-sdlc/delegation.md`): the big tier asks the questions, judges
+readiness, and writes the agreed plan and brief. The small tier may render it without adding, dropping,
+or reinterpreting content.
 
 Keep one `plan-<slug>.md` and update it as the phases progress. If resuming a feature with only
 an earlier HTML plan, recover its existing decisions into the Markdown and preserve the old artifact

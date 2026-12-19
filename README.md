@@ -69,7 +69,7 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 | `scripts/skill_learning_report.py`, `scripts/agent_ops_gather.py` | the curator (stale/archive/merge candidates, capture yield) and the agent-ops input gatherer |
 | `scripts/skill_trigger_eval.py` | measures whether a model opens a model-invoked skill on its own, from unseen user phrasings; under half → make it user-invoked |
 | `optional/` | the modules below, each in `optional/<module>/{skills,rules,hooks,scripts,schedules}/` |
-| `scripts/audit.py` | runs the cross-family audit and writes the report |
+| `scripts/audit.py` | runs the independent audit with the user-chosen auditor and writes the report |
 | `aodd-hooks check-agy-proposal` | rejects another agent's skill proposal that lacks evidence (retired the earlier Python script) |
 | `docs/skill-learning.md` | how skills improve themselves |
 | `install.sh` | installs into Claude Code (and Codex with `--codex`, Antigravity CLI with `--agy`; see `docs/antigravity.md`) |
@@ -81,7 +81,7 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 - Python 3.10+ (standard library only)
 - git
 - `gh` CLI for the PR steps of the git ops rules (any other git host works if you adapt that step)
-- Optional: the OpenAI Codex CLI (`codex`) as a Codex target and as a cross-family auditor.
+- Optional: the OpenAI Codex CLI (`codex`) as a Codex target and as an auditor option.
 - The hook binary `aodd-hooks` is built with `cargo` when it is present. Without `cargo` the installers download the prebuilt binary for your machine (macOS arm64/x86_64, Linux x86_64) from the GitHub Release of this VERSION, checked by SHA-256 (`scripts/fetch-hooks-binary.sh`). When neither works, the install still completes and no hooks are registered.
 
 ## Install
@@ -91,7 +91,7 @@ git clone https://github.com/<owner>/aodd-aisdlc.git && cd aodd-aisdlc
 ./install.sh                    # copy files, register hooks, import the workflow in CLAUDE.md
 ```
 
-`./install.sh --detect` lists the coding agents on this machine (Claude Code, Codex, Antigravity, Cursor, Copilot, OpenCode, Hermes, Kiro, Aider, Goose, Grok, Pi, OpenClaw; found by binary on PATH or home dir). A terminal install offers Codex and Antigravity when found; the others are listed as having no installer yet. It also warns when neither `agy` nor `codex` is present, since the cross-family audit then falls back to a Claude auditor.
+`./install.sh --detect` lists the coding agents on this machine (Claude Code, Codex, Antigravity, Cursor, Copilot, OpenCode, Hermes, Kiro, Aider, Goose, Grok, Pi, OpenClaw; found by binary on PATH or home dir). A terminal install offers Codex and Antigravity when found; the others are listed as having no installer yet. It also notes when neither `agy` nor `codex` is present, since `scripts/audit.py` then has only Claude auditors available.
 
 Update: `git pull && ./install.sh` (re-running is safe; changed files are kept as `.aodd-bak`). A non-terminal re-run (the post-merge hook) also updates a Codex or Antigravity home that already has an aodd install, but never adds a new one. `./install.sh --check` copies nothing: it prints `DRIFT <file>` for every installed file that differs from this checkout and exits 1 on any. To make it automatic after every pull, enable the post-merge hook (below).
 
@@ -198,7 +198,7 @@ Hooks add one line of context (PreToolUse `additionalContext`, Stop `systemMessa
 
 ## How the audit works
 
-On your yes, the work is checked by an independent auditor that never sees the worker's argument (a different model: another family for Opus/Fable work, Opus for Sonnet/Haiku work); the brief is built from your own messages and the diff, and a FAIL or DISPUTED verdict goes to you as is. Details, auditor selection and the report format: [docs/audit.md](docs/audit.md).
+On your yes, the work is checked by an independent auditor that never sees the worker's argument (you choose the auditor via `--auditor` or `AODD_AUDITOR_PICK`; any model is allowed, including the same one as the worker); the brief is built from your own messages and the diff, and a FAIL or DISPUTED verdict goes to you as is. Details, auditor options and the report format: [docs/audit.md](docs/audit.md).
 
 ## Skill capture (self-improving skills)
 

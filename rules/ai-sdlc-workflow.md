@@ -1,7 +1,7 @@
 # AI-SDLC: the contract and the Dev/QA workflow
 
 This system is the AI software development life cycle, run as AODD (AI Orchestrator Driven Development). The human is the CEO / judge, the main agent orchestrates, cheap models
-do the mechanics, and an independent auditor from another model family checks the work on demand. Entry workflow contract:
+do the mechanics, and an independent auditor (user-chosen model) checks the work on demand. Entry workflow contract:
 read before starting work unless your host loads it automatically. Coding principles: `rules/coding.md` (read before writing code). Structure and docs conventions: `rules/product-design.md`. Context compaction: `rules/compact.md` (open before compacting context or writing a handoff summary).
 
 State lives under `AODD_HOME` (default `~/.aodd`): `$AODD_REPORTS`, `$AODD_PLANS` (`<feature>/` holds briefs, progress files,

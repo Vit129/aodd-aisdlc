@@ -110,7 +110,7 @@ found() { case " $FOUND " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 echo "agents  found: ${FOUND:-none}"
 OTHER=""; for a in $FOUND; do case "$a" in claude|codex|agy) ;; *) OTHER="${OTHER:+$OTHER }$a" ;; esac; done
 [ -n "$OTHER" ] && echo "agents  no installer yet for: $OTHER"
-found agy || found codex || echo "warn    no agy or codex CLI: the cross-family audit (scripts/audit.py) will fall back to a Claude auditor"
+found agy || found codex || echo "note    no agy or codex CLI: scripts/audit.py will only have Claude auditors available"
 [ "$DETECT" = 1 ] && exit 0
 GLOBAL_HOME="${CLAUDE_HOME:-$HOME/.claude}"
 export AODD_GLOBAL_HOME="$GLOBAL_HOME"

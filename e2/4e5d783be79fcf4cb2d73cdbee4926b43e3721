@@ -1,0 +1,21 @@
+ARCHITECTURE.md
+  s_f58b25f08cfbc3::t_264566434c1fe5 38-48
+DESIGN.md
+  s_f58b25f08cfbc3::t_6b7e293c1a4416 15-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e24e5d783be79fcf4cb2d73cdbee4926b43e3721",
+  "prompts": {},
+  "sessions": {
+    "s_f58b25f08cfbc3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d28c637a-4617-4f9f-b343-262e04f2bcad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

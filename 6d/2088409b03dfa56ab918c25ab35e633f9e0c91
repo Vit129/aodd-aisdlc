@@ -1,0 +1,101 @@
+hooks-rs/src/main.rs
+  s_008084116f8a0d::t_e9b87c19b6c1b5 12
+scripts/audit.py
+  s_008084116f8a0d::t_e9b87c19b6c1b5 15,41,48,110,169,215,231,253-260
+ARCHITECTURE.md
+  s_008084116f8a0d::t_88231add072969 35
+  s_008084116f8a0d::t_e9b87c19b6c1b5 28-34,36-37
+scripts/test_model_policy.py
+  s_008084116f8a0d::t_43d8b7bdae9e43 64-86,205
+  s_008084116f8a0d::t_9cf910c5f03a7e 246-336
+  s_008084116f8a0d::t_e9b87c19b6c1b5 1-63,87-204,206-245,383
+  s_008084116f8a0d::t_a2d2e1d3ba44f0 337-382
+optional/schedules/scripts/aodd_job.py
+  s_008084116f8a0d::t_e9b87c19b6c1b5 4-5,10,28-34,51-55,58
+scripts/agy_model.py
+  s_008084116f8a0d::t_49d002150a22bd 20,338,352-372,414,475,535,537
+  s_008084116f8a0d::t_39e0aab652b0c0 25-27,148-152,155,157,169,174,178,180,350,379,392,394-397,399-401,409-412,419,433,497,530
+  s_008084116f8a0d::t_e9b87c19b6c1b5 7-8,12-16,19,21-22,24,28,32,36-37,42,46,50-51,147,183-242,245-296,301,303-304,306-337,339-349,351,391,393,398,402-407,413,415-417,420-422,425-428,431-432,434,436-440,444-470,472-473,476-482,485-487,490-492,494-496,498-499,501-529,531-534,536,538-572
+  s_008084116f8a0d::t_e8bf0b1151efac 373-378,380-390,471,474,500
+  s_008084116f8a0d::t_537614b59e3014 23
+  s_008084116f8a0d::t_9101437afed8e2 181-182
+rules/effort/codex.md
+  s_008084116f8a0d::t_e9b87c19b6c1b5 11,13,15
+hooks-rs/src/delegation_nudge.rs
+  s_008084116f8a0d::t_e9b87c19b6c1b5 7,133-141,144,160-165,179-180,187
+PROJECT_STRUCTURE.md
+  s_008084116f8a0d::t_e9b87c19b6c1b5 11,16
+Makefile
+  s_008084116f8a0d::t_e9b87c19b6c1b5 35
+hooks/test_rust_parity.py
+  s_008084116f8a0d::t_e9b87c19b6c1b5 188-201
+AGENTS.md
+  s_008084116f8a0d::t_e9b87c19b6c1b5 28,41
+scripts/agy-model-cases.json
+  s_008084116f8a0d::t_e9b87c19b6c1b5 107,114,169-243
+  s_008084116f8a0d::t_94264ca1fa2828 86,94,117,244-269
+docs/audit.md
+  s_008084116f8a0d::t_e9b87c19b6c1b5 18-19
+scripts/model_policy.py
+  s_008084116f8a0d::t_f94eb893ad8542 1-196
+rules/effort/claude-code.md
+  s_008084116f8a0d::t_e9b87c19b6c1b5 5,7,11
+skills/ai-sdlc/phases/phase1-interview.md
+  s_008084116f8a0d::t_e9b87c19b6c1b5 34
+agents/advisor.md
+  s_008084116f8a0d::t_99249e7c924fce 29
+hooks-rs/src/tests.rs
+  s_008084116f8a0d::t_e9b87c19b6c1b5 267-292
+hooks-rs/src/memory/tests.rs
+  s_008084116f8a0d::t_0f1233bca7aec3 601
+  s_008084116f8a0d::t_71bf09bc2cb878 615-650
+  s_008084116f8a0d::t_e9b87c19b6c1b5 324-346
+README.md
+  s_008084116f8a0d::t_e9b87c19b6c1b5 64,177,182,197
+hooks-rs/src/models.rs
+  s_008084116f8a0d::t_e9b87c19b6c1b5 1-59
+hooks-rs/src/memory/session_start.rs
+  s_008084116f8a0d::t_e9b87c19b6c1b5 12,23-25,60-62,64-66,87-91
+  s_008084116f8a0d::t_db0003013dc1f8 92-93
+rules/ai-sdlc/delegation.md
+  s_008084116f8a0d::t_e9b87c19b6c1b5 8,17-18,40,70,84,100,102
+scripts/test_skill_trigger_eval.py
+  s_008084116f8a0d::t_e9b87c19b6c1b5 67,69-79,81-82
+optional/schedules/scripts/test_aodd_job.py
+  s_008084116f8a0d::t_e9b87c19b6c1b5 23-24
+scripts/test_model_hardcode.py
+  s_008084116f8a0d::t_46dca56fb11919 96,98-99
+  s_008084116f8a0d::t_9bca89bc72b0b4 90-91
+  s_008084116f8a0d::t_e9b87c19b6c1b5 1-71,88-89,92-94,101-103
+  s_008084116f8a0d::t_f85aac1273e5ce 80-84
+  s_008084116f8a0d::t_841f5d2f3e8d0c 95,97,100
+  s_008084116f8a0d::t_d1b2ca388239c6 72-79,85-87
+rules/effort/agy.md
+  s_008084116f8a0d::t_e9b87c19b6c1b5 5,7,9-10,13-15,17-18
+  s_008084116f8a0d::t_88231add072969 16
+scripts/skill_trigger_eval.py
+  s_008084116f8a0d::t_e9b87c19b6c1b5 13,24,30-34,37-39,41,46,105-106,188-189,195-200
+rules/effort/models.json
+  s_008084116f8a0d::t_e9b87c19b6c1b5 1-20
+scripts/test_agy_model.py
+  s_008084116f8a0d::t_0e56b393aaee97 146-149
+  s_008084116f8a0d::t_aadaf923418e8c 18
+  s_008084116f8a0d::t_e9b87c19b6c1b5 15-17,19,141-145
+  s_008084116f8a0d::t_a2d2e1d3ba44f0 138,140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6d2088409b03dfa56ab918c25ab35e633f9e0c91",
+  "prompts": {},
+  "sessions": {
+    "s_008084116f8a0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a5e92c6-47b9-5b54-aa59-31f3c554aeee",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

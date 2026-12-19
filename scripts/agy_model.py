@@ -11,8 +11,9 @@ Contract:
 1. Reads ~/.gemini/antigravity-cli/settings.json (override: AGY_SETTINGS_PATH).
 2. If `model` starts with "Orchestrator": big -> orchestrator.planner, middle/small -> orchestrator.executor.
    Otherwise every tier uses `model`.
-3. Effort: explicit argument when given. When omitted/None: big keeps the effort in its label if the app
-   is on Orchestrator, else high; middle/small -> medium (pass explicit `low` when running commands or tests).
+3. Effort: explicit argument when given. When omitted/None: big keeps the effort in its label (for both
+   Orchestrator planner and single-model selections), else medium; middle/small -> medium (pass explicit
+   `low` when running commands or tests).
 4. Lists models via `agy models` (lines `id<TAB>label`), cached 24h in
    ~/.local/state/agent-usage/agy-models.json (override: AGY_MODELS_CACHE), written atomically.
 5. Matches by normalised label (strip trailing `(Effort)`, lowercase, drop standalone version numbers).
@@ -245,7 +246,7 @@ def resolve(tier: str, effort: str | None = None) -> str | None:
                 _warn(f"invalid effort {effort!r} (expected one of {', '.join(EFFORTS)})")
                 return None
 
-        target_label, is_orch = _load_target_label(tier_key)
+        target_label, _ = _load_target_label(tier_key)
         if not target_label:
             return None
 
@@ -253,7 +254,7 @@ def resolve(tier: str, effort: str | None = None) -> str | None:
             target_effort = explicit_effort
         elif tier_key == "big":
             _, label_effort = _split_label(target_label)
-            target_effort = label_effort if (is_orch and label_effort in EFFORTS) else "high"
+            target_effort = label_effort if label_effort in EFFORTS else "medium"
         else:
             target_effort = "medium"
 

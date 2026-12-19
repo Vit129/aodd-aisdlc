@@ -12,7 +12,7 @@ Contract:
 2. If `model` starts with "Orchestrator": big -> orchestrator.planner, middle/small -> orchestrator.executor.
    Otherwise every tier uses `model`.
 3. Effort: explicit argument when given. When omitted/None: big keeps the effort in its label if the app
-   is on Orchestrator, else high; middle -> medium; small -> low.
+   is on Orchestrator, else high; middle/small -> medium (pass explicit `low` when running commands or tests).
 4. Lists models via `agy models` (lines `id<TAB>label`), cached 24h in
    ~/.local/state/agent-usage/agy-models.json (override: AGY_MODELS_CACHE), written atomically.
 5. Matches by normalised label (strip trailing `(Effort)`, lowercase, drop standalone version numbers).
@@ -254,10 +254,8 @@ def resolve(tier: str, effort: str | None = None) -> str | None:
         elif tier_key == "big":
             _, label_effort = _split_label(target_label)
             target_effort = label_effort if (is_orch and label_effort in EFFORTS) else "high"
-        elif tier_key == "middle":
-            target_effort = "medium"
         else:
-            target_effort = "low"
+            target_effort = "medium"
 
         models = _list_models()
         if not models:

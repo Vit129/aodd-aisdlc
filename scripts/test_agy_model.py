@@ -79,8 +79,8 @@ with tempfile.TemporaryDirectory() as td:
         assert am.resolve("big", "medium") == "gemini-4-neon-medium"
         assert am.resolve("middle") == "gemini-helium-medium"
         assert am.resolve("middle", "high") == "gemini-helium-high"
-        assert am.resolve("small") == "gemini-helium-low"
-        assert am.resolve("small", "medium") == "gemini-helium-medium"
+        assert am.resolve("small") == "gemini-helium-medium"
+        assert am.resolve("small", "low") == "gemini-helium-low"
         assert am.resolve("small", "xhigh") == "gemini-helium-xhigh"
         assert len(calls) == 1  # subsequent calls used the 24h cache
 
@@ -100,13 +100,15 @@ with tempfile.TemporaryDirectory() as td:
     })
     assert am.resolve("big") == "gemini-4-neon-medium"
     assert am.resolve("middle") == "gemini-helium-medium"
-    assert am.resolve("small") == "gemini-helium-low"
+    assert am.resolve("small") == "gemini-helium-medium"
+    assert am.resolve("small", "low") == "gemini-helium-low"
 
     # 3. Non-orchestrator selection: every tier uses `model`; big defaults to high (not label effort)
     set_settings(tmp, {"model": "Gemini Helium (Medium)"})
     assert am.resolve("big") == "gemini-helium-high"
     assert am.resolve("middle") == "gemini-helium-medium"
-    assert am.resolve("small") == "gemini-helium-low"
+    assert am.resolve("small") == "gemini-helium-medium"
+    assert am.resolve("small", "low") == "gemini-helium-low"
     assert am.resolve("big", "xhigh") == "gemini-helium-xhigh"
 
     # 4. Requested effort unavailable -> nearest lower effort, else first listed

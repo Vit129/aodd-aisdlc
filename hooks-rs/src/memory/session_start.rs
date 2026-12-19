@@ -9,7 +9,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::{clip, named_files, py_str, read_lossy, stdin_json};
-use crate::paths;
+use crate::{models, paths};
 
 const PROGRESS: [&str; 3] = ["ai-sdlc-task-progress.md", "dev-task-progress.md", "qa-task-progress.md"];
 
@@ -20,6 +20,9 @@ pub fn run() -> i32 {
     let reports = paths::reports();
     let workspace = paths::workspace_dirs().iter().any(|r| here == *r || here.starts_with(r));
     let mut parts: Vec<String> = Vec::new();
+    if let Some(msg) = pending_model_choice() {
+        parts.push(msg);
+    }
 
     if let Some(topics) = digest_file(&here).and_then(|f| read_lossy(&f)) {
         let last: String = topics.split("\n## ").last().unwrap_or("").chars().take(3000).collect();
@@ -54,9 +57,13 @@ pub fn run() -> i32 {
     }
     if !agy.is_empty() && workspace {
         let list: Vec<String> = agy.iter().map(|p| format!("- {}", p.display())).collect();
+        let triage = models::pick("claude", "read")
+            .map(|p| format!("`{}` (Agent model=\"{}\", effort `{}`)", p.model, p.model, p.effort))
+            .unwrap_or_else(|| "small-tier (model and effort: rules/effort/models.json)".into());
         parts.push(format!(
-            "Pending proposals (from other agents or session-end lesson reviews; you decide, the user approves):\n{}\nTriage them with ONE Haiku subagent (Agent model=haiku): it reads each proposal and its target file and returns accept/reject + one-line why. List those with the source project in your first reply. On the user's approval apply it in the Claude home, then move the file to done/ with the decision noted.",
-            list.join("\n")
+            "Pending proposals (from other agents or session-end lesson reviews; you decide, the user approves):\n{}\nTriage them with ONE {triage} subagent: it reads each proposal and its target file and returns accept/reject + one-line why. List those with the source project in your first reply. On the user's approval apply it in the Claude home, then move the file to done/ with the decision noted.",
+            list.join("\n"),
+            triage = triage
         ));
     }
 
@@ -75,6 +82,13 @@ pub fn run() -> i32 {
         );
     }
     0
+}
+
+/// A family change the user has not answered yet (written by scripts/agy_model.py): show it and ask. This hook never runs agy.
+fn pending_model_choice() -> Option<String> {
+    let v: Value = serde_json::from_str(&read_lossy(&paths::state().join("agy-pending-choice.json"))?).ok()?;
+    let msg = v.get("message")?.as_str()?;
+    Some(format!("Model choice pending for agy. Show this to the user, ask which to use (do not run agy and do not pick for them), then run the command they choose:\n{msg}"))
 }
 
 fn name_of(p: &Path) -> String {

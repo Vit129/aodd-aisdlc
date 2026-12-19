@@ -12,7 +12,7 @@
    recommendation line (worker Opus/Fable -> agy; otherwise claude-opus) and exits 2 without running any model.
    Naming the same model as the worker is allowed and is not treated as a fallback.
    agy model: --model, else $AODD_AUDITOR_MODEL, else scripts/agy_model.py resolve("big", effort); omitted when null.
-   Claude: alias from --auditor (or exact id from --model); always passes --effort (default medium).
+   Claude: alias from --auditor (or exact id from --model); always passes --effort (default: the `review` effort in rules/effort/models.json).
 3. agy and Codex can invent evidence, so when either audits, a fresh Claude Opus (cold, not the worker)
    re-checks every row. But they have also caught real Claude mistakes that Claude then confirmed,
    so a Claude verifier may not clear their FAIL on its own: auditor FAIL + verifier PASS = DISPUTED,
@@ -38,13 +38,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "hooks"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _aodd_paths  # noqa: E402
 import agy_model  # noqa: E402
+import model_policy  # noqa: E402
 REPORTS = _aodd_paths.reports()
 JD = Path(__file__).resolve().parent.parent / "agents/auditor.md"
 CLAUDE = os.environ.get("CLAUDE_BIN", "claude")
 CODEX = os.environ.get("CODEX_BIN", "codex")
 AGY = os.environ.get("AGY_BIN", "agy")
 AUDITORS = ("agy", "codex", "claude-opus", "claude-sonnet", "claude-haiku")
-EFFORTS = ("low", "medium", "high", "xhigh", "max")
+EFFORTS = model_policy.EFFORTS
 MAX_DIFF = 60_000
 # `(?!\s*\|)`: never read the format template line "OVERALL: PASS|FAIL|..." (echoed in errors) as a verdict
 VERDICT = re.compile(r"^\s*(?:\*\*)?OVERALL:\s*(PASS|FAIL|UNVERIFIABLE)\b(?![ \t]*\|)", re.M | re.I)
@@ -106,7 +107,7 @@ def resolve_auditor_model(who: str, model: str | None = None, effort: str | None
         resolved = explicit_model or os.environ.get("AODD_AUDITOR_MODEL", "").strip() or agy_model.resolve("big", effort)
         return resolved, None  # effort is carried by the resolved id; never pass --effort to agy
     if who.startswith("claude-"):
-        return explicit_model or who.removeprefix("claude-"), effort or "medium"
+        return explicit_model or who.removeprefix("claude-"), effort or model_policy.work_effort("review")
     return explicit_model, effort
 
 
@@ -165,7 +166,7 @@ def run_model(who: str, prompt: str, repo: Path, model: str | None = None, effor
             stdin = ""
         else:
             cmd = [CLAUDE, "-p", "--model", chosen_model or who.removeprefix("claude-"),
-                   "--effort", chosen_effort or "medium",
+                   "--effort", chosen_effort or model_policy.work_effort("review"),
                    "--allowedTools", "Read Grep Glob Bash",
                    "--disallowedTools", "Edit Write NotebookEdit"]
             stdin = prompt
@@ -211,7 +212,7 @@ def _auditor_label(who: str, chosen_model: str | None, chosen_effort: str | None
         effort_desc = requested_effort or ("from-model" if chosen_model else "app-default")
     elif who.startswith("claude-"):
         model_desc = chosen_model or who.removeprefix("claude-")
-        effort_desc = chosen_effort or "medium"
+        effort_desc = chosen_effort or model_policy.work_effort("review")
     else:
         model_desc = chosen_model or "default"
         effort_desc = chosen_effort or "default"
@@ -227,7 +228,7 @@ def main(argv=None) -> int:
     ap.add_argument("--claims", default="")
     ap.add_argument("--auditor", choices=list(AUDITORS), help="auditor to run (required unless AODD_AUDITOR_PICK is set)")
     ap.add_argument("--model", help="exact model id to pass to agy or Claude")
-    ap.add_argument("--effort", choices=list(EFFORTS), help="effort level (default medium for Claude)")
+    ap.add_argument("--effort", choices=list(EFFORTS), help="effort level (default: the review effort in models.json, for Claude)")
     ap.add_argument("--confirmed", action="store_true", help="the user approved running this audit")
     a = ap.parse_args(argv)
     if not a.confirmed:
@@ -249,7 +250,14 @@ def main(argv=None) -> int:
     binary = {"agy": AGY, "codex": CODEX}.get(who)
     if binary and not shutil.which(binary):  # chosen auditor missing: Opus audits, said in the report
         who, fallback_note, requested_model = "claude-opus", f"{binary} not installed, same-family", None
-    chosen_model, chosen_effort = resolve_auditor_model(who, requested_model, a.effort)
+    try:
+        chosen_model, chosen_effort = resolve_auditor_model(who, requested_model, a.effort)
+    except model_policy.PolicyError as exc:
+        print(f"audit: not run. {exc}", file=sys.stderr)
+        return 2
+    if who == "agy" and not chosen_model and (gone := agy_model.vanished_message()):
+        print(f"audit: not run. {gone}", file=sys.stderr)  # never fall back to the app's own selection
+        return 2
     label = _auditor_label(who, chosen_model, chosen_effort, a.effort, fallback_note)
     base, scope_text = scope(repo, a.base, since)
     before = git(repo, "status", "--porcelain") + git(repo, "rev-parse", "HEAD")

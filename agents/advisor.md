@@ -26,4 +26,4 @@ model: opus
 
 ## Calling it
 
-Opinion only, does no task work; user opt-in required (rules/ai-sdlc/delegation.md). Call with `model: "fable"` when the problem needs more capability than the main model, or the default Opus when it only needs a view not anchored on this transcript (if the main model is already Opus and neither applies, think it through yourself). At most two calls per task (one consult, one unblock) before telling the user.
+Opinion only, does no task work; user opt-in required (rules/ai-sdlc/delegation.md). Call with `model: "fable"` when the problem needs more capability than the main model, or the default big-tier model (`rules/effort/models.json`) when it only needs a view not anchored on this transcript (if the main model is already the big-tier model and neither applies, think it through yourself). At most two calls per task (one consult, one unblock) before telling the user.

@@ -185,6 +185,20 @@ def main():
         big = json.dumps({"tool_name": "Read", "session_id": "s1", "tool_response": "x\n" * 350})
         dn_out = json.loads(run_rs("delegation-nudge", big, env={**base_env, "AODD_STATE": str(t / "st_rs")}).stdout)
         assert "[delegation-nudge]" in dn_out["hookSpecificOutput"]["additionalContext"]
+        # TC-MPS-01/05: model and effort come from rules/effort/models.json; unreadable policy names only the tier
+        policy = ROOT / "rules" / "effort" / "models.json"
+        dn_pol = json.loads(run_rs("delegation-nudge", big, env={**base_env, "AODD_STATE": str(t / "st_pol"), "AODD_MODELS_FILE": str(policy)}).stdout)
+        assert "haiku" in dn_pol["hookSpecificOutput"]["additionalContext"] and "effort `medium`" in dn_pol["hookSpecificOutput"]["additionalContext"]
+        bad = t / "broken-models.json"
+        bad.write_text("{not json")
+        for model_file in (bad, t / "missing-models.json"):
+            r_bad = run_rs("delegation-nudge", big, env={**base_env, "AODD_STATE": str(t / f"st_{model_file.name}"), "AODD_MODELS_FILE": str(model_file)})
+            assert r_bad.returncode == 0 and "small-tier subagent" in json.loads(r_bad.stdout)["hookSpecificOutput"]["additionalContext"] and "haiku" not in r_bad.stdout
+        # TC-MPS-24: the git/release guard names the small-tier model from the policy; [model-override: user] passes; unreadable policy never blocks
+        ops = lambda model, prompt, mf=policy: run_rs("dispatch", json.dumps({"tool_name": "Agent", "session_id": "s9", "tool_input": {"model": model, "prompt": prompt}}), args=["PreToolUse"], env={**base_env, "AODD_MODELS_FILE": str(mf)}).stdout
+        assert "go to haiku" in json.loads(ops("sonnet", "gh release create v1"))["hookSpecificOutput"]["permissionDecisionReason"]
+        assert "permissionDecision" not in ops("haiku", "gh release create v1") and "permissionDecision" not in ops("sonnet", "git push [model-override: user]")
+        assert "permissionDecision" not in ops("sonnet", "git push", bad)
 
         # 5. coding-rules-gate
         repo = t / "repo"

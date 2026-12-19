@@ -61,7 +61,7 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 | `aodd-hooks auditor-readonly` | PreToolUse hook: an auditor run (`AODD_AUDITOR=1`) cannot write; the sandbox of the independent auditor, never fires in a normal session |
 | `aodd-hooks secret-read-guard` | PreToolUse hook: printing a secret file (`.env`, keys, configs with a real token shape) is denied and `--show <file>` gives a masked view; edits and key-name-only matches get one line of advice |
 | `aodd-hooks coding-rules-gate` | PreToolUse/PostToolUse hook: the first code edit of a session gets one reminder to read `rules/coding.md` (if you have one) and the project's `ARCHITECTURE.md`; the edit always goes through |
-| `aodd-hooks delegation-nudge` | PostToolUse hook: one reminder per session to hand lookups and big outputs to a Haiku subagent (`AODD_DELEGATION_NUDGE=0` turns it off). PreToolUse (Agent/Task, main session only): denies a subagent prompt that carries git/release ops (`git push`, `gh release`, ...) unless it runs on Haiku or holds `[model-override: user]` |
+| `aodd-hooks delegation-nudge` | PostToolUse hook: one reminder per session to hand lookups and big outputs to a small-tier subagent, named from `rules/effort/models.json` (`AODD_DELEGATION_NUDGE=0` turns it off). PreToolUse (Agent/Task, main session only): denies a subagent prompt that carries git/release ops (`git push`, `gh release`, ...) unless it runs on the small-tier model or holds `[model-override: user]` |
 | `aodd-hooks memory project-memory start\|stop [--runtime claude\|codex\|antigravity]` | SessionStart (`dispatch SessionStart`): injects the project's central vault INDEX; `stop` (Codex/agy adapters, not registered for Claude): one request per session to record distilled knowledge when the repo changed. Only Personal projects and tool workspaces; same vault gating as `unified-memory-guard`; `CLAUDE_PROJECT_MEMORY=0` disables `stop` |
 | `aodd-hooks dirty-branch-switch-guard` | PreToolUse hook: one reminder per session before a branch switch or new worktree while earlier work is uncommitted; the command still runs |
 | `aodd-hooks code-search-guard` | tool-neutral code-search guard (replaces an older, tool-named hook; the installer drops the old registration): one `project_search` reminder per session before the first raw search, and, only with `AODD_INDEX_ON_STOP=1`, an index refresh at Stop when code changed; a silent no-op unless a search backend is configured (`AODD_INDEX_CMD`) |
@@ -174,12 +174,12 @@ Shared vault/notes and search tools ship in `aodd-hooks` (`memory resolve`, `mem
 
 | Job | Default time | Produces |
 |---|---|---|
-| `agent-ops` | Monday 09:00 | `agent-ops-<date>.md` in `$AODD_REPORTS`: at most 5 proposed team changes, each with its evidence (Haiku writes it from the gathered Work Log, skill usage and curator output) |
+| `agent-ops` | Monday 09:00 | `agent-ops-<date>.md` in `$AODD_REPORTS`: at most 5 proposed team changes, each with its evidence (a small-tier model writes it from the gathered Work Log, skill usage and curator output) |
 | `housekeeping` | Monday 09:15 | `housekeeping-<date>.md`: old transcripts, stale hook state and `.aodd-bak` files that could be cleared; it deletes nothing |
 | `pending-work` | daily 08:45 | `pending-work-<date>.md`: uncommitted work, unpushed commits and unmerged branches in the repos under `$AODD_REPOS`; written only when something is pending, no model |
 | `memory-backup` | daily 22:00 | a git commit (and a push when a remote is set) of `$AODD_MEMORY`; needs the `memory` module; skipped when the folder is not a git repo |
 
-- Model jobs run `claude -p --model haiku --tools ""` with the prompt on stdin: the model sees only the gathered data and has no permission to write. The wrapper writes the report; a failed or empty model answer writes nothing and exits 1, so the log shows it and the next run retries.
+- Model jobs run `claude -p --model <read model> --effort <read effort> --tools ""` (both from `rules/effort/models.json`) with the prompt on stdin: the model sees only the gathered data and has no permission to write. The wrapper writes the report; a failed or empty model answer writes nothing and exits 1, so the log shows it and the next run retries.
 - Logs: `$AODD_STATE/logs/<job>.log`. Reports show up once at the next session start in the workspace (memory module).
 - Change times by re-running: `python3 <claude home>/scripts/install-schedules.py --set agent-ops="fri 17:30" --set housekeeping=off` (`HH:MM`, optionally `daily` or a weekday first). Entries are replaced in place, so it is safe to repeat. `--dry-run` prints what would be written; `--list` shows jobs and defaults.
 - Run a job by hand through the same wrapper: `python3 <claude home>/scripts/aodd_job.py agent-ops`.
@@ -194,7 +194,7 @@ Hooks add one line of context (PreToolUse `additionalContext`, Stop `systemMessa
 | `aodd-hooks memory unified-memory-guard` (in `dispatch PreToolUse`) | a Write/Edit to `<personal>/<proj>/agent-memory/` or a curated item of `~/.<tool>/agent-memory/` | it would recreate a second copy of memory that lives only in the central vault; denied with the vault path. Inert unless `AODD_VAULT_REPO` is set and that folder exists; the per-project part needs `AODD_PERSONAL_ROOT` (see the env table) |
 | `aodd-hooks memory write-scan` (memory) | writing a real token shape into a memory `.md` | memory auto-loads into every later session and is pushed to a git remote |
 | `aodd-hooks auditor-readonly` | writes, only in a process started with `AODD_AUDITOR=1` by `scripts/audit.py` | the auditor's read-only sandbox; a writing auditor voids its own audit |
-| `aodd-hooks delegation-nudge` (PreToolUse Agent/Task, main session only) | a subagent prompt that carries git/release ops, unless it runs on Haiku or holds `[model-override: user]` | git and release ops run on the small ops runner (`rules/ai-sdlc/git-ops.md`) |
+| `aodd-hooks delegation-nudge` (PreToolUse Agent/Task, main session only) | a subagent prompt that carries git/release ops, unless it runs on the small-tier model or holds `[model-override: user]` | git and release ops run on the small ops runner (`rules/ai-sdlc/git-ops.md`) |
 
 ## How the audit works
 

@@ -20,7 +20,8 @@ os.environ["CLAUDE_BIN"] = str(stub)
 assert j.main(["agent-ops", "--days", "3"]) == 0
 rep = next(reports.glob("agent-ops-*.md"))
 assert rep.read_text().startswith("# Stub report")
-assert (T / "argv").read_text().split() == ["-p", "--model", "haiku", "--tools", ""] or (T / "argv").read_text().split() == ["-p", "--model", "haiku", "--tools"]
+# model and effort come from rules/effort/models.json (work "read"), never from this file
+assert (T / "argv").read_text().split() == ["-p", "--model", "haiku", "--effort", "medium", "--tools"]
 sent = (T / "stdin").read_text()
 assert "last 3 days" in sent and "--- DATA ---" in sent and "demo" in sent and "{{" not in sent   # prompt on stdin, filled in
 

@@ -8,12 +8,12 @@ See [README.md](README.md), [PRODUCT.md](PRODUCT.md), [ARCHITECTURE.md](ARCHITEC
 
 ```text
 aodd-aisdlc/
-  rules/         always-loaded contract (ai-sdlc-workflow.md), coding/product-design rules, ai-sdlc/, effort/
+  rules/         always-loaded contract (ai-sdlc-workflow.md), coding/product-design rules, ai-sdlc/, effort/ (models.json: the one place for default tier, model and effort)
   skills/        chief-of-staff, ai-sdlc (+ references/, phases/), agent-ops, domain skills, reverse-engineer-anything
   agents/        auditor and advisor subagent definitions
   hooks/         _aodd_paths.py path resolver + Python parity/contract tests (test_*.py)
   hooks-rs/      Rust aodd-hooks binary (dispatch, guards, memory resolve/notes/mcp, secret-scan)
-  scripts/       audit.py, release.py, fetch-hooks-binary.sh, rule guards (test_*.py), curator & trigger eval
+  scripts/       audit.py, model_policy.py, agy_model.py, release.py, fetch-hooks-binary.sh, rule guards (test_*.py), curator & trigger eval
   optional/      installable modules (memory, schedules) and standalone mods (mods/safety-guard/)
   docs/          skill-learning procedure, audit procedure, Codex and Antigravity notes
   install.sh     installer for Claude Code, Codex, and Antigravity (--dry-run, --check, --project)

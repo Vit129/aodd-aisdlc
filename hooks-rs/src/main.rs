@@ -9,6 +9,7 @@ mod dirty_branch_switch_guard;
 mod dispatch;
 mod done_gate;
 mod memory;
+mod models;
 mod paths;
 mod secret_read_guard;
 mod secrets;

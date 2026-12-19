@@ -4,7 +4,7 @@ use std::fs::{self, File};
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
-use crate::{common, paths};
+use crate::{common, models, paths};
 
 const MAX_BYTES: usize = 40_000;
 const MAX_LINES: usize = 300;
@@ -130,13 +130,18 @@ pub fn decide(payload: &Value) -> Option<String> {
     );
 
     why.map(|w| {
-        let tier = if codex {
-            "a luna subagent (spawn_agent with model luna; terra for code, sol stays the main session)"
-        } else {
-            "a Haiku subagent (Agent model: \"haiku\")"
+        let tool = if codex { "codex" } else { "claude" };
+        let tier = match (models::pick(tool, "read"), models::tier_model(tool, "middle"), models::tier_model(tool, "big")) {
+            (Some(p), Some(mid), Some(big)) if codex => format!(
+                "a {0} subagent (spawn_agent with model {0}; {mid} for code, {big} stays the main session), effort `{1}`",
+                p.model, p.effort
+            ),
+            (Some(p), _, _) => format!("a {0} subagent (Agent model: \"{0}\"), effort `{1}`", p.model, p.effort),
+            // policy unreadable: name only the tier and where the values live
+            _ => "a small-tier subagent (model and effort: rules/effort/models.json)".to_string(),
         };
         format!(
-            "[delegation-nudge] {w}. See rules/ai-sdlc/delegation.md: send the next search, file sweep, log read or test run to {tier}, effort `low`, returning paths and a short excerpt. Announce it once per plan (model, effort, number of runs) and wait for a yes. A lookup the main session does itself needs no announcement."
+            "[delegation-nudge] {w}. See rules/ai-sdlc/delegation.md: send the next search, file sweep, log read or test run to {tier}, returning paths and a short excerpt. Announce it once per plan (model, effort, number of runs) and wait for a yes. A lookup the main session does itself needs no announcement."
         )
     })
 }
@@ -151,10 +156,13 @@ const OPS_MARKERS: [&str; 8] = [
     "npm run release",
     "release.sh",
 ];
-const OPS_DENY: &str = "git/release ops go to Haiku (rules/ai-sdlc/git-ops.md). Split code work (Sonnet) from ops (Haiku), or add [model-override: user] when the user named the model.";
 
-/// PreToolUse Agent/Task: a main-session subagent prompt that carries git/release ops must run on Haiku.
-/// Returns the deny reason. Fails open (None) on anything unexpected.
+fn ops_deny(small: &str, middle: &str) -> String {
+    format!("git/release ops go to {small} (rules/ai-sdlc/git-ops.md). Split code work ({middle}) from ops ({small}), or add [model-override: user] when the user named the model.")
+}
+
+/// PreToolUse Agent/Task: a main-session subagent prompt that carries git/release ops must run on the small-tier model.
+/// Returns the deny reason. Fails open (None) on anything unexpected, including an unreadable model policy.
 pub fn decide_ops_model(payload: &Value) -> Option<String> {
     if payload
         .get("agent_id")
@@ -168,14 +176,15 @@ pub fn decide_ops_model(payload: &Value) -> Option<String> {
     let ti = payload.get("tool_input")?;
     let prompt = ti.get("prompt").and_then(Value::as_str)?;
     let model = ti.get("model").and_then(Value::as_str).unwrap_or("").to_lowercase();
-    if model.contains("haiku") || prompt.contains("[model-override: user]") {
+    let small = models::tier_model("claude", "small")?;
+    if model.contains(&small.to_lowercase()) || prompt.contains("[model-override: user]") {
         return None;
     }
     let lower = prompt.to_lowercase();
     OPS_MARKERS
         .iter()
         .any(|m| lower.contains(m))
-        .then(|| OPS_DENY.to_string())
+        .then(|| ops_deny(&small, &models::tier_model("claude", "middle").unwrap_or_else(|| "middle tier".into())))
 }
 
 pub fn run() {

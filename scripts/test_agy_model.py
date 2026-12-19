@@ -12,6 +12,11 @@ from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
+for _k in [k for k in os.environ if k.startswith(("AODD_", "AGY_"))]:
+    os.environ.pop(_k)
+os.environ["AODD_HOME"] = tempfile.mkdtemp()  # family state never touches a real home
+os.environ["AGY_BIN"] = "/nonexistent/agy"  # a refresh can never reach a real CLI
+
 spec = importlib.util.spec_from_file_location("agy_model", Path(__file__).with_name("agy_model.py"))
 am = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(am)
@@ -130,9 +135,18 @@ with tempfile.TemporaryDirectory() as td:
     assert am.resolve("big") == "fam-4-med"
     assert am.resolve("big", "high") == "fam-4-high"
     assert am.resolve("middle") == "fam-4-med"
+    # the selected version (5) is newer than any listed one: never a silent downgrade
     set_settings(tmp, {"model": "Alpha 5 Beta (High)"})
-    res, err = call_with_stderr(am.resolve, "big")
-    assert res is None and len(err.strip().splitlines()) == 1
+    assert am.resolve_ex("big").status in ("vanished", "unavailable") and am.resolve("big") is None
+    # TC-MPS-06: a newer version is listed next to the selected one: it wins at the same effort
+    set_settings(tmp, {"model": "Alpha 3 Beta (High)"})
+    assert am.resolve("big") == "fam-4-high" and am.resolve("big", "medium") == "fam-4-med"
+    # a family that is not listed at all is "vanished", not "unavailable"
+    set_settings(tmp, {"model": "Omega 1 Gamma (High)"})
+    same = "\n".join(f"{m['id']}\t{m['label']}" for m in json.loads(Path(os.environ["AGY_MODELS_CACHE"]).read_text())["models"])
+    with patch.object(am.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout=same, stderr="")):
+        assert am.resolve_ex("big").status == "vanished"  # decided on a freshly listed set
+    assert am.resolve_ex("big").status == "unavailable"  # the refresh failed (no CLI): never "vanished"
 
     # 5b. Shared contract fixture (kept in sync with agent-bridge/tests/fixtures/agy-model-cases.json)
     cases_path = Path(__file__).with_name("agy-model-cases.json")

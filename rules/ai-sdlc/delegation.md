@@ -5,7 +5,7 @@ is in `rules/effort/claude-code.md`, `rules/effort/codex.md` and `rules/effort/a
 
 ## Tiers (customizable)
 
-This file names roles, not models: `big` (plans, writes the brief, reviews, optional advisor), `middle` (writes code), `small` (reads, searches, runs commands and tests). Which model fills each tier is set per tool in `rules/effort/<tool>.md` § Tier mapping. Change that table, not this file, to use other models or vendors; a personal override (one tier, one kind of work) goes in your own workspace rules.
+This file names roles, not models: `big` (plans, writes the brief, reviews, optional advisor), `middle` (writes code), `small` (reads, searches, runs commands and tests). Which model fills each tier, and the start effort per kind of work, is set per tool in `rules/effort/models.json` (vendor syntax stays in `rules/effort/<tool>.md`). Change that file, not this one, to use other models or vendors; a personal override (one tier, one kind of work) goes in your own workspace rules.
 
 ## Model split: plan and brief big, code middle, read/search/run small (mandatory)
 
@@ -14,8 +14,8 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 | Step | Who | Does |
 |---|---|---|
 | 1. Plan & brief | big tier (main session) | plans goal, approach, architecture, files in scope, acceptance checks, and writes the step-by-step brief: phase/step, allowed files, exact edits, commands, checks, "stop and report one blocker" |
-| 2. Code | middle tier | writes code from the brief within allowed files (start effort per `rules/effort/<tool>.md` for general vs multi-file/complex coding); reports files created/changed/deleted (or none), check output, and deviations/blockers |
-| Read, search, lookup, research, summaries | small tier | returns facts + paths (raise effort per `rules/effort/<tool>.md` when spanning many files or needing interpretation); in parallel when independent, ≤9 items per batch |
+| 2. Code | middle tier | writes code from the brief within allowed files (start effort per `rules/effort/models.json` for general vs multi-file/complex coding); reports files created/changed/deleted (or none), check output, and deviations/blockers |
+| Read, search, lookup, research, summaries | small tier | returns facts + paths (raise effort above the `rules/effort/models.json` default when spanning many files or needing interpretation); in parallel when independent, ≤9 items per batch |
 | Run commands and tests: build, test, lint, install, git/ops, release, deploy, migrations, health checks | small tier | always; reports pass/fail + output excerpt; in parallel when independent, ≤9 items per batch; publish/irreversible steps still need the CEO's approval first |
 | Review | big tier | main reviews every diff and every piece of verification evidence before anything is reported; extra review by another model is optional, user-requested, and may use any model including the same one (`docs/audit.md`) |
 
@@ -37,7 +37,7 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 - **Overlap check before any hand-off (planned team or ad hoc):** list files touched by other open worktrees (`git worktree list`, then per worktree `git -C <wt> diff --name-only origin/main...` plus `git -C <wt> status --porcelain`). If they overlap the new task's files, run the task after that branch merges, not in parallel.
 - **Plan path & sequential integration:** pass the primary repo's resolved `<resolved-plans>/<slug>/` path in subagent briefs (both `hooks/_aodd_paths.py` and `aodd-hooks paths` resolve linked worktrees back to the primary repo name). Before merging, run an overlap/dry-run merge check, merge branches sequentially, and run a full post-merge build + test check on the integrated tree.
 - Workers that must talk to each other mid-task: read `rules/ai-sdlc/team-mode.md`.
-- **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist (targeting existing suites/regressions, excluding unimplemented RED stubs), announce the run (§ Model split) and assign one `small`-tier worker (start effort from `rules/effort/<tool>.md`, § Effort ladder) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` (failing ID, repro, `file:line`, error excerpt — delete/archive on closeout) for Phase 4 Dev to fix (QA never patches product code to pass a test). Fan out multiple `small`-tier runners only across **disjoint test suites, each in its own worktree** (never duplicate models on the same suite), and cap at 1 report-fix cycle before escalating to Dev/main.
+- **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist (targeting existing suites/regressions, excluding unimplemented RED stubs), announce the run (§ Model split) and assign one `small`-tier worker (start effort from `rules/effort/models.json`, § Effort ladder) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` (failing ID, repro, `file:line`, error excerpt — delete/archive on closeout) for Phase 4 Dev to fix (QA never patches product code to pass a test). Fan out multiple `small`-tier runners only across **disjoint test suites, each in its own worktree** (never duplicate models on the same suite), and cap at 1 report-fix cycle before escalating to Dev/main.
 - If the CEO explicitly names a specific model or tier (e.g. the small tier) as the implementer, honor that assignment for the
   requested implementation work (code, tests, rules, docs, configuration or other artifacts).
   The task still passes AODD triage, gets a bounded brief and acceptance checks, and the main
@@ -67,7 +67,7 @@ A small-tier result is input, not a conclusion. The advisor (big tier only, neve
 
 Five levels, shared by every vendor: `low` < `medium` < `high` < `xhigh` < `max`.
 
-- **Start at the effort in `rules/effort/<tool>.md`** for that tier and work type, unless the ticket's `Effort:` line says otherwise.
+- **Start at the effort in `rules/effort/models.json`** for that work type, unless the ticket's `Effort:` line says otherwise.
 - **Escalate one step at a time:** 3 consecutive unsuccessful attempts to solve the same diagnosed problem raise one step,
   `low` → `medium` → `high`. Count only attempts where the agent could change the outcome through its reasoning or implementation.
   Expected RED tests, unavailable dependencies/services, environment failures and missing permissions do not count; resolve or
@@ -81,7 +81,7 @@ Status: proposal. It stays inactive until the CEO confirms the thresholds and th
 (see Bake-off) supports it. Until then the Model split table and the effort ladder above apply unchanged.
 
 The model does not judge its own difficulty. Escalation runs on external signals only: check results, diff scope, review
-verdicts and token use. Each ticket starts at its Model split tier and the start effort in `rules/effort/<tool>.md`.
+verdicts and token use. Each ticket starts at its Model split tier and the start effort in `rules/effort/models.json`.
 
 Tier order: small → middle → big (advisor only). Escalate one tier when, on the same diagnosed problem:
 
@@ -97,9 +97,9 @@ Rules for escalation:
 - Each ticket records its tier path, effort per attempt, attempt count, pass or fail and total tokens, so the bake-off can measure the rule.
 - Ticket token budget: `[CEO to set]`. A ticket that reaches its budget stops and reports, whatever its tier.
 
-## Bake-off: a tier change is measured, not guessed
+## Bake-off: a tier or family change is measured, not guessed
 
-Before a model or default effort changes for a work type: pick 3-5 past tickets with known outcomes from `$AODD_PLANS`, run each
+This applies when a work type moves to another tier, a tier moves to another model family, or a default effort changes. It does not apply to a newer version within the family already in use: that version is taken automatically at the same effort (`rules/effort/agy.md`), and a new or missing family is the user's choice, not a bake-off. Before such a change: pick 3-5 past tickets with known outcomes from `$AODD_PLANS`, run each
 candidate on them, record pass rate, rework rounds, tokens and cost. Choose the higher pass rate when costs are within 20%
 (a proposal, needs CEO confirmation); on equal pass rates choose the cheaper. Until a bake-off exists, keep the table default.
 

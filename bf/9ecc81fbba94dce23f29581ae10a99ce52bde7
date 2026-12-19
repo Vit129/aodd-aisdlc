@@ -1,0 +1,31 @@
+install.sh
+  s_655e9c17fa11cb::t_1e3c551c0b742a 113
+rules/ai-sdlc-workflow.md
+  s_655e9c17fa11cb::t_7ad4fdc1342b2f 4
+rules/ai-sdlc/team-mode.md
+  s_655e9c17fa11cb::t_cb4ec48e695538 20
+scripts/agy_model.py
+  s_655e9c17fa11cb::t_3f84073df91341 1-289
+scripts/test_agy_model.py
+  s_655e9c17fa11cb::t_51724e53b16f6e 1-174
+skills/ai-sdlc/phases/phase1-interview.md
+  s_655e9c17fa11cb::t_27eea4c7d01f04 34-36
+skills/sdlc-review/SKILL.md
+  s_655e9c17fa11cb::t_5cb0656f4791f4 4,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bf9ecc81fbba94dce23f29581ae10a99ce52bde7",
+  "prompts": {},
+  "sessions": {
+    "s_655e9c17fa11cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f26dbed-7e63-449b-a5b9-788a06d10168",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

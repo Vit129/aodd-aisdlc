@@ -35,6 +35,17 @@ Technical and package terms used across `aodd-aisdlc` (see `PRODUCT.md` for user
 - **Selected family gone, or only older versions listed than the selected one:** same message, and `resolve` exits 3 instead of falling back to the app's own selection, so unattended callers fail with the reason and the options. A cached list that lacks the selected family is refreshed once first; a failed or empty `agy models` is never read as "gone".
 - **Unreadable policy:** scripts exit 1 with one line; hooks fail open and name only the tier.
 
+What a vendor change requires:
+
+| Change | Action |
+|---|---|
+| Newer version of the family in use, or a different id shape | None |
+| New model family, or the selected one is retired | Answer the question with `model_policy.py choose`, or select a model in the app. No code or rule change |
+| A tier should use another Claude or Codex model | Edit `rules/effort/models.json` |
+| The `Orchestrator` prefix, the `(Low/Medium/High/XHigh)` label suffix, the `agy models` output or the settings keys change | Update `scripts/agy_model.py`, `scripts/agy-model-cases.json` and every other resolver that runs those cases |
+
+`choose` writes only a label that `agy models` lists: the app accepts an unknown label without an error and runs its default model instead.
+
 ## Testing & Invariants
 
 - **Rule-hygiene guards (`scripts/test_*.py`):** `test_retired_terms.py` (no retired paths/terms), `test_rule_duplicates.py` (no repeated sentences or 8-word core overlaps), `test_single_source.py` (signature phrases stay in their single home).

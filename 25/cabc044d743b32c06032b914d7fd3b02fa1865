@@ -1,0 +1,19 @@
+install.sh
+  s_c7e1c2c37f012c::t_c9414f3117f0d2 113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "25cabc044d743b32c06032b914d7fd3b02fa1865",
+  "prompts": {},
+  "sessions": {
+    "s_c7e1c2c37f012c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_c7e1c2c37f012c",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

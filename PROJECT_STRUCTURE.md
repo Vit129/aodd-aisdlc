@@ -13,7 +13,7 @@ aodd-aisdlc/
   agents/        auditor and advisor subagent definitions
   hooks/         _aodd_paths.py path resolver + Python parity/contract tests (test_*.py)
   hooks-rs/      Rust aodd-hooks binary (dispatch, guards, memory resolve/notes/mcp, secret-scan)
-  scripts/       audit.py, release.py, fetch-hooks-binary.sh, rule guards (test_*.py), curator & trigger eval
+  scripts/       audit.py, agy_model.py (tier -> agy model id), release.py, fetch-hooks-binary.sh, rule guards (test_*.py), curator & trigger eval
   optional/      installable modules (memory, schedules) and standalone mods (mods/safety-guard/)
   docs/          skill-learning procedure, audit procedure, Codex and Antigravity notes
   install.sh     installer for Claude Code, Codex, and Antigravity (--dry-run, --check, --project)
@@ -27,6 +27,7 @@ aodd-aisdlc/
 | core (workflow & rules) | `rules/`, `skills/`, `agents/` | Markdown rules, skills, and subagent prompts |
 | hooks runtime | `hooks-rs/src/` | Compiled `aodd-hooks` binary + Rust unit/integration tests |
 | path & CLI helpers | `hooks/_aodd_paths.py`, `scripts/` | Python 3.10+ stdlib only; no third-party dependencies |
+| model tiers | `rules/effort/`, `scripts/agy_model.py` | Work-to-tier rules and the agy resolver; see `ARCHITECTURE.md` "Model selection" |
 | optional modules | `optional/<module>/` | Installed flat into target agent home only when chosen |
 | tests | `hooks/test_*.py`, `scripts/test_*.py`, `optional/*/scripts/test_*.py`, `optional/mods/*/tests/*.test.ts`, `hooks-rs/` | Co-located per structure deviation below |
 

@@ -12,6 +12,15 @@ This is a command-line and agent-configuration product. Its interaction surfaces
 - Keep optional modules opt-in and core behavior usable without them.
 - Keep previews isolated from real agent homes and production state.
 
+## Model choice
+
+- The user picks models in the agent's own app; instructions only state the tier and effort a job needs.
+- A model the user names for a task always wins over the tier.
+- A second reviewer, an Orchestrator or an Advisor runs only when the user asks for or approves it. The reviewer may be the same model as the author.
+- An unresolved model is a visible warning, never a silent guess at another model.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md#model-selection) for how a tier becomes a model.
+
 ## Preview
 
 Use the installer's dry-run mode with temporary home paths. It prints the planned file operations without installing the package. `make start` runs this preview after tests and syntax checks.

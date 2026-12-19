@@ -25,7 +25,34 @@ Technical and package terms used across `aodd-aisdlc` (see `PRODUCT.md` for user
 - **Git ops runner:** the cheap-model routine for git and ops mechanics (`rules/ai-sdlc/git-ops.md`).
 - **Skill learning:** the procedure turning a correction or verified fix into a patch on the governing skill (`docs/skill-learning.md`).
 
+## Model selection
+
+Rules name a tier (`big`, `middle`, `small`) and an effort, never a model release. The concrete model is looked up when a job starts:
+
+```text
+rules/effort/*.md (work -> tier + effort)
+  Claude -> aliases opus / sonnet / haiku
+  agy    -> scripts/agy_model.py: app selection (settings.json) -> match label in `agy models` -> model id
+```
+
+- **App selection is the source.** With an Orchestrator selected, `big` uses its planner and `middle`/`small` use its executor. With a single model selected, every tier uses that model and only the effort differs.
+- **Match by label, not id.** Version numbers are ignored and ids are never built from parts, because their shape varies between releases.
+- **Fail open.** When nothing matches, `agy_model.py` prints one warning and returns nothing; the caller omits `--model`.
+- **Two implementations, one contract.** `agent-bridge` has the same resolver in JavaScript (`plugins/agy/scripts/lib/agy-models.mjs`) so each package works alone. Change the contract in both. They share the cache `~/.local/state/agent-usage/agy-models.json` (24 hours).
+
+What a vendor change requires:
+
+| Change | Action |
+|---|---|
+| New or renamed model family (for example a "Krypton" planner and a "Cobalt" executor) | Select it in the app. No code or rule change |
+| Different id shape or version number | None |
+| Selected model retired | Select another one; until then jobs run without `--model` |
+| New model missing from the list | Delete the cache file, or wait up to 24 hours |
+| The `Orchestrator` prefix, the `(Low/Medium/High/XHigh)` label suffix, the `agy models` output or the settings keys change | Update both resolvers and their tests |
+
 ## Testing & Invariants
+
+- **Model names:** `scripts/test_agy_model.py` resolves invented family names, so a dependency on a real one fails the test.
 
 - **Rule-hygiene guards (`scripts/test_*.py`):** `test_retired_terms.py` (no retired paths/terms), `test_rule_duplicates.py` (no repeated sentences or 8-word core overlaps), `test_single_source.py` (signature phrases stay in their single home).
 - **Hook & parity guards:** `hooks/test_public_api.py` (every public `aodd-hooks` command and `_aodd_paths.py` function exists), `hooks/test_rust_parity.py` (Rust binary matches Python fallback), `cargo test` in `hooks-rs/`.

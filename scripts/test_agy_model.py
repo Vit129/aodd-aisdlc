@@ -57,6 +57,17 @@ def call_with_stderr(fn, *args, **kwargs):
 
 
 with tempfile.TemporaryDirectory() as td:
+    # Invented family names: a renamed or new model needs only a new app selection, never a code change.
+    tmp = Path(td)
+    set_settings(tmp, {"model": "Orchestrator (Krypton)",
+                       "orchestrator": {"planner": "Gemini 5 Krypton (High)", "executor": "Gemini Cobalt (Medium)"}})
+    set_cache(tmp, [{"id": f"gemini-{f.lower()}-{e}", "label": f"Gemini {f} ({e.title()})"}
+                    for f in ("Krypton", "Cobalt") for e in ("low", "medium", "high")])
+    for args, want in [(("big",), "gemini-krypton-high"), (("middle",), "gemini-cobalt-medium"),
+                       (("middle", "high"), "gemini-cobalt-high"), (("small", "low"), "gemini-cobalt-low")]:
+        assert am.resolve(*args) == want, (args, am.resolve(*args))
+
+with tempfile.TemporaryDirectory() as td:
     tmp = Path(td)
     cache_path = set_cache(tmp)
     calls = []

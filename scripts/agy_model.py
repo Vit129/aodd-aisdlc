@@ -39,7 +39,7 @@ CACHE_TTL_SECONDS = 24 * 60 * 60
 DEFAULT_SETTINGS_PATH = Path.home() / ".gemini" / "antigravity-cli" / "settings.json"
 DEFAULT_CACHE_PATH = Path.home() / ".local" / "state" / "agent-usage" / "agy-models.json"
 EFFORT_SUFFIX_RE = re.compile(r"\s*\((low|medium|high|xhigh)\)\s*$", re.I)
-VERSION_TOKEN_RE = re.compile(r"\b\d+(?:\.\d+)*\b")
+VERSION_TOKEN_RE = re.compile(r"(?<!\S)\d+(?:\.\d+)*(?!\S)")
 WHITESPACE_RE = re.compile(r"\s+")
 
 
@@ -192,27 +192,34 @@ def _load_target_label(tier: str) -> tuple[str | None, bool]:
     return model_label, False
 
 
+def _has_version_token(raw_family: str) -> bool:
+    return bool(VERSION_TOKEN_RE.search(raw_family))
+
+
 def _match_model_id(target_label: str, target_effort: str, models: list[dict[str, str]]) -> str | None:
     raw_target, _ = _split_label(target_label)
     norm_target = _normalize_family(raw_target)
     if not norm_target:
         return None
+    target_has_ver = _has_version_token(raw_target)
 
-    parsed = []
+    exact = []
+    alias_matches = []
     for item in models:
         raw_fam, item_effort = _split_label(item["label"])
         norm_fam = _normalize_family(raw_fam)
-        if norm_fam == norm_target:
-            parsed.append((raw_fam, item_effort, item["id"]))
-    if not parsed:
-        return None
+        if raw_fam == raw_target:
+            exact.append((raw_fam, item_effort, item["id"]))
+        elif norm_fam == norm_target and (target_has_ver != _has_version_token(raw_fam)):
+            alias_matches.append((raw_fam, item_effort, item["id"]))
 
-    exact = [p for p in parsed if p[0] == raw_target]
     if exact:
         family_items = exact
+    elif alias_matches:
+        first_raw = alias_matches[0][0]
+        family_items = [p for p in alias_matches if p[0] == first_raw]
     else:
-        first_raw = parsed[0][0]
-        family_items = [p for p in parsed if p[0] == first_raw]
+        return None
 
     for _, item_effort, model_id in family_items:
         if item_effort == target_effort:

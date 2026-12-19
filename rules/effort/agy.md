@@ -19,7 +19,7 @@ Scope: only for Antigravity (`agy`). Ladder rules: `rules/ai-sdlc/delegation.md`
 
 | Tier | Work | Model source | Start effort |
 |---|---|---|---|
-| big | plan, review | planner (or selected `model` when not on Orchestrator) | effort selected in the app (otherwise `high`) |
+| big | plan, review | planner (or selected `model` when not on Orchestrator) | effort selected in the app (otherwise `medium`); explicit override always wins |
 | middle | general coding | executor family | `medium` |
 | middle | multi-file or complex coding | executor family | `high` |
 | small | read, search | executor family | `medium` |

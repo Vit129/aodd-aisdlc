@@ -103,13 +103,16 @@ with tempfile.TemporaryDirectory() as td:
     assert am.resolve("small") == "gemini-helium-medium"
     assert am.resolve("small", "low") == "gemini-helium-low"
 
-    # 3. Non-orchestrator selection: every tier uses `model`; big defaults to high (not label effort)
+    # 3. Non-orchestrator selection: every tier uses `model`; big keeps label effort (else medium)
     set_settings(tmp, {"model": "Gemini Helium (Medium)"})
-    assert am.resolve("big") == "gemini-helium-high"
+    assert am.resolve("big") == "gemini-helium-medium"
+    assert am.resolve("big", "high") == "gemini-helium-high"
     assert am.resolve("middle") == "gemini-helium-medium"
     assert am.resolve("small") == "gemini-helium-medium"
     assert am.resolve("small", "low") == "gemini-helium-low"
     assert am.resolve("big", "xhigh") == "gemini-helium-xhigh"
+    set_settings(tmp, {"model": "Gemini Helium"})
+    assert am.resolve("big") == "gemini-helium-medium"
 
     # 4. Requested effort unavailable -> nearest lower effort, else first listed
     set_settings(tmp, {"model": "Gemini 4 Neon (High)"})
@@ -124,9 +127,10 @@ with tempfile.TemporaryDirectory() as td:
         {"id": "fam-4-high", "label": "Alpha 4 Beta (High)"},
     ])
     set_settings(tmp, {"model": "Alpha 4 Beta (Medium)"})
-    assert am.resolve("big") == "fam-4-high"
+    assert am.resolve("big") == "fam-4-med"
+    assert am.resolve("big", "high") == "fam-4-high"
     assert am.resolve("middle") == "fam-4-med"
-    set_settings(tmp, {"model": "Alpha 5 Beta (Medium)"})
+    set_settings(tmp, {"model": "Alpha 5 Beta (High)"})
     assert am.resolve("big") == "fam-3-high"  # first listed family
 
     # 6. Stale cache (>24h) refreshes via agy models

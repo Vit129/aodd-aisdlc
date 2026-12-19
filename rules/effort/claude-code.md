@@ -26,5 +26,5 @@ Default models for the tiers in `rules/ai-sdlc/delegation.md`. Edit this table t
 | Plan, review | Opus or the main session | `medium` |
 | General coding | Sonnet subagent | `medium` |
 | Multi-file or complex coding | Sonnet subagent | `high` |
-| Read, search | Haiku subagent | `medium` (`high` when it spans many files or needs interpretation) |
-| Run commands and tests | Haiku subagent | `low` |
+| Read, search | Haiku subagent (`small`) | `medium` (`high` when it spans many files or needs interpretation) |
+| Testing / run command | Haiku subagent (`small (testing / run command)`) | `low` |

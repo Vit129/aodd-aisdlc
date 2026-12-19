@@ -23,4 +23,4 @@ Scope: only for Antigravity (`agy`). Ladder rules: `rules/ai-sdlc/delegation.md`
 | middle | general coding | executor family | `medium` |
 | middle | multi-file or complex coding | executor family | `high` |
 | small | read, search | executor family | `medium` |
-| small | run commands and tests | executor family | `low` |
+| small (testing / run command) | run commands and tests | executor family | `low` |

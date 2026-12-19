@@ -17,6 +17,10 @@ cases.json:
 AODD_TRIGGER_CMD overrides the CLI (tests point it at a stub); the prompt is appended as the last argument.
 """
 import argparse, json, os, re, shlex, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agy_model  # noqa: E402
 
 THRESHOLD = 0.5
 SKILL_PATH_RE = re.compile(r"skills/([\w.-]+)/SKILL\.md")
@@ -26,8 +30,11 @@ def cli(model, runner="claude"):
     if os.environ.get("AODD_TRIGGER_CMD"):
         return shlex.split(os.environ["AODD_TRIGGER_CMD"])
     if runner == "agy":
-        m = model if model != "haiku" else "gemini-4-hydrogen-low"
-        return ["agy", "--model", m, "--mode", "plan", "--dangerously-skip-permissions", "-p"]
+        m = model if model != "haiku" else agy_model.resolve("small", "low")
+        cmd = ["agy"]
+        if m:
+            cmd += ["--model", m]
+        return [*cmd, "--mode", "plan", "--dangerously-skip-permissions", "-p"]
     return ["claude", "-p", "--model", model, "--output-format", "stream-json", "--verbose", "--max-turns", "1"]
 
 

@@ -1,7 +1,7 @@
 ---
 name: sdlc-review
 description: >
-  Run a read-only review of an existing diff, workspace, or pull request. Use for "review PR", "review against a standard", "รีวิว", or "ตรวจโค้ด". Use a project domain checklist through this entry, and the auditor for an independent cross-family verdict.
+  Run a read-only review of an existing diff, workspace, or pull request. Use for "review PR", "review against a standard", "รีวิว", or "ตรวจโค้ด". Use a project domain checklist through this entry, and the auditor for an independent verdict.
 ---
 
 # Review
@@ -41,5 +41,5 @@ Report in the `rules/coding/review-report.md` shape: findings most severe first,
 🔴 High / 🟡 Med / 🟢 Low, each with verified file:line and a concrete failing case.
 After the Verdict, add the Coverage line and skipped paths if any. No next skill.
 
-For an independent cross-family second opinion, see the cross-family auditor in
+For an optional independent second opinion (user-requested, any chosen model), see the auditor in
 [the audit procedure](../../docs/audit.md).

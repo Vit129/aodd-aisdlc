@@ -5,26 +5,25 @@ is in `rules/effort/claude-code.md`, `rules/effort/codex.md` and `rules/effort/a
 
 ## Tiers (customizable)
 
-This file names roles, not models: `big` (plans, reviews, advisor), `middle` (writes briefs, very easy changes), `small` (executes briefs, searches, runs commands). Which model fills each tier is set per tool in `rules/effort/<tool>.md` § Tier mapping. Change that table, not this file, to use other models or vendors; a personal override (one tier, one kind of work) goes in your own workspace rules.
+This file names roles, not models: `big` (plans, writes the brief, reviews, optional advisor), `middle` (writes code), `small` (reads, searches, runs commands and tests). Which model fills each tier is set per tool in `rules/effort/<tool>.md` § Tier mapping. Change that table, not this file, to use other models or vendors; a personal override (one tier, one kind of work) goes in your own workspace rules.
 
-## Model split: plan big, brief middle, execute small (mandatory)
+## Model split: plan and brief big, code middle, read/search/run small (mandatory)
 
 Every delegated task runs this pipeline. No exceptions, no asking each time.
 
 | Step | Who | Does |
 |---|---|---|
-| 1. Plan | big tier (main session) | always plans first: goal, approach, architecture, files in scope, acceptance checks |
-| 2. Brief | middle tier | turns the plan into a step-by-step execution brief: phase/step, allowed files, exact edits, commands, checks, "stop and report one blocker" |
-| 3. Execute | small tier | carries out the brief within allowed files, code included; reports files created/changed/deleted (or none), check output, and deviations/blockers |
-| Very easy task | middle tier | skips the brief and does it itself (one small, obvious change) |
-| Search, lookup, research, summaries, and every command run: build, test, lint, install, git/ops, release, deploy, migrations, health checks | small tier | always; reports pass/fail + output excerpt; in parallel when independent, ≤9 items per batch; publish/irreversible steps still need the CEO's approval first |
-| Review | big tier | reviews every diff and every piece of verification evidence before anything is reported |
+| 1. Plan & brief | big tier (main session) | plans goal, approach, architecture, files in scope, acceptance checks, and writes the step-by-step brief: phase/step, allowed files, exact edits, commands, checks, "stop and report one blocker" |
+| 2. Code | middle tier | writes code from the brief within allowed files (start effort per `rules/effort/<tool>.md` for general vs multi-file/complex coding); reports files created/changed/deleted (or none), check output, and deviations/blockers |
+| Read, search, lookup, research, summaries | small tier | returns facts + paths (raise effort per `rules/effort/<tool>.md` when spanning many files or needing interpretation); in parallel when independent, ≤9 items per batch |
+| Run commands and tests: build, test, lint, install, git/ops, release, deploy, migrations, health checks | small tier | always; reports pass/fail + output excerpt; in parallel when independent, ≤9 items per batch; publish/irreversible steps still need the CEO's approval first |
+| Review | big tier | main reviews every diff and every piece of verification evidence before anything is reported; extra review by another model is optional, user-requested, and may use any model including the same one (`docs/audit.md`) |
 
 - **Brief writer:** a brief names every reference by path (and its writer has read it), states what the user will see, restates every required format in full (never "as before"), states removals as greppable outcomes ("no `X` in these files"), checks real data for shapes and values before writing tests, and pins any baseline to the base commit, never a live checkout; browser checks run on copied data with cloud sync off, never on the user's live origin.
 - **Research/audit briefs:** instruct the worker to scan the full directory tree recursively (including nested subdirectories; never report absence from a shallow listing) and stay report-only unless edits were explicitly requested.
 - **Announce, then run.** Before any step starts, tell the user which model does what (model, effort, number of runs); nothing runs before that line is shown. Wait for a yes on the first run of a plan; later runs in the same plan are announced but need no new yes. Ask again to add runs or raise effort outside the plan.
 - Requirement-path design still uses 2 subagents in parallel (Dev view + QA view, `rules/ai-sdlc-workflow.md`); their merged
-  plan is step 1, then steps 2-3 apply.
+  plan is step 1, then step 2 applies.
 
 ## Parallel worktree teams (1 worktree per agent)
 
@@ -38,7 +37,7 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 - **Overlap check before any hand-off (planned team or ad hoc):** list files touched by other open worktrees (`git worktree list`, then per worktree `git -C <wt> diff --name-only origin/main...` plus `git -C <wt> status --porcelain`). If they overlap the new task's files, run the task after that branch merges, not in parallel.
 - **Plan path & sequential integration:** pass the primary repo's resolved `<resolved-plans>/<slug>/` path in subagent briefs (both `hooks/_aodd_paths.py` and `aodd-hooks paths` resolve linked worktrees back to the primary repo name). Before merging, run an overlap/dry-run merge check, merge branches sequentially, and run a full post-merge build + test check on the integrated tree.
 - Workers that must talk to each other mid-task: read `rules/ai-sdlc/team-mode.md`.
-- **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist (targeting existing suites/regressions, excluding unimplemented RED stubs), announce the run (§ Model split) and assign one `small`-tier worker starting at `low` effort (§ Effort ladder) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` (failing ID, repro, `file:line`, error excerpt — delete/archive on closeout) for Phase 4 Dev to fix (QA never patches product code to pass a test). Fan out multiple `small`-tier runners only across **disjoint test suites, each in its own worktree** (never duplicate models on the same suite), and cap at 1 report-fix cycle before escalating to Dev/main.
+- **Post-scenario cheap QA/bug-find loop (token-saving default):** after Phase 3 scenarios exist (targeting existing suites/regressions, excluding unimplemented RED stubs), announce the run (§ Model split) and assign one `small`-tier worker (start effort from `rules/effort/<tool>.md`, § Effort ladder) in its own worktree to run tests, find bugs, and write a concise `bug-report.md` (failing ID, repro, `file:line`, error excerpt — delete/archive on closeout) for Phase 4 Dev to fix (QA never patches product code to pass a test). Fan out multiple `small`-tier runners only across **disjoint test suites, each in its own worktree** (never duplicate models on the same suite), and cap at 1 report-fix cycle before escalating to Dev/main.
 - If the CEO explicitly names a specific model or tier (e.g. the small tier) as the implementer, honor that assignment for the
   requested implementation work (code, tests, rules, docs, configuration or other artifacts).
   The task still passes AODD triage, gets a bounded brief and acceptance checks, and the main
@@ -47,18 +46,17 @@ Every delegated task runs this pipeline. No exceptions, no asking each time.
 
 ## Cheap-model delegation
 
-Search with the small tier, check with the middle tier, escalate to the `advisor` (big tier).
+Read, search and run commands/tests with the small tier, write code with the middle tier, plan/brief/review with the big tier; consult the `advisor` (big tier) only when the user asks or approves a suggestion.
 
 | Work | 1. Do it | 2. Check it |
 |---|---|---|
-| Search, lookup, research, file/log sweeps | small tier returns facts + paths, no dumps | middle tier reads the cited files itself before building on it |
-| Code lookup (`project_search` or rg) | small tier returns file paths + edges | middle tier reads in full every file it will edit or judge |
-| Run an approved build / test / deploy, verify a page | small tier reports pass/fail + output excerpt | middle tier re-checks the excerpt against the brief |
-| Write or change code | small tier, from the middle tier's brief (middle itself when very easy) | main reviews every diff |
-| Debug, plan, review a diff | main session | main |
+| Read, search, lookup, research, file/log sweeps | small tier returns facts + paths, no dumps | middle or big tier reads the cited files itself before building on it |
+| Code lookup (`project_search` or rg) | small tier returns file paths + edges | the editing or reviewing tier reads in full every file it will edit or judge |
+| Run an approved build / test / deploy, verify a page | small tier reports pass/fail + output excerpt | big tier re-checks the excerpt against the brief |
+| Write or change code | middle tier, from the big tier's brief | main reviews every diff |
+| Debug, plan, brief, review a diff | big tier (main session) | main |
 
-A small-tier result is input, not a conclusion. The advisor (big tier only, never middle/small) gets a curated brief: decision,
-options, constraints, evidence; it sees none of the conversation. At most two advisor calls per task, then tell the user.
+A small-tier result is input, not a conclusion. The advisor (big tier only, never middle/small) gives an opinion only and does no work; call it only when the user asks or approves a suggestion. Pass a curated brief: decision, options, constraints, evidence; it sees none of the conversation. At most two advisor calls per task, then tell the user.
 
 - Do it yourself when the job is one short command, one lookup, or a file main must read anyway: a helper re-reads cold.
 - Data over ~300 lines or 40KB (ingest, scrape, dump) goes to a small-tier subagent or a local script that prints a short summary.
@@ -69,7 +67,7 @@ options, constraints, evidence; it sees none of the conversation. At most two ad
 
 Five levels, shared by every vendor: `low` < `medium` < `high` < `xhigh` < `max`.
 
-- **Start at `low`**, unless the ticket's `Effort:` line says otherwise.
+- **Start at the effort in `rules/effort/<tool>.md`** for that tier and work type, unless the ticket's `Effort:` line says otherwise.
 - **Escalate one step at a time:** 3 consecutive unsuccessful attempts to solve the same diagnosed problem raise one step,
   `low` → `medium` → `high`. Count only attempts where the agent could change the outcome through its reasoning or implementation.
   Expected RED tests, unavailable dependencies/services, environment failures and missing permissions do not count; resolve or
@@ -83,7 +81,7 @@ Status: proposal. It stays inactive until the CEO confirms the thresholds and th
 (see Bake-off) supports it. Until then the Model split table and the effort ladder above apply unchanged.
 
 The model does not judge its own difficulty. Escalation runs on external signals only: check results, diff scope, review
-verdicts and token use. Each ticket starts at its Model split tier and effort `low`.
+verdicts and token use. Each ticket starts at its Model split tier and the start effort in `rules/effort/<tool>.md`.
 
 Tier order: small → middle → big (advisor only). Escalate one tier when, on the same diagnosed problem:
 

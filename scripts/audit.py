@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Independent AODD audit: the worker never writes the brief, never sees the verdict first, never edits it.
 
-    python3 scripts/audit.py --transcript <session.jsonl> [--repo .] [--base <ref>] [--claims "..."] --confirmed
+    python3 scripts/audit.py --transcript <session.jsonl> --auditor <choice> [--model <id>] [--effort <level>] [--repo .] [--base <ref>] [--claims "..."] --confirmed
 
 --confirmed = the user said yes to running this audit in this session. It spends tokens on other models, so without it nothing runs.
 
 1. Brief is built here, not by the worker: the user's own messages (verbatim, from the transcript),
    the git log + diff of the session, and the worker's claims (labelled untrusted).
-2. Auditor is another model family than the worker (cross-family rule). $AODD_AUDITOR_PICK
-   (agy | codex | claude-opus) wins when set; Codex runs only when chosen that way. Unset:
-   worker Claude Opus/Fable -> agy (Gemini, --sandbox) if installed, else Claude Opus (same-family, said in the report);
-   worker Codex -> Claude Opus; worker Claude Sonnet/Haiku -> Claude Opus. agy model: $AODD_AUDITOR_MODEL.
+2. Auditor selection is always the user's choice, never automatic: pass --auditor or set $AODD_AUDITOR_PICK
+   (agy | codex | claude-opus | claude-sonnet | claude-haiku). If neither is set, this script prints one
+   recommendation line (worker Opus/Fable -> agy; otherwise claude-opus) and exits 2 without running any model.
+   Naming the same model as the worker is allowed and is not treated as a fallback.
+   agy model: --model, else $AODD_AUDITOR_MODEL, else scripts/agy_model.py resolve("big", effort); omitted when null.
+   Claude: alias from --auditor (or exact id from --model); always passes --effort (default medium).
 3. agy and Codex can invent evidence, so when either audits, a fresh Claude Opus (cold, not the worker)
    re-checks every row. But they have also caught real Claude mistakes that Claude then confirmed,
    so a Claude verifier may not clear their FAIL on its own: auditor FAIL + verifier PASS = DISPUTED,
@@ -33,14 +35,16 @@ from pathlib import Path
 
 HOME = Path.home()
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "hooks"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _aodd_paths  # noqa: E402
+import agy_model  # noqa: E402
 REPORTS = _aodd_paths.reports()
 JD = Path(__file__).resolve().parent.parent / "agents/auditor.md"
 CLAUDE = os.environ.get("CLAUDE_BIN", "claude")
 CODEX = os.environ.get("CODEX_BIN", "codex")
 AGY = os.environ.get("AGY_BIN", "agy")
-AGY_MODEL = os.environ.get("AODD_AUDITOR_MODEL", "gemini-4-neon-medium")  # the id carries its effort; agy rejects --effort with it
-AUDITORS = ("agy", "codex", "claude-opus")
+AUDITORS = ("agy", "codex", "claude-opus", "claude-sonnet", "claude-haiku")
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 MAX_DIFF = 60_000
 # `(?!\s*\|)`: never read the format template line "OVERALL: PASS|FAIL|..." (echoed in errors) as a verdict
 VERDICT = re.compile(r"^\s*(?:\*\*)?OVERALL:\s*(PASS|FAIL|UNVERIFIABLE)\b(?![ \t]*\|)", re.M | re.I)
@@ -90,14 +94,20 @@ def read_transcript(path: Path):
     return users, worker or "claude-opus", first_ts
 
 
-def pick_auditor(worker: str) -> str:
-    """$AODD_AUDITOR_PICK wins. Else cross-family: Opus work -> agy if installed; Opus audits its own family otherwise."""
-    pick = os.environ.get("AODD_AUDITOR_PICK", "").strip().lower()
-    if pick in AUDITORS:
-        return pick
-    if worker in ("claude-opus", "claude-fable") and shutil.which(AGY):
-        return "agy"
-    return "claude-opus"
+def recommend_auditor(worker: str) -> str:
+    """Suggested auditor when the user has not chosen one (never auto-run)."""
+    return "agy" if worker in ("claude-opus", "claude-fable") else "claude-opus"
+
+
+def resolve_auditor_model(who: str, model: str | None = None, effort: str | None = None) -> tuple[str | None, str | None]:
+    """Return (model_arg, effort_arg) for a chosen auditor."""
+    explicit_model = (model or "").strip() or None
+    if who == "agy":
+        resolved = explicit_model or os.environ.get("AODD_AUDITOR_MODEL", "").strip() or agy_model.resolve("big", effort)
+        return resolved, None  # effort is carried by the resolved id; never pass --effort to agy
+    if who.startswith("claude-"):
+        return explicit_model or who.removeprefix("claude-"), effort or "medium"
+    return explicit_model, effort
 
 
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's well-known empty tree
@@ -123,9 +133,14 @@ def scope(repo: Path, base: str | None, since: str | None) -> tuple[str, str]:
     return base, f"git log {base}..HEAD:\n{log or '(none)'}\n\ndiff vs {base} (incl. uncommitted):\n{stat}\n{diff}"
 
 
-def run_model(who: str, prompt: str, repo: Path) -> str:
+def run_model(who: str, prompt: str, repo: Path, model: str | None = None, effort: str | None = None,
+              *, _resolved: bool = False) -> str:
     # Claude gets the prompt on stdin: as argv, a prompt starting with the JD's `---` frontmatter is
     # parsed as an unknown option (exit 1).
+    if _resolved:
+        chosen_model, chosen_effort = model, effort
+    else:
+        chosen_model, chosen_effort = resolve_auditor_model(who, model, effort)
     if who == "codex":
         # Only this throwaway directory is writable; the audited repository stays outside it.
         scratch = tempfile.TemporaryDirectory(prefix="aodd-auditor-")
@@ -142,10 +157,18 @@ def run_model(who: str, prompt: str, repo: Path) -> str:
             env.update(TMPDIR=writable, XDG_CACHE_HOME=writable, PYTHONDONTWRITEBYTECODE="1")
         elif who == "agy":
             # The prompt is the VALUE of -p (agy ignores stdin); --sandbox = read-only.
-            cmd, stdin = [AGY, "--model", AGY_MODEL, "--sandbox", "--output-format", "text", "-p", prompt], ""
+            # Never pass --effort to agy with a resolved model id.
+            cmd = [AGY]
+            if chosen_model:
+                cmd += ["--model", chosen_model]
+            cmd += ["--sandbox", "--output-format", "text", "-p", prompt]
+            stdin = ""
         else:
-            cmd, stdin = [CLAUDE, "-p", "--model", "opus", "--allowedTools", "Read Grep Glob Bash",
-                          "--disallowedTools", "Edit Write NotebookEdit"], prompt
+            cmd = [CLAUDE, "-p", "--model", chosen_model or who.removeprefix("claude-"),
+                   "--effort", chosen_effort or "medium",
+                   "--allowedTools", "Read Grep Glob Bash",
+                   "--disallowedTools", "Edit Write NotebookEdit"]
+            stdin = prompt
         try:
             p = subprocess.run(cmd, cwd=repo, input=stdin or None, stdin=None if stdin else subprocess.DEVNULL,
                                capture_output=True, text=True, env=env, timeout=1800)
@@ -181,13 +204,30 @@ def build_prompt(users, claims, scope_text) -> str:
             f"## Scope\n{scope_text}\n\n{FORMAT}")
 
 
+def _auditor_label(who: str, chosen_model: str | None, chosen_effort: str | None,
+                   requested_effort: str | None, fallback_note: str | None = None) -> str:
+    if who == "agy":
+        model_desc = chosen_model or "app-default"
+        effort_desc = requested_effort or ("from-model" if chosen_model else "app-default")
+    elif who.startswith("claude-"):
+        model_desc = chosen_model or who.removeprefix("claude-")
+        effort_desc = chosen_effort or "medium"
+    else:
+        model_desc = chosen_model or "default"
+        effort_desc = chosen_effort or "default"
+    parts = ([fallback_note] if fallback_note else []) + [f"model={model_desc}", f"effort={effort_desc}"]
+    return f"{who} ({', '.join(parts)})"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--transcript", required=True)
     ap.add_argument("--repo", default=".")
     ap.add_argument("--base")
     ap.add_argument("--claims", default="")
-    ap.add_argument("--auditor", choices=list(AUDITORS), help="override the cross-family pick")
+    ap.add_argument("--auditor", choices=list(AUDITORS), help="auditor to run (required unless AODD_AUDITOR_PICK is set)")
+    ap.add_argument("--model", help="exact model id to pass to agy or Claude")
+    ap.add_argument("--effort", choices=list(EFFORTS), help="effort level (default medium for Claude)")
     ap.add_argument("--confirmed", action="store_true", help="the user approved running this audit")
     a = ap.parse_args(argv)
     if not a.confirmed:
@@ -198,19 +238,25 @@ def main(argv=None) -> int:
         print(f"audit: transcript not found: {tr}", file=sys.stderr)
         return 2
     users, worker, since = read_transcript(tr)
-    who = a.auditor or pick_auditor(worker)
-    label = who
+    who = a.auditor or os.environ.get("AODD_AUDITOR_PICK", "").strip().lower()
+    if who not in AUDITORS:
+        rec = recommend_auditor(worker)
+        print(f"audit: not run. Recommendation for worker {worker}: --auditor {rec} "
+              f"(pass --auditor or set AODD_AUDITOR_PICK; choices: {', '.join(AUDITORS)}).", file=sys.stderr)
+        return 2
+    fallback_note = None
+    requested_model = a.model
     binary = {"agy": AGY, "codex": CODEX}.get(who)
     if binary and not shutil.which(binary):  # chosen auditor missing: Opus audits, said in the report
-        who, label = "claude-opus", f"claude-opus ({binary} not installed, same-family)"
-    elif who == "claude-opus" and worker in ("claude-opus", "claude-fable") and not a.auditor \
-            and os.environ.get("AODD_AUDITOR_PICK", "").strip().lower() not in AUDITORS:
-        label = "claude-opus (agy not installed, same-family)"
+        who, fallback_note, requested_model = "claude-opus", f"{binary} not installed, same-family", None
+    chosen_model, chosen_effort = resolve_auditor_model(who, requested_model, a.effort)
+    label = _auditor_label(who, chosen_model, chosen_effort, a.effort, fallback_note)
     base, scope_text = scope(repo, a.base, since)
     before = git(repo, "status", "--porcelain") + git(repo, "rev-parse", "HEAD")
     reports_before = set(REPORTS.glob("*")) if REPORTS.is_dir() else set()
 
-    first = run_model(who, build_prompt(users, a.claims, scope_text), repo)
+    first = run_model(who, build_prompt(users, a.claims, scope_text), repo,
+                      model=chosen_model, effort=chosen_effort, _resolved=True)
     final, notes = first, ""
     other = who in ("agy", "codex")
     if other:  # agy/Codex can cite evidence that does not exist: a cold Opus re-checks every row

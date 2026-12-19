@@ -45,21 +45,21 @@ Save it as `$AODD_PLANS/<feature>/brief.md` when the work spans sessions.
 
 | Team | Lead skill(s) |
 |---|---|
-| Engineering (Dev Lead) | `ai-sdlc` Phase 2/4 and any stack-specific coding skills you have; cheap hands: small tier |
+| Engineering (Dev Lead) | `ai-sdlc` Phase 2/4 and any stack-specific coding skills you have; coding: middle tier; read, search, commands and tests: small tier |
 | QA (QA Lead) | `ai-sdlc` Phase 3/5 and your test-framework skills. A test-framework skill marked `disable-model-invocation` cannot be called by you: ask the CEO to run the `/slash-command` (put it under "Needs your decision"), don't read around it |
 | Review | `/sdlc-review` for a diff or PR. Use `rules/coding/review-report.md` for a plan without a diff |
 | Design | any design skill you have installed |
-| Audit (independent → CEO) | `python3 scripts/audit.py` (cross-family auditor, writes its own report to the CEO), a security review if you have one |
+| Audit (independent → CEO) | `python3 scripts/audit.py` (independent auditor, user-chosen model, writes its own report to the CEO), a security review if you have one |
 | Experts | `advisor` subagent |
 | Agent Ops | `agent-ops` skill (monthly) |
 
 - Default is one agent. Split only when one holds: (a) the pieces run in parallel without needing each other's results AND speed is worth the extra tokens; (b) the data would flood the main context; (c) you have seen quality drop here (wrong tools, instructions contradicting), not just a long chat. A team buys speed, not judgment. Independent checks (audit, advisor) are exempt: their point is independence.
 - Subagents building separate parts agree the shared interface first; work breaks at the hand-off.
-- An extra reviewer must differ from the existing ones in model or lens (for example, from the requirement rather than the diff). More copies of the same reviewer share its blind spots.
+- Optional second review: user-requested, any chosen model (same one allowed) or a different lens (e.g. from the requirement rather than the diff); see `rules/ai-sdlc/delegation.md`.
 - Mechanical pieces → small tier (`rules/ai-sdlc/delegation.md`).
 - Each subagent gets a mini-brief (goal, done, scope, limits) — it sees none of this conversation.
 - Cross-team handoff goes through a file (`$AODD_PLANS/<feature>/handoff.md`), not through your memory.
-- **Parallel worktree teams (`1 worktree per 1 agent`):** only when clearing the fan-out gate in `rules/ai-sdlc/delegation.md` § Parallel worktree teams (skip 1–2 file edits; require 3+ non-overlapping files or decoupled streams). Isolate each stream in its own checkout, sync via checkpoint commits, and run a `small`-tier (`low` effort) QA/bug-find pass on committed suites to produce `<resolved-plans>/<slug>/bug-report.md` for Dev to fix.
+- **Parallel worktree teams (`1 worktree per 1 agent`):** only when clearing the fan-out gate in `rules/ai-sdlc/delegation.md` § Parallel worktree teams (skip 1–2 file edits; require 3+ non-overlapping files or decoupled streams). Isolate each stream in its own checkout, sync via checkpoint commits, and run a `small`-tier QA/bug-find pass (start effort from `rules/effort/<tool>.md`) on committed suites to produce `<resolved-plans>/<slug>/bug-report.md` for Dev to fix.
 - No skill fits → do it yourself; propose a new team only if the same gap shows up again (add teams when work needs them, not to fill the chart).
 
 ## 3. Stop and ask the CEO (never decide these yourself)

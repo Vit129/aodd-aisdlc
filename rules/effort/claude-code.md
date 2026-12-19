@@ -8,7 +8,7 @@ Default models for the tiers in `rules/ai-sdlc/delegation.md`. Edit this table t
 
 | Tier | Model |
 |---|---|
-| big | main session (Opus/Fable); advisor |
+| big | Opus or the main session; advisor (opt-in, opinion only) |
 | middle | Sonnet subagent |
 | small | Haiku subagent |
 
@@ -17,13 +17,14 @@ Default models for the tiers in `rules/ai-sdlc/delegation.md`. Edit this table t
 - **Subagent call:** `Agent(model: "<haiku|sonnet|opus>", effort: "<low|medium|high|xhigh|max>")`. Set both on every call, so the
   subagent does not inherit the session's setting.
 - **Main session:** the session's own effort and model, picked by the user. The ladder does not change it.
+- **Advisor:** opinion only, does no work; opt-in on user request or approved suggestion (see `rules/ai-sdlc/delegation.md`).
 
 ## Start effort
 
 | Work | Model | Start effort |
 |---|---|---|
-| Execution brief from main's plan; a very easy change done directly | Sonnet subagent | `low` |
-| Code change from Sonnet's brief | Haiku subagent in its own worktree | `low` |
-| Plan, design, architecture | main session (Opus/Fable) | `high` |
-| Every command run (build, test, git/ops, release, deploy, ...), search, summary, data dump | Haiku subagent | `low` |
-| Review of a diff | main session | `high`; `xhigh` only when the ticket says so |
+| Plan, review | Opus or the main session | `medium` |
+| General coding | Sonnet subagent | `medium` |
+| Multi-file or complex coding | Sonnet subagent | `high` |
+| Read, search | Haiku subagent | `medium` (`high` when it spans many files or needs interpretation) |
+| Run commands and tests | Haiku subagent | `low` |

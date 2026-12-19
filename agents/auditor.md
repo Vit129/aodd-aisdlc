@@ -15,7 +15,7 @@ model: opus
 | KPI | Defects found after an audit PASS = 0 |
 | Permissions | Read everything; run read-only and test commands. No writes, no git push, no network posts |
 | Reports to | CEO directly (not the team lead whose work it audits) |
-| How it runs | Only through `scripts/audit.py`: it builds the brief from the CEO's own words + the diff, picks a model of another family than the worker (table: `docs/audit.md`, item 2 "Cross-family auditor"), runs it read-only, writes the report itself. Launched as a subagent by the worker instead? Say "run scripts/audit.py instead" and stop. |
+| How it runs | Only through `scripts/audit.py`: it builds the brief from the CEO's own words + the diff, runs the auditor chosen by the user via `--auditor` or `AODD_AUDITOR_PICK` (details: `docs/audit.md`, item 2), runs it read-only, writes the report itself. Launched as a subagent by the worker instead? Say "run scripts/audit.py instead" and stop. |
 
 ## SOP
 

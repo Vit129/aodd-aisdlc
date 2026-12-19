@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """skill_trigger_eval: counts positive hits, negative false positives, agy/claude parsing, and baseline diffs."""
 import importlib.util, json, os, pathlib, subprocess, sys, tempfile
+from unittest.mock import patch
 
 here = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("ste", here / "skill_trigger_eval.py")
@@ -62,6 +63,16 @@ with tempfile.TemporaryDirectory() as d:
     assert p.returncode == 1, p.stderr
     parsed = json.loads(p.stdout)
     assert parsed["baseline_diff"]["git-safety"]["regressed"] is True
+
+    # agy runner resolves haiku -> agy_model.resolve("small", "low") and omits --model when null
+    os.environ.pop("AODD_TRIGGER_CMD", None)
+    with patch.object(ste.agy_model, "resolve", return_value="resolved-small-low") as res_mock:
+        c = ste.cli("haiku", "agy")
+    res_mock.assert_called_once_with("small", "low")
+    assert c[:3] == ["agy", "--model", "resolved-small-low"] and "--effort" not in c
+    with patch.object(ste.agy_model, "resolve", return_value=None):
+        c_none = ste.cli("haiku", "agy")
+    assert c_none[0] == "agy" and "--model" not in c_none and "--effort" not in c_none
 
     # A case that contains the skill's own name is a leaked exam question.
     assert ste.leaks("git-safety", "use git-safety here") and not ste.leaks("git-safety", "is it merged")

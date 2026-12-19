@@ -17,4 +17,4 @@ Accuracy is about equal across the three; choose by speed and tokens.
 - Workers only edit; the runner commits, merges one task at a time and runs the tests after each merge.
 - Cost is set by the number of turns, not message length: keep blocking messages rare and let ordinary mail wait for the next turn.
 - A second merge conflict or a budget stop goes back to the human.
-- After the merge, the independent cross-family audit runs as usual.
+- After the merge, the independent audit runs on demand as usual (`docs/audit.md`).

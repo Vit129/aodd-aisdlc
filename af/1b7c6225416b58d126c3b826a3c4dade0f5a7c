@@ -1,0 +1,16 @@
+scripts/agy_model.py
+  h_c47042854e26db 15,258
+scripts/test_agy_model.py
+  h_c47042854e26db 82-83,103-104,110-111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "af1b7c6225416b58d126c3b826a3c4dade0f5a7c",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

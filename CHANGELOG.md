@@ -3,22 +3,30 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.19.0] - 2026-12-19
+
+### Added
+- Make rules/effort/models.json the one source for model and effort (`6d20884`)
+
+### Documentation
+- Say what a vendor model change requires and who chooses models (`e24e5d7`)
+
 ## [0.18.0] - 2026-12-19
 
 ### Added
-- Resolve Antigravity (`agy`) model IDs dynamically from the app selection (`~/.gemini/antigravity-cli/settings.json`) and cached `agy models` output via `scripts/agy_model.py` (#206) (`bf9ecc8`)
-- Add shared resolver contract fixture `scripts/agy-model-cases.json` (14 cases) verified against both `aodd-aisdlc` and `agent-bridge` (#211) (`97e4bb5`)
-
-### Changed
-- Default `small` tier to `medium` effort unless explicit `low` is passed for testing/command runs (#208) (`af1b7c6`)
-- Honor the app-selected effort for the `big` tier (both Orchestrator planner and single-model selections) with a `medium` fallback instead of forcing `high` (#209) (`57573c9`)
-- Adopt hybrid Phase 1 interview tier split: `small` (`medium`) for pre-interview reading, `big` (`medium`, or `middle` for small clear features) for Q&A and planning (#210) (`d5ae878`)
+- Resolve agy models from app selection and drop hardcoded names (`bf9ecc8`)
 
 ### Documentation
-- Clarify low-effort `small` rows as `small (testing / run command)` in `rules/effort/agy.md` and `rules/effort/claude-code.md` (#212) (`6438bc7`)
+- Keep Neon at medium/high and route multi-file coding to Hydrogen medium/high (`60897ba`)
+- Update test locations and CI commands (`0de7f61`)
+- Adopt hybrid tier split for Phase 1 interview (`d5ae878`)
+- Label small/low rows as small (testing / run command) (`6438bc7`)
 
 ### Fixed
-- Keep distinct hyphenated and dotted model versions separate while still matching versionless aliases (`Gemini 4 Neon` <-> `Gemini Neon`) (#211) (`97e4bb5`)
+- Keep the warn prefix on the missing agy/codex notice (`25cabc0`)
+- Default small tier to medium unless explicit low is passed (`af1b7c6`)
+- Keep app-selected effort for big tier with medium fallback (`57573c9`)
+- Keep distinct versions separate and add shared contract fixture (`97e4bb5`)
 
 ## [0.17.3] - 2026-12-18
 

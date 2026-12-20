@@ -21,7 +21,8 @@ from datetime import date, datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-for _d in (HERE.parent / "hooks", HERE.parents[2] / "hooks"):  # installed: <home>/hooks; in the repo: hooks/
+LOGICAL_HERE = Path(os.path.abspath(__file__)).parent
+for _d in (LOGICAL_HERE.parent / "hooks", HERE.parent / "hooks", HERE.parents[2] / "hooks"):  # installed: <home>/hooks; in the repo: hooks/
     sys.path.append(str(_d))
 import _aodd_paths as paths  # noqa: E402
 
@@ -33,7 +34,11 @@ for _d in (HERE, HERE.parents[2] / "scripts"):
 import model_policy  # noqa: E402
 
 # installed: <home>/schedules next to scripts/; in the repo: optional/schedules/schedules
-TEMPLATES = HERE.parent / "schedules"
+TEMPLATES = next(
+    (d / "schedules" for d in (LOGICAL_HERE.parent, HERE.parent, paths.claude_home())
+     if (d / "schedules").is_dir()),
+    HERE.parent / "schedules",
+)
 GATHER = next((d / "agent_ops_gather.py" for d in (HERE, HERE.parents[2] / "scripts") if (d / "agent_ops_gather.py").is_file()),
               HERE / "agent_ops_gather.py")
 MODEL_TIMEOUT = 900

@@ -57,4 +57,22 @@ g(mem, "init", "-q"); assert j.main(["memory-backup"]) == 0
 n = g(mem, "rev-list", "--count", "HEAD").stdout.strip()
 assert n == "1" and j.main(["memory-backup"]) == 0 and g(mem, "rev-list", "--count", "HEAD").stdout.strip() == "1"
 assert j.main(["nope"]) == 2
+
+# symlinked scripts/ directory: schedules/ lives under <home>, not next to the symlink target
+import shutil
+sym_home = T / "symhome"
+ext_scripts = T / "external" / "scripts"
+ext_scripts.mkdir(parents=True)
+(sym_home / "schedules").mkdir(parents=True)
+repo_root = Path(__file__).resolve().parents[3]
+shutil.copy2(Path(__file__).with_name("aodd_job.py"), ext_scripts / "aodd_job.py")
+shutil.copy2(repo_root / "scripts" / "model_policy.py", ext_scripts / "model_policy.py")
+shutil.copy2(Path(__file__).resolve().parent.parent / "schedules" / "agent-ops.prompt.md", sym_home / "schedules" / "agent-ops.prompt.md")
+(sym_home / "scripts").symlink_to(ext_scripts)
+(sym_home / "hooks").symlink_to(repo_root / "hooks")
+os.environ["CLAUDE_HOME"] = str(sym_home)
+spec2 = importlib.util.spec_from_file_location("j2", sym_home / "scripts" / "aodd_job.py")
+j2 = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(j2)
+assert j2.TEMPLATES.is_dir(), j2.TEMPLATES
+assert (j2.TEMPLATES / "agent-ops.prompt.md").is_file()
 print("ok")

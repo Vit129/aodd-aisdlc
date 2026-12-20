@@ -28,11 +28,16 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-for _d in (HERE.parent / "hooks", HERE.parents[2] / "hooks"):
+LOGICAL_HERE = Path(os.path.abspath(__file__)).parent
+for _d in (LOGICAL_HERE.parent / "hooks", HERE.parent / "hooks", HERE.parents[2] / "hooks"):
     sys.path.append(str(_d))
 import _aodd_paths as paths  # noqa: E402
 
-JOBS_FILE = HERE.parent / "schedules" / "jobs.json"
+JOBS_FILE = next(
+    (d / "schedules" / "jobs.json" for d in (LOGICAL_HERE.parent, HERE.parent, paths.claude_home())
+     if (d / "schedules" / "jobs.json").is_file()),
+    HERE.parent / "schedules" / "jobs.json",
+)
 RUNNER = HERE / "aodd_job.py"
 DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]   # index = cron/launchd weekday (0 = Sunday)
 LABEL = "com.aodd.{}"

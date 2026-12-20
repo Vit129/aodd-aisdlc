@@ -59,4 +59,22 @@ assert s.main(["--platform", "cron", "--uninstall"]) == 0 and tab.read_text() ==
 os.environ["CLAUDE_BIN"] = ""
 os.environ["PATH"] = str(T / "nowhere")
 assert s.main(["--platform", "launchd", "--modules", "", "--dry-run"]) == 0
+
+# symlinked scripts/ directory: schedules/ lives under <home>, not next to the symlink target
+import shutil
+sym_home = T / "symhome"
+ext_scripts = T / "external" / "scripts"
+ext_scripts.mkdir(parents=True)
+(sym_home / "schedules").mkdir(parents=True)
+repo_root = Path(__file__).resolve().parents[3]
+shutil.copy2(Path(__file__).with_name("install-schedules.py"), ext_scripts / "install-schedules.py")
+shutil.copy2(Path(__file__).with_name("aodd_job.py"), ext_scripts / "aodd_job.py")
+shutil.copy2(Path(__file__).resolve().parent.parent / "schedules" / "jobs.json", sym_home / "schedules" / "jobs.json")
+(sym_home / "scripts").symlink_to(ext_scripts)
+(sym_home / "hooks").symlink_to(repo_root / "hooks")
+os.environ["CLAUDE_HOME"] = str(sym_home)
+spec2 = importlib.util.spec_from_file_location("s2", sym_home / "scripts" / "install-schedules.py")
+s2 = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(s2)
+assert s2.JOBS_FILE.is_file(), s2.JOBS_FILE
+assert len(s2.load_jobs()) > 0
 print("ok")

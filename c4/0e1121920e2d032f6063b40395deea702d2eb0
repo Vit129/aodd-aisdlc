@@ -1,0 +1,20 @@
+optional/schedules/scripts/aodd_job.py
+  h_c47042854e26db 24-25,37-41
+optional/schedules/scripts/install-schedules.py
+  h_c47042854e26db 31-32,36-40
+optional/schedules/scripts/test_aodd_job.py
+  h_c47042854e26db 60-77
+optional/schedules/scripts/test_install_schedules.py
+  h_c47042854e26db 62-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c40e1121920e2d032f6063b40395deea702d2eb0",
+  "prompts": {},
+  "humans": {
+    "h_c47042854e26db": {
+      "author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

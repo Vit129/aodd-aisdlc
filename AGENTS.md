@@ -1,6 +1,6 @@
 # Working on aodd-aisdlc
 
-This repo is an installable package for Claude Code, OpenAI Codex, and Antigravity: AODD (an operating contract where a human decides, cheap models do mechanics, and an independent cross-family auditor checks the work on demand) plus ai-sdlc (a Dev/QA feature workflow with two approval gates). `./install.sh` copies it into an agent home; the files here are what gets installed. See `README.md`.
+This repo is an installable package for Claude Code, OpenAI Codex, and Antigravity: AODD (an operating contract where a human decides, cheap models do mechanics, and an independent auditor of your choice, ideally another model family, checks the work on demand) plus ai-sdlc (a Dev/QA feature workflow with two approval gates). `./install.sh` copies it into an agent home; the files here are what gets installed. See `README.md`.
 
 ## Layout
 

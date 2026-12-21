@@ -24,6 +24,7 @@ Review like the developer who will be paged when it breaks. Order: correct, safe
    - **Design:** passing tests are not enough; the abstraction must fit the problem (right place, right shape), not just work. Ask: should this exist, or is there a smaller fix at another layer?
    - **Lean:** dead code, unused options, speculative features; a helper the repo already has (name the path); stdlib/platform already does it; abstraction with one implementation; near-copies that must change together; a function doing several unrelated jobs (split by job, not line count).
 3. **Check before you report:** every finding needs a concrete case ("this input leads to this wrong result"); no case, no finding. Compare claim vs what I traced — verify the code path actually does what the PR or spec claims. Re-read the lines: the caller exists, the value can be empty, the code is really unused (grep tests, fixtures, config, dynamic references). A `shortcut:` (or `ponytail:`) marker that names its limit is a decision, not a finding, unless the expected load already crosses it. Propose the smallest fix; prefer fixes that delete code. No style taste, no "consider", no vague worries.
+   **Proof by run (Medium or larger changes):** name the one fact the change's safety depends on and prove it by running the real code (a small script or test that fails loudly if the fact is wrong); paste the command and output, or write `unproven: <why>`. A bug finding carries a command and its output where that is cheap, else label it `traced, not run`. List risks checked and cleared apart from the findings. Beyond callers and names, see `rules/coding.md` "Look where grep stops". A read-only review stays read-only: proof scripts live in the repo's `.tmp/` or a temp dir and are never committed by the reviewer.
 4. **Write it plainly:** start with `What this change does:` in two or three sentences. Number findings across all severities so the user can say "fix 2 and 5"; each gives what it is, the problem, the fix, and what happens if skipped. End with `Verdict:` (ship, or which numbers to fix first), `Lean: -N lines possible` when lean findings exist, and `Not checked:` for anything that mattered but was not read or run.
    Add `Questions:` for requirements that are ambiguous, instead of guessing a finding.
 
@@ -53,6 +54,8 @@ Numbered findings across all severities (what it is, concrete failing case, fix,
 
 [Auto-Fixable: {Y/N} — QA test-code review only, not Dev code review]
 🔴 High (blockers): {N}
+Proven: {the one safety fact, command and output, or `unproven: why`} (Medium or larger)
+Checked, cleared: {risks examined with no finding}
 Verdict: {ship, or which numbered findings to fix first}
 Lean: -N lines possible (when lean findings exist)
 Not checked: {anything important not read or run}

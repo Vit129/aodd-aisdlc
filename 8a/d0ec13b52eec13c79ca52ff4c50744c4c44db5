@@ -1,0 +1,31 @@
+README.md
+  s_b0135da2c022ba::t_796bdc9a5511b8 158
+rules/ai-sdlc-workflow.md
+  s_b0135da2c022ba::t_201c71a72af7bd 125
+rules/ai-sdlc/delegation.md
+  s_b0135da2c022ba::t_a04ee2e24b748a 12-14,20-21
+rules/ai-sdlc/git-ops.md
+  s_b0135da2c022ba::t_a52985896103fa 1,3,5,7,24
+rules/coding.md
+  s_b0135da2c022ba::t_8b54e3854016cc 55,61,66
+scripts/test_retired_terms.py
+  s_b0135da2c022ba::t_b03c9a99e18992 26
+scripts/test_single_source.py
+  s_b0135da2c022ba::t_916c1c788a0dc2 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8ad0ec13b52eec13c79ca52ff4c50744c4c44db5",
+  "prompts": {},
+  "sessions": {
+    "s_b0135da2c022ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58ff3e50-4454-43b6-a0bc-30825416b6a3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

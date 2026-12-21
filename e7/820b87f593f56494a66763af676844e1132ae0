@@ -1,0 +1,27 @@
+rules/coding/review-report.md
+  s_b0135da2c022ba::t_50d2436bd5dda2 27,57-58
+README.md
+  s_b0135da2c022ba::t_50d2436bd5dda2 12
+AGENTS.md
+  s_b0135da2c022ba::t_50d2436bd5dda2 3
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_b0135da2c022ba::t_59f49b78d2a399 170,202
+  s_b0135da2c022ba::t_50d2436bd5dda2 17,146-149,247-249
+  s_b0135da2c022ba::t_4dd5e2358dbc07 250
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e7820b87f593f56494a66763af676844e1132ae0",
+  "prompts": {},
+  "sessions": {
+    "s_b0135da2c022ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58ff3e50-4454-43b6-a0bc-30825416b6a3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

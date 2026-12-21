@@ -1,9 +1,10 @@
-# Git ops: the Haiku ops runner and commit preparation
+# Git ops: the small-tier ops runner and commit preparation
 
-Read this before commit, push, PR or merge. Haiku (the cheap model) does the git and ops mechanics end to end. Enforced by the `aodd-hooks` delegation-nudge PreToolUse check: an Agent/Task prompt with git/release ops on a non-Haiku model is denied unless it carries `[model-override: user]`.
+Read this before commit, push, PR or merge. The small tier (the cheap model) does the git and ops mechanics end to end. Enforced by the `aodd-hooks` delegation-nudge PreToolUse check: an Agent/Task prompt with git/release ops on a non-small-tier model is denied unless it carries `[model-override: user]`.
 
-## Haiku ops runner
+## Small-tier ops runner
 
+- Small tier, effort low (work kind `command` in `rules/effort/models.json`).
 - `git fetch` / status / log / diff freely; always `git fetch` before reporting ahead/behind or "pushed".
 - Choose what to commit: read status + diff, stage only the files that belong to the task, by path (never `git add -A`); a file
   whose owner is unclear (another session's edit) goes to the big model.
@@ -20,7 +21,7 @@ Read this before commit, push, PR or merge. Haiku (the cheap model) does the git
   report that opened it.
 
 Escalate to the big model when a step fails twice, a hook denies, a conflict needs intent, or more than ~5 files are involved in
-a decision, with a summary of which files to open. Main spot-checks the hash, PR and `git status` Haiku reports.
+a decision, with a summary of which files to open. Main spot-checks the hash, PR and `git status` the runner reports.
 
 Dispatch: numbered steps, one Bash call per git step, STOP on a failure or hook deny, fixed report (PASS/FAIL per step, hash,
 URL, verbatim output tails).

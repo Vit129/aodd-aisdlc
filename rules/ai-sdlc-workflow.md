@@ -122,7 +122,7 @@ No hook enforces these. "The user hasn't objected" is not approval: ask directly
 - Test automation: no hard waits (use the framework's wait-for-condition); 1 self-heal attempt, then a root-cause pass with
   `/debug`.
 - Interactive UI elements carry a stable test identifier; handoff conventions: `skills/ai-sdlc/references/dev-qa-handoff.md`.
-- Search-before-edit applies in every phase: `project_search` first (rg + Read is the primary method), then read what you edit.
+- Search before edit: code graph first for structure, `rg` for text and fallback (`rules/coding.md` § 3); read what you edit.
 - Stack skills (`backend-dev`, `frontend-dev`, `macos-swiftui`) and `rules/coding.md` own coding conventions.
 
 ## Read on demand

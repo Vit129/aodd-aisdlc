@@ -9,14 +9,16 @@ This file names roles, not models: `big` (plans, writes the brief, reviews, opti
 
 ## Model split: plan and brief big, code middle, read/search/run small (mandatory)
 
-Every delegated task runs this pipeline. No exceptions, no asking each time.
+The model per tool and the start effort come from `rules/effort/models.json` (work kinds `command` and `read`); the table names only tier and effort.
+
+Every delegated task runs this pipeline. Approval follows **Announce, then run** below: a yes on the first run of a plan, none for later runs in the same plan.
 
 | Step | Who | Does |
 |---|---|---|
 | 1. Plan & brief | big tier (main session) | plans goal, approach, architecture, files in scope, acceptance checks, and writes the step-by-step brief: phase/step, allowed files, exact edits, commands, checks, "stop and report one blocker" |
 | 2. Code | middle tier | writes code from the brief within allowed files (start effort per `rules/effort/models.json` for general vs multi-file/complex coding); reports files created/changed/deleted (or none), check output, and deviations/blockers |
-| Read, search, lookup, research, summaries | small tier | returns facts + paths (raise effort above the `rules/effort/models.json` default when spanning many files or needing interpretation); in parallel when independent, ≤9 items per batch |
-| Run commands and tests: build, test, lint, install, git/ops, release, deploy, migrations, health checks | small tier | always; reports pass/fail + output excerpt; in parallel when independent, ≤9 items per batch; publish/irreversible steps still need the CEO's approval first |
+| Read, search, lookup, research, summaries | small tier, effort medium | returns facts + paths (effort high when spanning many files or needing interpretation); in parallel when independent, ≤9 items per batch |
+| Run commands and tests: build, test, lint, install, git/ops, release, deploy, migrations, health checks, long-running processes such as dev servers (`make start`, `npm start`) | small tier, effort low | always when delegated or when it is a long or multi-step run (build, full test suite, release, deploy, dev server); main runs a single short non-git command itself (§ Cheap-model delegation); reports pass/fail + output excerpt, and on a failure the excerpt only, never a diagnosis; in parallel when independent, ≤9 items per batch; publish/irreversible steps still need the CEO's approval first |
 | Review | big tier | main reviews every diff and every piece of verification evidence before anything is reported; extra review by another model is optional, user-requested, and may use any model including the same one (`docs/audit.md`) |
 
 - **Brief writer:** a brief names every reference by path (and its writer has read it), states what the user will see, restates every required format in full (never "as before"), states removals as greppable outcomes ("no `X` in these files"), checks real data for shapes and values before writing tests, and pins any baseline to the base commit, never a live checkout; browser checks run on copied data with cloud sync off, never on the user's live origin.

@@ -10,7 +10,7 @@ SINGLE_HOME = {
         r"starts at .low.", r"3 failing checks", r"low\s*(?:->|→|to)\s*medium\s*(?:->|→|to)\s*high",
         r"announce[sd]? (?:the )?(?:effort|level)[^.\n]*once"]),
     "git ops / commit prep / graph refresh": (["rules/ai-sdlc/git-ops.md"], [
-        r"PYTHONHASHSEED", r"Haiku ops runner", r"never `git add -A`", r"graph-only commit"]),
+        r"PYTHONHASHSEED", r"^## Small-tier ops runner", r"never `git add -A`", r"graph-only commit"]),
     "audit command and procedure": (["docs/audit.md"], [r"audit\.py --transcript"]),
     "skill-learning procedure": (["docs/skill-learning.md"], [
         r"Self-Update \(after every use\)", r"auto-captured`? skill"]),

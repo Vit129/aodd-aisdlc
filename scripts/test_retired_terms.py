@@ -23,6 +23,7 @@ RETIRED = [
     (r"\bskill-capture-nudge\b", "skill-capture-nudge was retired (features close with ## Retro)", False),
     (r"\bCONTEXT\.md\b|\bCONTEXT-MAP\.md\b",
      "CONTEXT.md was retired; fold terms into PRODUCT.md, DESIGN.md, and ARCHITECTURE.md", False),
+    (r"`?rg`? \+ `?Read`? is the primary method", "code search order: graph first for structure, rg for exact text and as fallback (rules/coding.md § 3)", False),
     (r"\bgemini-prompting\.md\b",
      "gemini-prompting.md was retired; universal guardrails live in rules/ai-sdlc-workflow.md and rules/ai-sdlc/delegation.md", False),
 ]

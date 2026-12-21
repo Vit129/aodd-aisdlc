@@ -1,0 +1,35 @@
+PROJECT_STRUCTURE.md
+  s_67edc32a6c51d9::t_6fa00c9eaa94e6 18
+docs/skill-learning.md
+  s_67edc32a6c51d9::t_b028e899959669 42-52
+rules/coding.md
+  s_67edc32a6c51d9::t_40a4653ec0728b 119
+skills/ai-sdlc/references/bug-hunt.md
+  s_67edc32a6c51d9::t_2628d1748fb879 38
+skills/delivery-workflow/SKILL.md
+  s_67edc32a6c51d9::t_72fff92ed0f5d5 117
+skills/scheduled-jobs/SKILL.md
+  s_67edc32a6c51d9::t_6695a3c66be06a 4,19
+docs/credits.md
+  s_67edc32a6c51d9::t_59470dacc129c3 1-29
+rules/coding/review-report.md
+  s_67edc32a6c51d9::t_f16524b0a6c22f 23
+skills/ai-sdlc/phases/phase2-architect-design.md
+  s_67edc32a6c51d9::t_e9bd0ad56f353a 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ee11bcdcdd4cef2151c6abe23ce907ce0cbefcaf",
+  "prompts": {},
+  "sessions": {
+    "s_67edc32a6c51d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fa5ef5f5-d744-4b82-97a1-97b29d3455d8",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

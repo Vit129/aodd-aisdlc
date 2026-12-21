@@ -12,7 +12,7 @@ after this task's own change passes:
 1. Find dependents: ask `project_search` for the changed symbol's callers and references; with a graph
    backend configured it returns real call/reference edges (useful for import-only languages like
    Swift/Go/Rust, which text search barely sees). Always confirm
-   with `rg`: it is the primary method and works without any backend.
+   with `rg`: it catches calls a graph misses and works without any backend.
 
    **`rg` check:** target the actually-invoked token,
    not the file/class name, scoped to real source+test dirs (never the bare repo root).

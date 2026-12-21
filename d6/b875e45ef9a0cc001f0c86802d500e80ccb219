@@ -1,0 +1,19 @@
+skills/ai-sdlc/phases/phase2-reuse-retest.md
+  s_b0135da2c022ba::t_a2f82853c8ded2 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d6b875e45ef9a0cc001f0c86802d500e80ccb219",
+  "prompts": {},
+  "sessions": {
+    "s_b0135da2c022ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58ff3e50-4454-43b6-a0bc-30825416b6a3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -14,6 +14,7 @@
 - [Resume protocol](#resume-protocol)
 - [Verification routing](#verification-routing)
 - [Checkpoint rule](#checkpoint-rule)
+- [Decision trail](#decision-trail)
 - [Changes after Gate 2 (append-only)](#changes-after-gate-2-append-only)
 - [Incremental update rule](#incremental-update-rule)
 - [Rollback protocol](#rollback-protocol)
@@ -142,6 +143,10 @@ Status: In Progress | Completed
 - Next: {exact next step}
 - Updated: {YYYY-MM-DD HH:mm}
 
+## Decisions
+<!-- long unattended runs only; one line per decision, append-only -->
+<time> | <phase> | <decision> | <why> | <evidence> | <result>
+
 ## Artifacts
 - Plan: $AODD_PLANS/<slug>/plan-<slug>.md
 - Design mock (Requirement): $AODD_PLANS/<slug>/mock-<slug>.html
@@ -162,6 +167,7 @@ Status: In Progress | Completed
 - Went wrong or slow: {what happened} (evidence: {task, test, error or user correction})
 - Change proposed: {file} — {exact change}, or none
 - Lesson patched: {skill} — {one line}, or none
+- Friction: {rule, instruction or repo structure that conflicted, was ambiguous or slowed the work, file:line}, or none
 ```
 
 Add links to `## Artifacts` as the files are produced. The paths above illustrate their locations.
@@ -193,7 +199,7 @@ Write `## Retro` once the last task is ticked, then tick the `retro` line. Each 
 evidence (the task, test, error or user correction it comes from); write `none` when there is
 nothing, never a generic lesson. A proposed change to a rule, skill or setting is a proposal: it is
 applied only after the user approves it. A lesson goes into the skill that governs the work
-(`docs/skill-learning.md`). The `agent-ops` review reads these sections to find the
+(`docs/skill-learning.md`; prefer cutting or merging a rule over adding one). The `agent-ops` review reads these sections to find the
 same problem across features.
 
 ## File behavior
@@ -237,6 +243,10 @@ Overwrite `## Checkpoint` (never append) at every phase boundary: when a phase f
 stopping at an approval gate, and before ending a session mid-phase. Commit or push the work it
 names first, so its sha exists on the branch. It is the durable resume point across sessions;
 `handoff.md` stays for the longer story (what was tried and failed).
+
+## Decision trail
+
+For a long run the user is not watching, keep `## Decisions` in the progress file: append-only, one line per decision as `time | phase | decision | why | evidence | result`. Evidence is a commit, `file:line`, PR or artifact path. Log forks chosen, pivots or reverts with their trigger, and blockers, not every action. A wrong call gets a new line that supersedes the old one; never edit an old line. Before the final report, check that each line's evidence resolves. It is not `## Checkpoint` (where to resume, overwritten) and not `ARCHITECTURE.md` (lasting product decisions). Lines are plain text, never `- [ ]`, so the done gate never counts them as open tasks.
 
 ## Changes after Gate 2 (append-only)
 

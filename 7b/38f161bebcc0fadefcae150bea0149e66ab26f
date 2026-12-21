@@ -1,0 +1,23 @@
+docs/antigravity.md
+  s_b0135da2c022ba::t_e4f8ccda487145 36
+install-agy.sh
+  s_b0135da2c022ba::t_f033ccd0337454 75
+scripts/test_install.py
+  s_b0135da2c022ba::t_48263334201712 40-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7b38f161bebcc0fadefcae150bea0149e66ab26f",
+  "prompts": {},
+  "sessions": {
+    "s_b0135da2c022ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58ff3e50-4454-43b6-a0bc-30825416b6a3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

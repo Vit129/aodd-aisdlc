@@ -4,7 +4,7 @@
 > **Status:** Active Canonical Standard across all projects  
 > **Parent:** `rules/ai-sdlc-workflow.md`  
 > **Principle:** "A Pattern, not a copy-paste template" — defines boundaries, invariants, tagging conventions, and automated test barriers rather than rigid boilerplate.
-> **Layer rules, stack adapters and the project-map template now live in [references/layering/](layering/principles.md).** Section 5 below is a web example only.
+> **Layer rules, stack adapters and the project-map template now live in [references/layering/](layering/principles.md).** Section 5 states the guard contract; the code is in the adapters.
 
 ---
 
@@ -123,67 +123,7 @@ Folder layout follows `rules/playwright/pw-coding-standards.md` (mobile: `tests/
 
 ## 5. Continuous Architecture Guard (Automated Static Invariants)
 
-Instead of relying on human vigilance or manual review checklists, QA implements an automated **Architecture Guard** test file (`tests/architectureGuard.test.js` or `tests/architecture_guard_test.py`) running in Vitest/Jest (<100ms):
-
-```javascript
-describe('Architecture Guard (Logic / UI / Translator / Tokens)', () => {
-  const allSrcFiles = getAllSourceFiles('src');
-
-  // Guard 1: Zero Missing Translation Keys
-  it('[TC-0001][FE-UT] enforces that all referenced UI string keys exist in translation dictionary', () => {
-    const missing = [];
-    for (const file of allSrcFiles) {
-      const code = stripComments(fs.readFileSync(file, 'utf8'));
-      for (const m of code.matchAll(/\b(?:STRINGS|UI_STRINGS)\.([A-Z0-9_]+)\b/g)) {
-        if (!(m[1] in STRINGS)) missing.push(`${file}: ${m[1]}`);
-      }
-    }
-    expect(missing).toEqual([]);
-  });
-
-  // Guard 2: Zero Hardcoded Language Literals Outside Translation Files
-  it('[TC-0002][FE-UT] enforces zero hardcoded language characters outside designated strings files', () => {
-    const violations = [];
-    const languageRegex = /[\u0E01-\u0E3F\u0E40-\u0E7F]/; // Thai block. The range must cover the whole block, including U+0E3F (currency sign).
-    for (const file of allSrcFiles) {
-      if (isTranslationFile(file)) continue;
-      const lines = stripComments(fs.readFileSync(file, 'utf8')).split('\n');
-      lines.forEach((line, idx) => {
-        if (languageRegex.test(line)) violations.push(`${file}:${idx + 1}: ${line.trim()}`);
-      });
-    }
-    expect(violations).toEqual([]);
-  });
-
-  // Guard 3: Zero Hardcoded #Hex Colors Outside Design Tokens
-  it('[TC-0003][FE-UT] enforces zero #hex color literals outside config/colors', () => {
-    const violations = [];
-    const hexRegex = /#[0-9a-fA-F]{3,8}\b/;
-    for (const file of allSrcFiles) {
-      if (isColorConfigFile(file)) continue;
-      const lines = stripComments(fs.readFileSync(file, 'utf8')).split('\n');
-      lines.forEach((line, idx) => {
-        if (hexRegex.test(line)) violations.push(`${file}:${idx + 1}: ${line.trim()}`);
-      });
-    }
-    expect(violations).toEqual([]);
-  });
-
-  // Guard 4: Zero Hardcoded Font Sizes or Inline Font Stacks
-  it('[TC-0004][FE-UT] enforces that all fontSize and fontFamily reference TYPOGRAPHY tokens', () => {
-    const violations = [];
-    const fontRegex = /\b(fontSize|fontFamily)\s*:(?!\s*TYPOGRAPHY\.)/;
-    for (const file of allSrcFiles) {
-      if (isTypographyConfigFile(file)) continue;
-      const lines = stripComments(fs.readFileSync(file, 'utf8')).split('\n');
-      lines.forEach((line, idx) => {
-        if (fontRegex.test(line)) violations.push(`${file}:${idx + 1}: ${line.trim()}`);
-      });
-    }
-    expect(violations).toEqual([]);
-  });
-});
-```
+Instead of relying on human vigilance or manual review checklists, every project has an automated **Architecture Guard** test (`tests/architectureGuard.test.*` or `tests/architecture_guard_test.py`), run by the default test command and fast (<100ms). It checks four invariants (missing translation keys, language literals, hex colours, raw font sizes) plus core import boundaries. The code is in [`layering/adapter-js-ts.md`](layering/adapter-js-ts.md) and the other adapters; guard rules are in [`layering/principles.md`](layering/principles.md).
 
 ---
 
@@ -215,13 +155,8 @@ A feature adhering to this pattern is only **Done** when:
 
 ## 8. Cross-Stack Analysis Before Implementation
 
-Repositories span multiple stacks and styles — for example **Swift**, **JS/TS**, **Python**, and **Python + Vanilla JS** hybrids. Syntax and folder names differ, **but the underlying separation principle is identical**:
+Repositories span multiple stacks (**Swift**, **JS/TS**, **Python**, **Python + Vanilla JS** hybrids); syntax and folder names differ, **but the separation principle is identical**:
 
-1. **Analyze Role Before Writing or Moving Code:**
-   - Read the repo's `PROJECT_STRUCTURE.md` and `ARCHITECTURE.md` first and classify every target file by **role** (`core`, `io`/`storage`, `state`, `tokens`, `strings`, `ui`, `composition root`, `tests & guard`), not by file extension or folder name alone.
-   - Apply the placement test: if a rule runs without DOM, UI framework, filesystem, network, or environment state, it belongs in `core` (whether `*.py`, `*.js`, `*.ts`, or a Swift `*Core` target).
-2. **Test Every Pure `core` Layer Directly (`[BE-UT]` / `[FE-UT]`):**
-   - Static architecture guards alone do not verify behavior (placement per § 3.1). Every pure `core` module must have headless unit tests in its native test runner (`unittest`/`pytest`, `node --test`/`Vitest`, or `XCTest`).
-3. **Enforce Stack-Accurate Guards & Explicit Policy Scope:**
-   - Guards must inspect the language's real import forms — including **relative imports** (e.g., Python `from ..storage import ...` via AST `node.level > 0`, JS/TS `../io/...`) — and pair every guard with a **negative-control** fixture that fails all rules.
-   - Where a small single-language tool intentionally omits a full Translator/i18n layer, document that scope explicitly in `ARCHITECTURE.md` rather than silently bypassing the pattern.
+1. **Analyze Role Before Writing or Moving Code:** read the repo's `PROJECT_STRUCTURE.md` and `ARCHITECTURE.md` first, then classify each target file by role, not by extension or folder name. Roles, the placement rule and import rules: `layering/principles.md` § Roles, not folder names (tokens and strings are layers 2-3 in § 2; placement test: § 3.1).
+2. **Test Every Pure `core` Layer Directly (`[BE-UT]` / `[FE-UT]`):** static architecture guards alone do not verify behavior. Every pure `core` module must have headless unit tests in its native test runner (`unittest`/`pytest`, `node --test`/`Vitest`, or `XCTest`).
+3. **Enforce Stack-Accurate Guards & Explicit Policy Scope:** guard forms, relative imports and negative controls are in `layering/principles.md` § Guard rules and the stack adapters. Where a small single-language tool intentionally omits a full Translator/i18n layer, document that scope explicitly in `ARCHITECTURE.md` rather than silently bypassing the pattern.

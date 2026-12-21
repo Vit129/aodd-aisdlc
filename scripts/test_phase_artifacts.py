@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
 """Prompts keep the canonical plan, mock approval, and HTML validity contract aligned."""
-import shlex
-import subprocess
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,30 +26,8 @@ assert "invoking its standalone skill" in skill and "never silently skipped" in 
 assert "## Phase status" in (ROOT / "skills/progress/SKILL.md").read_text()
 assert "applicable gates" in (ROOT / "skills/deploy/SKILL.md").read_text()
 
-# Exercise the exact command agents are instructed to run, including paths with spaces.
-check = interview.split("```sh\n", 1)[1].split("\n```", 1)[0]
-command = shlex.split(check)
-assert command[:2] == ["python3", "-c"]
-assert "from html.parser import HTMLParser" in command[2]
-sample = (
-    '<!doctype html><html><head><meta charset="utf-8"><title>Plan</title>'
-    '<style>body { color: #123; }</style></head><body><h1>Draft</h1>'
-    '<p>Scope and acceptance criteria</p></body></html>'
-)
-
-with tempfile.TemporaryDirectory() as folder:
-    artifact = Path(folder) / "review me.html"
-    for document, valid in (
-        (sample, True),
-        (sample.replace("<!doctype html>", ""), False),
-        ("## Draft\n**Scope**", False),
-        (sample.replace("<h1>Draft</h1>", "## Draft\n"), False),
-        (sample.replace("Scope and acceptance criteria", "**Scope**"), False),
-        (sample.replace('charset="utf-8"', 'charset="iso-8859-1"'), False),
-        (sample.removesuffix("</body></html>"), False),
-    ):
-        artifact.write_text(document, encoding="utf-8")
-        result = subprocess.run([*command[:-1], str(artifact)], text=True, capture_output=True)
-        assert (result.returncode == 0) == valid, (document, result.stderr)
+# The HTML check lives in scripts/check_html.py (cases: scripts/test_check_html.py).
+assert 'python3 scripts/check_html.py "/absolute/path/to/artifact.html"' in interview
+assert (ROOT / "scripts/check_html.py").is_file()
 
 print("ok - Markdown plan, mock approval, phase status, and HTML checks")

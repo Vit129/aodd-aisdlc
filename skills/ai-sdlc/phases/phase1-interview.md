@@ -69,45 +69,7 @@ For a local HTML file, use a complete self-contained document with `<!doctype ht
 Run this check before handing over the file, replacing the argument with its absolute path.
 
 ```sh
-python3 -c '
-from html.parser import HTMLParser
-from pathlib import Path
-import re
-import sys
-
-source = Path(sys.argv[1]).read_text(encoding="utf-8")
-
-class Document(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.starts = set()
-        self.ends = set()
-        self.utf8 = False
-        self.raw = 0  # depth inside pre/code/script/style, where # and ** are content
-
-    def handle_starttag(self, tag, attrs):
-        self.starts.add(tag)
-        self.raw += tag in ("pre", "code", "script", "style")
-        if tag == "meta" and (dict(attrs).get("charset") or "").lower() == "utf-8":
-            self.utf8 = True
-
-    def handle_endtag(self, tag):
-        self.ends.add(tag)
-        self.raw -= tag in ("pre", "code", "script", "style") and self.raw > 0
-
-    def handle_data(self, data):
-        if not self.raw and re.search(r"(?m)^\s*#{1,6}\s|\*\*", data):
-            sys.exit("Remove leftover Markdown headings or emphasis")
-
-doc = Document()
-doc.feed(source)
-doc.close()
-parts = {"html", "head", "body"}
-if not source.lstrip("\ufeff \t\r\n").lower().startswith("<!doctype html>") or not (
-    parts <= doc.starts and parts <= doc.ends and doc.utf8
-):
-    sys.exit("Expected a complete HTML document with a doctype and UTF-8 metadata")
-' "/absolute/path/to/artifact.html"
+python3 scripts/check_html.py "/absolute/path/to/artifact.html"
 ```
 
 Open the local HTML in a browser as-is and confirm it renders. After writing the Markdown or a

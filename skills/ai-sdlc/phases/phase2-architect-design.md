@@ -7,6 +7,7 @@ Entry check (Requirement path): Phase 1 closed with stated scope and acceptance 
 
 Read `PRODUCT.md`, `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md`, and `DESIGN.md` when available. Size the design to the work.
 On paths without a gate, record the file separation plan when adding or splitting files.
+When a change adds or reshapes an interface between modules, sketch two designs that differ in where state lives and what callers see. Prefer the one with a single owner for every piece of state and the smallest interface. Record the rejected design and why in the plan.
 On the Requirement path, gather design inputs for the mock before writing implementation design files.
 
 **Two design subagents (Requirement path):** dispatch in parallel, each with the Phase 1 scope and acceptance criteria:

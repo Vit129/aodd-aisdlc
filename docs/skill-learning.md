@@ -39,6 +39,17 @@ A session-end reviewer may file what it saw as a `skill-proposal-*.md` in `$AODD
 workspace's session start until it is filed to `done/`); nothing is applied before the user approves.
 Ordinary tool errors are normal work, not lessons.
 
+## Fix it at the highest level that works
+
+Text is the weakest guard: nothing fails when an agent skips it. For a repeated mistake, take the first level that works:
+
+1. **Structure:** one owner per piece of state, one supported way per task, old ways deleted.
+2. **Type, lint or CI check** whose error names what to use instead.
+3. **Test** of the behavior.
+4. **Rule or doc text**, only for judgment calls.
+
+Prove a new check or test fails on the real past mistake before trusting it. In a proposal's `Prevention`, name the level and why a higher one does not work.
+
 ## Where to write it (first rung that fits — Hermes order)
 
 0. **Search for where the rule is already stated** (grep `rules/`, `skills/`, `docs/`). Edit it there; never add a second copy.

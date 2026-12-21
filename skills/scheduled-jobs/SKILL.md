@@ -1,7 +1,7 @@
 ---
 name: scheduled-jobs
 description: Cron and launchd jobs — adding a scheduled script, a job that never fires or fails silently, unattended `claude -p` runs from a scheduler. Use when the user says "ตั้ง cron", "ตั้งเวลา", "launchd", "job ไม่รัน", "ทำไมไม่ได้รายงานเมื่อเช้า", "schedule this script", or a daily report/push did not arrive. Not for Claude Code's own /schedule or CronCreate session tasks.
-version: 0.1.6
+version: 0.1.7
 origin: auto-captured
 ---
 
@@ -16,6 +16,7 @@ origin: auto-captured
 6. **Retry ticks + done-marker:** for "run at T1, retry at T2 only if T1 failed", put both times in one `StartCalendarInterval` array and have the wrapper exit early when the state file already holds the target date; write the state only after the whole job (agent + delivery/push) succeeded. Calendar limits (weekdays only: `[ "$(date +%u)" -gt 5 ] && exit 0`) go in the wrapper, so the catch-up tick obeys them too.
 7. **Editing a plist array element: `plutil -replace ProgramArguments.<i>` inserts, it does not replace** — the old value shifts to the next index and is passed as an extra argument. Use `plutil -remove <key>.<i>` then `-insert`, or rewrite the whole array (`plutil -replace ProgramArguments -json '[...]'`); confirm with `plutil -extract ProgramArguments json -o - <plist>` and reload with `launchctl bootout gui/$UID/<label>` + `launchctl bootstrap gui/$UID <plist>`.
 8. **Keep the job's script inside its own repo** so tools can map and review it, and so it survives a new machine; set the plist `WorkingDirectory` and write the log to a known path (`>> <log>` or `StandardOutPath`).
+9. **Safe to run twice, and after a crash:** read the current state and apply only the difference, not what the last run meant to do. Write output to a temp file in the same folder, then rename it into place. A lock or temp file left behind must be recognizable as stale by the next run.
 
 ## Check it worked
 Trigger once by hand through the same wrapper the scheduler calls, then confirm the scheduler lists the job and the log shows the next real tick.

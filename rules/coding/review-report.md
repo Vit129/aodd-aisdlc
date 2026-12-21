@@ -20,6 +20,7 @@ Review like the developer who will be paged when it breaks. Order: correct, safe
    - **Risk:** injection, weak randomness, secrets, unchecked user input; data loss (swallowed errors, writes in the wrong order, no transaction).
    - **Scale:** check-then-write races, the same work done by every process, memory or lists that only grow, a query per item, O(n^2) on big input, per-process state that must be shared.
    - **Missing test:** risky new logic (branch, parser, money, security, data writes, bug fix) with no test that fails when it breaks. One good test, not coverage. Do the tests exercise the traced path or do mocks hide it?
+   - **Silenced check:** a new `eslint-disable`, `@ts-ignore`, `# noqa` or similar. Find out what the check guards: when it prevents real bugs, ask for a code fix instead. Otherwise it needs a reason next to it and the narrowest scope.
    - **Speed:** big slowdowns are findings; small wins are suggestions.
    - **Design:** passing tests are not enough; the abstraction must fit the problem (right place, right shape), not just work. Ask: should this exist, or is there a smaller fix at another layer?
    - **Lean:** dead code, unused options, speculative features; a helper the repo already has (name the path); stdlib/platform already does it; abstraction with one implementation; near-copies that must change together; a function doing several unrelated jobs (split by job, not line count).

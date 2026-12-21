@@ -15,7 +15,7 @@ aodd-aisdlc/
   hooks-rs/      Rust aodd-hooks binary (dispatch, guards, memory resolve/notes/mcp, secret-scan)
   scripts/       audit.py, model_policy.py, agy_model.py, release.py, fetch-hooks-binary.sh, rule guards (test_*.py), curator & trigger eval
   optional/      installable modules (memory, schedules) and standalone mods (mods/safety-guard/)
-  docs/          skill-learning procedure, audit procedure, Codex and Antigravity notes
+  docs/          skill-learning procedure, audit procedure, Codex and Antigravity notes, credits
   install.sh     installer for Claude Code, Codex, and Antigravity (--dry-run, --check, --project)
   Makefile       entrypoint (start, check, patch, minor, major, preview)
 ```

@@ -116,7 +116,7 @@ without a regression test that fails without the fix and passes with it isn't do
 Transform tasks into verifiable goals:
 - "Add validation" → "Write tests for invalid inputs, then make them pass"
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
+- "Refactor X" → "Ensure tests pass before and after"; if no test covers it, first write one that records the current behavior (a type check or lint does not count)
 - **Spec-to-test mapping:** each behaviour bullet in the spec gets at least one test, and the final report maps each bullet to its covering test or screen check; an unmapped bullet is reported as not done. A removal is proven by a search showing the name is gone from shipped code (tests asserting its absence may still name it). When code parses another program's output or stored data, run it once and test against that real output (shapes and values), not only the spec's sample; a chart of stored snapshots checks its latest point against the live figure shown beside it.
 - **Test behavior, not implementation:** assert what callers observe (return values, error types callers branch on, persisted or external effects) rather than internal helper calls or test-computed expectations; breaking behavior must fail the test, while an internal refactor keeps it green.
 

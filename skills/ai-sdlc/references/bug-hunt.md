@@ -35,6 +35,7 @@ Keep a short experiment ledger as you go:
 | 1 | ... | ... | ... | ruled out / confirmed |
 
 Never stack multiple speculative edits at once; test one variable per step.
+When evidence rules out a hypothesis, revert the edits made for it before testing the next one.
 
 - **Attack the premise (after 2 failed hypotheses or fix attempts on the same belief):** write down the single shared assumption both attempts depended on, and run one observation or test that would turn out differently if that assumption were false before starting a third try (GUI layout bugs still stop at 2 rounds per `rules/gui-fixes.md`).
 

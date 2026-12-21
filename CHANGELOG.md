@@ -3,6 +3,20 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.20.0] - 2026-12-21
+
+### Changed
+- Move example code out of files read on every change (#220) (`c1f620b`)
+
+### Documentation
+- Require full retest after merging origin/main into PR branch (`afe613c`)
+- Add proof-by-run review step, decision trail and retro friction; fix auditor wording (#218) (`8e5fc94`)
+- Resolve four contradicting workflow rules (#219) (`510986c`)
+
+### Fixed
+- Locate schedules dir when scripts dir is symlinked (`c40e112`)
+- Copy the HTML checker into the Antigravity home (#221) (`c0cc247`)
+
 ## [0.19.0] - 2026-12-19
 
 ### Added

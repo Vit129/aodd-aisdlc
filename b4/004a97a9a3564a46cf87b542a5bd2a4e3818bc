@@ -1,0 +1,29 @@
+scripts/check_html.py
+  s_b0135da2c022ba::t_177913c214fcf9 1-54
+scripts/test_check_html.py
+  s_b0135da2c022ba::t_78146b994fdb24 1-49
+scripts/test_phase_artifacts.py
+  s_b0135da2c022ba::t_7b8edc207af57d 29-31
+skills/ai-sdlc/phases/phase1-interview.md
+  s_b0135da2c022ba::t_058a1367a1e7a5 72
+skills/ai-sdlc/references/dev-qa-pattern.md
+  s_b0135da2c022ba::t_5870fd7fd65b14 7,126,158,160-162
+skills/ai-sdlc/references/layering/adapter-js-ts.md
+  s_b0135da2c022ba::t_cc624d85ce7fe3 41-90,100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b4004a97a9a3564a46cf87b542a5bd2a4e3818bc",
+  "prompts": {},
+  "sessions": {
+    "s_b0135da2c022ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58ff3e50-4454-43b6-a0bc-30825416b6a3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

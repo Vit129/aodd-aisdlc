@@ -52,18 +52,18 @@ Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, sim
 - **Bug fix = root cause:** grep every caller of the function you touch and fix the shared function once, not one guard per caller.
 - When two stdlib approaches are the same size, pick the edge-case-correct one: less code, not the flimsier algorithm.
 - **Mark a deliberate shortcut** that has a known ceiling (global lock, O(n²) scan, naive heuristic) with a comment `shortcut: <the limit>, <when to upgrade>` (older code may say `ponytail:`). List them with `git grep -nE '(#|//|/[*]) ?(shortcut|ponytail):'`; a marker with no upgrade trigger is debt that rots, flag it `no-trigger`.
-- **Never lazy about:** understanding the problem, input validation at trust boundaries, error handling that prevents data loss, security, accessibility, calibration real hardware needs, anything explicitly requested. Non-trivial logic leaves ONE runnable check behind (a small assert-based self-check or one test file); trivial one-liners need none.
+- **Never lazy about:** understanding the problem, input validation at trust boundaries, error handling that prevents data loss, security, accessibility, calibration real hardware needs, anything explicitly requested. Pure core logic (business rules, view-logic cores) has 100% unit test coverage (`skills/ai-sdlc/references/dev-qa-pattern.md` § 7). Other non-trivial code (glue, one-off scripts) leaves at least ONE runnable check behind (a small assert-based self-check or one test file); trivial one-liners need none.
 
 - Never write or open report-style HTML files with large embedded data (for example a code-graph visualization, or a test/coverage report) in the workspace: they burn tokens and context. For code questions use `project_search`; write other documents and reports as Markdown or plain text.
 
 ## 3. Search Before Edit
 
-Find code with `project_search` (one call returns text hits and, when a graph backend is configured, graph hits such as callers and impact). No specific tool is assumed: `rg` + `Read` is the primary method and always works; the graph backend is optional and configured in one place (`AODD_INDEX_CMD`, see the README).
+Find code in this order: (a) structure (where a symbol is, who calls it, what a change affects): the configured code graph first, through its own tools or `project_search` (one call returns text hits and, when a graph backend is configured, graph hits such as callers and impact); (b) exact text, error messages, config keys: `rg`; (c) no graph configured, or its index is stale or incomplete: `rg` + `Read`, which always works; (d) always read the real file before editing. No specific tool is assumed; the graph backend is optional and configured in one place (`AODD_INDEX_CMD`, see the README).
 
 | To do | Use |
 |---|---|
 | find a symbol / concept / file | `project_search "<q>"`; then `Read` the file |
-| find exact text, error message, config key | `project_search "<text>"`, or `rg "<text>"` |
+| find exact text, error message, config key | `rg "<text>"` |
 | who is affected by a change | `project_search` for callers/impact; confirm with `rg` on the symbol name |
 | rename a symbol | `rg` every use, change each, run the tests |
 

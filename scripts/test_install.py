@@ -37,6 +37,8 @@ for agent, instruction in (("codex", "AGENTS.md"), ("gemini", "AGENTS.md")):
 for agent in ("claude", "codex", "agy"):
     for ref in ("bug-hunt.md", "incident-record.md", "course-check.md"):
         assert (setup / agent / "skills/ai-sdlc/references" / ref).is_file()
+    # phase1-interview.md tells every agent to run this one
+    assert (setup / agent / "scripts/check_html.py").is_file(), agent
     destination = setup / agent
     for skill in ("sdlc-interview", "design", "test-plan", "implement", "quality",
                   "sdlc-review", "deploy", "incident", "debug", "progress"):

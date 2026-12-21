@@ -33,7 +33,7 @@ Run the Antigravity installer from this repository:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `AGY_HOME` | `~/.gemini/antigravity-cli` | Destination root for skills, agents, rules, docs, and hooks. |
+| `AGY_HOME` | `~/.gemini/antigravity-cli` | Destination root for skills, agents, rules, docs, hooks, and `scripts/check_html.py`. |
 | `GEMINI_HOME` | `$(dirname "$AGY_HOME")` (`~/.gemini`) | Root directory containing `AGENTS.md` and `config/hooks.json`. |
 | `CLAUDE_HOME` | `~/.claude` | Fallback location for installed Claude hooks. |
 | `AODD_HOOKS_DIR` | retired | Formerly the directory of the Python hooks. The adapter now runs the copied binary `$AGY_HOME/hooks/aodd-hooks`; no code reads this variable. |

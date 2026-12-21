@@ -72,6 +72,7 @@ copy_tree() {  # copy_tree <relative dir> [dest root]: every file except tests a
 # Ship all standalone skills and their references. AGENTS.md points to rules and docs by path.
 for d in skills agents rules docs; do copy_tree "$d"; done
 copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_HOME/hooks/_aodd_paths.py"  # standalone skills resolve plans without Claude
+copy_file "$SRC/scripts/check_html.py" "$AGY_HOME/scripts/check_html.py"  # the HTML check in phase1-interview.md
 
 # Hook binary: the Rust `aodd-hooks` (built here when cargo is present). Without it no agy hook is registered.
 RUST_BIN="$SRC/hooks-rs/target/release/aodd-hooks"

@@ -67,6 +67,8 @@ separate required HTML file on the Requirement path and uses the same check.
 For a local HTML file, use a complete self-contained document with `<!doctype html>`,
 `<meta charset="utf-8">`, inline CSS, no external scripts or fonts, and no raw Markdown.
 Run this check before handing over the file, replacing the argument with its absolute path.
+`scripts/` is this package's folder, installed next to `skills/` in your agent home (for example
+`~/.claude/scripts/`), not the project's: from any other directory, use its full path.
 
 ```sh
 python3 scripts/check_html.py "/absolute/path/to/artifact.html"

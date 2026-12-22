@@ -18,7 +18,7 @@ The `screen` fixture replaces `page`; `tap()` replaces `click()`.
 2. `getByRole('button', { name: L.key })`, then `getByLabel`, `getByPlaceholder`, `getByText` (labels from `Labels.ts`).
 3. No XPath. `.nth()` / `.first()` only after a filter.
 
-Waits: web-first assertions (`await expect(...).toBeVisible()`); no hard waits.
+Waits: web-first assertions (`await expect(...).toBeVisible()`).
 
 ## Cross-platform Page Objects
 

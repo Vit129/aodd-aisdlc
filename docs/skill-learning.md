@@ -32,7 +32,7 @@ contradict each other. Learn from evidence, not from every remark:
   ("make it a rule", "ทำเป็นกฎ"), or when the same problem appears again on a second task (cite both).
 - **Taste** (style, tone, length, look) never becomes a rule unless the user asks for one.
 - **A verified defect** becomes a lesson at once: a `fix:` / `revert:` commit, or a failure found and fixed
-  whose incident record names the cause. Patch the skill that governs that code or workflow.
+  whose incident record names the cause. Propose the patch to the governing skill and apply it after the user approves.
 - **A plainly wrong skill step** (a command that fails, a path that does not exist) is fixed when noticed.
 
 A session-end reviewer may file what it saw as a `skill-proposal-*.md` in `$AODD_REPORTS/` (listed at the

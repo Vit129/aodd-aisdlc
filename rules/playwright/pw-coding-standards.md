@@ -50,23 +50,9 @@ Shared environment, tooling, and architectural facts for Playwright test automat
 
 ### Project Structure & Layer Roles
 ```
-tests/api-testing/
-├── tests-api/[system-kebab]/[feature-kebab]/[feature].spec.ts
-├── services/[system-kebab]/[domain]Service.ts
-├── helpers/[system-kebab]/[feature-kebab]/[feature]Helper.ts
-├── schemas/[system-kebab]/[feature-kebab]/[feature]Schema.ts
-└── fixtures/[system-kebab]/[feature-kebab]/[feature]Data.ts
-
-tests/web-testing/
-├── tests-web/[system-kebab]/[feature-kebab]/[feature].spec.ts
-├── pages/[system-kebab]/[feature-kebab]/[feature]Page.ts
-├── helpers/[system-kebab]/[feature-kebab]/[feature]Helper.ts
-├── fixtures/[system-kebab]/[feature-kebab]/[feature]Data.ts
-└── fixtures/[system-kebab]/[feature-kebab]/[feature]Labels.ts
-
-tests/mobile-testing/
-└── (Mobilewright layout: pages/, fixtures/, tests-mobile/ — see rules/playwright/mobile.md)
-
+tests/api-testing/      (services/, schemas/, helpers/, fixtures/, tests-api/: rules/playwright/api.md)
+tests/web-testing/      (pages/, helpers/, fixtures/, tests-web/: rules/playwright/web-ui.md)
+tests/mobile-testing/   (pages/, fixtures/, tests-mobile/: rules/playwright/mobile.md)
 tests/shared-fixtures/
 └── [system-kebab]/[feature-kebab]/[feature]SharedData.ts
 ```

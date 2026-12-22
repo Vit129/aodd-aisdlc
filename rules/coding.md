@@ -54,7 +54,7 @@ Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, sim
 - **Mark a deliberate shortcut** that has a known ceiling (global lock, O(n²) scan, naive heuristic) with a comment `shortcut: <the limit>, <when to upgrade>` (older code may say `ponytail:`). List them with `git grep -nE '(#|//|/[*]) ?(shortcut|ponytail):'`; a marker with no upgrade trigger is debt that rots, flag it `no-trigger`.
 - **Never lazy about:** understanding the problem, input validation at trust boundaries, error handling that prevents data loss, security, accessibility, calibration real hardware needs, anything explicitly requested. Pure core logic (business rules, view-logic cores) has 100% unit test coverage (`skills/ai-sdlc/references/dev-qa-pattern.md` § 7). Other non-trivial code (glue, one-off scripts) leaves at least ONE runnable check behind (a small assert-based self-check or one test file); trivial one-liners need none.
 
-- Never write or open report-style HTML files with large embedded data (for example a code-graph visualization, or a test/coverage report) in the workspace: they burn tokens and context. For code questions use `project_search`; write other documents and reports as Markdown or plain text.
+- Never write or open report-style HTML files with large embedded data (for example a code-graph visualization, or a test/coverage report) in the workspace: they burn tokens and context. For code questions use `project_search`; write other documents and reports as Markdown or plain text. Exception: the test runner's own HTML report, opened to investigate a failure and never committed.
 
 ## 3. Search Before Edit
 

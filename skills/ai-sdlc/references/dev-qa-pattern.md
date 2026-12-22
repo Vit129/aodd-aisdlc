@@ -71,7 +71,7 @@ A bug that recurs gets a guard, not a reminder in prose: add a lint rule, guard 
 
 1. **The Headless Domain Core:**
    - Business/domain rules live in the BE layer; FE calls them and never computes a domain rule itself. Pure client-side view-logic cores (`core.js` / `*.ts`) are headless modules tested via `[FE-UT]`.
-   - *Placement Test:* Can this function run in a plain Node/Python process without a browser, DOM, React context, or network mocks? If yes → belongs in Core.
+   - *Placement Test:* `rules/coding.md` (Placement test).
    - *Language Decoupling:* Core logic must NEVER hardcode human language strings. If a calculation produces labeled output, it accepts an optional `labels` parameter with defaults imported from a string module.
    - *Formula Parsing:* User formula inputs (e.g. `"65000+2500"`) must be evaluated through a safe arithmetic parser (`evalExpression`) in Core, never raw `eval()`.
 2. **Check Before Adding (Reuse Analysis):** `phase2-existing-asset-scan.md`; extending a shared function follows `phase2-reuse-retest.md`.

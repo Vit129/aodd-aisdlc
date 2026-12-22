@@ -3,6 +3,20 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.21.0] - 2026-12-22
+
+### Added
+- Add app-verification and reflect (#224) (`d32eefe`)
+- Run every sdlc-review with one fresh reviewer and dev/QA attack briefs (#227) (`ff6758b`)
+
+### Documentation
+- Credit pstack as a source of the working rules (#222) (`43c5508`)
+- Add seven rules adapted from pstack, with sources (#223) (`7c7aeb7`)
+- Add eight working rules adapted from pstack (#225) (`d0a7abf`)
+- Add environment check, BLOCKED result and symptom-fix review (#226) (`c45094c`)
+- Name the sdlc-review reviewer in the delegation table (#228) (`a4e7acb`)
+- Settle seven conflicting instructions and merge repeated rules (#229) (`03512aa`)
+
 ## [0.20.0] - 2026-12-21
 
 ### Changed

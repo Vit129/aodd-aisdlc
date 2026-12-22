@@ -61,9 +61,10 @@ pattern for future features, a failed one is a documented dead end not worth ret
 
 ```
 ### Test Results — [Timestamp]
-- Total: [N] | Passed: [N] | Failed: [N]
+- Total: [N] | Passed: [N] | Failed: [N] | Blocked: [N]
 - [platform-specific context line — ENV/Mode for web-api, Platform/ENV for mobile]
 - Failed tests: [list or "none"]
+- Blocked: [scenario: what is missing, or "none"]
 ```
 
 Run the feature's own tests first, the full suite only after they pass.
@@ -71,6 +72,6 @@ Run the feature's own tests first, the full suite only after they pass.
 **Chat output (summary only — never dump the full report to chat):**
 ```
 ✅ Tests recorded to $AODD_PLANS/<slug>/qa-audit.md
-Passed: [N]/[N] | Failed: [N]
+Passed: [N]/[N] | Failed: [N] | Blocked: [N]
 ```
 Each failure adds four lines: test name, locator or request, expected, received. No stack traces or log dumps.

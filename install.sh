@@ -140,14 +140,87 @@ copy_file() {  # copy_file <src> <dest>
   [ "$DRY" = 1 ] || { mkdir -p "$(dirname "$d")"; cp "$s" "$d.aodd-new" && { if [ -x "$s" ]; then chmod +x "$d.aodd-new"; fi; mv -f "$d.aodd-new" "$d"; }; }
 }
 
+# copy_file for a whole file list in one process: python3 starts once per tree, not several tools per file.
+# Keep the messages and the replace-by-rename in step with copy_file. Exit 3 = --check found drift.
+read -r -d '' COPY_TREE_PY <<'PYCOPY' || true
+import os, sys
+
+src, dest, skip, check, dry, no_backup = sys.argv[1:]
+files = [f for f in os.fsdecode(sys.stdin.buffer.read()).split("\n") if f and f != skip]
+umask = os.umask(0)
+os.umask(umask)
+
+
+def say(line):
+    sys.stdout.buffer.write(os.fsencode(line + "\n"))
+    sys.stdout.buffer.flush()
+
+
+def read(path):
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
+def same(a, b):  # like cmp -s: a file that cannot be read differs
+    try:
+        return read(a) == read(b)
+    except OSError:
+        return False
+
+
+def write(path, data, mode):  # like cp: a new file gets the mode under the umask, an existing one keeps its own
+    with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode & 0o777), "wb") as handle:
+        handle.write(data)
+
+
+drift = False
+try:
+    for name in files:
+        s, d = src + "/" + name, dest + "/" + name
+        exists = os.path.exists(d)
+        differs = not (exists and same(s, d))
+        if check == "1":
+            if differs:
+                say("DRIFT   " + d)
+                drift = True
+            continue
+        if differs:
+            if not exists:
+                say("NEW     " + d)
+            elif no_backup == "1":
+                say("UPDATE  " + d)
+            else:
+                say(f"UPDATE  {d} (old content kept as {d}.aodd-bak)")
+                if dry != "1":
+                    write(d + ".aodd-bak", read(d), os.stat(d).st_mode)
+            if dry != "1":
+                os.makedirs(os.path.dirname(d), exist_ok=True)
+                new = d + ".aodd-new"
+                write(new, read(s), os.stat(s).st_mode)
+                if os.access(s, os.X_OK):
+                    os.chmod(new, os.stat(new).st_mode | (0o111 & ~umask))
+                os.replace(new, d)
+        if dry != "1":
+            os.makedirs(dest, exist_ok=True)
+            with open(dest + "/.aodd-installed-files.new", "ab") as manifest:
+                manifest.write(os.fsencode(name + "\n"))
+except OSError as error:
+    sys.exit(f"error   copy failed: {error}")
+sys.exit(3 if drift else 0)
+PYCOPY
+
 copy_tree() {  # copy_tree <relative dir> [dest root] [source root]: every file except tests and caches
-  local rel="$1" f DEST="${2:-$DEST}" SRC="${3:-$SRC}"
+  local rel="$1" list skip="" rc=0 DEST="${2:-$DEST}" SRC="${3:-$SRC}"
   [ -d "$SRC/$rel" ] || return 0
-  while IFS= read -r f; do
-    if [ "$INHERIT_WORKFLOW" = 1 ] && [ "$f" = rules/ai-sdlc-workflow.md ]; then continue; fi
-    copy_file "$SRC/$f" "$DEST/$f"
-    [ "$CHECK" = 1 ] || [ "$DRY" = 1 ] || { mkdir -p "$DEST"; echo "$f" >> "$DEST/.aodd-installed-files.new"; }
-  done < <(cd "$SRC" && find "$rel" -type f ! -name 'test_*.py' ! -name '*.pyc' ! -path '*/__pycache__/*' ! -path '*/git-hooks/*' ! -name '.DS_Store' | sort)
+  list="$(cd "$SRC" && find "$rel" -type f ! -name 'test_*.py' ! -name '*.pyc' ! -path '*/__pycache__/*' ! -path '*/git-hooks/*' ! -name '.DS_Store' | sort)" ||
+    { echo "error   cannot list the files under $SRC/$rel" >&2; exit 1; }
+  [ "$INHERIT_WORKFLOW" = 1 ] && skip=rules/ai-sdlc-workflow.md
+  printf '%s\n' "$list" | python3 -I -c "$COPY_TREE_PY" "$SRC" "$DEST" "$skip" "$CHECK" "$DRY" "${AODD_NO_BACKUP:-0}" || rc=$?
+  case "$rc" in
+    0) ;;
+    3) DRIFT=1 ;;
+    *) echo "error   could not copy $rel into $DEST (exit $rc)" >&2; exit 1 ;;
+  esac
 }
 
 copy_module() {  # copy_module <module> <dest root>: optional/<module>/{skills,agents,rules,hooks,scripts,schedules,docs}

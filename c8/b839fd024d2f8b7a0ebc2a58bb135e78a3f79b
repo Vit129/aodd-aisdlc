@@ -1,0 +1,43 @@
+docs/skill-learning.md
+  s_309d3939b3be73::t_e935cf7bb7f496 35
+rules/ai-sdlc-workflow.md
+  s_309d3939b3be73::t_86365f7ebc56df 58,94,98
+rules/coding.md
+  s_309d3939b3be73::t_57f0f4a5d86060 57
+rules/playwright/mobile.md
+  s_309d3939b3be73::t_944befee829cd8 21
+rules/playwright/pw-coding-standards.md
+  s_309d3939b3be73::t_1ef72f9d9fe0cf 53-55
+skills/ai-sdlc/phases/phase2-architect-design.md
+  s_309d3939b3be73::t_ac37ef4a7cc3f4 28
+skills/ai-sdlc/phases/phase5-qa-verify.md
+  s_309d3939b3be73::t_74ee6061480e29 45
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_309d3939b3be73::t_8557167b7a74a2 91,180,214
+skills/ai-sdlc/references/bug-hunt.md
+  s_309d3939b3be73::t_dc7ea577233085 45
+skills/ai-sdlc/references/dev-qa-pattern.md
+  s_309d3939b3be73::t_ff3e68d42ff14d 74
+skills/debug/SKILL.md
+  s_309d3939b3be73::t_dd0984fcfce1d8 19
+skills/delivery-workflow/SKILL.md
+  s_309d3939b3be73::t_79e556ea193081 132
+skills/delivery-workflow/references/full-cycle.md
+  s_309d3939b3be73::t_d02ec65546f36a 35-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c8b839fd024d2f8b7a0ebc2a58bb135e78a3f79b",
+  "prompts": {},
+  "sessions": {
+    "s_309d3939b3be73": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1976048-ac00-4bf5-b214-14bbd661c0e4",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

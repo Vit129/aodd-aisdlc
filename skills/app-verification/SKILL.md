@@ -44,6 +44,8 @@ Reason: <one or two sentences, naming anything else that could explain the resul
 - **Real path:** act as the user does (click, type, run the command). Internal setters and test-only endpoints prove nothing about the app.
 - **Real data shape:** build inputs with the app's own code. A hand-written mock can agree with the bug it should catch.
 - **Action and result:** capture both, plus the side effect (file written, row added, message sent).
+- **Every way in:** when a feature has two routes to the same result (add and edit, menu and shortcut), drive each one. A test named after one route may use the other.
+- **Readable proof:** open every screenshot before citing it. A page caught while loading or fading in proves nothing.
 - **Safe modes are claims too:** check what a dry run or test mode really skips by watching files and network calls.
 - **Isolation:** own port, own data folder, own browser profile. Never drive the instance the user is working in.
 - **Cleanup:** stop only processes this run started, by PID. Keep the evidence and name its folder.

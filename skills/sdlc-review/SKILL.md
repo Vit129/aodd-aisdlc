@@ -36,6 +36,11 @@ Read in this order:
 4. Read any standard the user requested, such as
    `skills/ai-sdlc/references/dev-qa-pattern.md`. Use the originating spec when available.
    Review all paths even when no domain checklist applies.
+5. Run it as `references/reviewer.md` says: one fresh reviewer subagent (main alone for a
+   documentation-only diff), then check its findings yourself. Its attack briefs: `references/attack-dev.md` for product code,
+   `references/attack-qa.md` for tests, both when both changed.
+
+`interrogate` (several reviewers at once, same file) is off: only when the user asks for it.
 
 Report in the `rules/coding/review-report.md` shape: findings most severe first, tagged
 🔴 High / 🟡 Med / 🟢 Low, each with verified file:line and a concrete failing case.

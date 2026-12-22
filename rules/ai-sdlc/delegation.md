@@ -56,7 +56,8 @@ Read, search and run commands/tests with the small tier, write code with the mid
 | Code lookup (`project_search` or rg) | small tier returns file paths + edges | the editing or reviewing tier reads in full every file it will edit or judge |
 | Run an approved build / test / deploy, verify a page | small tier reports pass/fail + output excerpt | big tier re-checks the excerpt against the brief |
 | Write or change code | middle tier, from the big tier's brief | main reviews every diff |
-| Debug, plan, brief, review a diff | big tier (main session) | main |
+| Debug, plan, brief, read a worker's diff | big tier (main session) | main |
+| `/sdlc-review` | one fresh big-tier reviewer (`skills/sdlc-review/references/reviewer.md`) | main checks every finding |
 
 A small-tier result is input, not a conclusion. The advisor (big tier only, never middle/small) gives an opinion only and does no work; call it only when the user asks or approves a suggestion. Pass a curated brief: decision, options, constraints, evidence; it sees none of the conversation. At most two advisor calls per task, then tell the user.
 

@@ -410,3 +410,15 @@ Q = T / "prune-first"                                      # (c) first run witho
 assert "PRUNE" not in run("--core-only", extra={"CLAUDE_HOME": str(Q)}) and (Q / "rules/stale.md").exists()
 assert (Q / ".aodd-installed-files").is_file()
 print("ok - installer manifest pruning")
+
+# Tree copy: an executable source stays executable; a copy that fails stops the installer with a message.
+X = T / "copy home"                                        # a path with a space
+run("--core-only", extra={"CLAUDE_HOME": str(X / "ok")})
+assert os.access(X / "ok/scripts/audit.py", os.X_OK) and not os.access(X / "ok/scripts/check_html.py", os.X_OK)
+(X / "bad").mkdir()
+(X / "bad/skills").write_text("a file where the folder belongs")
+p = subprocess.run(["bash", str(ROOT / "install.sh"), "--core-only"], capture_output=True, text=True,
+                   stdin=subprocess.DEVNULL, env={**env, "CLAUDE_HOME": str(X / "bad")})
+assert p.returncode != 0 and "error   could not copy skills" in p.stderr and "Traceback" not in p.stderr, p.stderr
+assert "state   " not in p.stdout, p.stdout
+print("ok - tree copy mode and failure")

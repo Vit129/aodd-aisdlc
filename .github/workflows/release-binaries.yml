@@ -2,10 +2,14 @@ name: release-binaries
 
 # On a v* tag, build aodd-hooks for the three supported machines and attach the binaries
 # (each with a SHA-256 file) to the GitHub Release for that tag. scripts/fetch-hooks-binary.sh downloads them.
+# A pull request that changes this file runs the same builds without attaching anything, so a retired runner shows up there.
+# Runner labels: https://github.com/actions/runner-images#available-images
 
 on:
   push:
     tags: ["v*"]
+  pull_request:
+    paths: [".github/workflows/release-binaries.yml"]
 
 permissions:
   contents: write
@@ -13,13 +17,13 @@ permissions:
 jobs:
   build:
     strategy:
-      fail-fast: true
+      fail-fast: false  # one missing runner must not cancel the other machines
       matrix:
         include:
-          - os: macos-14
+          - os: macos-26
             target: aarch64-apple-darwin
             asset: aodd-hooks-darwin-arm64
-          - os: macos-13
+          - os: macos-26-intel
             target: x86_64-apple-darwin
             asset: aodd-hooks-darwin-x86_64
           - os: ubuntu-latest
@@ -36,11 +40,16 @@ jobs:
           workspaces: hooks-rs
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }} --manifest-path hooks-rs/Cargo.toml
+      - name: Run the built binary
+        run: |
+          file "hooks-rs/target/${{ matrix.target }}/release/aodd-hooks"
+          "hooks-rs/target/${{ matrix.target }}/release/aodd-hooks" paths home
       - name: Package with checksum
         run: |
           cp "hooks-rs/target/${{ matrix.target }}/release/aodd-hooks" "${{ matrix.asset }}"
           shasum -a 256 "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
       - name: Attach to the release
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

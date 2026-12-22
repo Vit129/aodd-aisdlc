@@ -173,7 +173,10 @@ fn hook(sub: &str, stdin: &str, env: &[(&str, String)]) -> (i32, String) {
     }
     cmd.envs(env.iter().map(|(k, v)| (*k, v.as_str())));
     let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-    child.stdin.take().unwrap().write_all(stdin.as_bytes()).unwrap();
+    // A disabled hook exits without reading stdin, so the pipe may already be closed.
+    if let Err(e) = child.stdin.take().unwrap().write_all(stdin.as_bytes()) {
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "{e}");
+    }
     let out = child.wait_with_output().unwrap();
     (out.status.code().unwrap_or(-1), String::from_utf8_lossy(&out.stdout).into_owned())
 }

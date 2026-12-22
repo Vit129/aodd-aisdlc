@@ -94,6 +94,8 @@ why it exists — check `git blame`/`git log -p` on it and its callers. Red flag
 and reconsider, not push through: modifying an existing test to make it pass (behavior changed,
 not the test), removing error handling because it looked unnecessary. A refactor that breaks an
 existing test means the refactor is wrong, not the test.
+When asked why something is the way it is, also read the PR discussion that introduced it, and keep
+apart what the authors recorded, what you infer, and what the record does not answer.
 
 **Refactoring moves, when a real smell is present** (don't apply these speculatively — see §2):
 nesting 3+ levels deep → guard clauses/early returns; a function past ~50 lines doing multiple
@@ -102,6 +104,10 @@ object or two distinct functions. Split a function or file by job (it does sever
 things, so it is hard to read or test), never only to hit a line count, and never into helpers
 that exist just to make a function shorter; the 300–400 line target in §6 is a signal to look,
 not a reason to split.
+
+**Model the states:** about to add a flag that has to agree with another flag, or yet another arm to a
+lengthening if/else? Use one state value, union or table instead. Keep simple code when the shape is
+small and unlikely to grow.
 
 **Boundary check** — most bugs hide where two things disagree about a contract: verify
 casing/shape consistency at serialization boundaries (camelCase vs snake_case, date formats),

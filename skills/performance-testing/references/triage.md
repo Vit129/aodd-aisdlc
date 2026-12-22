@@ -81,8 +81,11 @@ Measure (Baseline) → Isolate Layer (TTFB vs Transfer vs Render) → Profile Ro
 
 ## 6. Benchmark & Speedup Sanity Check
 
-Before reporting a speedup or comparing options, verify four things from real runs:
+Before reporting a speedup or comparing options, verify five things from real runs:
 1. **The real work ran:** confirm payloads, DB writes, or endpoints were not hitting errors, stubs, or an unintended cache.
 2. **Same runtime configuration:** compare production/release builds, flags, and warm vs. cold caches evenly across sides.
 3. **Repeatability:** run alternating A/B trials (≥ 5 runs when choosing between options), report median and range, and mark differences within run-to-run noise as inconclusive.
 4. **Measured limiter:** identify the bottleneck from a separate profiler or counter run (CPU, I/O wait, lock, query, or load generator), never from reading code and never report timings from a profiled run.
+5. **Within limits:** compare the result with bandwidth and core limits, and state the gain as a share of end-to-end time (speeding up a part that takes 10% of the run gains at most about 11%).
+
+**Fixing slow work:** try in this order, cheapest first, and stop when the target is met: don't do it; don't do it again; do it less; do it later; do it off the user's path; do it concurrently; do it cheaper.

@@ -49,7 +49,9 @@ Text is the weakest guard: nothing fails when an agent skips it. For a repeated 
 3. **Test** of the behavior.
 4. **Rule or doc text**, only for judgment calls.
 
-Prove a new check or test fails on the real past mistake before trusting it. In a proposal's `Prevention`, name the level and why a higher one does not work.
+Prove a new check or test fails on the real past mistake before trusting it. Once a lint, test or blocking hook
+enforces a written rule, delete the prose that says the same thing, keeping at most a pointer (an advisory hook
+only reminds, so its rule stays). In a proposal's `Prevention`, name the level and why a higher one does not work.
 
 ## Where to write it (first rung that fits — Hermes order)
 

@@ -1,7 +1,7 @@
 ---
 disable-model-invocation: true
 name: housekeeping
-version: 0.1.0
+version: 0.1.1
 description: >
   AODD housekeeper. Cleans build caches, merged worktrees, old chat history,
   session leftovers, and reviews memory consolidation — dry-run first, deletes only after approval.
@@ -22,7 +22,7 @@ description: >
 
 0. Needs a cleanup script that supports a dry-run and an `--apply` mode (build caches, merged worktrees, old session logs). The package does not ship one; write it for your machine first, guarded against anything not clearly disposable.
 1. Run your own local cleanup script in dry-run (e.g. `bash scripts/housekeeping.sh` in your workspace — not shipped by this package). It is mechanical — hand it to a small-tier subagent if the output is long, asking for: per-step counts + any path that looks NOT disposable.
-2. Judge the list: flag anything that isn't clearly a cache/merged branch/old log (e.g. an unmerged branch, a recent session, a dir with uncommitted work).
+2. Judge the list: flag anything that isn't clearly a cache/merged branch/old log (e.g. an unmerged branch, a recent session, a dir with uncommitted work). Worktrees: `git-safety` § Removing worktrees.
 3. Show the human: per-step summary, flagged items, estimated MB. Ask once: apply?
 4. Approved → run the script with `--apply`, report MB freed + failed steps.
 5. A step that fails twice in a row → fix the script (system), not just this run.

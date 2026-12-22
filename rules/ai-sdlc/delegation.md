@@ -63,6 +63,7 @@ A small-tier result is input, not a conclusion. The advisor (big tier only, neve
 - Do it yourself when the job is one short command, one lookup, or a file main must read anyway: a helper re-reads cold.
 - Data over ~300 lines or 40KB (ingest, scrape, dump) goes to a small-tier subagent or a local script that prints a short summary.
 - The subagent sees none of this conversation: pass the facts it needs. `aodd-hooks delegation-nudge` reminds after 8 lookups in a row.
+- Fix round, retry or follow-up: start a fresh subagent with the original brief, later directives, the previous report and the branch. Resume the old one only when it holds state that is costly to move (uncommitted work, a live process).
 - A background CLI agent gets `</dev/null` (`docs/codex.md`); check within a few minutes that it works.
 
 ## Effort ladder

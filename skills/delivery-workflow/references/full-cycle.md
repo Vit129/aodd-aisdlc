@@ -32,11 +32,9 @@ Update the living docs the change affects (for example product, architecture, de
 3. Push the commit, create the tag, create the hosted release (SKILL.md § Tag and GitHub release).
 4. Deploy or install the same commit, then verify the live target (SKILL.md § Publish, deploy, and recovery).
 
-**`skip`:**
-1. On `skip`, add the change to CHANGELOG.md under an `Unreleased` heading, the same as any other change. Do not add a version heading, create a tag, or create a release page.
-2. Confirm the merged inputs have the required passing evidence; run affected checks where evidence no longer applies.
-3. Deploy or install that commit, then verify the live target reports it.
-4. Report the build number where the repo has one. No tag, no release page.
+**`skip`:** no version heading, tag or release page (SKILL.md § Version contract).
+1. Add the change to CHANGELOG.md under `Unreleased`.
+2. Do steps 2 and 4 above for the merged commit, and report its build number where the repo has one.
 
 ## 6. Report
 

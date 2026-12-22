@@ -42,7 +42,7 @@ After Phase 5 verification passes, invoke `/sdlc-review` on the full diff (using
 **Traceability table** (before sign-off, in the progress file): one row per Phase 1 requirement and Phase 2 NFR → the test(s) that cover it → result. A requirement with no test is a gap: add the test or record why not. The auditor checks against this table.
 
 **Release or deploy after this feature:** satisfy the release gate in `rules/coding/release.md`
-(security/pen test, performance, audit, version + changelog), reusing valid results without a separate Test-Before-Deliver run.
+(security, performance, version + changelog; an audit only when the user approves one), reusing valid results without a separate Test-Before-Deliver run.
 
 **Update `ai-sdlc-task-progress.md` now.** Record the verification results and leave the pre-merge
 review task open until its result is recorded. Mark the feature Done once all applicable tasks pass;

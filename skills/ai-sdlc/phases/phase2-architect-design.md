@@ -25,7 +25,7 @@ requirements, schema consistency) → `skills/ai-sdlc/references/dev-qa-handoff.
 ## 1. Mock and Gate 1 (Requirement path)
 
 Run a brief Architecture/API/DB feasibility check alongside the mock so Gate 1 approves both UX and technical feasibility. Classify technical readiness from observed evidence as one of: `Ready`, `Local prerequisite` (one parent task), `Cross-cutting prerequisite` (shared baseline/infra), `Technical change` (requires an ADR), or `Blocked dependency` (stop and name what blocks).
-- **Existing FE stack:** build the screens directly on the real frontend stack behind one mock data layer served from `openapi.yaml` (no throwaway HTML mock double-build), plus a compact `Screen | Covers Req | States (empty/loading/error)` table in `plan-<slug>.md`.
+- **Existing FE stack:** on a prototype branch, build the screens directly on the real frontend stack behind one mock data layer served from `openapi.yaml` (no throwaway HTML mock double-build), plus a compact `Screen | Covers Req | States (empty/loading/error)` table in `plan-<slug>.md`.
 - **Greenfield (no FE stack yet):** build an openable HTML mock at `$AODD_PLANS/<slug>/mock-<slug>.html` plus the `Screen | Covers Req | States` table in `plan-<slug>.md`. For non-UI work, show the flow, structure, and data shapes in HTML. Validate and open it as described in `skills/ai-sdlc/phases/phase1-interview.md` § HTML validity. Show the result, using an artifact tool when available, and print its absolute path and the quoted `open` or `xdg-open` command.
 
 For UI work, also take screenshots at the smallest and largest supported widths (`uxui-designer` responsive-design) and look at both before

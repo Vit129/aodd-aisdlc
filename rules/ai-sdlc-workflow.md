@@ -55,7 +55,7 @@ many callers or screens it reaches, and whether it was "fixed" before (git log).
 Wide reach: list every affected place in a short plan; QA checks each. A multi-file change that adds or splits files states a
 file separation plan first. A new feature or "do it all and report back": `chief-of-staff` full, which invokes `ai-sdlc` itself.
 A port (same behaviour, new language, framework or test tool): the old system is the oracle, `skills/ai-sdlc/references/port-parity.md`.
-Failed once on general logic, or many small symptoms on one screen: stop patching; Phase 1 lists all symptoms, QA turns each into a check that fails now, find the shared cause, fix, re-run all (GUI layout/parity rounds: `rules/gui-fixes.md`; effort-ladder escalation: `rules/ai-sdlc/delegation.md`). When unsure between two sizes, pick the smaller, unless the change reaches many files or callers.
+A fix that keeps failing: rethink after 2 attempts, stop after 3 (`skills/ai-sdlc/references/bug-hunt.md`). Many small symptoms on one screen: stop patching; Phase 1 lists all symptoms, QA turns each into a check that fails now, find the shared cause, fix, re-run all (GUI layout/parity rounds: `rules/gui-fixes.md`; effort-ladder escalation: `rules/ai-sdlc/delegation.md`). When unsure between two sizes, pick the smaller, unless the change reaches many files or callers.
 
 **Baseline floor, any path:** `ARCHITECTURE.md` never collapses (`rules/product-design.md`); the Existing Asset Scan runs
 for anything that adds a function, component, helper or query (`skills/ai-sdlc/phases/phase2-existing-asset-scan.md`);
@@ -91,11 +91,11 @@ One owner per phase; the main thread switches hats and dispatches the subagents.
 Phase 2 QA half, Phase 3 (RED), Phase 5 (sign-off); never patches product code to pass a test. Reviewer: `rules/coding/review-report.md` on the Phase 4 diff after Phase 5 verification passes. Auditor: on the CEO's yes only (`docs/audit.md`).
 
 - **Phase 2 design (Requirement path):** two subagents, Dev and QA, in parallel (`phase2-architect-design.md`). Other paths: the main thread designs alone.
-- **Phase 4 code:** one subagent, so no two agents write a shared file; split only along disjoint files, each with a stated scope.
+- **Phase 4 code:** one subagent, so no two agents write a shared file (a GUI or layout fix: the main session, `rules/gui-fixes.md`); split only along disjoint files, each with a stated scope.
 
 ## Documents
 
-On the Requirement path before Gate 1, keep decisions in the plan and mock and leave repo docs and code untouched.
+On the Requirement path before Gate 1, keep decisions in the plan and mock and leave repo docs and code untouched; screens built on the real stack as the mock live on a prototype branch.
 After approval, write the implementation design files from `skills/ai-sdlc/phases/phase2-architect-design.md`.
 Root living docs (`PRODUCT.md`, `DESIGN.md`, `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md`) follow `rules/product-design.md`.
 Propose a `docs:` commit (plus `feat(ui-proto):` for Requirement+UI real-stack prototype screens) before Phase 3/4. The Phase 4 GREEN commit is `feat:`/`fix:` with test evidence.

@@ -88,8 +88,7 @@ never implied by "Page Objects come before scripts" as a blanket phase rule.
 | Encrypted → fixture (plain text) | hardcoded plain text | PDPA fields, health data, PII — DbService encrypts/decrypts |
 | Non-sensitive → fixture file | hardcoded in `.ts` (or the repo's fixture format) | companyCode, customerCode, invoiceNumber |
 
-`process.env.X` in a fixture is allowed ONLY for sensitive fields — business data must be
-hardcoded in the fixture file, never read from `.env`.
+What may read `process.env`: `rules/playwright/pw-coding-standards.md` § Environment Configuration.
 
 Encrypted fields (PDPA, health data, PCI-DSS) — fixture holds plain text (DbService
 encrypts/decrypts on insert/verify), except PCI-DSS fields which must be masked
@@ -178,7 +177,7 @@ Combined tags can be used across Dev and QA (`[Infra]`, `[Backend]`, `[Frontend]
 
 Use a `## Phase status` checklist in the same progress file for both standalone and full-flow work:
 one line per phase, plus `debug`, `incident` or `deploy` lines when used (a bug always has both `debug`
-and `incident`; `incident` is skipped only for a cosmetic fix: typo, wording, formatting), and a final `retro` line.
+and `incident`; `incident` is skipped only for a cosmetic fix), and a final `retro` line.
 A line is ticked when its skill ran (`- [x] design: /design → mock-<slug>.html`) or when it was
 skipped with its reason and evidence (`- [x] design: skipped (Logic path, no new files)`). An
 unticked line means not decided yet, so the done gate reminds about it at stop. The gate entries
@@ -212,7 +211,7 @@ same problem across features.
 Resume ("ทำต่อ" / "continue") = read the feature's progress file and continue.
 
 1. Read the progress file; verify every path in `## Artifacts` still exists. If one is missing, warn before resuming.
-2. If `handoff.md` exists next to it, read it before anything else.
+2. If `handoff.md` exists next to it, read it next, before starting any work.
 3. Read `## Checkpoint`: check out its branch, confirm its sha is in history, and start from its `Next`.
    If the sha is missing or the Checkpoint is older than the last ticked task, trust the ticks instead.
 4. Otherwise read Phase status and resume at the first `[ ]` task or applicable pending approval.

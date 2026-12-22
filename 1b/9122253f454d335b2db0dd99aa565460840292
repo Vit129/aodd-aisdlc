@@ -1,0 +1,19 @@
+hooks-rs/src/memory/tests.rs
+  s_7baebd543448e6::t_ad57c8d487a86d 176-179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1b9122253f454d335b2db0dd99aa565460840292",
+  "prompts": {},
+  "sessions": {
+    "s_7baebd543448e6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2725400a-16b1-4746-911a-131de2ec8920",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+rules/coding/review-report.md
+  s_7baebd543448e6::t_c9358dbc3d24f0 32-34
+skills/git-safety/SKILL.md
+  s_7baebd543448e6::t_c9358dbc3d24f0 5-6,35-37
+  s_7baebd543448e6::t_dd92c4b2ccff6e 38
+rules/ai-sdlc/delegation.md
+  s_7baebd543448e6::t_c9358dbc3d24f0 66
+skills/housekeeping/SKILL.md
+  s_7baebd543448e6::t_c9358dbc3d24f0 4,25
+skills/performance-testing/references/triage.md
+  s_7baebd543448e6::t_c9358dbc3d24f0 84,89-91
+docs/credits.md
+  s_7baebd543448e6::t_9325134562d1ba 37-48
+docs/skill-learning.md
+  s_7baebd543448e6::t_c9358dbc3d24f0 52-54
+rules/coding.md
+  s_7baebd543448e6::t_c9358dbc3d24f0 97-98,110
+  s_7baebd543448e6::t_b55b16cd9faa20 108-109
+  s_7baebd543448e6::t_3a177b89cd2298 111
+skills/ai-sdlc/references/bug-hunt.md
+  s_7baebd543448e6::t_c9358dbc3d24f0 5,7-9,28-30,33-34,56-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3ea5118032cb54bb231d6dd4245289e5ad319a98",
+  "prompts": {},
+  "sessions": {
+    "s_7baebd543448e6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2725400a-16b1-4746-911a-131de2ec8920",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

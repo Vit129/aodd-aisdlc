@@ -1,0 +1,26 @@
+rules/coding/review-report.md
+  s_0dcd1783eb1f8d::t_39a5ee3e297422 23
+  s_0dcd1783eb1f8d::t_5df11f9f99e92c 27
+skills/ai-sdlc/phases/phase5-qa-verify.md
+  s_0dcd1783eb1f8d::t_3a1368b2e58ed0 12-19
+skills/ai-sdlc/references/ai-sdlc-progress-spec.md
+  s_0dcd1783eb1f8d::t_6bf8b64b86024d 238-239
+skills/ai-sdlc/references/qa-automation-loop.md
+  s_0dcd1783eb1f8d::t_23f72a5aab42ba 64,67,75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6c1ffb856ce73d112fb1eef071684ed535815605",
+  "prompts": {},
+  "sessions": {
+    "s_0dcd1783eb1f8d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801422e6-896b-47d5-9fbe-cc277ffe8929",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Vit129 <Vit129@users.noreply.github.com>"
+    }
+  }
+}

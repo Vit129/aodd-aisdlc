@@ -2,11 +2,11 @@
 
 Load before diagnosing or proposing a fix for any bug or failing test.
 
-## 1. Clarify before guessing
+## 1. Look before asking
 
-If the symptom, expected behavior, environment, or reproduction steps are unclear, stop and
-ask the user using the Phase 1 interview (`skills/ai-sdlc/phases/phase1-interview.md`),
-one question at a time, before forming any hypothesis.
+If the symptom is unclear, first try to reproduce it and read the logs yourself. Ask the user only
+when the expected behavior is unknown or you lack access or data, using the Phase 1 interview
+(`skills/ai-sdlc/phases/phase1-interview.md`), one question at a time.
 
 ## 2. Reproduce first
 
@@ -25,9 +25,13 @@ this order:
 2. **Source trace** (read callers, callees, state mutations, and config in the actual path).
 3. **Tagged instrumentation** (temporary, clearly tagged logs removed before finishing).
 
+For a hang, a spinning process or a memory leak, capture a profile or heap snapshot from the live
+process before theorising from source.
+
 ## 4. Ranked hypotheses and experiment ledger
 
-List 3 to 5 ranked hypotheses for why the traced path fails. Test the cheapest disproof first.
+List 3 to 5 ranked hypotheses for why the traced path fails. Among cheap tests, run the one that rules out the most first.
+If it worked before, use `git bisect` (or halve the input or config).
 Keep a short experiment ledger as you go:
 
 | # | Hypothesis | Cheapest disproof | Result | Status |
@@ -49,5 +53,6 @@ When the real fix is out of scope, say so and call the patch a stopgap.
 Before writing a fix, verify that your confirmed root cause explains every observed symptom,
 log line, and caller in the blast radius. Then hand off to `/implement` on the Logic path
 (`rules/ai-sdlc-workflow.md`): write a failing regression test (RED), apply the minimal fix
-(GREEN), confirm no other callers or invariants broke, and invoke `/incident` once the fix is
+(GREEN), confirm no other callers or invariants broke, repeat the original failing steps on the
+surface where the bug was seen (screen, CLI, API), and invoke `/incident` once the fix is
 verified (exempting cosmetic fixes only).

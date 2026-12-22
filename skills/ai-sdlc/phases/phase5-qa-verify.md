@@ -9,6 +9,14 @@ when they cover the delivered source and relevant inputs; run missing or invalid
 (parent workflow § Verification evidence). Every automated
 test still carries its `[TS-XXXX]`/`[TC-XXXX]` ID and obeys the core facts in `rules/ai-sdlc-workflow.md`. This phase is verification only — no new scenarios get invented here; route missing cases, failures, empty coverage, or unavailable environments by `skills/ai-sdlc/references/ai-sdlc-progress-spec.md` § Verification routing.
 
+**Environment check (before the first run against a running app or shared environment):** confirm four things and record them with the results:
+1. URL and environment are the intended ones.
+2. The build or version contains the change under test.
+3. Login works with the role the scenario needs.
+4. The test data exists and is in the expected state.
+
+If one is not ready, do not run the scenarios that need it: record them as `BLOCKED: <what is missing>`, never FAIL or PASS. A check nobody can answer is `NOT VERIFIED: <why>`; the run may go on, and the result says so.
+
 **Test runs:** run and report as the runner's skill says (`skills/playwright-testing/references/workflow.md`
 § 3. Test Execution) and `skills/ai-sdlc/references/qa-automation-loop.md` § Test Results.
 

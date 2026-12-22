@@ -235,7 +235,8 @@ Route Phase 5 verification results and resumed work by recorded evidence:
 | Current task passes, but other tasks or pre-merge review remain unverified | Continue to the next `[ ]` task; do not mark the feature Done |
 | Missing case found during verification, stale scenarios, or unclear whether E2E/Playwright is needed | Return to Phase 3 (an empty E2E/scenario table is never N/A on its own) |
 | E2E/automation is not needed, with Gate 2-approved rationale and recorded manual verification results | Eligible to mark Done once all remaining tasks and review pass |
-| E2E fails, or required environment, device, or report is unavailable | Keep the task `[ ]` open; never assume deferral or mark PASS |
+| E2E fails | Keep the task `[ ]` open; never assume deferral or mark PASS |
+| Required environment, build, login, test data, device, or report is unavailable | Record `BLOCKED: <what is missing>` (not FAIL), keep the task `[ ]` open, and rerun once it is ready; never assume deferral or mark PASS |
 
 ## Checkpoint rule
 

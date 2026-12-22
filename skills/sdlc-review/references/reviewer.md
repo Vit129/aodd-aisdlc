@@ -1,8 +1,12 @@
 # How the review runs
 
-Every `/sdlc-review` uses one fresh reviewer subagent: it did not write the change, so it does not share the
+Every `/sdlc-review`, except a documentation-only diff, uses one fresh reviewer subagent: it did not write the change, so it does not share the
 author's assumptions. Asking for a review is the yes for this one run; still announce its model and effort
 (tier and effort for reviews: `rules/ai-sdlc/delegation.md`, `rules/effort/models.json`).
+
+**Documentation-only diff** (every changed file is prose for people, such as a README, notes or a changelog): main
+reviews it alone, in the same report shape. Rules, skills, agent instructions, hooks and config are code, whatever
+their file type, so one such file in the diff brings the reviewer back.
 
 ## Steps
 

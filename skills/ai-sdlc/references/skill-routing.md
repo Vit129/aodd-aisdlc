@@ -32,6 +32,7 @@ the handling skill after triage, not a bypass around it.
 | Bounded subtask: search files, read/summarize logs, classify, extract facts, run build/test/lint, git/ops mechanics | small-tier subagents, several in parallel; the big model plans and judges. See `rules/ai-sdlc/delegation.md` |
 | Read/map code ("where is X", "who calls Y") | `project_search` first, rg as the fallback, then a small-tier subagent for broad sweeps; the big model reads every file it will edit itself |
 | Verify an implemented feature | `/quality` for Phase 5 |
+| Prove a claim on the running app; create or refresh a project's `verify-<app>` skill | `app-verification` |
 | Review a diff, workspace or PR | `/sdlc-review`, with project standards and the originating spec |
 | Review a plan or design without a diff | Use `rules/coding/review-report.md` with the originating spec and project standards |
 | Check feature status or where to resume | `/progress` |
@@ -40,6 +41,7 @@ the handling skill after triage, not a bypass around it.
 | Bug or issue investigation | `/debug` before proposing or applying a fix |
 | Port, rewrite or test-suite migration that keeps behaviour | `references/port-parity.md`: differential harness against the old system, first divergence, fingerprinted bug classes, human-approved cutover |
 | Looping or context nearly full | `skills/ai-sdlc/references/course-check.md` (writes `$AODD_PLANS/[FEATURE]/handoff.md` per `references/ai-sdlc-progress-spec.md` § Resume protocol) |
+| Lessons from the current session | `/reflect` (user-invoked) |
 | Post-incident RCA | `/incident` after a verified fix |
 | Independent audit of a "Done" claim | on the CEO's yes, `python3 scripts/audit.py --confirmed` (never a worker-briefed subagent) |
 | Cross-provider second opinion or stuck investigation | The `agy` / `codex` Claude Code plugins if installed; brief with a curated summary, not the raw transcript |

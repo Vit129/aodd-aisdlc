@@ -41,6 +41,11 @@ When evidence rules out a hypothesis, revert the edits made for it before testin
 
 ## 5. Cross-check every clue before a fix
 
+Write one line first: `Root cause: <X> because <Y>`, where Y is a mechanism you observed, not the symptom in other words ("it is undefined").
+Without that line, these edits mark a symptom fix: a null guard where it crashed; a `catch` that hides the error; a type or lint suppression;
+a retry, sleep or longer timeout; a skipped test, looser assertion or updated snapshot; a special case for the failing input.
+When the real fix is out of scope, say so and call the patch a stopgap.
+
 Before writing a fix, verify that your confirmed root cause explains every observed symptom,
 log line, and caller in the blast radius. Then hand off to `/implement` on the Logic path
 (`rules/ai-sdlc-workflow.md`): write a failing regression test (RED), apply the minimal fix

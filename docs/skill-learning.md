@@ -36,7 +36,8 @@ contradict each other. Learn from evidence, not from every remark:
 - **A plainly wrong skill step** (a command that fails, a path that does not exist) is fixed when noticed.
 
 A session-end reviewer may file what it saw as a `skill-proposal-*.md` in `$AODD_REPORTS/` (listed at the
-workspace's session start until it is filed to `done/`); nothing is applied before the user approves.
+workspace's session start until it is filed to `done/`); nothing is applied before the user approves. `/reflect` checks
+those proposals and the current session together, and is the one place where they are decided.
 Ordinary tool errors are normal work, not lessons.
 
 ## Fix it at the highest level that works

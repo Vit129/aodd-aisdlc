@@ -96,5 +96,19 @@
       "Add a new button to the header",
       "Run pytest on the tests directory"
     ]
+  },
+  "app-verification": {
+    "positive": [
+      "Prove on the running app that the discount fix really works",
+      "ลองใช้จริงแล้วขอหลักฐานว่าปุ่มบันทึกทำงาน",
+      "Make a verify skill for this repo so agents can drive the app",
+      "The verify skill is out of date, audit its feature map",
+      "พิสูจน์ให้ดูหน่อยว่าหน้านี้เร็วขึ้นจริงไหม"
+    ],
+    "negative": [
+      "Write test cases for the login page",
+      "Review this pull request",
+      "กดปุ่ม save แล้วข้อมูลไม่ขึ้นเลย"
+    ]
   }
 }

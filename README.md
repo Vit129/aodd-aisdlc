@@ -232,7 +232,7 @@ Developed and maintained by the **aodd-aisdlc contributors** and **Claude** (Ant
 
 ## Credits
 
-Many of the working rules here adapt ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan ([poteto](https://x.com/poteto)), MIT License. They include reader load, looking where grep stops, attacking the premise, speedup checks, the visual parity baseline, proof by run and the decision trail. Thank you!
+Many of the working rules here adapt ideas from pstack, made by [poteto](https://x.com/poteto) (Lauren Tan). Every borrowed rule, its source file and sentence, and the licenses are in [docs/credits.md](docs/credits.md). They include reader load, looking where grep stops, attacking the premise, speedup checks, the visual parity baseline, proof by run and the decision trail. Thank you!
 
 ## License
 

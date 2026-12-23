@@ -2,8 +2,8 @@
 name: playwright-testing
 description: >
   Write, run, fix or heal Playwright / Mobilewright tests for web, API and mobile: "เขียน Playwright test", "รัน e2e", "test fail แก้ให้", "fix failing tests", visual regression, axe-core accessibility, component tests. Not for discussion-only questions about testing, or unit tests outside Playwright.
-version: 1.3.0
-last_improved: 2026-11-30
+version: 1.3.1
+last_improved: 2026-12-23
 ---
 
 # Playwright Testing
@@ -48,6 +48,8 @@ Selector/wait/`waitForTimeout` rules live in `rules/playwright/` (loaded via Req
 - **Selector breaks after UI refactor** — hardcoded CSS/text selectors break silently (`rules/playwright/` § Locators).
 - **Healing loop overwrites correct assertions** — auto-heal can change `toEqual` to `toContain` just to pass. Always review healed assertions before committing.
 - **Page Object state leak between tests** — shared PO instances carry state across tests. Instantiate fresh PO in each test's Arrange block.
+- **Computed totals drift with no test change** — the app treats a missing flag as on (`flag !== false`), so a fixture without that key pulls in extra data. Set every optional boolean the page reads explicitly in the fixture.
+- **Element moved behind a tab** — the locator is right but the element is never visible, so the click times out. Check the live DOM first, then add a tab-switching method to the Page Object and call it inside the action, not in each spec.
 - **Screenshot baseline mismatch on CI** — macOS vs Linux font rendering differs. Always generate baselines on CI, not locally.
 - **DB seed not cleaned up** — data written via db-writer persists and pollutes later tests. Always teardown in `afterEach` or use transaction rollback.
 - **Automated visit wipes real data** — a dev server wired to production backends will happily save from a headless run. Before any automated visit, stub every write (`page.route('**/*', r => r.request().method() === 'POST' ? r.fulfill(...) : r.continue())`) and GET-snapshot the remote data first.

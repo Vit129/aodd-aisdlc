@@ -2,8 +2,8 @@
 name: git-safety
 description: >
   Git and PR moves that lose or misplace work: "ลบ branch", "branch นี้ merge แล้วยัง", "push เพิ่มเข้า PR", "สร้าง worktree", "git push -u", "clean up branches", deleting a branch, pushing to a possibly merged PR, branching with uncommitted work. Not for resolving a merge conflict.
-version: 0.1.9
-last_improved: 2026-12-22
+version: 0.1.10
+last_improved: 2026-12-23
 origin: auto-captured
 ---
 
@@ -35,6 +35,7 @@ Basic rules apply (two tasks on two branches, never push main). These are the ve
 ## Removing worktrees
 - Take paths from `git worktree list`, never typed from memory, and check that no other session or process is using the worktree.
 - Uncommitted tracked edits: show the diff and ask first. Untracked files: name them before dropping them.
+- `git worktree remove` refuses while untracked files remain. Run `git -C <worktree> status --short` first and delete only the probe or temp files you created yourself; do not reach for `--force`.
 
 ## Rewriting history to change an identity
 - `git filter-repo --mailmap` fixes author/committer only; a `Co-authored-by: <old email>` trailer in the message needs `--replace-message` too. Bundle first (`git bundle create .tmp/<repo>.bundle --all`), then check `git log --branches --tags --format='%ae%n%ce%n%B' | grep -ci <old>` is 0 and the HEAD tree hash is unchanged. Push main with `--force-with-lease=main:<old sha>`, then `--force --tags`. Other clones must `reset --hard origin/main`, never pull. Changing the email does not change who owns the copyright.

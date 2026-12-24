@@ -8,7 +8,7 @@ workflow takes precedence.
   `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md`, across standalone calls and
   `/ai-sdlc`. Run `python3 hooks/_aodd_paths.py plans` from the project directory
   with the installed resolver to find the plans root, including any project override.
-- Read that file first. A writing phase can create it if missing, using the same
+- Read that file first. Single-sitting work may have none (the plan holds its evidence); otherwise a writing phase can create it, using the same
   `skills/ai-sdlc/references/ai-sdlc-progress-spec.md` template as `/ai-sdlc`.
   Update only the phase's own entries in place. Read-only `/progress` and
   `/sdlc-review` never create or update it. A review can run on a diff without a feature slug.
@@ -34,7 +34,7 @@ Paths beginning with `phases/` or `references/` below are relative to `skills/ai
 | `implement` | `phases/phase4-dev-implement.md` | Feature slug | Requirement Gates 1–2 and Ready for coding, or RED on Logic path | Implemented slices and GREEN results | `quality` |
 | `quality` | `phases/phase5-qa-verify.md` | Feature slug | Implementation tasks checked off | Verification results and evidence | `sdlc-review` |
 | `sdlc-review` | `references/review-coverage.md` | Git range, PR number, workspace, or feature slug resolving to a diff | A diff exists | Findings and Coverage line | none |
-| `deploy` | `skills/delivery-workflow/SKILL.md` | Feature slug | Quality PASS evidence, latest review with no open 🔴 High finding, applicable gates recorded | Authorized delivery results | `delivery-workflow` |
+| `deploy` | `skills/delivery-workflow/SKILL.md` | Feature slug | Quality PASS evidence, required review with no open High or Med, applicable gates recorded | Authorized delivery results | `delivery-workflow` |
 | `incident` | `references/incident-record.md` | Feature slug and failure evidence | A fixed and verified failure | Incident record and its location | none |
 | `debug` | `references/bug-hunt.md` | Feature slug and symptom | None | Confirmed cause and RED regression test. After the verified fix, always runs `incident` | `implement` |
 | `progress` | `references/ai-sdlc-progress-spec.md` | Feature slug | None | Current phase, first open task, and applicable entry | from progress |

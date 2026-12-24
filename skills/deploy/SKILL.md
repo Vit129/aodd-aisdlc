@@ -8,13 +8,13 @@ description: >
 
 `rules/ai-sdlc-workflow.md` takes precedence.
 
-Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` first.
+Check evidence in `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md`, or the plan for single-sitting work.
 Use `skills/ai-sdlc/references/phase-skills.md`.
 
 Check all three for the revision to deliver:
 
 - `quality` passed with verification evidence.
-- The latest `sdlc-review` is available, has a Coverage line, and has no open 🔴 High finding.
+- Where a review is required (`rules/coding.md` § 7): the latest `sdlc-review` has a Coverage line and no open 🔴 High or 🟡 Med finding.
 - The path's applicable gates are explicitly approved and recorded.
 
 If any check fails, stop. List what failed and which skill can produce the

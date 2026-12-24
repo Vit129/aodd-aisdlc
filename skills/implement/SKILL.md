@@ -8,7 +8,7 @@ description: >
 
 `rules/ai-sdlc-workflow.md` takes precedence.
 
-Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` first.
+Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` (single-sitting work: the plan) first.
 Use `skills/ai-sdlc/references/phase-skills.md`. Require Gates 1–2 recorded and Ready
 for coding from `design` and `test-plan` on the Requirement path. On the Logic
 path, start with the RED test from `debug` for a bug, or establish RED at this entry

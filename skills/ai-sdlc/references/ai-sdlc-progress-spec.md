@@ -15,7 +15,7 @@
 - [Verification routing](#verification-routing)
 - [Checkpoint rule](#checkpoint-rule)
 - [Decision trail](#decision-trail)
-- [Changes after Gate 2 (append-only)](#changes-after-gate-2-append-only)
+- [Changes after Gate 1 (append-only)](#changes-after-gate-1-append-only)
 - [Incremental update rule](#incremental-update-rule)
 - [Rollback protocol](#rollback-protocol)
 
@@ -150,6 +150,7 @@ Status: In Progress | Completed
 - Plan: $AODD_PLANS/<slug>/plan-<slug>.md
 - Design mock (Requirement): $AODD_PLANS/<slug>/mock-<slug>.html
 - Architecture / Design: $AODD_PLANS/[FEATURE]/[FEATURE]-architecture.md
+- API / data, when changed: openapi.yaml, $AODD_PLANS/<slug>/db-schema.md
 
 ## Tasks
 - [ ] [Infra] Storage setup — migration/schema/env config
@@ -231,6 +232,7 @@ Route Phase 5 verification results and resumed work by recorded evidence:
 | Evidence / state | Next step |
 |---|---|
 | Phase 5 verification fails for a task | Return to Phase 4 on that same task (keep `[ ]`, log run and root cause per `## Rollback protocol` and `qa-automation-loop.md` § Test Results) |
+| Review finds a problem | Phase 4 → test the affected part → review only the fix |
 | Current task passes, but other tasks or pre-merge review remain unverified | Continue to the next `[ ]` task; do not mark the feature Done |
 | Missing case found during verification, stale scenarios, or unclear whether E2E/Playwright is needed | Return to Phase 3 (an empty E2E/scenario table is never N/A on its own) |
 | E2E/automation is not needed, with Gate 2-approved rationale and recorded manual verification results | Eligible to mark Done once all remaining tasks and review pass |
@@ -248,11 +250,11 @@ names first, so its sha exists on the branch. It is the durable resume point acr
 
 For a long run the user is not watching, keep `## Decisions` in the progress file: append-only, one line per decision as `time | phase | decision | why | evidence | result`. Evidence is a commit, `file:line`, PR or artifact path. Log forks chosen, pivots or reverts with their trigger, and blockers, not every action. A wrong call gets a new line that supersedes the old one; never edit an old line. Before the final report, check that each line's evidence resolves. It is not `## Checkpoint` (where to resume, overwritten) and not `ARCHITECTURE.md` (lasting product decisions). Lines are plain text, never `- [ ]`, so the done gate never counts them as open tasks.
 
-## Changes after Gate 2 (append-only)
+## Changes after Gate 1 (append-only)
 
-A scope or requirement change after Gate 2 (tasks handed to implementation) never rewrites the approved plan
+A scope or requirement change after Gate 1 never rewrites the approved plan
 in place and never starts a second plan for the same feature. Append to `## Changes` in `plan-<slug>.md`:
-`<date> | before -> after | reason | affected tasks`. Set each affected task back to `[ ]` (or add a new task),
+`<date> | before -> after | reason | affected tasks | approver`. The owner approves a change of scope or user-visible behavior; an internal technical one may name the Dev or QA Lead. No new gate. Set each affected task back to `[ ]` (or add a new task),
 update the paired living doc, and tell whoever holds those tasks. The newest row wins; the plan text above it is
 read together with the rows, so there is one source and no two documents can disagree.
 A change that adds a new capability, not a change to this one, is a new feature with its own plan.

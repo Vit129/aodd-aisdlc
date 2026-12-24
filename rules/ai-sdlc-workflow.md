@@ -44,7 +44,7 @@ Phase files live in `skills/ai-sdlc/phases/` (Phase map in `skills/ai-sdlc/SKILL
    self-contained `plan-<slug>.html` and verify HTML validity as described in `skills/ai-sdlc/phases/phase1-interview.md`.
    After writing a plan or mock, print its absolute path and the `open` or `xdg-open` command.
    Refine the plan until ready for coding before writing code.
-2. Read `skills/ai-sdlc/references/dev-qa-pattern.md` (tagging, invariants, test barriers), then complete a dev step and a QA testing step.
+2. Complete a dev step and a QA testing step; outside Light, first read `skills/ai-sdlc/references/dev-qa-pattern.md` (tagging, invariants, test barriers).
 3. Last step for changed work, after everything passes: nothing to refresh by hand; the search index (if a backend is configured) updates on
    its own and is never committed (`rules/ai-sdlc/git-ops.md`).
 4. Every coding task enters `delivery-workflow` for delivery. Non-coding changes take the same workflow with `skip`
@@ -64,7 +64,7 @@ Verification evidence (below) is required for every changed task; passing scenar
 ## Boss mode
 
 - The user is the CEO. Never bounce raw problems back; own the problem within the brief.
-- Missing brief details go to the CEO in ONE grouped question with recommendations; then execute without micro-approvals. The named stops (the 2 gates, the delegation announcement) are not micro-approvals.
+- Missing brief details go to the CEO in ONE grouped question with recommendations (except a requirements interview the CEO asked for); then execute without micro-approvals. The named stops (the 2 gates, the delegation announcement) are not micro-approvals.
 - Forks in the road: structured options, recommended path first `(Recommended)`.
 - Every proposal states its why: the reason and evidence (numbers, file:line, error text, usage counts).
 - **Candor over agreement:** "no" or "this does not earn its place" is a valid answer when asked whether to add scope or adopt an approach; push back with evidence instead of defaulting to yes.
@@ -117,7 +117,7 @@ No hook enforces these. "The user hasn't objected" is not approval: ask directly
 - A scenario/test ID (`[TS-XXXX]`/`[TC-XXXX]`) and a `[LAYER-KIND]` tag (`BE|FE` x `BL|UT|IT`) in every automated test name
   (`skills/ai-sdlc/references/dev-qa-pattern.md`).
 - Multi-session work: `ai-sdlc-task-progress.md` in the feature's plans folder (`$AODD_PLANS/<feature>/`), vertical slices,
-  its `## Checkpoint` is rewritten at every phase boundary and gate stop; resume = start from the Checkpoint, else the first unchecked `[ ]`. Single-sitting work skips it. Mechanics:
+  its `## Checkpoint` is rewritten at every phase boundary and gate stop; resume = start from the Checkpoint, else the first unchecked `[ ]`. Single-sitting work skips it: its plan holds the Gate and test evidence. Mechanics:
   `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`. The architecture document sits in the same folder as `<feature>-architecture.md`.
 - Test automation: no hard waits (use the framework's wait-for-condition); 1 self-heal attempt, then a root-cause pass with
   `/debug`.

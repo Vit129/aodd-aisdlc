@@ -51,6 +51,8 @@ Phase 5 checks no import of it remains. A small change to an existing screen sta
 
 For non-UI work, write `$AODD_PLANS/<slug>/<slug>-architecture.md` (affected files, separation plan, reuse table) and `brief.md` (goals, scope, acceptance criteria, decisions for `test-plan` and `implement`).
 
+With or without UI: a new or changed API writes `openapi.yaml`, and new or changed stored data writes `$AODD_PLANS/<slug>/db-schema.md` (formats: `skills/ai-sdlc/references/dev-qa-handoff.md` § Schema Consistency Check). Other work writes neither.
+
 Record durable decisions in `PRODUCT.md`, `DESIGN.md` (UI only), `PROJECT_STRUCTURE.md`, and `ARCHITECTURE.md`, and propose the Phase 2 commit(s) per `rules/ai-sdlc-workflow.md` § Documents before Phase 3.
 
 ## Closing Phase 2

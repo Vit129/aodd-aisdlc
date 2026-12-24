@@ -16,8 +16,8 @@ or the user says to stop. Having enough to start is not enough to end the interv
    interview first. Never ask a question the code or docs can answer; use the codebase's terms
    and note any ADR-worthy decision. For version-sensitive framework/API facts, verify primary
    docs (delegation mechanics: `rules/ai-sdlc/delegation.md`).
-2. Ask **one at a time** (`AskUserQuestion` where available), recommend an answer with its
-   reason, and resolve any contradiction with earlier answers or the code. If the kind of
+2. Questions follow `rules/ai-sdlc-workflow.md` § Boss mode; in an interview the CEO asked for, ask
+   **one at a time** (`AskUserQuestion` where available). Recommend an answer with its reason, and resolve any contradiction with earlier answers or the code. If the kind of
    change is unclear, settle that first.
 3. Draft no design and touch no product code during questioning. Keep decisions in the plan.
 

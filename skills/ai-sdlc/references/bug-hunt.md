@@ -6,7 +6,7 @@ Load before diagnosing or proposing a fix for any bug or failing test.
 
 If the symptom is unclear, first try to reproduce it and read the logs yourself. Ask the user only
 when the expected behavior is unknown or you lack access or data, using the Phase 1 interview
-(`skills/ai-sdlc/phases/phase1-interview.md`), one question at a time.
+(`skills/ai-sdlc/phases/phase1-interview.md`).
 
 ## 2. Reproduce first
 

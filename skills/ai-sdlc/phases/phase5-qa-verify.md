@@ -33,7 +33,7 @@ without it; `DONE_GATE_DOCSYNC=0` turns it off); folder tree, entry points or te
 **UI and auth checks:** UI work also gets the `uxui-designer` audit (WCAG AA included). If Phase 2 used an `openapi.yaml` mock data layer, verify no import of it remains in shipped code.
 Features with auth also run the access checks in `skills/security/references/rules.md` (401/403, no IDOR).
 
-After Phase 5 verification passes, invoke `/sdlc-review` on the full diff (using `skills/ai-sdlc/references/review-coverage.md`, `rules/coding/review-report.md`, and the matching domain checklist), checking two axes:
+After Phase 5 verification passes, for work that needs a review (`rules/coding.md` § 7), invoke `/sdlc-review` on the full diff (using `skills/ai-sdlc/references/review-coverage.md`, `rules/coding/review-report.md`, and the matching domain checklist), checking two axes:
 - **Standards Axis**: conforms to the project's coding standards
 - **Spec Axis**: faithfully implements the originating spec produced in Phase 1 and the design approved at Gate 1 (`rules/coding/review-report.md` step 1, **Approved design**)
 

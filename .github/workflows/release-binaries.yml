@@ -172,10 +172,12 @@ jobs:
             "aodd-hooks-linux-x86_64"
             "aodd-hooks-linux-x86_64.sha256"
           )
-          assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')
+          if ! assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name'); then
+            assets=""
+          fi
           missing=()
           for file in "${expected[@]}"; do
-            if ! printf '%s\n' "$assets" | grep -Fxq "$file"; then
+            if ! grep -Fxq "$file" <<<"$assets"; then
               missing+=("$file")
             fi
           done

@@ -21,3 +21,14 @@ same turn with the reproduction, root cause, fix and validation evidence: do not
 wait for the user to name it. This applies to single-sitting work without a progress file too. When a
 progress file exists, add an open `incident` line at RED and tick it when the record is written. The
 fix is not Done until the record exists.
+
+## Automated triage
+
+For unattended or isolated triage of a clean repo from a GitHub issue or report file, run:
+
+```bash
+python3 optional/schedules/scripts/bug_triage.py --repo <path> (--issue <num> | --report-file <path>) [--verify <cmd>] [--max-diff-lines 300] [--open-draft-pr] [--dry-run]
+```
+
+It works in a dedicated `triage/<slug>` git worktree, requires a failing repro test (RED) before fixing (GREEN), enforces the diff-line cap, writes a report or escalation note to `$AODD_REPORTS/triage-<slug>.md`, and never commits to `main`/`master` or auto-merges.
+

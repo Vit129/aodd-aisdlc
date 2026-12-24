@@ -3,6 +3,19 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.21.2] - 2026-12-24
+
+### Added
+- Slim skill catalog, optional rea, skill A/B eval (#236) (`869ca96`)
+
+### Documentation
+- Shrink what small tasks read and give conflicting rules one home (`dc6c6b5`)
+- Repair release links and close single-sitting and review gaps (`3bc5a4b`)
+
+### Fixed
+- Close guard holes in safety-guard, secret-read-guard, auditor-readonly and done-gate (`e8e522c`)
+- Check every pipe stage, secret globs, quoted branch names, done-gate test files (`1810f2e`)
+
 ## [0.21.1] - 2026-12-24
 
 ### Documentation

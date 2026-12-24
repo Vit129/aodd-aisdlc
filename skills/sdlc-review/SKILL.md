@@ -10,7 +10,7 @@ description: >
 
 Accept a Git range (`base..head`), a PR number, or `workspace`. With a feature slug,
 first read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` using
-`skills/ai-sdlc/references/phase-skills.md` to identify the intended diff and spec.
+`skills/ai-sdlc/references/phase-skills.md` to identify the intended diff, spec and approved design files.
 If the diff is missing or ambiguous, stop and ask for its scope. Review is read-only.
 Never create or edit files or change Git state. Return the report to the caller.
 

@@ -13,7 +13,7 @@ Guidelines for designing schemas, queries, and migrations.
 - Tables: plural snake_case (`users`, `order_items`)
 - Columns: singular snake_case (`first_name`, `created_at`)
 - Indexes: `idx_{table}_{columns}` (`idx_users_email`)
-- Foreign keys: `fk_{table}_{ref_table}` (`fk_orders_user_id`)
+- Foreign keys: `fk_{table}_{column}` (`fk_orders_user_id`); the column, not the referenced table, keeps two keys to the same table distinct
 
 ## Indexing
 - Index columns used in WHERE, JOIN, ORDER BY

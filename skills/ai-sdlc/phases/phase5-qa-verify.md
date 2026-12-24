@@ -35,7 +35,7 @@ Features with auth also run the access checks in `skills/security/references/rul
 
 After Phase 5 verification passes, invoke `/sdlc-review` on the full diff (using `skills/ai-sdlc/references/review-coverage.md`, `rules/coding/review-report.md`, and the matching domain checklist), checking two axes:
 - **Standards Axis**: conforms to the project's coding standards
-- **Spec Axis**: faithfully implements the originating spec produced in Phase 1
+- **Spec Axis**: faithfully implements the originating spec produced in Phase 1 and the design approved at Gate 1 (`rules/coding/review-report.md` step 1, **Approved design**)
 
 **UI and flow evidence:** a change that touches a UI or a user flow attaches a screenshot or video of the affected screens (for example `playwright-cli` video or screenshot) to the verification record or PR, not text alone.
 

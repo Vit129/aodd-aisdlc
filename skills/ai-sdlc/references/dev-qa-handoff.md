@@ -51,8 +51,22 @@ extract DB columns per table, diff them, fix mismatches. Persist the result so i
 re-derived every time a feature is touched:
 
 - API: the feature's `openapi.yaml` (`skills/ai-sdlc/phases/phase2-architect-design.md` § 2)
-- `$AODD_PLANS/[FEATURE]/db-schema.md` — `## Tables`, `## Service Methods`
+- `$AODD_PLANS/[FEATURE]/db-schema.md` — `## Tables` (format below), `## Service Methods`
   (seed/verify/cleanup signatures), `## Dependency Order` (FK levels)
+
+Under `## Tables`, give each table the feature adds or changes one row per column, so the migration can be checked
+column by column. For an existing table, list the columns the feature reads or writes and mark the new or changed ones:
+
+```markdown
+### orders (new)
+| Column | Type | Null | Default | Key / constraint | API field |
+|---|---|---|---|---|---|
+| id | bigint | no | identity | PK | id |
+| user_id | bigint | no | - | FK users.id, ON DELETE RESTRICT | userId |
+| status | varchar(20) | no | 'pending' | CHECK (pending, paid, cancelled) | status |
+```
+
+`API field` is `-` for a column the API does not expose.
 
 Check these files first before re-deriving schema from scratch on a feature that's already
 been through this once.

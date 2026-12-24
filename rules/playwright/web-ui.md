@@ -27,6 +27,7 @@ tests/web-testing/
 
 - Locator priority: `pw-coding-standards.md`. Scope with `getByTestId`, then target with `getByRole` inside it.
 - Multi-language apps: UI text lives in `[feature]Labels.ts` with every supported language; select with `process.env.LANG`; never hard-code visible text in one language.
+- Specs that run on several viewports: a control shown only at some widths (e.g. a mobile-only toggle) is used only in the projects that show it; branch on the viewport or project, not on `isVisible()`, which does not wait.
 - Anti-patterns (zero tolerance): hard waits (`pw-coding-standards.md`), `.nth(0)` / `.first()` without filtering (use `filter({ hasText })`), `{ force: true }`, `waitForLoadState('networkidle')` (wait for the specific API response), XPath by position.
 
 ## Synchronization and assertions

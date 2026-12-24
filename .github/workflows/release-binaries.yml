@@ -3,6 +3,7 @@ name: release-binaries
 # On a v* tag, build aodd-hooks for the three supported machines and attach the binaries
 # (each with a SHA-256 file) to the GitHub Release for that tag. scripts/fetch-hooks-binary.sh downloads them.
 # A pull request that changes this file runs the same builds without attaching anything, so a retired runner shows up there.
+# A manual workflow_dispatch run checks out an existing v* tag and builds only the selected targets so existing assets are not rebuilt or overwritten by default.
 # Runner labels: https://github.com/actions/runner-images#available-images
 
 on:
@@ -10,28 +11,121 @@ on:
     tags: ["v*"]
   pull_request:
     paths: [".github/workflows/release-binaries.yml"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing v* tag to check out and attach assets to"
+        required: true
+        type: string
+      build_darwin_arm64:
+        description: "Build and upload aodd-hooks-darwin-arm64"
+        required: false
+        default: false
+        type: boolean
+      build_darwin_x86_64:
+        description: "Build and upload aodd-hooks-darwin-x86_64"
+        required: false
+        default: false
+        type: boolean
+      build_linux_x86_64:
+        description: "Build and upload aodd-hooks-linux-x86_64"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      matrix: ${{ steps.resolve.outputs.matrix }}
+      has_targets: ${{ steps.resolve.outputs.has_targets }}
+    steps:
+      - name: Resolve tag and build matrix
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          BUILD_DARWIN_ARM64: ${{ inputs.build_darwin_arm64 }}
+          BUILD_DARWIN_X86_64: ${{ inputs.build_darwin_x86_64 }}
+          BUILD_LINUX_X86_64: ${{ inputs.build_linux_x86_64 }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          target_tag=""
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ -z "$INPUT_TAG" ] || [[ "$INPUT_TAG" != v* ]]; then
+              echo "Error: input 'tag' must be a v* tag." >&2
+              exit 1
+            fi
+            if ! gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${INPUT_TAG}" >/dev/null 2>&1; then
+              echo "Error: tag '${INPUT_TAG}' does not exist in ${GITHUB_REPOSITORY}." >&2
+              exit 1
+            fi
+            target_tag="$INPUT_TAG"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            target_tag="$REF_NAME"
+          fi
+
+          python3 - "$EVENT_NAME" "$BUILD_DARWIN_ARM64" "$BUILD_DARWIN_X86_64" "$BUILD_LINUX_X86_64" "$target_tag" <<'PY'
+          import json
+          import os
+          import sys
+
+          event_name, b_arm, b_x64, b_linux, tag = sys.argv[1:6]
+          all_targets = [
+              ("darwin_arm64", {
+                  "os": "macos-26",
+                  "target": "aarch64-apple-darwin",
+                  "asset": "aodd-hooks-darwin-arm64",
+              }),
+              ("darwin_x86_64", {
+                  "os": "macos-26-intel",
+                  "target": "x86_64-apple-darwin",
+                  "asset": "aodd-hooks-darwin-x86_64",
+              }),
+              ("linux_x86_64", {
+                  "os": "ubuntu-latest",
+                  "target": "x86_64-unknown-linux-gnu",
+                  "asset": "aodd-hooks-linux-x86_64",
+              }),
+          ]
+
+          if event_name == "workflow_dispatch":
+              flags = {
+                  "darwin_arm64": b_arm == "true",
+                  "darwin_x86_64": b_x64 == "true",
+                  "linux_x86_64": b_linux == "true",
+              }
+              include = [item for key, item in all_targets if flags[key]]
+          else:
+              include = [item for _, item in all_targets]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"tag={tag}\n")
+              fh.write(f"has_targets={'true' if include else 'false'}\n")
+              fh.write(f"matrix={json.dumps({'include': include})}\n")
+          PY
+
   build:
+    needs: prepare
+    if: needs.prepare.outputs.has_targets == 'true'
+    timeout-minutes: 30
     strategy:
       fail-fast: false  # one missing runner must not cancel the other machines
-      matrix:
-        include:
-          - os: macos-26
-            target: aarch64-apple-darwin
-            asset: aodd-hooks-darwin-arm64
-          - os: macos-26-intel
-            target: x86_64-apple-darwin
-            asset: aodd-hooks-darwin-x86_64
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            asset: aodd-hooks-linux-x86_64
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -49,9 +143,45 @@ jobs:
           cp "hooks-rs/target/${{ matrix.target }}/release/aodd-hooks" "${{ matrix.asset }}"
           shasum -a 256 "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
       - name: Attach to the release
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "aodd-hooks binaries"
-          gh release upload "$GITHUB_REF_NAME" "${{ matrix.asset }}" "${{ matrix.asset }}.sha256" --clobber
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --notes "aodd-hooks binaries"
+          gh release upload "$RELEASE_TAG" "${{ matrix.asset }}" "${{ matrix.asset }}.sha256" --clobber
+
+  verify:
+    needs: [prepare, build]
+    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - name: Verify all 6 release assets exist
+        run: |
+          expected=(
+            "aodd-hooks-darwin-arm64"
+            "aodd-hooks-darwin-arm64.sha256"
+            "aodd-hooks-darwin-x86_64"
+            "aodd-hooks-darwin-x86_64.sha256"
+            "aodd-hooks-linux-x86_64"
+            "aodd-hooks-linux-x86_64.sha256"
+          )
+          assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          missing=()
+          for file in "${expected[@]}"; do
+            if ! printf '%s\n' "$assets" | grep -Fxq "$file"; then
+              missing+=("$file")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "Missing release assets for ${RELEASE_TAG}:" >&2
+            for file in "${missing[@]}"; do
+              echo "  - $file" >&2
+            done
+            exit 1
+          fi
+          echo "All 6 release assets are present for ${RELEASE_TAG}."

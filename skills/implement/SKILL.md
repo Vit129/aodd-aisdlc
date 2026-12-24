@@ -2,6 +2,7 @@
 name: implement
 description: >
   Run AI-SDLC Phase 4 implementation for a feature with a ready plan or a Logic change entering TDD. Use when asked to implement an agreed slice or "ลงมือเขียนโค้ดตาม plan".
+disable-model-invocation: true
 ---
 
 # Implement

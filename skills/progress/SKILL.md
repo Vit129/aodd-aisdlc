@@ -2,6 +2,7 @@
 name: progress
 description: >
   Read a feature's existing AI-SDLC progress and report its current phase, first unfinished task, and next entry. Use for "ถึงไหนแล้ว", "สถานะงาน", or where to resume a feature. Use ai-sdlc when asked to execute the full workflow.
+disable-model-invocation: true
 ---
 
 # Progress

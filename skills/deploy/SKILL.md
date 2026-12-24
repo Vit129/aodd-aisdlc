@@ -2,6 +2,7 @@
 name: deploy
 description: >
   Check phase evidence before handing a feature to delivery-workflow for deployment. Use for "deploy", "ปล่อยงาน", or "ขึ้น production" after QA and code review. Delivery-workflow owns the delivery mechanics.
+disable-model-invocation: true
 ---
 
 # Deploy

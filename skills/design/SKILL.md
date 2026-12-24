@@ -2,6 +2,7 @@
 name: design
 description: >
   Run AI-SDLC Phase 2 architecture and design for a settled feature, including a mock for Gate 1. Use for "ออกแบบระบบ", "ทำ mock", interfaces, seams, or file separation. UI visual polish belongs to uxui-designer.
+disable-model-invocation: true
 ---
 
 # Design

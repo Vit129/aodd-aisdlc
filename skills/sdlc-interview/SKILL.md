@@ -2,6 +2,7 @@
 name: sdlc-interview
 description: >
   Run just the AI-SDLC requirements interview for a feature. Use to clarify scope or acceptance criteria, stress-test an idea, or when asked to "สัมภาษณ์ requirement". For the whole feature workflow use ai-sdlc.
+disable-model-invocation: true
 ---
 
 # Interview

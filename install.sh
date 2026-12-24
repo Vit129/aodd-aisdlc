@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Install aodd-aisdlc into a Claude Code home (default ~/.claude, override with CLAUDE_HOME).
 #   ./install.sh --check   # copies nothing: DRIFT <file> for each installed file that differs from this checkout; exit 1 on drift
-#   ./install.sh [--dry-run] [--detect] [--no-backup] [--claude-md] [--codex] [--agy] [--with memory,schedules | --all | --core-only] [--yes]
+#   ./install.sh [--dry-run] [--detect] [--no-backup] [--claude-md] [--codex] [--agy] [--with memory,schedules,rea | --all | --core-only] [--yes]
 #   ./install.sh --project <repo> [--project <repo> ...] [--dry-run] [--with memory | --core-only]   # per repository, see below
 # Project mode: the same files go into <repo>/.claude/, hooks are registered in its settings.json with paths
 # relative to $CLAUDE_PROJECT_DIR (committable), AGENTS.md gets the aodd block (Codex / Antigravity read it), and
 # the machine-wide parts (schedules, rea, Codex, Antigravity) are skipped. Every repo gets the same files, hooks and
 # block, so the result is identical wherever it runs. Paths matching AODD_COMPANY_PATHS are refused unless AODD_ALLOW_COMPANY=1. Backups are off (git is the backup).
 # Core (always): skills, agents, rules, hooks, scripts, docs; hooks registered in settings.json (additive,
-# idempotent, fail-open). Optional modules (optional/<name>/): memory, schedules. Asked one by one
+# idempotent, fail-open). Optional modules (optional/<name>/): memory, schedules, rea. Asked one by one
 # when run in a terminal; --with / --all / --core-only answer for you, --yes asks nothing (default: core only,
 # default schedule times). Add a module later by re-running with --with <name>.
 # Agents: the coding agents on this machine are detected (binary on PATH, or its home dir) and listed. In a
@@ -23,10 +23,11 @@
 # stay at their defaults, see hooks/_aodd_paths.py).
 set -euo pipefail
 
-DRY=0; CHECK=0; DRIFT=0; DETECT=0; AGENTS_SET=0; CLAUDE_MD=1; CODEX_ON=0; AGY_ON=0; YES=0; MODS_SET=0; MODS=""
-ALL_MODULES="memory schedules"
+DRY=0; CHECK=0; DRIFT=0; DETECT=0; AGENTS_SET=0; CLAUDE_MD=1; CODEX_ON=0; AGY_ON=0; YES=0; MODS_SET=0; CORE_ONLY=0; REA_KEPT=0; MODS=""
+ALL_MODULES="memory schedules rea"
 ORIG=("$@"); PROJECTS=()
 add_mod() { case " $MODS " in *" $1 "*) ;; *) MODS="${MODS:+$MODS }$1" ;; esac; }
+has_mod() { case " $MODS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 while [ $# -gt 0 ]; do
   a="$1"; shift
   case "$a" in
@@ -40,13 +41,13 @@ while [ $# -gt 0 ]; do
     --agy) AGY_ON=1; AGENTS_SET=1 ;;
     --yes|-y) YES=1 ;;
     --all) MODS_SET=1; for m in $ALL_MODULES; do add_mod "$m"; done ;;
-    --core-only) MODS_SET=1 ;;
+    --core-only) MODS_SET=1; CORE_ONLY=1 ;;
     --with) [ $# -gt 0 ] || { echo "--with needs a list" >&2; exit 2; }; MODS_SET=1
       for m in $(echo "$1" | tr ',' ' '); do
         [ "$m" = agent-memory ] && m=memory  # old module name, accepted silently for one more minor release
         case " $ALL_MODULES " in *" $m "*) add_mod "$m" ;; *) echo "unknown module: $m (modules: $ALL_MODULES)" >&2; exit 2 ;; esac
       done; shift ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -78,7 +79,7 @@ PROJECT_ROOT="${AODD_PROJECT_ROOT:-}"
 if [ -n "$PROJECT_ROOT" ]; then
   export AODD_NO_BACKUP=1   # git is the backup
   [ "$MODS_SET" = 1 ] || add_mod memory   # full by default: every module that works per repository
-  MODS=$(for m in $MODS; do [ "$m" = schedules ] || printf '%s ' "$m"; done); MODS="${MODS% }"
+  MODS=$(for m in $MODS; do [ "$m" = schedules ] || [ "$m" = rea ] || printf '%s ' "$m"; done); MODS="${MODS% }"
   MODS_SET=1; AGENTS_SET=1; CODEX_ON=0; AGY_ON=0   # Codex, Antigravity and the schedules/rea steps are machine-wide
   [ "$CLAUDE_MD" = 1 ] && echo "note    --claude-md has no effect in project mode (AGENTS.md is written instead)"
   echo "skip    schedules and rea: machine-wide (crontab, LaunchAgents, the rea MCP entry); run ./install.sh once for those"
@@ -237,6 +238,7 @@ if [ "$CHECK" = 1 ]; then
     for d in skills agents rules hooks scripts docs; do copy_tree "$d" "$h"; done
     { [ -f "$h/skills/memory/SKILL.md" ] || [ -f "$h/skills/memory/SKILL.md" ]; } && copy_module memory "$h"
     [ -f "$h/scripts/install-schedules.py" ] && copy_module schedules "$h"
+    [ -f "$h/skills/reverse-engineer-anything/SKILL.md" ] && copy_module rea "$h"
     return 0
   }
   check_home "$DEST"
@@ -245,10 +247,21 @@ if [ "$CHECK" = 1 ]; then
   if [ -z "$PROJECT_ROOT" ] && [ -f "$AGY_CHECK/hooks/_aodd_paths.py" ]; then
     echo "check   $AGY_CHECK"
     for d in skills agents rules docs; do copy_tree "$d" "$AGY_CHECK"; done
+    [ -f "$AGY_CHECK/skills/reverse-engineer-anything/SKILL.md" ] && copy_module rea "$AGY_CHECK"
     copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_CHECK/hooks/_aodd_paths.py"
   fi
   [ "$DRIFT" = 0 ] && echo "ok      no drift"
   exit "$DRIFT"
+fi
+
+# ---- keep an installed rea on upgrade unless --core-only was requested ---------------------------
+if [ -z "$PROJECT_ROOT" ] && [ "$CHECK" = 0 ] && [ "$CORE_ONLY" = 0 ] && ! has_mod rea \
+    && [ -f "$DEST/.aodd-installed-files" ] \
+    && grep -qxF "skills/reverse-engineer-anything/SKILL.md" "$DEST/.aodd-installed-files" \
+    && [ -f "$DEST/skills/reverse-engineer-anything/SKILL.md" ]; then
+  add_mod rea
+  REA_KEPT=1
+  echo "note    rea: existing install found, keeping it (use --core-only to remove it)"
 fi
 
 # ---- module choice -------------------------------------------------------------------------------
@@ -261,6 +274,9 @@ if [ "$MODS_SET" = 0 ] && [ "$YES" = 0 ] && [ -t 0 ]; then
   echo "Core installs always. Optional modules (add later with ./install.sh --with <name>):"
   ask "  memory: agents recall past decisions and lessons across sessions and projects. Install?" && add_mod memory
   ask "  schedules: weekly team review, cleanup report and backups run by themselves at times you pick. Install?" && add_mod schedules
+  if [ "$REA_KEPT" = 0 ]; then
+    ask "  rea: reverse-engineering skill and MCP setup for shipped binaries/packages. Install?" && add_mod rea
+  fi
 fi
 if [ "$AGENTS_SET" = 0 ] && [ "$YES" = 0 ] && [ -t 0 ]; then
   found codex && ask "  Codex found: also install into ${CODEX_HOME:-~/.codex}?" && CODEX_ON=1
@@ -273,9 +289,8 @@ elif [ "$AGENTS_SET" = 0 ]; then
   else found agy && echo "note    Antigravity found: add --agy to install into it"; fi
 fi
 if [ "$MODS_SET" = 0 ] && [ "$YES" = 0 ] && [ ! -t 0 ]; then
-  echo "note    not a terminal: installing core only (use --with memory,schedules or --all for modules)"
+  echo "note    not a terminal: installing core only (use --with memory,schedules,rea or --all for modules)"
 fi
-has_mod() { case " $MODS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 echo "modules core${MODS:+ $MODS}"
 # memory vault: optional. Asked only in a terminal without --yes, and only when the memory module is chosen.
 # Empty answer = the module is installed but inert (nothing is read or written centrally). Values go to settings.json env.
@@ -653,7 +668,7 @@ if has_mod schedules; then
   if [ "$DRY" = 1 ] || [ "${AODD_SCHEDULES_DRY_RUN:-0}" = 1 ]; then SP="$SRC/optional/schedules/scripts/install-schedules.py"; SDRY=(--dry-run); fi
   python3 "$SP" ${SDRY[@]+"${SDRY[@]}"} --modules "${MODS// /,}" ${SCHED_ARGS[@]+"${SCHED_ARGS[@]}"} || echo "warn    schedules were not installed (see above); re-run ./install.sh --with schedules"
 fi
-if [ -z "$PROJECT_ROOT" ]; then  # core, not a module: REA's own `rea setup` registers its MCP server (and skill) per client; AODD_REA_CMD replaces the launcher (tests)
+if has_mod rea && [ -z "$PROJECT_ROOT" ]; then  # optional module: REA's own `rea setup` registers its MCP server (and skill) per client; AODD_REA_CMD replaces the launcher (tests)
   if [ -n "${AODD_REA_CMD:-}" ]; then read -r -a REA <<<"$AODD_REA_CMD"
   elif command -v rea >/dev/null 2>&1; then REA=(rea)
   elif command -v npx >/dev/null 2>&1; then REA=(npx -y rea-agents@6.8.0)
@@ -668,7 +683,10 @@ if [ -z "$PROJECT_ROOT" ]; then  # core, not a module: REA's own `rea setup` reg
   fi
 fi
 if [ "$AGY_ON" = 1 ]; then  # Antigravity: its own installer (skills, agents, AGENTS.md block, agy hooks)
-  if [ "$DRY" = 1 ]; then bash "$SRC/install-agy.sh" --dry-run; else bash "$SRC/install-agy.sh"; fi
+  AGY_ARGS=()
+  [ "$DRY" = 1 ] && AGY_ARGS+=(--dry-run)
+  has_mod rea && AGY_ARGS+=(--with-rea)
+  bash "$SRC/install-agy.sh" ${AGY_ARGS[@]+"${AGY_ARGS[@]}"}
 fi
 echo "state   reports, plans and hook state live under \${AODD_HOME:-~/.aodd} (override: AODD_REPORTS, AODD_STATE, AODD_PLANS, AODD_WORKLOG, AODD_MEMORY; see README)"
 if [ -n "$PROJECT_ROOT" ]; then echo "review  git -C $PROJECT_ROOT status && git -C $PROJECT_ROOT diff   (nothing was committed)"; fi

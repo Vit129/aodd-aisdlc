@@ -3,6 +3,17 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.21.1] - 2026-12-24
+
+### Documentation
+- Add lessons on worktree cleanup, fixtures behind defaults, and validator tests (#232) (`ba9210b`)
+- Handle width-specific controls in multi-viewport specs (#233) (`83d7de2`)
+- Review against the approved design, and make the DB schema checkable by column (#234) (`8e75d47`)
+
+### Fixed
+- Build the macOS release binaries on runners GitHub still offers (#230) (`2ac0386`)
+- Stricter HTML check without false alarms, and a faster installer (#231) (`c1f5095`)
+
 ## [0.21.0] - 2026-12-22
 
 ### Added

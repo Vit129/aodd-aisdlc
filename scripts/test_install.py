@@ -129,50 +129,32 @@ second = run("--all", extra=menv)                                               
 assert snap == {p: p.read_bytes() for p in (M / "c").rglob("*") if p.is_file()}, "second run changed files"
 assert "UPDATE" not in second and "would register" not in second
 assert not list((M / "la").glob("*")), "schedules installer must not write launch agents under AODD_SCHEDULES_DRY_RUN"
-assert (M / "c/skills/reverse-engineer-anything/SKILL.md").is_file()             # rea is optional: installed by --all / --with rea
+assert not (M / "c/skills/reverse-engineer-anything").exists()                   # rea is optional: --all / --with rea only runs its setup
 assert "setup --client claude_code --yes" in REA_LOG.read_text()
 # core-only does not install rea or run rea setup
 REA_LOG.write_text("")
 run("--core-only", extra={"CLAUDE_HOME": str(M / "c-noreq")})
 assert not (M / "c-noreq/skills/reverse-engineer-anything/SKILL.md").exists()
 assert "setup --client" not in REA_LOG.read_text()
-# installed rea is kept when upgrading with --with memory, and removed by --core-only
-R = T / "rea-keep"
-renv = {"CLAUDE_HOME": str(R / "c"), "AODD_HOME": str(R / "a"), "AODD_LAUNCHAGENTS_DIR": str(R / "la")}
-run("--with", "rea", extra=renv)
-assert (R / "c/skills/reverse-engineer-anything/SKILL.md").is_file()
-assert "skills/reverse-engineer-anything/SKILL.md" in (R / "c/.aodd-installed-files").read_text().splitlines()
-REA_LOG.write_text("")
-out = run("--with", "memory", extra=renv)
-assert "note    rea: existing install found, keeping it (use --core-only to remove it)" in out, out
-assert (R / "c/skills/reverse-engineer-anything/SKILL.md").is_file()
-assert (R / "c/skills/memory/SKILL.md").is_file()
-assert "setup --client claude_code --yes" in REA_LOG.read_text()
-REA_LOG.write_text("")
-out = run("--core-only", extra=renv)
-assert not (R / "c/skills/reverse-engineer-anything/SKILL.md").exists()
-assert "keeping it" not in out
-assert "setup --client" not in REA_LOG.read_text()
-# install-agy.sh copies optional/rea/skills only when rea is chosen, and install.sh --check covers it
-RA = T / "rea-agy"
-direct_agy = subprocess.run(
-    ["bash", str(ROOT / "install-agy.sh")],
-    capture_output=True, text=True, stdin=subprocess.DEVNULL,
-    env={**env, "GEMINI_HOME": str(RA / "direct-g"), "AGY_HOME": str(RA / "direct-g/antigravity-cli")},
-)
-assert direct_agy.returncode == 0, direct_agy.stderr
-assert not (RA / "direct-g/antigravity-cli/skills/reverse-engineer-anything/SKILL.md").exists()
-ra_env = {"CLAUDE_HOME": str(RA / "c"), "GEMINI_HOME": str(RA / "g"), "AGY_HOME": str(RA / "g/antigravity-cli")}
-run("--core-only", "--agy", extra=ra_env)
-assert not (RA / "g/antigravity-cli/skills/reverse-engineer-anything/SKILL.md").exists()
-run("--with", "rea", "--agy", extra=ra_env)
-agy_rea_skill = RA / "g/antigravity-cli/skills/reverse-engineer-anything/SKILL.md"
-assert agy_rea_skill.is_file()
-rc, out = run_rc("--check", extra=ra_env)
+# REA owns its skill (`rea setup` writes it): no install run copies, overwrites, prunes or drift-checks it
+R = T / "rea-owned"
+renv = {"CLAUDE_HOME": str(R / "c"), "GEMINI_HOME": str(R / "g"), "AGY_HOME": str(R / "g/antigravity-cli")}
+rea_skill = R / "c/skills/reverse-engineer-anything/SKILL.md"
+run("--core-only", extra=renv)
+rea_skill.parent.mkdir(parents=True)
+rea_skill.write_text("written by rea\n")
+manifest = R / "c/.aodd-installed-files"
+manifest.write_text(manifest.read_text() + "skills/reverse-engineer-anything/SKILL.md\nskills/retired/SKILL.md\n")   # as left by 0.21.2 and older
+(R / "c/skills/retired").mkdir()
+(R / "c/skills/retired/SKILL.md").write_text("old\n")
+for args in (("--with", "memory"), ("--with", "rea", "--agy"), ("--core-only",)):
+    run(*args, extra=renv)
+    assert rea_skill.read_text() == "written by rea\n", args
+    assert "reverse-engineer-anything" not in manifest.read_text(), args
+assert not (R / "c/skills/retired/SKILL.md").exists()                            # other retired files are still pruned
+assert not (R / "g/antigravity-cli/skills/reverse-engineer-anything").exists()
+rc, out = run_rc("--check", extra=renv)
 assert rc == 0 and "no drift" in out, out
-agy_rea_skill.write_text("drifted\n")
-rc, out = run_rc("--check", extra=ra_env)
-assert rc == 1 and f"DRIFT   {agy_rea_skill}" in out, out
 # a user's own env value is kept, and no env is written when nothing is set
 run("--core-only", extra={"CLAUDE_HOME": str(M / "c2")})
 assert "env" not in json.loads((M / "c2/settings.json").read_text())

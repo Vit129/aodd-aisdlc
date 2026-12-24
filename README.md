@@ -98,7 +98,7 @@ In a terminal the installer asks about each optional module (one line each, defa
 
 | Flag | Effect |
 |---|---|
-| `--with memory,schedules` | install these modules (core is always installed; an installed `rea` is kept unless `--core-only` is given) |
+| `--with memory,schedules` | install these modules (core is always installed) |
 | `--all` / `--core-only` | every module / none |
 | `--yes` | ask nothing: core only unless `--with`/`--all` is given; schedules use their default times |
 | `--dry-run` | print everything, write nothing (also previews the schedule entries) |
@@ -158,13 +158,13 @@ Full by default: every module that works per repository (memory). `--core-only` 
 
 ## Optional modules
 
-Core works alone. Each module is a folder `optional/<module>/` with its own `skills`, `rules`, `hooks`, `scripts`, `schedules`; its hooks are registered only when you choose it.
+Core works alone. Each module is a folder `optional/<module>/` with its own `skills`, `rules`, `hooks`, `scripts`, `schedules`; its hooks are registered only when you choose it. `rea` is the exception: it ships no files, the installer only runs REA's own setup.
 
 | Module | Gives you | Details |
 |---|---|---|
 | `memory` | agents recall past decisions and lessons across sessions and projects | these are `aodd-hooks memory recall` (UserPromptSubmit), `memory write-scan` (PreToolUse), `memory session-start` and `dispatch SessionStart` = `memory project-memory start` (SessionStart); `memory recall` adds up to 5 pointers + a one-line gist from `knowledge/*.md` under `$AODD_MEMORY` and from Claude's auto-memory notes; `memory write-scan` refuses to store a real credential in a memory file and only advises (once per session) on an injection phrase or invisible unicode; `memory session-start` shows the project's last session digest and, in the workspace only, new reports, agent proposals and audits that need you |
 | `schedules` | weekly team review, cleanup report and backups run by themselves at times you pick | `scripts/install-schedules.py` writes cron lines (Linux) or launchd agents (macOS) with absolute paths resolved at install time; jobs run `scripts/aodd_job.py` |
-| `rea` | [REA](https://github.com/morluto/rea) skill and MCP setup for shipped binaries, Electron/JS apps, Android, firmware | copies `optional/rea/skills/reverse-engineer-anything` and runs `rea setup --client <claude_code, codex, antigravity> --yes` (`rea` on PATH, else `npx -y rea-agents@6.8.0`, needs Node; `--dry-run` passes `--dry-run`). Later, `aodd-hooks rea-check` reports installed vs latest and `rea doctor` per agent; `--update` upgrades `rea-agents` |
+| `rea` | [REA](https://github.com/morluto/rea) skill and MCP setup for shipped binaries, Electron/JS apps, Android, firmware | runs `rea setup --client <claude_code, codex, antigravity> --yes` (`rea` on PATH, else `npx -y rea-agents@6.8.0`, needs Node; `--dry-run` passes `--dry-run`). Later, `aodd-hooks rea-check` reports installed vs latest and `rea doctor` per agent; `--update` upgrades `rea-agents`. REA owns its skill: this package never copies, updates or removes it |
 
 Add one later: `./install.sh --with memory` (or `--with memory,schedules,rea`). For the standalone safety-guard plugin mod, see `optional/mods/safety-guard/`.
 
@@ -223,7 +223,7 @@ Tests point `AODD_HOME` at a temp directory and use stub models; no network, no 
 Delete the files this repo copied (for Codex: from `$CODEX_HOME`, also the block between the `aodd:begin` and `aodd:end` markers in `AGENTS.md` and the hook entries in `hooks.json`) from your Claude home, remove the matching hook entries from `settings.json` (or restore `settings.json.aodd-bak`) and the `@rules/ai-sdlc-workflow.md` line from `CLAUDE.md`, and optionally delete `~/.aodd`. Because the hook commands are fail-open, deleting only the hook files already makes them inert.
 
 - **Core**: `skills/{chief-of-staff,ai-sdlc,agent-ops}`, `agents/{auditor,advisor}.md`, `rules/ai-sdlc-workflow.md`, `rules/ai-sdlc/`, `rules/effort/`, `hooks/_aodd_paths.py` plus the `aodd-hooks` binary (`hooks/aodd-hooks`), which runs the core hooks as subcommands, `scripts/{audit,skill_learning_report,skill_trigger_eval,skill_ab_eval,agent_ops_gather}.py`, `docs/skill-learning.md`, plus the [standalone phase skills](skills/ai-sdlc/references/phase-skills.md) and the `env` keys you had it write.
-- **rea**: `skills/reverse-engineer-anything` and the MCP entry registered by `rea setup`.
+- **rea**: run `rea uninstall`; it removes the skill and the MCP entry that `rea setup` added.
 - **memory**: the `aodd-hooks memory recall|write-scan|session-start` entries and the three entries (`UserPromptSubmit`, `SessionStart`, and `memory-write-scan` under `PreToolUse`) in `settings.json`. Your `$AODD_MEMORY` notes are yours; the installer never touches them.
 - **schedules**: first `python3 <claude home>/scripts/install-schedules.py --uninstall` (removes the `# aodd:begin` ... `# aodd:end` cron block or the `com.aodd.*` launch agents; `--dry-run` previews), then delete `scripts/{install-schedules,aodd_job}.py` and `schedules/`.
 

@@ -56,7 +56,7 @@ fn dispatch_pre(payload: &Value) {
         }
     }
 
-    if matches!(tool, "Read" | "Bash" | "Edit" | "Write" | "MultiEdit") {
+    if matches!(tool, "Read" | "Bash" | "Edit" | "Write" | "MultiEdit" | "Grep" | "NotebookEdit") {
         if let Some(out) = secret_read_guard::decide(payload) {
             if let Some(hso) = out.get("hookSpecificOutput") {
                 if hso.get("permissionDecision").and_then(Value::as_str) == Some("deny") {

@@ -45,4 +45,9 @@ for name, pl in shapes.items():
 agy = {"session_id": "m4", "workspacePaths": [str(T)], "toolCall": {"name": "run_command", "args": {"CommandLine": f"cat {env}"}}}
 assert run_agy("pre", agy)["decision"] == "deny"
 assert run_agy("pre", {**agy, "session_id": "m4x", "toolCall": {"name": "run_command", "args": {"CommandLine": "ls"}}})["decision"] == "allow"
+# the installed matcher is "*", so these reach dispatch; dispatch must pass them to the guard
+for tool, inp, key in (("Grep", {"pattern": "K", "path": str(env)}, "permissionDecision"),
+                       ("NotebookEdit", {"notebook_path": str(T / "secrets.ipynb")}, "permissionDecision")):
+    out = run("dispatch", {"cwd": str(T), "session_id": "d-" + tool, "tool_name": tool, "tool_input": inp}, "PreToolUse")
+    assert out and "secret-read-guard" in json.dumps(out) and key in out["hookSpecificOutput"], (tool, out)
 print("ok")

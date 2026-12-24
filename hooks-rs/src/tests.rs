@@ -138,6 +138,24 @@ fn auditor_readonly_rules() {
     assert!(!denied("git --no-pager -C /repo log --oneline"));
     assert!(!denied("git --git-dir=/repo/.git status"));
     assert!(!denied("bash -c 'grep x file'"));
+    for c in [
+        "git cherry-pick abc", "git revert HEAD", "git am x.patch", "git apply x.patch",
+        "git update-ref refs/heads/x HEAD", "git worktree add ../x", "git worktree remove ../x",
+        "git mv a b", "git branch new-name", "git -C /repo branch new-name HEAD~1",
+        "git branch \"quoted\"", "git branch -m a b", "git branch --set-upstream-to=origin/x",
+        "bash -c 'git branch new-name'", "grep -l x . | xargs rm", "grep x f > out", "find . -exec rm {} ;",
+    ] {
+        assert!(denied(c), "expected deny: {c}");
+    }
+    for c in [
+        "git tag -v v1.0.0", "grep rm README.md", "grep -rn \"x\" mv.txt", "rg touch src", "git grep rm",
+        "bash -c 'grep rm README.md'", "git branch", "git branch -a", "git branch -vv", "git branch --list 'feat/*'",
+        "git branch --contains HEAD", "git branch --merged main", "git branch --show-current",
+        "git branch --sort=-committerdate --format '%(refname)'", "bash -c 'git branch'",
+        "git worktree list", "git log --oneline 2>&1 | grep revert",
+    ] {
+        assert!(!denied(c), "expected allow: {c}");
+    }
     unsafe {
         std::env::remove_var("AODD_AUDITOR");
     }
@@ -661,4 +679,85 @@ fn done_gate_flags_phantom_pass_and_missing_design_doc() {
     unsafe { std::env::set_var("DONE_GATE_DOCSYNC", "0") };
     assert!(crate::done_gate::verify_checks(&progs, &edited, &proj).is_empty());
     unsafe { std::env::remove_var("DONE_GATE_DOCSYNC") };
+}
+
+#[test]
+fn done_gate_counts_pass_lines_and_real_test_files_only() {
+    let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let t = TestDir::new("done-gate-ids");
+    let proj = t.path().join("proj");
+    let write = |rel: &str, body: &str| {
+        let p = proj.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, body).unwrap();
+        p
+    };
+    unsafe {
+        std::env::remove_var("DONE_GATE_PHANTOM");
+        std::env::remove_var("DONE_GATE_DOCSYNC");
+    }
+    // one test file per supported naming, each holding one ID
+    let tests = [
+        "tests/a.rs", "src/tests.rs", "pkg/test_a.py", "pkg/a_test.py", "Tests/AppTests/A.swift",
+        "Sources/LoginTests.swift", "go/a_test.go", "app/src/test/java/A.java", "app/LoginTest.kt",
+        "web/a.spec.ts", "web/a.cy.ts", "features/a.feature",
+    ];
+    let mut lines = String::new();
+    for (i, rel) in tests.iter().enumerate() {
+        write(rel, &format!("// [TC-{:04}]\n", i + 1));
+        lines.push_str(&format!("- [x] [TC-{:04}] PASS\n", i + 1));
+    }
+    write("src/lib.rs", "#[cfg(test)]\nmod t { /* [TC-0100] */ }\n");
+    lines.push_str("- [x] [TC-0100] PASS\n");
+    // IDs only in product code or exported data are not tests
+    write("src/app.py", "# [TC-0200]\n");
+    write("tests/test-scenario/export.csv", "[TC-0201]\n");
+    write("src/Audit.java", "// [TC-0202]\n");
+    lines.push_str("- [x] [TC-0200] PASS\n- [x] [TC-0201] PASS\n- [x] [TC-0202] PASS\n");
+    lines.push_str("- [x] [TC-0300] PASS (was FAIL, fixed)\n- [ ] [TC-0301] BYPASSED\n- [ ] [TC-0302] FAIL, PASS expected\n");
+    let prog = write("plans/ai-sdlc-task-progress.md", &lines);
+
+    let out = crate::done_gate::verify_checks(&[prog], &std::collections::HashMap::new(), &proj);
+    let listed = out.join("\n");
+    let ids: Vec<&str> = listed.split("ID: ").nth(1).unwrap_or("").split(" (").next().unwrap_or("").split(", ").collect();
+    assert_eq!(ids, ["TC-0200", "TC-0201", "TC-0202", "TC-0300"], "{listed}");
+
+    // DOCSYNC: a SwiftUI view counts as UI, other Swift does not
+    write("DESIGN.md", "# d\n");
+    let view = write("Sources/V.swift", "import SwiftUI\nstruct V: View { var body: some View { Text(\"a\") } }\n");
+    let model = write("Sources/M.swift", "import Foundation\nstruct M { let id: Int }\n");
+    let edits = |p: &std::path::Path| std::collections::HashMap::from([(p.to_string_lossy().into_owned(), String::new())]);
+    assert!(crate::done_gate::verify_checks(&[], &edits(&model), &proj).is_empty());
+    assert_eq!(crate::done_gate::verify_checks(&[], &edits(&view), &proj).len(), 1);
+}
+
+#[test]
+fn done_gate_counts_notebook_edit_as_an_edit() {
+    let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let t = TestDir::new("done-gate-notebook");
+    let proj = t.path().join("proj");
+    std::fs::create_dir_all(proj.join(".git")).unwrap();
+    unsafe {
+        std::env::remove_var("AODD_MEMORY");
+        std::env::set_var("AODD_PLANS", proj.join("plans"));
+        std::env::set_var("AODD_STATE", t.path().join("state"));
+        std::env::set_var("DONE_GATE_AUDIT", "0");
+        std::env::remove_var("DONE_GATE_ITEMS");
+    }
+    let tr = t.path().join("sess.jsonl");
+    std::fs::write(
+        &tr,
+        json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "NotebookEdit", "input": {"notebook_path": "/w/proj/a.ipynb"}}
+        ]}})
+        .to_string(),
+    )
+    .unwrap();
+    let msg = crate::done_gate::decide(&json!({"cwd": proj, "transcript_path": tr}), &t.path().join("reports"));
+    unsafe {
+        std::env::remove_var("AODD_PLANS");
+        std::env::remove_var("AODD_STATE");
+        std::env::remove_var("DONE_GATE_AUDIT");
+    }
+    assert!(msg.is_some_and(|m| m.contains("no ai-sdlc-task-progress.md")));
 }

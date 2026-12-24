@@ -34,3 +34,45 @@ test('catches the short forms of force push and clean', async ($, on) => {
     expect(r.deny).toContain('declined')
   }
 })
+
+test('catches risky commands behind git options, inside shells and substitutions', async ($, on) => {
+  on('tool.call', stub('Refuse'))
+  for (const command of [
+    'git -C /tmp/repo reset --hard',
+    'git -c core.editor=true -C "my dir" push --force',
+    'git push origin +main',
+    'git branch --delete --force old',
+    'git restore .',
+    'git restore --source HEAD .',
+    'git checkout -- .',
+    'bash -c "rm -rf x"',
+    'echo "$(rm -rf x)"',
+    'git commit -m "`rm -rf x`"',
+    'grep -l x . | xargs rm -rf',
+    'echo "rm -rf x" | sh',
+    'echo "DROP TABLE users" | psql',
+    'psql -c "DROP TABLE users"',
+    'git commit -m "x" && rm -rf build',
+  ]) {
+    const r = await $.tool.call({ tool: 'Bash', command })
+    expect(r.deny ?? command).toContain('declined')
+  }
+})
+
+test('does not ask about a risky phrase that is only text', async ($, on) => {
+  const asked: string[] = []
+  on('tool.call', stub('Refuse', asked))
+  for (const command of [
+    'git commit -m "avoid rm -rf"',
+    "git -C repo commit -am 'never git reset --hard'",
+    'grep "DROP TABLE" file',
+    'echo "rm -rf /"',
+    'rg "git push --force" docs | head -5',
+    'git restore --staged .',
+    'git checkout -b feature',
+    'git push origin main',
+  ]) {
+    await $.tool.call({ tool: 'Bash', command })
+  }
+  expect(asked).toEqual([])
+})

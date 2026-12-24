@@ -58,6 +58,17 @@ static GREP_REC_RE: LazyLock<Regex> =
 static DIGITS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\d+$").unwrap());
 static TOKENS_KEY_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)tokens?\b").unwrap());
+// A `git commit` command with its arguments, quoted ones kept whole.
+static COMMIT_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r#"(?:^|[;&|\n])\s*git\s+(?:-[Cc]\s+[^\s'";&|]+\s+)*commit\b(?:'[^']*'|"(?:\\.|[^"\\])*"|[^'";&|\n])*"#,
+    )
+    .unwrap()
+});
+// A quoted message with nothing the shell would expand.
+static MESSAGE_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(\s(?:-[a-zA-Z]*m\s*|--message(?:=|\s+)))('[^']*'|"[^"$`\\]*")"#).unwrap()
+});
 static LIST_STR_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#""(?:\\.|[^"\\])*"|'[^']*'"#).unwrap());
 
@@ -392,6 +403,18 @@ fn is_guard_show(words: &[String]) -> bool {
     is_guard && words.iter().any(|w| w == "--show")
 }
 
+    // Commit message text names files without reading them.
+    let stripped = COMMIT_RE
+        .replace_all(&stripped, |c: &fancy_regex::Captures| {
+            let m = c.get(0).unwrap();
+            // Balanced quotes before it = a real command, not text inside an outer string.
+            if common::shlex_split(&stripped[..m.start()], false).is_err() {
+                return m.as_str().to_string();
+            }
+            MESSAGE_RE.replace_all(m.as_str(), "${1}''").into_owned()
+        })
+        .into_owned();
+
     for seg in SEG_RE.split(&stripped).filter_map(|s| s.ok()) {
         let words = common::shlex_split(seg, true)
             .unwrap_or_else(|_| seg.split_whitespace().map(str::to_string).collect());
@@ -563,6 +586,24 @@ pub fn decide(payload: &Value) -> Option<Value> {
         };
     }
 
+    if tool == "Grep" || tool == "NotebookEdit" {
+        // Only a target that names the secret file: a folder search would block nearly every project.
+        let key = if tool == "Grep" { "path" } else { "notebook_path" };
+        let f = inp.get(key).and_then(Value::as_str).unwrap_or("");
+        let glob = inp.get("glob").and_then(Value::as_str).unwrap_or("");
+        let named = glob
+            .split([',', '{', '}', ' '])
+            .filter(|g| !g.starts_with('!'))
+            .find(|g| secret_level(&g.replace('*', "")) == Some("hard"));
+        if let Some(g) = named {
+            return Some(deny(read_msg(g)));
+        }
+        return match secret_level(f)? {
+            "hard" => Some(deny(read_msg(f))),
+            _ => advise(sid, soft_msg(f)),
+        };
+    }
+
     if tool == "Bash" {
         let cmd = inp.get("command").and_then(Value::as_str).unwrap_or("");
         let (reads, writes, greps, keychain_dump) = bash_targets(cmd);
@@ -675,6 +716,9 @@ mod tests {
             "ls $(cat .env)",
             "ls <.env",
             "ls .env & cat .env",
+            "git commit -m 'x' .env && cat .env",
+            "git commit -m \"$(cat .env)\"",
+            "echo \"; git commit -m '\" ; cat .env ; echo \"'\"",
             "ls .env && cat .env",
             "ls .env || cat .env",
             "ls >(cat .env)",
@@ -711,6 +755,9 @@ mod tests {
             "file .env",
             "security find-generic-password -s myservice",
             "git commit -m 'fix secret handling'",
+            "git commit -m 'document .env usage'",
+            "git add a && git -C repo commit -am \"document .env usage\"",
+            "git commit --message='document .env usage' -m 'and .npmrc'",
             "echo FOO=bar >> .env",
             "git commit -m 'update secret_read_guard.rs'",
             "cat <<'EOF' > notes.md\ncat .env\nEOF",
@@ -728,5 +775,19 @@ EOF"#,
                 "expected allow for: {cmd}"
             );
         }
+    }
+
+    #[test]
+    fn grep_and_notebook_edit_on_a_secret_file() {
+        let call = |tool: &str, input: Value| decide(&json!({"tool_name": tool, "tool_input": input, "session_id": "g"}));
+        assert!(is_denied(call("Grep", json!({"pattern": "K", "path": "/x/.env"}))));
+        assert!(is_denied(call("Grep", json!({"pattern": "K", "path": "/x", "glob": ".env*"}))));
+        assert!(is_denied(call("Grep", json!({"pattern": "K", "glob": "**/*.pem"}))));
+        assert!(!is_denied(call("Grep", json!({"pattern": ".env", "path": "/x/src", "glob": "*.rs"}))));
+        assert!(!is_denied(call("Grep", json!({"pattern": "K", "path": "/x/.env.example"}))));
+        // limit: a folder search is not blocked, only a path or glob that names the secret file
+        assert!(!is_denied(call("Grep", json!({"pattern": "K", "path": "/x"}))));
+        assert!(is_denied(call("NotebookEdit", json!({"notebook_path": "/x/secrets.ipynb"}))));
+        assert!(!is_denied(call("NotebookEdit", json!({"notebook_path": "/x/analysis.ipynb"}))));
     }
 }

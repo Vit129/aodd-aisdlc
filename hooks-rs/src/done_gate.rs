@@ -20,6 +20,7 @@ const EDIT_TOOLS: &[&str] = &[
     "replace_file_content",
     "edit_file",
     "multi_replace_file_content",
+    "NotebookEdit",
 ];
 
 static VERDICT_RE: LazyLock<Regex> =
@@ -70,7 +71,11 @@ fn scan(transcript: &Path) -> (HashSet<PathBuf>, bool, HashMap<String, String>) 
                 if inp.get("subagent_type").and_then(Value::as_str) == Some("auditor") {
                     audited = true;
                 }
-                let fp = inp.get("file_path").and_then(Value::as_str).unwrap_or("");
+                let fp = inp
+                    .get("file_path")
+                    .or_else(|| inp.get("notebook_path"))
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
                 let name = b.get("name").and_then(Value::as_str).unwrap_or("");
                 if EDIT_TOOLS.contains(&name)
                     && !fp.is_empty()
@@ -248,20 +253,40 @@ fn belongs_to_project(progress_file: &Path, cwd: &Path) -> bool {
 
 static PASS_ID_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\[(T[CS]-\d+)\]").unwrap());
+static PASS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bPASS(ED)?\b").unwrap());
+static FAIL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bFAIL").unwrap());
 static UI_FILE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\.(tsx|jsx|vue|svelte|css|scss|html)$").unwrap());
+// Test folders and test file names of the languages in common::CODE_EXT.
 static TEST_PATH_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(^|/)(tests?|tests-web|tests-api|e2e|__tests__)/|\.(spec|test)\.").unwrap()
+    Regex::new(concat!(
+        r"(?i)(^|/)(tests?|tests-web|tests-api|e2e|__tests__|specs?|androidTest|\w*Tests)/",
+        r"|\.(spec|test|cy)\.|(^|/)test_[^/]*\.(py|sh)$|(^|/)tests?\.(py|rs)$",
+        r"|_test\.(py|go|rs|rb|dart|exs|sh|c|cc|cpp)$|_spec\.rb$|\.(feature|bats)$",
+        r"|(?-i:(Test|Tests|IT|Spec))\.(java|kt|swift|cs|php|scala)$",
+    ))
+    .unwrap()
+});
+// Exported cases and reports sit beside tests but run nothing.
+static DATA_FILE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\.(md|csv|tsv|txt|log|xml|html)$").unwrap());
+static INLINE_TEST_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"#\[(cfg\(test\)|([\w:]+::)?test\b)|import\.meta\.vitest").unwrap());
+static SWIFT_UI_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\b(struct|class|extension)\s+\w+[^{\n]*:[^{\n]*\b(View|ViewModifier|UIView|UIViewController|NSView|NSViewController|UI\w*Cell|(UI|NS)View(Controller)?Representable)\b")
+        .unwrap()
 });
 const SKIP_DIRS: &[&str] = &[".git", "node_modules", "target", "dist", "build", ".next", "coverage"];
 
-/// IDs marked PASS in the progress files (a line holding `[TC-..]`/`[TS-..]` and `PASS`, not `FAIL`).
+/// IDs marked PASS in the progress files (a line holding `[TC-..]`/`[TS-..]` and the word `PASS`, no `FAIL` except "was FAIL").
 fn pass_ids(progress: &[PathBuf]) -> Vec<String> {
     let mut ids = Vec::new();
     for p in progress {
         let Ok(txt) = fs::read_to_string(p) else { continue };
         for l in txt.lines() {
-            if !l.contains("PASS") || l.contains("FAIL") {
+            if !PASS_RE.is_match(l).unwrap_or(false)
+                || FAIL_RE.is_match(&l.replace("was FAIL", "")).unwrap_or(false)
+            {
                 continue;
             }
             for c in PASS_ID_RE.captures_iter(l).filter_map(|c| c.ok()) {
@@ -277,8 +302,8 @@ fn pass_ids(progress: &[PathBuf]) -> Vec<String> {
     ids
 }
 
-/// Remove from `ids` every ID found in a non-Markdown file under `dir`.
-fn strike_found(dir: &Path, ids: &mut Vec<String>, depth: usize) {
+/// Remove from `ids` every ID found in a test file under `dir`.
+fn strike_found(root: &Path, dir: &Path, ids: &mut Vec<String>, depth: usize) {
     if ids.is_empty() || depth > 12 {
         return;
     }
@@ -288,13 +313,16 @@ fn strike_found(dir: &Path, ids: &mut Vec<String>, depth: usize) {
         let name = e.file_name().to_string_lossy().to_string();
         if p.is_dir() {
             if !SKIP_DIRS.contains(&name.as_str()) {
-                strike_found(&p, ids, depth + 1);
+                strike_found(root, &p, ids, depth + 1);
             }
-        } else if !name.ends_with(".md")
+        } else if !DATA_FILE_RE.is_match(&name).unwrap_or(false)
             && fs::metadata(&p).map(|m| m.len() < 1_000_000).unwrap_or(false)
         {
             if let Ok(txt) = fs::read_to_string(&p) {
-                ids.retain(|id| !txt.contains(&format!("[{id}]")));
+                let rel = p.strip_prefix(root).unwrap_or(&p).to_string_lossy().replace('\\', "/");
+                if TEST_PATH_RE.is_match(&rel).unwrap_or(false) || INLINE_TEST_RE.is_match(&txt).unwrap_or(false) {
+                    ids.retain(|id| !txt.contains(&format!("[{id}]")));
+                }
             }
         }
         if ids.is_empty() {
@@ -308,7 +336,7 @@ pub(crate) fn verify_checks(progress: &[PathBuf], edited: &HashMap<String, Strin
     let mut out = Vec::new();
     if env::var("DONE_GATE_PHANTOM").ok().as_deref() != Some("0") {
         let mut missing = pass_ids(progress);
-        strike_found(root, &mut missing, 0);
+        strike_found(root, root, &mut missing, 0);
         if !missing.is_empty() {
             out.push(format!(
                 "[done-gate] marked PASS but no test file holds the ID: {} (add the test or change the result)",
@@ -319,7 +347,13 @@ pub(crate) fn verify_checks(progress: &[PathBuf], edited: &HashMap<String, Strin
     if env::var("DONE_GATE_DOCSYNC").ok().as_deref() != Some("0") && root.join("DESIGN.md").is_file() {
         let ui: Vec<&String> = edited
             .keys()
-            .filter(|f| UI_FILE_RE.is_match(f).unwrap_or(false) && !TEST_PATH_RE.is_match(f).unwrap_or(false))
+            .filter(|f| {
+                let swift_ui = f.ends_with(".swift")
+                    && fs::read_to_string(root.join(f)).is_ok_and(|t| SWIFT_UI_RE.is_match(&t).unwrap_or(false));
+                let in_root = Path::new(f).strip_prefix(root).map_or(f.to_string(), |r| r.to_string_lossy().into_owned());
+                (swift_ui || UI_FILE_RE.is_match(f).unwrap_or(false))
+                    && !TEST_PATH_RE.is_match(&in_root).unwrap_or(false)
+            })
             .collect();
         let design_edited = edited.keys().any(|f| f == "DESIGN.md" || f.ends_with("/DESIGN.md"));
         if !ui.is_empty() && !design_edited {

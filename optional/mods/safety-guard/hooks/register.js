@@ -5,15 +5,80 @@ const RISKY = [
   /\bgit\s+reset\s+--hard\b/,
   /\bgit\s+clean\s+-[a-zA-Z]*f/,
   /\bgit\s+push\b.*(--force\b|--force-with-lease|\s-f\b)/,
+  /\bgit\s+push\b.*\s['"]?\+[\w/.]/,
   /\bgit\s+branch\s+-D\b/,
+  /\bgit\s+branch\b(?=.*\s(--delete|-d)\b)(?=.*\s(--force|-f)\b)/,
+  /\bgit\s+restore\b(?!.*(--staged|\s-S\b)).*\s\.(?![\w/.-])/,
+  /\bgit\s+restore\b(?=.*(--worktree|\s-W\b)).*\s\.(?![\w/.-])/,
+  /\bgit\s+checkout\b.*\s\.(?![\w/.-])/,
   /\bgit\s+stash\s+(drop|clear)\b/,
   /\bkubectl\s+delete\b/,
   /\b(drop|truncate)\s+(table|database)\b/i,
 ]
 
+// Commands whose arguments are text, and filters that only pass text on.
+const TEXT_ONLY = /^\s*(\w+=\S*\s+)*(echo|printf|grep|egrep|fgrep|rg|git\s+(commit|log|tag|grep))(\s|$)/
+const FILTER = /^\s*(head|tail|grep|rg|wc|sort|uniq|cat|less)(\s|$)/
+// `git -C dir -c k=v push` -> `git push`
+const GIT_OPTIONS = /\bgit\s+(?:(?:(?:-[Cc]|--git-dir|--work-tree)(?:\s+|=)(?:"[^"]*"|'[^']*'|[^\s"';&|])+|--?[a-zA-Z][\w-]*)\s+)+/g
+
+// Split into commands; `bare` is `raw` with quoted text blanked. `$(..)` and backticks are commands too.
+function parse(src, i, close, out) {
+  let start = i, bare = '', quote = '', depth = 0
+  const cut = (end, sep) => {
+    out.push({ raw: src.slice(start, end), bare, sep })
+    start = end + 1
+    bare = ''
+  }
+  for (; i < src.length; i++) {
+    const c = src[i]
+    if (c === '\\' && quote !== "'") {
+      if (!quote) bare += src.slice(i, i + 2)
+      i++
+    } else if (quote !== "'" && (src.startsWith('$(', i) || (c === '`' && close !== '`'))) {
+      i = parse(src, i + (c === '`' ? 1 : 2), c === '`' ? '`' : ')', out)
+    } else if (quote) {
+      if (c === quote) quote = '', bare += c
+    } else if (c === '"' || c === "'") {
+      quote = c
+      bare += c
+    } else if (c === close && !depth) {
+      cut(i, '')
+      return i
+    } else if (c === '#' && /(^|\s)$/.test(src.slice(0, i))) {
+      while (i + 1 < src.length && src[i + 1] !== '\n') i++
+    } else if (';|\n()'.includes(c) || (c === '&' && src[i - 1] !== '>')) {
+      if (c === '(') depth++
+      if (c === ')') depth--
+      cut(i, c === '|' && src[i + 1] !== '|' && src[i - 1] !== '|' ? '|' : '')
+    } else {
+      bare += c
+    }
+  }
+  if (quote || close) out.unbalanced = true
+  cut(i, '')
+  return i
+}
+
+// The strings to match: what can run, not what is only mentioned. Anything unclear stays as written.
+function runnable(command) {
+  // the usual multi-line commit message: a quoted heredoc is literal text
+  const src = command.replace(/(\bgit\b[^\n;&|]*\bcommit\b[^\n;&|]*\s(?:-\w*m|--message)[\s=]*)"\$\(cat <<'(\w+)'\n[\s\S]*?\n\2\s*\)"/g, '$1""')
+  if (/<<|[<>]\(/.test(src)) return [src]
+  const parts = []
+  parse(src, 0, '', parts)
+  if (parts.unbalanced) return [src]
+  return parts.map((part, i) => {
+    const bare = part.bare.replace(GIT_OPTIONS, 'git ')
+    let textOnly = TEXT_ONLY.test(bare) && !/>(?!&|\s*\/dev\/null)/.test(bare)
+    for (let j = i; textOnly && parts[j].sep === '|'; j++) textOnly = FILTER.test(parts[j + 1].raw)
+    return textOnly ? bare : part.raw.replace(GIT_OPTIONS, 'git ')
+  })
+}
+
 export function register(on) {
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
-    if (!RISKY.some((re) => re.test(e.command))) return next(e)
+    if (!runnable(e.command).some((text) => RISKY.some((re) => re.test(text)))) return next(e)
     // Safe default: a dismissed question or a claude -p run refuses the command
     let answer = 'Refuse'
     try {

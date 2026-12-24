@@ -1,16 +1,16 @@
 # Full Cycle
 
-Use when the user asks for the complete cycle: change → checks → commit → merge → release (or skip) → deploy → verify. The order below is the only route. A repo helper that does things in a different order is not run as is (see [script-tracing.md](script-tracing.md) §5). Use narrower steps that keep this order, or stop and report.
+Use when the user asks for the complete cycle: change → checks → commit → merge → release (or skip) → deploy → verify. The order below is the only route. Do not run a repo helper with a different order as is; see [script-tracing.md](script-tracing.md) §5.
 
 ## 1. Select the cycle
 
-- Confirm the requested choice: `patch`, `minor`, `major`, or `skip` (missing: `SKILL.md` § Preflight).
-- Show the preflight table from [SKILL.md](../SKILL.md) § Preflight and the target. Get explicit approval for that candidate before mutating anything.
+- Confirm the requested choice: `patch`, `minor`, `major`, or `skip` (missing: ask once).
+- Show the preflight table from [SKILL.md](../SKILL.md) § Version contract and the target. Get explicit approval for that candidate before mutating anything.
 - If a candidate is pending from an earlier run, stop and ask whether to resume it or defer this cycle.
 
 ## 2. Docs before code
 
-Update the living docs the change affects (for example product, architecture, design, or context files) before running the start or release entrypoint. For a semver release, do not hand-edit CHANGELOG.md; the release step generates it. On `skip`, the `Unreleased` entry is written by hand (§5). If the change alters the release contract itself, update that contract first.
+Update the living docs the change affects (e.g. product, architecture, design, context) before running the start or release entrypoint. For a semver release, do not hand-edit CHANGELOG.md; the release step generates it. On `skip`, the `Unreleased` entry is written by hand (§5). If the change alters the release contract itself, update that contract first.
 
 ## 3. Build and test
 
@@ -27,10 +27,10 @@ Update the living docs the change affects (for example product, architecture, de
 ## 5. Release or skip
 
 **Semver (`patch`, `minor`, `major`):**
-1. Prepare the candidate metadata and changelog as a local commit on the merged main (see [SKILL.md](../SKILL.md) § Candidate and validation).
-2. Validate the candidate's release evidence as described in SKILL.md § Candidate and validation, reusing valid results.
+1. Prepare the candidate metadata and changelog as a local commit on the merged main (see [release-deploy.md](release-deploy.md) § Candidate and validation).
+2. Validate the candidate's release evidence as described in release-deploy.md § Candidate and validation, reusing valid results.
 3. Push the commit, create the tag, create the hosted release (SKILL.md § Tag and GitHub release).
-4. Deploy or install the same commit, then verify the live target (SKILL.md § Publish, deploy, and recovery).
+4. Deploy or install the same commit, then verify the live target (release-deploy.md § Publish, deploy, and recovery).
 
 **`skip`:** no version heading, tag or release page (SKILL.md § Version contract).
 1. Add the change to CHANGELOG.md under `Unreleased`.
@@ -38,4 +38,4 @@ Update the living docs the change affects (for example product, architecture, de
 
 ## 6. Report
 
-Report each stage with its status, the commit, the version or build, the target and the live evidence; end with the pending candidate and its next step, if any (format: SKILL.md).
+Report each stage with its status, the commit, the version or build, the target and the live evidence; end with the pending candidate and its next step, if any (format: release-deploy.md).

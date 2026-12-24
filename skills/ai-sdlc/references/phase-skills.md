@@ -8,7 +8,7 @@ workflow takes precedence.
   `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md`, across standalone calls and
   `/ai-sdlc`. Run `python3 hooks/_aodd_paths.py plans` from the project directory
   with the installed resolver to find the plans root, including any project override.
-- Read that file first. Single-sitting work may have none (the plan holds its evidence); otherwise a writing phase can create it, using the same
+- Read that file first. Single-sitting work may have none: wherever a phase skill names this file, use the plan or final report instead; otherwise a writing phase can create it, using the same
   `skills/ai-sdlc/references/ai-sdlc-progress-spec.md` template as `/ai-sdlc`.
   Update only the phase's own entries in place. Read-only `/progress` and
   `/sdlc-review` never create or update it. A review can run on a diff without a feature slug.

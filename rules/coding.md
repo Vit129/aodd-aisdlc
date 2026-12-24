@@ -186,7 +186,7 @@ Each step names what to read or call next. **[hook]** means a hook reminds you a
 | 4. Place code | Logic vs UI vs Tests split (§6) & Anti-Monolith pattern (target 300–400 lines); structure work → blueprint | `rules/coding/project-blueprint.md`, `project-blueprint` skill |
 | 5. Domain skill | Web/mobile UI → `frontend-dev` (+ `uxui-designer` if no design tokens); API/DB → `backend-dev`; SwiftUI → `macos-swiftui`; auth/input/secrets → `security`; UI layout bug or visual-parity refactor → `rules/gui-fixes.md` | the skill |
 | 6. Verify | Use covering PASS scenario results; otherwise run applicable tests/checks (`rules/ai-sdlc-workflow.md` § Verification evidence). Reuse valid evidence without duplicate runs | — |
-| 7. Review | Medium+: review the diff against the brief (an independent reviewer if available); **[done-gate hook notes a non-PASS verdict]** | `/sdlc-review` |
+| 7. Review | Medium+ (stack skills follow this row): review the diff against the brief (an independent reviewer if available); **[done-gate hook notes a non-PASS verdict]** | `/sdlc-review` |
 | 8. Close | Tick progress boxes **[done-gate hook]**, `## Retro` in the progress file, lessons patched into the governing skill | `docs/skill-learning.md` |
 
 - **Read before write:** understand existing code before modifying it.

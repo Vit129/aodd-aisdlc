@@ -232,7 +232,7 @@ Route Phase 5 verification results and resumed work by recorded evidence:
 | Evidence / state | Next step |
 |---|---|
 | Phase 5 verification fails for a task | Return to Phase 4 on that same task (keep `[ ]`, log run and root cause per `## Rollback protocol` and `qa-automation-loop.md` § Test Results) |
-| Review finds a problem | Phase 4 → test the affected part → review only the fix |
+| Review finds an open High or Med | Phase 4 → test the affected part → review only the fix |
 | Current task passes, but other tasks or pre-merge review remain unverified | Continue to the next `[ ]` task; do not mark the feature Done |
 | Missing case found during verification, stale scenarios, or unclear whether E2E/Playwright is needed | Return to Phase 3 (an empty E2E/scenario table is never N/A on its own) |
 | E2E/automation is not needed, with Gate 2-approved rationale and recorded manual verification results | Eligible to mark Done once all remaining tasks and review pass |

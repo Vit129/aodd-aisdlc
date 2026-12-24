@@ -8,7 +8,7 @@ description: >
 
 `rules/ai-sdlc-workflow.md` takes precedence.
 
-Check evidence in `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md`, or the plan for single-sitting work.
+Check evidence in `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md`, or the plan or final report for single-sitting work.
 Use `skills/ai-sdlc/references/phase-skills.md`.
 
 Check all three for the revision to deliver:

@@ -100,7 +100,7 @@ Before publishing, every surface that shows the version must match the candidate
 - Never use `--admin` to merge and never let a default select production (tags: § Version contract). State the deploy target before deploying.
 - Do not spend money, contact outside parties, or migrate production data without explicit approval.
 - A missing patch/minor/major/skip choice or target is asked once; never trust a non-TTY default.
-- Production needs explicit authorization unless the user named it; a local app install or service restart counts as production. Get approval before stopping running work, and never install over a running app without a backup.
+- Production needs explicit authorization unless the user named it; a local app install or service restart counts as production. Get approval before stopping running work unless the request included it, and never install over a running app without a backup.
 - A failed publish or deploy never justifies a new bump or a force-push of a production ref.
 
 ## References

@@ -117,7 +117,7 @@ No hook enforces these. "The user hasn't objected" is not approval: ask directly
 - A scenario/test ID (`[TS-XXXX]`/`[TC-XXXX]`) and a `[LAYER-KIND]` tag (`BE|FE` x `BL|UT|IT`) in every automated test name
   (`skills/ai-sdlc/references/dev-qa-pattern.md`).
 - Multi-session work: `ai-sdlc-task-progress.md` in the feature's plans folder (`$AODD_PLANS/<feature>/`), vertical slices,
-  its `## Checkpoint` is rewritten at every phase boundary and gate stop; resume = start from the Checkpoint, else the first unchecked `[ ]`. Single-sitting work skips it: its plan holds the Gate and test evidence. Mechanics:
+  its `## Checkpoint` is rewritten at every phase boundary and gate stop; resume = start from the Checkpoint, else the first unchecked `[ ]`. Single-sitting work skips it: its plan, or the final report when no plan is required, holds the Gate and test evidence. Mechanics:
   `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`. The architecture document sits in the same folder as `<feature>-architecture.md`.
 - Test automation: no hard waits (use the framework's wait-for-condition); 1 self-heal attempt, then a root-cause pass with
   `/debug`.

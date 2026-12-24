@@ -19,13 +19,20 @@ static SEARCH_ARGS_RE: LazyLock<Regex> = LazyLock::new(|| {
 static FD_REDIRECT_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\d*>&\d|\d*>\s*/dev/null").unwrap());
 static BRANCH_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"\bgit\s+(?:-\S*(?:\s+[^\s;&|-]\S*)?\s+)*branch\b([^;&|()<>`\n']*)"#).unwrap()
+    Regex::new(r#"\bgit\s+(?:-\S*(?:\s+[^\s;&|-]\S*)?\s+)*branch\b([^;&|()<>`\n]*)"#).unwrap()
 });
 
 /// `git branch` creates, moves or deletes unless every argument only lists.
 fn changes_branches(cmd: &str) -> bool {
     BRANCH_RE.captures_iter(cmd).filter_map(|c| c.ok()).any(|c| {
-        let args: Vec<&str> = c.get(1).map_or("", |m| m.as_str()).split_whitespace().collect();
+        // quotes belong to the argument or to the `bash -c` script around it
+        let args: Vec<&str> = c
+            .get(1)
+            .map_or("", |m| m.as_str())
+            .split_whitespace()
+            .filter(|a| !matches!(*a, "'" | "\""))
+            .map(|a| a.trim_matches(['\'', '"']))
+            .collect();
         let mutates = args.iter().any(|a| {
             (a.starts_with('-') && !a.starts_with("--") && a.contains(['d', 'D', 'm', 'M', 'c', 'C', 'f', 'u']))
                 || ["--delete", "--move", "--copy", "--force", "--set-upstream-to", "--unset-upstream", "--edit-description", "--track"]

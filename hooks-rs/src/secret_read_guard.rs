@@ -101,6 +101,77 @@ fn benign(full_text: &str, key_group: &str, key_start: usize, val_group: &str) -
             && TOKENS_KEY_RE.is_match(key_group).unwrap_or(false))
 }
 
+/// Splits a Grep glob into its patterns, with `{a,b}` expanded.
+fn glob_alternatives(glob: &str) -> Vec<String> {
+    let (mut depth, mut patterns) = (0i32, vec![String::new()]);
+    for c in glob.chars() {
+        match c {
+            '{' => depth += 1,
+            '}' => depth -= 1,
+            ',' | ' ' if depth == 0 => {
+                patterns.push(String::new());
+                continue;
+            }
+            _ => {}
+        }
+        patterns.last_mut().unwrap().push(c);
+    }
+    let mut out = Vec::new();
+    while let Some(p) = patterns.pop() {
+        // innermost braces first; the cap stops a huge product of groups
+        let group = p.find('}').and_then(|end| p[..end].rfind('{').map(|start| (start, end)));
+        match group {
+            Some((start, end)) if patterns.len() + out.len() < 256 => {
+                for alt in p[start + 1..end].split(',') {
+                    patterns.push(format!("{}{alt}{}", &p[..start], &p[end + 1..]));
+                }
+            }
+            _ => out.push(p),
+        }
+    }
+    out
+}
+
+// One file name per secret kind, for globs that spell a name with `?` or `[..]`.
+const SECRET_PROBES: &[&str] = &[
+    ".env", ".netrc", ".npmrc", ".pypirc", "x.pem", "x.key", "x.p12", "x.keystore",
+    "credentials", "secrets", "oauth_token", "mcp_config.json",
+];
+
+fn glob_names_secret(pattern: &str) -> bool {
+    if pattern.starts_with('!') {
+        return false;
+    }
+    if secret_level(&pattern.replace(['*', '?'], "")) == Some("hard") {
+        return true;
+    }
+    let name = pattern.rsplit('/').next().unwrap_or("");
+    if !name.contains(['?', '[']) {
+        return false;
+    }
+    let mut re = String::from("(?i)^");
+    let mut in_class = false;
+    for c in name.chars() {
+        match c {
+            '[' if !in_class => {
+                in_class = true;
+                re.push('[');
+            }
+            ']' if in_class => {
+                in_class = false;
+                re.push(']');
+            }
+            '!' if in_class && re.ends_with('[') => re.push('^'),
+            '*' if !in_class => re.push_str(".*"),
+            '?' if !in_class => re.push('.'),
+            '-' | '^' if in_class => re.push(c),
+            _ => re.push_str(&fancy_regex::escape(&c.to_string())),
+        }
+    }
+    re.push('$');
+    Regex::new(&re).is_ok_and(|re| SECRET_PROBES.iter().any(|p| re.is_match(p).unwrap_or(false)))
+}
+
 pub fn secret_level(path: &str) -> Option<&'static str> {
     let p = paths::expand_tilde(path);
     let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
@@ -591,11 +662,7 @@ pub fn decide(payload: &Value) -> Option<Value> {
         let key = if tool == "Grep" { "path" } else { "notebook_path" };
         let f = inp.get(key).and_then(Value::as_str).unwrap_or("");
         let glob = inp.get("glob").and_then(Value::as_str).unwrap_or("");
-        let named = glob
-            .split([',', '{', '}', ' '])
-            .filter(|g| !g.starts_with('!'))
-            .find(|g| secret_level(&g.replace('*', "")) == Some("hard"));
-        if let Some(g) = named {
+        if let Some(g) = glob_alternatives(glob).iter().find(|g| glob_names_secret(g)) {
             return Some(deny(read_msg(g)));
         }
         return match secret_level(f)? {
@@ -785,6 +852,12 @@ EOF"#,
         assert!(is_denied(call("Grep", json!({"pattern": "K", "glob": "**/*.pem"}))));
         assert!(!is_denied(call("Grep", json!({"pattern": ".env", "path": "/x/src", "glob": "*.rs"}))));
         assert!(!is_denied(call("Grep", json!({"pattern": "K", "path": "/x/.env.example"}))));
+        for g in ["*.{pem,ts}", ".env?", "[.]env", "?env", ".en?", ".en[vw]", "**/{a,.env}", "src/*.{ts,key}"] {
+            assert!(is_denied(call("Grep", json!({"pattern": "K", "glob": g}))), "expected deny: {g}");
+        }
+        for g in ["*.{ts,tsx}", "**/*.{js,json}", "{src,lib}/**/*.rs", "*.[ch]", "!*.pem", "*.?s", "file?.txt"] {
+            assert!(!is_denied(call("Grep", json!({"pattern": "K", "glob": g}))), "expected allow: {g}");
+        }
         // limit: a folder search is not blocked, only a path or glob that names the secret file
         assert!(!is_denied(call("Grep", json!({"pattern": "K", "path": "/x"}))));
         assert!(is_denied(call("NotebookEdit", json!({"notebook_path": "/x/secrets.ipynb"}))));

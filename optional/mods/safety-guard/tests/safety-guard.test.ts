@@ -76,3 +76,36 @@ test('does not ask about a risky phrase that is only text', async ($, on) => {
   }
   expect(asked).toEqual([])
 })
+
+test('checks every pipe stage for a write', async ($, on) => {
+  on('tool.call', stub('Refuse'))
+  for (const command of [
+    'echo "rm -rf x" | cat > /tmp/s.sh',
+    'echo "rm -rf x" | head -1 > /tmp/s.sh',
+    'echo "rm -rf x" | grep rm > /tmp/s.sh',
+    'echo "rm -rf x" | cat | cat > /tmp/s.sh',
+    'echo "rm -rf x" | tee /tmp/s.sh',
+    'echo "rm -rf x" | sort -o /tmp/s.sh',
+    'echo "rm -rf x" | uniq - /tmp/s.sh',
+    'echo "rm -rf x" &> /tmp/s.sh',
+    'echo "rm -rf x" >& /tmp/s.sh',
+    '(echo "rm -rf x") | sh',
+    '(echo "rm -rf x") > /tmp/s.sh',
+  ]) {
+    const r = await $.tool.call({ tool: 'Bash', command })
+    expect(r.deny ?? command).toContain('declined')
+  }
+})
+
+test('lets text flow through read-only filters', async ($, on) => {
+  const asked: string[] = []
+  on('tool.call', stub('Refuse', asked))
+  for (const command of [
+    'echo "rm -rf x" | cat | head -1',
+    'echo "rm -rf x" 2>&1 | grep -o rm | sort | uniq -c > /dev/null',
+    'grep "rm -rf" file &> /dev/null',
+  ]) {
+    await $.tool.call({ tool: 'Bash', command })
+  }
+  expect(asked).toEqual([])
+})

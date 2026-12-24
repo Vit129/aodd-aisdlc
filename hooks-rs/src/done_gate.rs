@@ -255,6 +255,8 @@ static PASS_ID_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\[(T[CS]-\d+)\]").unwrap());
 static PASS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bPASS(ED)?\b").unwrap());
 static FAIL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bFAIL").unwrap());
+static NOT_PASS_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)(\bnot|n['’]t)\s+(yet\s+)?pass(ed)?\b").unwrap());
 static UI_FILE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\.(tsx|jsx|vue|svelte|css|scss|html)$").unwrap());
 // Test folders and test file names of the languages in common::CODE_EXT.
@@ -267,11 +269,11 @@ static TEST_PATH_RE: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
-// Exported cases and reports sit beside tests but run nothing.
+// Exported cases and reports sit beside tests but run nothing. JSON and YAML too: no test runner here reads them.
 static DATA_FILE_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)\.(md|csv|tsv|txt|log|xml|html)$").unwrap());
+    LazyLock::new(|| Regex::new(r"(?i)\.(md|csv|tsv|txt|log|xml|html|json|ya?ml)$").unwrap());
 static INLINE_TEST_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"#\[(cfg\(test\)|([\w:]+::)?test\b)|import\.meta\.vitest").unwrap());
+    LazyLock::new(|| Regex::new(r"#\[(cfg\(test\)|([\w:]+::)?test\b)|import\.meta\.vitest|(?m)^\s*(@Test\b|(@testable\s+)?import\s+(Testing|XCTest)\b)").unwrap());
 static SWIFT_UI_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\b(struct|class|extension)\s+\w+[^{\n]*:[^{\n]*\b(View|ViewModifier|UIView|UIViewController|NSView|NSViewController|UI\w*Cell|(UI|NS)View(Controller)?Representable)\b")
         .unwrap()
@@ -284,7 +286,7 @@ fn pass_ids(progress: &[PathBuf]) -> Vec<String> {
     for p in progress {
         let Ok(txt) = fs::read_to_string(p) else { continue };
         for l in txt.lines() {
-            if !PASS_RE.is_match(l).unwrap_or(false)
+            if !PASS_RE.is_match(&NOT_PASS_RE.replace_all(l, "")).unwrap_or(false)
                 || FAIL_RE.is_match(&l.replace("was FAIL", "")).unwrap_or(false)
             {
                 continue;

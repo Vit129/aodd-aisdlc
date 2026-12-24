@@ -142,7 +142,7 @@ fn auditor_readonly_rules() {
         "git cherry-pick abc", "git revert HEAD", "git am x.patch", "git apply x.patch",
         "git update-ref refs/heads/x HEAD", "git worktree add ../x", "git worktree remove ../x",
         "git mv a b", "git branch new-name", "git -C /repo branch new-name HEAD~1",
-        "git branch \"quoted\"", "git branch -m a b", "git branch --set-upstream-to=origin/x",
+        "git branch \"quoted\"", "git branch -m a b", "bash -c \"git branch 'new-branch'\"", "sh -c 'git branch \"new-branch\"'", "git branch --set-upstream-to=origin/x",
         "bash -c 'git branch new-name'", "grep -l x . | xargs rm", "grep x f > out", "find . -exec rm {} ;",
     ] {
         assert!(denied(c), "expected deny: {c}");
@@ -151,7 +151,7 @@ fn auditor_readonly_rules() {
         "git tag -v v1.0.0", "grep rm README.md", "grep -rn \"x\" mv.txt", "rg touch src", "git grep rm",
         "bash -c 'grep rm README.md'", "git branch", "git branch -a", "git branch -vv", "git branch --list 'feat/*'",
         "git branch --contains HEAD", "git branch --merged main", "git branch --show-current",
-        "git branch --sort=-committerdate --format '%(refname)'", "bash -c 'git branch'",
+        "git branch --sort=-committerdate --format '%(refname)'", "bash -c 'git branch'", "bash -c \"git branch -a\" 2>&1", "bash -c \"git branch --list 'feat/*'\"",
         "git worktree list", "git log --oneline 2>&1 | grep revert",
     ] {
         assert!(!denied(c), "expected allow: {c}");
@@ -710,6 +710,18 @@ fn done_gate_counts_pass_lines_and_real_test_files_only() {
     write("src/lib.rs", "#[cfg(test)]\nmod t { /* [TC-0100] */ }\n");
     lines.push_str("- [x] [TC-0100] PASS\n");
     // IDs only in product code or exported data are not tests
+    for (id, rel, body) in [
+        (101, "Sources/A.swift", "import Testing\n"),
+        (102, "Sources/B.swift", "  @Test func b() {}\n"),
+        (103, "Sources/C.swift", "import XCTest\n"),
+    ] {
+        write(rel, &format!("{body}// [TC-{id:04}]\n"));
+        lines.push_str(&format!("- [x] [TC-{id:04}] PASS\n"));
+    }
+    write("tests/cases.json", "{\"id\": \"[TC-0203]\"}\n");
+    write("tests/cases.yaml", "id: '[TC-0204]'\n");
+    lines.push_str("- [x] [TC-0203] PASS\n- [x] [TC-0204] PASS\n");
+    lines.push_str("- [ ] [TC-0303] NOT PASSED\n- [ ] [TC-0304] DID NOT PASS\n- [ ] [TC-0305] didn't PASS\n");
     write("src/app.py", "# [TC-0200]\n");
     write("tests/test-scenario/export.csv", "[TC-0201]\n");
     write("src/Audit.java", "// [TC-0202]\n");
@@ -720,7 +732,7 @@ fn done_gate_counts_pass_lines_and_real_test_files_only() {
     let out = crate::done_gate::verify_checks(&[prog], &std::collections::HashMap::new(), &proj);
     let listed = out.join("\n");
     let ids: Vec<&str> = listed.split("ID: ").nth(1).unwrap_or("").split(" (").next().unwrap_or("").split(", ").collect();
-    assert_eq!(ids, ["TC-0200", "TC-0201", "TC-0202", "TC-0300"], "{listed}");
+    assert_eq!(ids, ["TC-0203", "TC-0204", "TC-0200", "TC-0201", "TC-0202", "TC-0300"], "{listed}");
 
     // DOCSYNC: a SwiftUI view counts as UI, other Swift does not
     write("DESIGN.md", "# d\n");

@@ -18,7 +18,11 @@ const RISKY = [
 
 // Commands whose arguments are text, and filters that only pass text on.
 const TEXT_ONLY = /^\s*(\w+=\S*\s+)*(echo|printf|grep|egrep|fgrep|rg|git\s+(commit|log|tag|grep))(\s|$)/
-const FILTER = /^\s*(head|tail|grep|rg|wc|sort|uniq|cat|less)(\s|$)/
+// sort, uniq and less can write a file through an argument, so only plain flags pass for them
+const FILTER = /^\s*((head|tail|grep|rg|wc|cat)(\s|$)|(sort|uniq|less)(\s+-[a-np-zA-NP-Z0-9]+)*\s*($|\d*>|&>))/
+const REDIRECT = />(?!\s*\/dev\/null|&[\d-])/
+// a group's or loop's output can be piped or redirected after its closing word
+const COMPOUND = /^\s*(\{|if|for|while|until|case)(\s|$)/
 // `git -C dir -c k=v push` -> `git push`
 const GIT_OPTIONS = /\bgit\s+(?:(?:(?:-[Cc]|--git-dir|--work-tree)(?:\s+|=)(?:"[^"]*"|'[^']*'|[^\s"';&|])+|--?[a-zA-Z][\w-]*)\s+)+/g
 
@@ -47,8 +51,8 @@ function parse(src, i, close, out) {
       return i
     } else if (c === '#' && /(^|\s)$/.test(src.slice(0, i))) {
       while (i + 1 < src.length && src[i + 1] !== '\n') i++
-    } else if (';|\n()'.includes(c) || (c === '&' && src[i - 1] !== '>')) {
-      if (c === '(') depth++
+    } else if (';|\n()'.includes(c) || (c === '&' && src[i - 1] !== '>' && src[i + 1] !== '>')) {
+      if (c === '(') depth++, out.grouped = true
       if (c === ')') depth--
       cut(i, c === '|' && src[i + 1] !== '|' && src[i - 1] !== '|' ? '|' : '')
     } else {
@@ -67,11 +71,14 @@ function runnable(command) {
   if (/<<|[<>]\(/.test(src)) return [src]
   const parts = []
   parse(src, 0, '', parts)
-  if (parts.unbalanced) return [src]
+  const grouped = parts.grouped || parts.some((part) => COMPOUND.test(part.bare))
+  if (parts.unbalanced || (grouped && parts.some((part) => part.sep === '|' || REDIRECT.test(part.bare)))) return [src]
   return parts.map((part, i) => {
     const bare = part.bare.replace(GIT_OPTIONS, 'git ')
-    let textOnly = TEXT_ONLY.test(bare) && !/>(?!&|\s*\/dev\/null)/.test(bare)
-    for (let j = i; textOnly && parts[j].sep === '|'; j++) textOnly = FILTER.test(parts[j + 1].raw)
+    let textOnly = TEXT_ONLY.test(bare) && !REDIRECT.test(bare)
+    for (let j = i; textOnly && parts[j].sep === '|'; j++) {
+      textOnly = FILTER.test(parts[j + 1].bare) && !REDIRECT.test(parts[j + 1].bare)
+    }
     return textOnly ? bare : part.raw.replace(GIT_OPTIONS, 'git ')
   })
 }

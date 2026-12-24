@@ -8,11 +8,14 @@ root = pathlib.Path(__file__).resolve().parent.parent
 USER_INVOKED = {
     "agent-ops", "housekeeping", "test-scenario", "performance-testing", "reflect",
     "sdlc-interview", "design", "test-plan", "implement", "quality", "deploy", "progress",
-    "macos-swiftui", "uxui-designer", "scheduled-jobs", "hook-authoring", "project-blueprint",
+    "scheduled-jobs", "hook-authoring", "project-blueprint",
 }
-# The agent and other skills must reach these (triage routes to them; chief-of-staff calls ai-sdlc,
-# Phase 1 handles questioning directly). A user-invoked skill cannot be called by another skill.
-MODEL_INVOKED = {"ai-sdlc", "chief-of-staff", "delivery-workflow", "app-verification"}
+# The agent and other skills must reach these (triage routes to them; chief-of-staff calls ai-sdlc;
+# rules and other skills invoke uxui-designer and macos-swiftui). A user-invoked skill cannot be called by another skill.
+MODEL_INVOKED = {
+    "ai-sdlc", "chief-of-staff", "delivery-workflow", "app-verification",
+    "macos-swiftui", "uxui-designer",
+}
 
 
 def frontmatter(path):

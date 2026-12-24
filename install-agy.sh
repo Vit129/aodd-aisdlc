@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install aodd-aisdlc into an Antigravity environment (default ~/.gemini/antigravity-cli, override with AGY_HOME).
-#   ./install-agy.sh [--dry-run] [--no-backup]
+#   ./install-agy.sh [--dry-run] [--no-backup] [--with-rea]
 # Copies skills, agents and rules, and writes AODD rules into the Antigravity instruction file
 # (AGENTS.md) between <!-- aodd:begin --> and <!-- aodd:end --> markers; registers `aodd-hooks agy <start|pre|post|stop>`
 # in Antigravity's config/hooks.json (additive, idempotent, fail-open; needs the binary).
@@ -10,10 +10,12 @@
 set -euo pipefail
 
 DRY=0
+WITH_REA=0
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY=1 ;;
     --no-backup) export AODD_NO_BACKUP=1 ;;
+    --with-rea) WITH_REA=1 ;;
     -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
@@ -61,16 +63,17 @@ copy_file() {  # copy_file <src> <dest>
   [ "$DRY" = 1 ] || { mkdir -p "$(dirname "$d")"; cp "$s" "$d"; if [ -x "$s" ]; then chmod +x "$d"; fi; }
 }
 
-copy_tree() {  # copy_tree <relative dir> [dest root]: every file except tests and caches
-  local rel="$1" f DEST="${2:-$AGY_HOME}"
-  [ -d "$SRC/$rel" ] || return 0
+copy_tree() {  # copy_tree <relative dir> [dest root] [source root]: every file except tests and caches
+  local rel="$1" f DEST="${2:-$AGY_HOME}" TREE_SRC="${3:-$SRC}"
+  [ -d "$TREE_SRC/$rel" ] || return 0
   while IFS= read -r f; do
-    copy_file "$SRC/$f" "$DEST/$f"
-  done < <(cd "$SRC" && find "$rel" -type f ! -name 'test_*.py' ! -name '*.pyc' ! -path '*/__pycache__/*' ! -path '*/git-hooks/*' | sort)
+    copy_file "$TREE_SRC/$f" "$DEST/$f"
+  done < <(cd "$TREE_SRC" && find "$rel" -type f ! -name 'test_*.py' ! -name '*.pyc' ! -path '*/__pycache__/*' ! -path '*/git-hooks/*' | sort)
 }
 
 # Ship all standalone skills and their references. AGENTS.md points to rules and docs by path.
 for d in skills agents rules docs; do copy_tree "$d"; done
+[ "$WITH_REA" = 1 ] && copy_tree skills "$AGY_HOME" "$SRC/optional/rea"
 copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_HOME/hooks/_aodd_paths.py"  # standalone skills resolve plans without Claude
 copy_file "$SRC/scripts/check_html.py" "$AGY_HOME/scripts/check_html.py"  # the HTML check in phase1-interview.md
 

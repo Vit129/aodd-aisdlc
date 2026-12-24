@@ -136,6 +136,43 @@ REA_LOG.write_text("")
 run("--core-only", extra={"CLAUDE_HOME": str(M / "c-noreq")})
 assert not (M / "c-noreq/skills/reverse-engineer-anything/SKILL.md").exists()
 assert "setup --client" not in REA_LOG.read_text()
+# installed rea is kept when upgrading with --with memory, and removed by --core-only
+R = T / "rea-keep"
+renv = {"CLAUDE_HOME": str(R / "c"), "AODD_HOME": str(R / "a"), "AODD_LAUNCHAGENTS_DIR": str(R / "la")}
+run("--with", "rea", extra=renv)
+assert (R / "c/skills/reverse-engineer-anything/SKILL.md").is_file()
+assert "skills/reverse-engineer-anything/SKILL.md" in (R / "c/.aodd-installed-files").read_text().splitlines()
+REA_LOG.write_text("")
+out = run("--with", "memory", extra=renv)
+assert "note    rea: existing install found, keeping it (use --core-only to remove it)" in out, out
+assert (R / "c/skills/reverse-engineer-anything/SKILL.md").is_file()
+assert (R / "c/skills/memory/SKILL.md").is_file()
+assert "setup --client claude_code --yes" in REA_LOG.read_text()
+REA_LOG.write_text("")
+out = run("--core-only", extra=renv)
+assert not (R / "c/skills/reverse-engineer-anything/SKILL.md").exists()
+assert "keeping it" not in out
+assert "setup --client" not in REA_LOG.read_text()
+# install-agy.sh copies optional/rea/skills only when rea is chosen, and install.sh --check covers it
+RA = T / "rea-agy"
+direct_agy = subprocess.run(
+    ["bash", str(ROOT / "install-agy.sh")],
+    capture_output=True, text=True, stdin=subprocess.DEVNULL,
+    env={**env, "GEMINI_HOME": str(RA / "direct-g"), "AGY_HOME": str(RA / "direct-g/antigravity-cli")},
+)
+assert direct_agy.returncode == 0, direct_agy.stderr
+assert not (RA / "direct-g/antigravity-cli/skills/reverse-engineer-anything/SKILL.md").exists()
+ra_env = {"CLAUDE_HOME": str(RA / "c"), "GEMINI_HOME": str(RA / "g"), "AGY_HOME": str(RA / "g/antigravity-cli")}
+run("--core-only", "--agy", extra=ra_env)
+assert not (RA / "g/antigravity-cli/skills/reverse-engineer-anything/SKILL.md").exists()
+run("--with", "rea", "--agy", extra=ra_env)
+agy_rea_skill = RA / "g/antigravity-cli/skills/reverse-engineer-anything/SKILL.md"
+assert agy_rea_skill.is_file()
+rc, out = run_rc("--check", extra=ra_env)
+assert rc == 0 and "no drift" in out, out
+agy_rea_skill.write_text("drifted\n")
+rc, out = run_rc("--check", extra=ra_env)
+assert rc == 1 and f"DRIFT   {agy_rea_skill}" in out, out
 # a user's own env value is kept, and no env is written when nothing is set
 run("--core-only", extra={"CLAUDE_HOME": str(M / "c2")})
 assert "env" not in json.loads((M / "c2/settings.json").read_text())

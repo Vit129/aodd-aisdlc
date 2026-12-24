@@ -98,7 +98,7 @@ In a terminal the installer asks about each optional module (one line each, defa
 
 | Flag | Effect |
 |---|---|
-| `--with memory,schedules` | install exactly these modules (core is always installed) |
+| `--with memory,schedules` | install these modules (core is always installed; an installed `rea` is kept unless `--core-only` is given) |
 | `--all` / `--core-only` | every module / none |
 | `--yes` | ask nothing: core only unless `--with`/`--all` is given; schedules use their default times |
 | `--dry-run` | print everything, write nothing (also previews the schedule entries) |

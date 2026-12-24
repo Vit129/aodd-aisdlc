@@ -7,7 +7,6 @@ description: >
   XCTest unit/integration testing for macOS Swift packages and apps,
   or any macOS UI component integration with AppKit.
 version: 1.2.3
-disable-model-invocation: true
 ---
 
 # macOS SwiftUI Skill

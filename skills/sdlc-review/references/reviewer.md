@@ -12,7 +12,7 @@ their file type, so one such file in the diff brings the reviewer back.
 
 1. **Frame.** Main writes the scope (exact endpoints) and the intent in two or three sentences from the request, spec,
    commits and PR text. Intent unclear: ask before starting the reviewer.
-2. **One reviewer.** Give it the scope, the intent, the spec path, the matching checklists, `attack-dev.md` and/or
+2. **One reviewer.** Give it the scope, the intent, the spec path, the approved design paths (if any), the matching checklists, `attack-dev.md` and/or
    `attack-qa.md`, `rules/coding/review-report.md`, `skills/ai-sdlc/references/review-coverage.md`, and: "Work in a
    disposable copy. Give the command and output for each finding, or label it `traced, not run`. No findings is a
    valid result. Do not fix anything." Do not tell it what you think is wrong or right.

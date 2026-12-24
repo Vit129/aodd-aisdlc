@@ -26,6 +26,7 @@ RETIRED = [
     (r"`?rg`? \+ `?Read`? is the primary method", "code search order: graph first for structure, rg for exact text and as fallback (rules/coding.md § 3)", False),
     (r"\bgemini-prompting\.md\b",
      "gemini-prompting.md was retired; universal guardrails live in rules/ai-sdlc-workflow.md and rules/ai-sdlc/delegation.md", False),
+    (r"fk_\{table\}_\{ref_table\}", "foreign keys are fk_{table}_{column} (skills/backend-dev/references/database-design.md)", False),
 ]
 BAN = re.compile(r"\b(?:never|no|not|don't|do not|avoid|forbidden|instead of|replace[sd]?|without|zero)\b|❌|🚩", re.I)
 

@@ -1,7 +1,7 @@
 use serde_json::{Value, json};
 
 use crate::{
-    auditor_readonly, code_search_guard, coding_rules_gate, common, delegation_nudge,
+    auditor_readonly, code_search_guard, coding_rules_gate, common, compact_guard, delegation_nudge,
     dirty_branch_switch_guard, done_gate, memory, paths, secret_read_guard,
     subagent_rules, work_log,
 };
@@ -146,6 +146,10 @@ fn dispatch_post(payload: &Value) {
         if let Some(msg) = delegation_nudge::decide(payload) {
             contexts.push(msg);
         }
+    }
+
+    if let Some(msg) = compact_guard::decide(payload) {
+        contexts.push(msg);
     }
 
     if !contexts.is_empty() {

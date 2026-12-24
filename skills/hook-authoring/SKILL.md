@@ -5,6 +5,7 @@ description: >
 version: 0.1.8
 last_improved: 2026-10-21
 origin: auto-captured
+disable-model-invocation: true
 ---
 
 # Hook authoring

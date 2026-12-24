@@ -2,6 +2,7 @@
 name: test-plan
 description: >
   Run AI-SDLC Phase 3 for a feature with approved design. Use to plan QA scenarios and agree test boundaries before implementation, including "วาง test plan" and "เขียน scenario" for a feature. Use test-scenario for standalone case authoring or export.
+disable-model-invocation: true
 ---
 
 # Test plan

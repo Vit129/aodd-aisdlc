@@ -2,6 +2,7 @@
 name: quality
 description: >
   Run AI-SDLC Phase 5 verification of an implemented feature, using approved scenarios and evidence for the current revision. Use for "ตรวจคุณภาพ", "QA verify", or feature QA sign-off.
+disable-model-invocation: true
 ---
 
 # Quality

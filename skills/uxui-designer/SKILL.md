@@ -4,6 +4,7 @@ description: >
   UI/UX design and polish: "design UI", "ออกแบบ UI", "make it look better", "polish UI", "audit design", "redesign a page", "study a design reference", "design system", "design tokens", colors, typography, animations, industry rules (8 sectors), landing page. Covers what to build and how it looks.
 credit: See "Credits" section below for the full source list.
 version: 2.4.0
+disable-model-invocation: true
 ---
 
 # UX/UI Designer

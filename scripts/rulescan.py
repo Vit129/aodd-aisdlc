@@ -4,7 +4,7 @@ import ast, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 EXCLUDE = ("CHANGELOG.md", "code-index-out/", ".tmp/", ".kouen-worktrees/")
 # Skills written by their own upstream installer (overwritten on update): not held to this repo's rule guards.
-VENDORED = ("skills/reverse-engineer-anything/",)
+VENDORED = ("optional/rea/skills/reverse-engineer-anything/",)
 
 
 def _ok(p):

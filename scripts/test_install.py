@@ -122,15 +122,20 @@ assert (M / "c/skills/memory/SKILL.md").is_file()
 assert not (M / "c/scripts/install-schedules.py").exists()                       # schedules not chosen -> not installed
 st = json.loads((M / "c/settings.json").read_text())
 assert {"UserPromptSubmit", "SessionStart"} <= set(st["hooks"]) and st["env"] == {"AODD_HOME": str(M / "a")}
-run("--with", "agent-memory,schedules", extra=menv)                            # old name = alias; add a module later
+run("--with", "agent-memory,schedules,rea", extra=menv)                            # old name = alias; add modules later
 assert (M / "c/scripts/install-schedules.py").is_file() and (M / "c/schedules/jobs.json").is_file() and (M / "c/scripts/aodd_job.py").is_file()
 snap = {p: p.read_bytes() for p in (M / "c").rglob("*") if p.is_file()}
 second = run("--all", extra=menv)                                                # idempotent: nothing changes, no new .aodd-bak
 assert snap == {p: p.read_bytes() for p in (M / "c").rglob("*") if p.is_file()}, "second run changed files"
 assert "UPDATE" not in second and "would register" not in second
 assert not list((M / "la").glob("*")), "schedules installer must not write launch agents under AODD_SCHEDULES_DRY_RUN"
-assert (M / "c/skills/reverse-engineer-anything/SKILL.md").is_file()             # rea is core: skill copied and setup run even with no module chosen
+assert (M / "c/skills/reverse-engineer-anything/SKILL.md").is_file()             # rea is optional: installed by --all / --with rea
 assert "setup --client claude_code --yes" in REA_LOG.read_text()
+# core-only does not install rea or run rea setup
+REA_LOG.write_text("")
+run("--core-only", extra={"CLAUDE_HOME": str(M / "c-noreq")})
+assert not (M / "c-noreq/skills/reverse-engineer-anything/SKILL.md").exists()
+assert "setup --client" not in REA_LOG.read_text()
 # a user's own env value is kept, and no env is written when nothing is set
 run("--core-only", extra={"CLAUDE_HOME": str(M / "c2")})
 assert "env" not in json.loads((M / "c2/settings.json").read_text())

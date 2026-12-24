@@ -24,7 +24,7 @@
 set -euo pipefail
 
 DRY=0; CHECK=0; DRIFT=0; DETECT=0; AGENTS_SET=0; CLAUDE_MD=1; CODEX_ON=0; AGY_ON=0; YES=0; MODS_SET=0; MODS=""
-ALL_MODULES="memory schedules"
+ALL_MODULES="memory schedules rea"
 ORIG=("$@"); PROJECTS=()
 add_mod() { case " $MODS " in *" $1 "*) ;; *) MODS="${MODS:+$MODS }$1" ;; esac; }
 while [ $# -gt 0 ]; do
@@ -78,7 +78,7 @@ PROJECT_ROOT="${AODD_PROJECT_ROOT:-}"
 if [ -n "$PROJECT_ROOT" ]; then
   export AODD_NO_BACKUP=1   # git is the backup
   [ "$MODS_SET" = 1 ] || add_mod memory   # full by default: every module that works per repository
-  MODS=$(for m in $MODS; do [ "$m" = schedules ] || printf '%s ' "$m"; done); MODS="${MODS% }"
+  MODS=$(for m in $MODS; do [ "$m" = schedules ] || [ "$m" = rea ] || printf '%s ' "$m"; done); MODS="${MODS% }"
   MODS_SET=1; AGENTS_SET=1; CODEX_ON=0; AGY_ON=0   # Codex, Antigravity and the schedules/rea steps are machine-wide
   [ "$CLAUDE_MD" = 1 ] && echo "note    --claude-md has no effect in project mode (AGENTS.md is written instead)"
   echo "skip    schedules and rea: machine-wide (crontab, LaunchAgents, the rea MCP entry); run ./install.sh once for those"
@@ -237,6 +237,7 @@ if [ "$CHECK" = 1 ]; then
     for d in skills agents rules hooks scripts docs; do copy_tree "$d" "$h"; done
     { [ -f "$h/skills/memory/SKILL.md" ] || [ -f "$h/skills/memory/SKILL.md" ]; } && copy_module memory "$h"
     [ -f "$h/scripts/install-schedules.py" ] && copy_module schedules "$h"
+    [ -f "$h/skills/reverse-engineer-anything/SKILL.md" ] && copy_module rea "$h"
     return 0
   }
   check_home "$DEST"
@@ -261,6 +262,7 @@ if [ "$MODS_SET" = 0 ] && [ "$YES" = 0 ] && [ -t 0 ]; then
   echo "Core installs always. Optional modules (add later with ./install.sh --with <name>):"
   ask "  memory: agents recall past decisions and lessons across sessions and projects. Install?" && add_mod memory
   ask "  schedules: weekly team review, cleanup report and backups run by themselves at times you pick. Install?" && add_mod schedules
+  ask "  rea: reverse-engineering skill and MCP setup for shipped binaries/packages. Install?" && add_mod rea
 fi
 if [ "$AGENTS_SET" = 0 ] && [ "$YES" = 0 ] && [ -t 0 ]; then
   found codex && ask "  Codex found: also install into ${CODEX_HOME:-~/.codex}?" && CODEX_ON=1
@@ -653,7 +655,7 @@ if has_mod schedules; then
   if [ "$DRY" = 1 ] || [ "${AODD_SCHEDULES_DRY_RUN:-0}" = 1 ]; then SP="$SRC/optional/schedules/scripts/install-schedules.py"; SDRY=(--dry-run); fi
   python3 "$SP" ${SDRY[@]+"${SDRY[@]}"} --modules "${MODS// /,}" ${SCHED_ARGS[@]+"${SCHED_ARGS[@]}"} || echo "warn    schedules were not installed (see above); re-run ./install.sh --with schedules"
 fi
-if [ -z "$PROJECT_ROOT" ]; then  # core, not a module: REA's own `rea setup` registers its MCP server (and skill) per client; AODD_REA_CMD replaces the launcher (tests)
+if has_mod rea && [ -z "$PROJECT_ROOT" ]; then  # optional module: REA's own `rea setup` registers its MCP server (and skill) per client; AODD_REA_CMD replaces the launcher (tests)
   if [ -n "${AODD_REA_CMD:-}" ]; then read -r -a REA <<<"$AODD_REA_CMD"
   elif command -v rea >/dev/null 2>&1; then REA=(rea)
   elif command -v npx >/dev/null 2>&1; then REA=(npx -y rea-agents@6.8.0)

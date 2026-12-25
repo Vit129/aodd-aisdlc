@@ -3,6 +3,14 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.22.2] - 2026-12-25
+
+### Added
+- Work from the last approval to a PR and a running preview (#242) (`edc4d88`)
+
+### Fixed
+- Settle what a failed release gate does to the version (#243) (`cb7389d`)
+
 ## [0.22.1] - 2026-12-25
 
 ### Added

@@ -42,14 +42,19 @@ An early stop still reports what is done, what is not, and the one decision need
 
 ## Hand over: a PR and a running preview
 
-1. **Draft PR:** what changed for the user, the evidence per scenario, screenshots for UI, what is blocked or not checked.
-2. **Running preview from the PR's commit:** start the dev or test server on a free port, on `127.0.0.1`, with test data
+1. **Documents, in the same PR:** every root living doc that the change's path names (`rules/ai-sdlc-workflow.md` § Paths; roles in
+   `rules/product-design.md`), the README when setup or use changed, and the changelog the way the project generates it. A
+   project without its `PROJECT_STRUCTURE.md` or `ARCHITECTURE.md` gets them now, and `PRODUCT.md` or `DESIGN.md` when it has
+   a product or a UI, written from what the repository shows, never invented.
+2. **Draft PR:** what changed for the user, the evidence per scenario, screenshots for UI, what is blocked or not checked, and
+   one line per document: updated, created, or `no change: <why>`.
+3. **Running preview from the PR's commit:** start the dev or test server on a free port, on `127.0.0.1`, with test data
    and no production service (`skills/delivery-workflow/references/dev-test.md`). Open it yourself and confirm that it
    shows the change before giving the URL. Leave it running: this is the one server the run does not clean up.
    - Not a web app: give what the user can open instead, such as the built app, or the exact command and its output.
    - The user cannot reach this machine's localhost (a cloud session): say so, and give the start command and screenshots.
    - Nothing to open (rules, docs, a refactor): say so in one line.
-3. **Report** in the Boss mode shape, with the PR link, the URL, three to five steps to try, the test account's name (never
+4. **Report** in the Boss mode shape, with the PR link, the URL, three to five steps to try, the test account's name (never
    its password), and how to stop the server and start it again (it may end with the session).
 
 Then wait: the user looks, and decides on changes, merge and release. A requested change goes through the same run and

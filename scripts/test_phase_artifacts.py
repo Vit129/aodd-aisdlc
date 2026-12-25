@@ -32,6 +32,7 @@ long_run = (ROOT / LONG_RUN).read_text()
 for heading in ("## One stop or two", "## What the approval covers", "## The run", "## Hand over: a PR and a running preview"):
     assert heading in long_run, heading
 assert "**Documents, in the same PR:**" in long_run and "no change: <why>" in long_run
+assert "`make start`" in long_run and "§ 2.1" in long_run
 assert "It never covers merge, release, deploy" in long_run and "Draft PR" in long_run and "127.0.0.1" in long_run
 for path in ("rules/ai-sdlc-workflow.md", "skills/ai-sdlc/SKILL.md", "skills/ai-sdlc/phases/phase2-architect-design.md",
              "skills/ai-sdlc/phases/phase3-test-plan.md", "skills/ai-sdlc/phases/phase5-qa-verify.md"):

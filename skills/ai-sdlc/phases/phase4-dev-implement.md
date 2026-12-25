@@ -39,4 +39,5 @@ tests — those stay green as part of Phase 4's own Done-gate (`rules/ai-sdlc-wo
 **Update `ai-sdlc-task-progress.md` now** — mark each skeleton `[x]` as it actually goes
 GREEN, not batched at the end (§ Incremental Update Rule, `skills/ai-sdlc/references/ai-sdlc-progress-spec.md`).
 
-**At GREEN, propose a commit** (`feat:`/`fix:`) with the test evidence, before Phase 5.
+**At GREEN, propose a commit** (`feat:`/`fix:`) with the test evidence: the command,
+the RED failure and the GREEN result, before Phase 5.

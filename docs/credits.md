@@ -50,6 +50,7 @@ The rules below adapt its ideas in this package's own wording. Each row names th
 | Check every finding by rerunning it | `skills/sdlc-review/references/reviewer.md` | [`skills/interrogate/SKILL.md:25`](https://github.com/cursor/plugins/blob/6e5454d3122958dd6a90e7299668a37cf2440ec3/harness/pstack/claude-code/skills/interrogate/SKILL.md#L25) | "Keep a finding when the output shows the failure and the failure breaks the intent." |
 | Attack the one safety fact | `skills/sdlc-review/references/attack-dev.md` | [`skills/blast-radius/SKILL.md:34`](https://github.com/cursor/plugins/blob/6e5454d3122958dd6a90e7299668a37cf2440ec3/harness/pstack/claude-code/skills/blast-radius/SKILL.md#L34) | "Find the one fact it's safe because of." |
 | Sort review comments: fix, dismiss, ask | `rules/coding/review-report.md` | [`skills/poteto-mode/references/bugbot-triage.md:7`](https://github.com/cursor/plugins/blob/6e5454d3122958dd6a90e7299668a37cf2440ec3/harness/pstack/claude-code/skills/poteto-mode/references/bugbot-triage.md#L7) | "Classify each Bugbot thread before acting:" |
+| Fix the pattern, not the instance | `skills/ai-sdlc/references/bug-hunt.md` | [`skills/principle-fix-root-causes/SKILL.md:13`](https://github.com/cursor/plugins/blob/6e5454d3122958dd6a90e7299668a37cf2440ec3/harness/pstack/claude-code/skills/principle-fix-root-causes/SKILL.md#L13) | "Fix the pattern, not the instance. Find every place with the same fault." |
 
 ## Other plugins in the same repository
 

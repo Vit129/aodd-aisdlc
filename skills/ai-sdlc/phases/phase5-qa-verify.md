@@ -20,8 +20,15 @@ If one is not ready, do not run the scenarios that need it: record them as `BLOC
 **Test runs:** run and report as the runner's skill says (`skills/playwright-testing/references/workflow.md`
 § 3. Test Execution) and `skills/ai-sdlc/references/qa-automation-loop.md` § Test Results.
 
-**No phantom PASS:** a scenario marked PASS needs a test file holding its `[TC-XXXX]`/`[TS-XXXX]` ID. The done-gate
-hook checks this at session end (`DONE_GATE_PHANTOM=0` turns it off); a PASS with no matching test is a gap.
+**No phantom PASS:** a scenario marked PASS needs a test file holding its `[TC-XXXX]`/`[TS-XXXX]` ID and a recorded
+run in which that ID passed: the command, the result and the tested revision (`qa-automation-loop.md` § Test Results).
+A skipped or unexecuted test is never PASS. The done-gate hook notes both gaps at session end (`DONE_GATE_PHANTOM=0`
+turns it off); it only sees that a run was recorded, so the reviewer still checks that the record is true.
+
+**Real app check:** when a user flow, an API or a CLI changed, passing tests are not enough. Drive at least the main
+changed path on the running app with `app-verification` and record its verdict and evidence with the results. A valid
+result on the same source and environment counts, and so does a scenario that already drives the real app without
+mocks. Anything but `VERIFIED` keeps the task open; if the app cannot run, record `BLOCKED: <what is missing>`.
 
 **Retired tests:** when a new test replaces an old scenario, record the old ID, the new ID and the reason in the
 progress file, and delete the old test code in the same change.

@@ -29,6 +29,8 @@ Run the Antigravity installer from this repository:
 ./install-agy.sh              # Perform installation
 ```
 
+Each run lists the files it placed in `$AGY_HOME/.aodd-installed-files`; the next run removes listed files the package no longer ships, and never touches a file it did not list. A home installed before this list existed has nothing to compare with: folders in `$AGY_HOME/skills/` that came from this package and are no longer in `skills/` here stay until you delete them once.
+
 ### Environment variables
 
 | Variable | Default | Purpose |

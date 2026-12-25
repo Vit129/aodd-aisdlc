@@ -436,6 +436,23 @@ Q = T / "prune-first"                                      # (c) first run witho
 (Q / "rules").mkdir(parents=True); (Q / "rules/stale.md").write_text("x")
 assert "PRUNE" not in run("--core-only", extra={"CLAUDE_HOME": str(Q)}) and (Q / "rules/stale.md").exists()
 assert (Q / ".aodd-installed-files").is_file()
+A = T / "prune-agy/antigravity-cli"                        # Antigravity's own installer follows the same rules
+ae = {"CLAUDE_HOME": str(T / "prune-agy/c"), "GEMINI_HOME": str(T / "prune-agy"), "AGY_HOME": str(A)}
+(A / "skills/gone").mkdir(parents=True)
+(A / "skills/gone/SKILL.md").write_text("old"); (A / "skills/gone/mine.md").write_text("mine")
+(A / "skills/gone-too").mkdir(); (A / "skills/gone-too/SKILL.md").write_text("old")
+out = run("--core-only", "--agy", extra=ae)
+assert "PRUNE" not in out and (A / "skills/gone/SKILL.md").exists(), out      # no manifest yet: prunes nothing
+listed = (A / ".aodd-installed-files").read_text().splitlines()
+assert "skills/ai-sdlc/SKILL.md" in listed and "hooks/_aodd_paths.py" in listed and not any("gone" in f for f in listed)
+with open(A / ".aodd-installed-files", "a") as m:
+    m.write("skills/gone/SKILL.md\nskills/gone-too/SKILL.md\n../c/skills/ai-sdlc/SKILL.md\n")
+run("--core-only", "--agy", "--dry-run", extra=ae)
+assert (A / "skills/gone/SKILL.md").exists(), "a dry run must not prune"
+out = run("--core-only", "--agy", extra=ae)
+assert not (A / "skills/gone/SKILL.md").exists() and not (A / "skills/gone-too").exists(), out
+assert (A / "skills/gone/mine.md").read_text() == "mine" and (T / "prune-agy/c/skills/ai-sdlc/SKILL.md").exists()
+assert (A / ".aodd-installed-files").read_text().splitlines() == listed
 print("ok - installer manifest pruning")
 
 # Tree copy: an executable source stays executable; a copy that fails stops the installer with a message.

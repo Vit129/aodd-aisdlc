@@ -61,11 +61,18 @@ pattern for future features, a failed one is a documented dead end not worth ret
 
 ```
 ### Test Results — [Timestamp]
+- Command: [exact command, or "manual: <steps>"]
+- Tested: [commit sha, or "working tree on <sha>"], [environment]
 - Total: [N] | Passed: [N] | Failed: [N] | Blocked: [N]
 - [platform-specific context line — ENV/Mode for web-api, Platform/ENV for mobile]
-- Failed tests: [list or "none"]
+- Passed IDs: [every scenario ID that ran and passed]
+- Failed tests: [IDs and names, or "none"]
+- Not run: [ID: why, skipped tests included, or "none"]
 - Blocked: [scenario: what is missing, or "none"]
 ```
+
+Copy the IDs and counts from the runner's output, not from the scenario list. The done-gate hook reads `Command`,
+`Tested` and the ID lines, one line each; the newest record of an ID wins.
 
 Run the feature's own tests first, the full suite only after they pass.
 

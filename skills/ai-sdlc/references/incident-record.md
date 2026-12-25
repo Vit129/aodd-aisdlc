@@ -1,7 +1,26 @@
 # Incident Record — Blameless Post-Incident Writeup
 
-Every fix gets one, whatever its size; only cosmetic fixes (a typo, wording, formatting, a style-only
-tweak) are exempt. A small fix keeps each section to a line or two; the cause and the fix are never omitted.
+## When to record
+
+Record a verified fix when at least one holds:
+- it reached a user, a release or production;
+- it affected data, money or security (values lost, exposed, or stored, converted or mapped wrongly);
+- the same fault happened before (check the index and `git log`, because skipped fixes are not in the index);
+- the cause was hard to find (two or more ruled-out hypotheses or failed fixes), or the next person is likely to
+  repeat the mistake.
+
+Otherwise skip it and write one line, `incident: skipped (<why>)`, in the progress file, or in the final report when
+there is none. The agent decides without asking; a user request for a record always wins.
+
+| Case | Record? |
+|---|---|
+| Wrong data | A one-time typing slip: no. The system stored, converted or mapped it wrongly: yes |
+| Wrong text | No, unless it misleads a decision (amount, unit, condition) |
+| Wrong logic | Yes, unless it is small and a test caught it before delivery |
+| Shared component not used | Not an incident: fix it, and add a guard when it repeats. No shared component exists yet: design work |
+| Workflow not followed | A lesson in `## Retro` or the governing skill; an incident only when it caused harm listed above |
+
+A small record keeps each section to a line or two; the cause and the fix are never omitted.
 
 Where to write it, first match wins:
 1. The CEO names a destination (ticket, PR): use it.

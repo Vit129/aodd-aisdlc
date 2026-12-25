@@ -56,7 +56,7 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 | `rules/ai-sdlc-workflow.md` | the 5-phase workflow spine and approval gates; per-phase detail in `skills/ai-sdlc/phases/`, loaded only when you reach that phase |
 | `skills/chief-of-staff`, `skills/ai-sdlc` (+ `references/`), `skills/agent-ops` | orchestrator, workflow, monthly team review |
 | `agents/auditor.md`, `agents/advisor.md` | independent auditor, second-opinion expert |
-| `aodd-hooks done-gate` | Stop hook: one note to the user (`systemMessage`, never a block) when a progress file still has open checkboxes, the audit is not PASS, or code files were edited with no progress file touched |
+| `aodd-hooks done-gate` | Stop hook: one note to the user (`systemMessage`, never a block) when a progress file still has open checkboxes, a scenario is marked PASS without a test file or a recorded passing run, the audit is not PASS, or code files were edited with no progress file touched |
 | `aodd-hooks auditor-readonly` | PreToolUse hook: an auditor run (`AODD_AUDITOR=1`) cannot write; the sandbox of the independent auditor, never fires in a normal session |
 | `aodd-hooks secret-read-guard` | PreToolUse hook: printing a secret file (`.env`, keys, configs with a real token shape) is denied and `--show <file>` gives a masked view; edits and key-name-only matches get one line of advice |
 | `aodd-hooks coding-rules-gate` | PreToolUse/PostToolUse hook: the first code edit of a session gets one reminder to read `rules/coding.md` (if you have one) and the project's `ARCHITECTURE.md`; the edit always goes through |

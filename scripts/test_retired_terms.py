@@ -33,6 +33,8 @@ RETIRED = [
     (r"skills/playwright-cli\b", "the tool ships its own skill (rules/playwright/cli-session.md)", False),
     (r"/sdlc-interview\b|`sdlc-interview`|`/(?:design|test-plan|implement|quality|deploy|progress)\b|Next: /(?:design|test-plan|implement|quality)\b|skills/(?:sdlc-interview|design|test-plan|implement|quality|deploy|progress)\b",
      "phases are entries of one skill: /ai-sdlc <phase> <slug>", False),
+    (r"exempting cosmetic fixes only|every fix gets an incident record",
+     "record only when criteria hold (skills/ai-sdlc/references/incident-record.md § When to record)", False),
 ]
 BAN = re.compile(r"\b(?:never|no|not|don't|do not|avoid|forbidden|instead of|replace[sd]?|without|zero)\b|❌|🚩", re.I)
 

@@ -52,8 +52,15 @@ a retry, sleep or longer timeout; a skipped test, looser assertion or updated sn
 When the real fix is out of scope, say so and call the patch a stopgap.
 
 Before writing a fix, verify that your confirmed root cause explains every observed symptom,
-log line, and caller in the blast radius. Then hand off to `/ai-sdlc implement` on the Logic path
+log line, and caller in the blast radius.
+
+**Fix the pattern, not the instance:** search the repository for other places with the same fault (same wrong call,
+missing check or copied logic), not only callers of the broken function. List each hit as `same fault` or `cleared: <why>`.
+Fix the same-fault hits in this change and test them; when one is out of scope or risky, report it with its file:line.
+No other hit is a valid result: record the search used.
+
+Then hand off to `/ai-sdlc implement` on the Logic path
 (`rules/ai-sdlc-workflow.md`): write a failing regression test (RED), apply the minimal fix
 (GREEN), confirm no other callers or invariants broke, repeat the original failing steps on the
-surface where the bug was seen (screen, CLI, API), and invoke `/incident` once the fix is
-verified (exempting cosmetic fixes only).
+surface where the bug was seen (screen, CLI, API), and, once the fix is verified, invoke `/incident`
+when `incident-record.md` § When to record calls for it.

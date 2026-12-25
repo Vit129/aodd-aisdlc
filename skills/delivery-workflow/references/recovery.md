@@ -15,17 +15,18 @@ Do not assume the last printed line matches remote state. A dry-run may not mode
 
 ## 2. Choose the narrowest safe step
 
-- **Before the tag is pushed:** the candidate is still local. Keep it. Revert only local metadata that this run wrote, and never overwrite user edits.
+Which version to use, and when metadata may be reverted: [SKILL.md](../SKILL.md) § Candidate and rollback.
+
+- **Before the tag is pushed:** fix the failed gate and continue.
 - **Checks failed after the merge:** run the gates on the merged commit. Do not tag or deploy yet.
 - **Commit pushed, tag missing:** confirm the commit is the intended release commit on the expected branch. Create the tag only if the release was authorized.
-- **Tag pushed, release or deploy failed:** resume the same candidate (same version, same commit). Create only the missing release or deploy step.
+- **Tag pushed, release or deploy failed:** create only the missing release or deploy step.
 - **Deploy failed or target unhealthy:** check whether the target changed. Roll back only with the repo's documented mechanism, to the last known good identity.
 - **Ownership or identity is ambiguous:** stop and ask. Do not pick a new version.
 
 ## 3. Never
 
-- Start a new version while a candidate is still pending.
-- Touch a published tag (move, delete or force-push).
+- Break the tag rules in SKILL.md § Version contract.
 - Hide an error or report success from an exit code alone.
 - Retry more than the single missing idempotent step. If that retry fails, stop and report.
 

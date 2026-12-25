@@ -66,7 +66,7 @@ Rules that follow from this:
 
 ## Candidate and rollback
 
-- Before the tag is pushed, the version and build are candidates. A failure can revert the local metadata; nothing has been published.
+- Before the tag is pushed, the version and build are candidates and nothing has been published. A failed gate keeps the candidate: fix, commit a new local candidate and rerun the affected gates; do not roll back the metadata and bump again. Only when the release is called off, revert the local metadata this run wrote, never a user's edits.
 - After the tag is pushed, do not rewind. Resume the same candidate until the release page and the deploy are verified, or report the exact state and stop. Do not reuse the number for a different commit.
 - Record the candidate (version, build, source commit, target) before the first mutation. Where the repo has a release manifest (for example `release-manifest.json`), use it. Otherwise state it in the report.
 
@@ -87,7 +87,7 @@ Before publishing, every surface that shows the version must match the candidate
 
 - Verify the tag on the remote: `git ls-remote --tags origin <tag>` must show the release commit. Verify the release page: `gh release view <tag>` must show the same tag and the changelog notes.
 - Find out where the release is created before relying on it. If the repo has no workflow that runs on tag push, the release page exists only when the machine that ran the helper completed it. Check the repo's workflows for a tag trigger, and do not assume CI published it.
-- A helper that moves an existing tag (`git tag -f`, `git push --force` of a tag) breaks the version contract. Report it as a gap in the repo's adapter and do not run it.
+- Do not run a helper that breaks the tag rule in § Version contract; report it as a gap in the repo's adapter.
 
 ## Done means
 
@@ -101,7 +101,7 @@ Before publishing, every surface that shows the version must match the candidate
 - Do not spend money, contact outside parties, or migrate production data without explicit approval.
 - A missing patch/minor/major/skip choice or target is asked once; never trust a non-TTY default.
 - Production needs explicit authorization unless the user named it; a local app install or service restart counts as production. Get approval before stopping running work unless the request included it, and never install over a running app without a backup.
-- A failed publish or deploy never justifies a new bump or a force-push of a production ref.
+- A failed publish or deploy never justifies a force-push of a production ref (version: § Candidate and rollback).
 
 ## References
 

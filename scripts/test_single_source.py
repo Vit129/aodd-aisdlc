@@ -32,6 +32,10 @@ SINGLE_HOME = {
         r"never N/A on its own", r"never assume deferral"]),
     "living docs convention": (["rules/product-design.md"], [
         r"Domain terminology tie-breaker", r"Authoring and Brownfield Sync"]),
+    "release candidate, tag and merge safety": (["skills/delivery-workflow/SKILL.md"], [
+        r"resume the same candidate", r"keeps the candidate", r"bump again", r"touch a published tag",
+        r"never use an? (?:`--admin`|admin)"]),
+    "docs before a release": (["skills/delivery-workflow/SKILL.md"], [r"update the living docs the change affects"]),
 }
 # a signature in a per-vendor effort file is fine only for the vendor syntax, so no vendor exemption is listed
 

@@ -33,7 +33,7 @@ Decide reversible details inside the scope and log them in `## Decisions`; rewri
 Stop early only when:
 
 - the scope, or something the user sees, must differ from what was approved;
-- three attempts on the same problem failed;
+- the 3-strikes rule applies (`skills/ai-sdlc/references/course-check.md`);
 - the next step is outside the approval, or its limit is reached;
 - an environment, access or data is missing and no other approved task can go on. Otherwise record `BLOCKED: <what is
   missing>` and continue with the other tasks.
@@ -51,8 +51,8 @@ An early stop still reports what is done, what is not, and the one decision need
 2. **Draft PR:** what changed for the user, the evidence per scenario, screenshots for UI, what is blocked or not checked, and
    one line per document: updated, created, or `no change: <why>`.
 3. **Running preview from the PR's commit:** start it through the project's `start` runner with its preview choice, never
-   merge, release or deploy (`skills/delivery-workflow/SKILL.md` § Stages), on a free port, on `127.0.0.1`, with test data
-   and no production service (`skills/delivery-workflow/references/dev-test.md`). Open it yourself and confirm that it
+   merge, release or deploy (`skills/delivery-workflow/SKILL.md` § Stages), on a free port, on `127.0.0.1`, with test data,
+   isolated as in `skills/delivery-workflow/references/dev-test.md`. Open it yourself and confirm that it
    shows the change before giving the URL. Leave it running: this is the one server the run does not clean up.
    - Not a web app: give what the user can open instead, such as the built app, or the exact command and its output.
    - The user cannot reach this machine's localhost (a cloud session): say so, and give the start command and screenshots.

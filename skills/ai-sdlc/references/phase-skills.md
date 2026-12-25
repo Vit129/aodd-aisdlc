@@ -37,7 +37,7 @@ Paths beginning with `phases/` or `references/` are relative to `skills/ai-sdlc/
 | `quality` | `phases/phase5-qa-verify.md` | Implementation tasks checked off | Verification results and evidence | `/sdlc-review` |
 | `sdlc-review` | `references/review-coverage.md` | A diff exists | Findings and Coverage line | none |
 | `deploy` | `skills/delivery-workflow/SKILL.md` | The three checks under Deploy below | Authorized delivery results | `delivery-workflow` |
-| `debug` | `references/bug-hunt.md` | A symptom | Confirmed cause and RED regression test. After the verified fix, applies `incident-record.md` § When to record | `/ai-sdlc implement` |
+| `debug` | `references/bug-hunt.md` | A symptom | Confirmed cause and RED regression test. After the verified fix, its own closeout | `/ai-sdlc implement` |
 | `incident` | `references/incident-record.md` | A fixed and verified failure | Incident record and its location | none |
 | `progress` | `references/ai-sdlc-progress-spec.md` | None | Current phase, first open task, and applicable entry | from progress |
 

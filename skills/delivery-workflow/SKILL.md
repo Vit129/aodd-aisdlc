@@ -35,7 +35,7 @@ Each stage is requestable on its own. A full cycle (`full-cycle`) composes them 
 | Production build | `production` | Builds what ships and opens or runs it locally. Publishes nothing. |
 | Test / QA | `test` | Runs the declared gates and reports evidence. Does not change code unless asked. |
 | Commit + push | `commit-push-merge`, stopping at the push or PR | Scoped commit and push to the intended branch. Stops before merge. |
-| Merge | `commit-push-merge` | From `main`, makes a branch first; on a branch, reuses its open PR. Only in a full cycle or when asked. Uses the repo's review/CI policy. Never `--admin`. |
+| Merge | `commit-push-merge` | From `main`, makes a branch first; on a branch, reuses its open PR. Only in a full cycle or when asked. Uses the repo's review/CI policy. |
 | Release | `release` | Version candidate → metadata commit → validate evidence for that candidate → push + tag → GitHub release page. |
 | Deploy / install | `deploy` | Deploys the identified release to a named target, then verifies it is serving. |
 | Recovery | none | Finds which boundary completed and finishes only the missing step for the same candidate. |
@@ -75,7 +75,7 @@ Rules that follow from this:
 
 - Before publishing (tag push, release, deploy), verify covering PASS scenario results and any explicitly required project gates for the candidate. Reuse valid results as defined in `rules/ai-sdlc-workflow.md` § Verification evidence; run only missing or invalidated checks, with no separate Test-Before-Deliver run. A required build still needs an identified artifact from the delivered inputs. A failure stops the publish. It does not block a WIP commit on a feature branch or local development.
 - After merging `origin/main` into an open PR branch, re-run the full check and test suite before merging the PR to catch cross-PR conflicts (such as deleted files still referenced by newly merged tests).
-- Known-failing tests are declared in the repo's adapter with a reason. An undeclared failure is a failure. A skipped test is reported as NOT RUN, not PASS.
+- Known-failing tests are declared in the repo's adapter with a reason. An undeclared failure is a failure. Skipped tests: `rules/ai-sdlc-workflow.md` § Verification evidence.
 - If the repo's order differs from this (for example, it merges to main before its final build), report it as a known gap with file:line evidence. Do not rewrite the repo's route without the user's decision.
 
 ## Version-surface parity

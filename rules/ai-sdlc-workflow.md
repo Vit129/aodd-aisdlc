@@ -29,7 +29,7 @@ user-started (`/<name>`). When this contract routes work to a skill, invoke it a
 | What changes | Path | Enter at | Gates | Living docs |
 |---|---|---|---|---|
 | Wording, typo, config value | Light | Phase 4: edit, then Phase 5: run the existing tests as its QA step (a config value that changes behavior adds a test) | none | none |
-| Logic: a bug, a rule inside an existing requirement, a refactor | Logic | Phase 4: for a bug, invoke `/debug` first (`bug-hunt.md`), then `/ai-sdlc implement`; failing test (RED), fix to GREEN, refactor, then, once the fix is verified, invoke `/incident` when `incident-record.md` § When to record calls for it; Phase 5: the regression test, boundary and error cases, callers in the blast radius | none | `ARCHITECTURE.md` / `PROJECT_STRUCTURE.md` if a seam, data model, or layout changes |
+| Logic: a bug, a rule inside an existing requirement, a refactor | Logic | Phase 4: for a bug, invoke `/debug` first (`bug-hunt.md`), then `/ai-sdlc implement`; failing test (RED), fix to GREEN, refactor, then the closeout in `skills/debug/SKILL.md`; Phase 5: the regression test, boundary and error cases, callers in the blast radius | none | `ARCHITECTURE.md` / `PROJECT_STRUCTURE.md` if a seam, data model, or layout changes |
 | UX/UI: look, layout, an on-screen flow | Design | Phase 4: read `DESIGN.md`, change; show a mock or screenshot first for a new screen, at the smallest and largest supported widths, before building further. Phase 5: look at every affected screen in a browser (sizes, long text, dark mode); a Playwright test when a user flow changes | none | `DESIGN.md` |
 | Requirement: a new or changed capability, a rule users see, a new integration | Requirement | Phase 1 (interview skipped if the requirement is complete), then 2 to 5 | Gates 1-2 | `PRODUCT.md`, `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md` (+ `DESIGN.md` with UI) |
 | Unclear which | Interview | Phase 1 names the kind, then the path above | none | none |
@@ -78,7 +78,7 @@ and relevant environment. Existing valid results count; no duplicate test, build
 - Results must cover the source and inputs being delivered. After source, dependency, configuration or environment changes,
   rerun only the affected checks; an unrelated docs or graph refresh does not invalidate results unless it changes their inputs.
 - Without covering scenario results, run the relevant existing tests and the project's build/static/type/syntax checks where
-  applicable. Report missing coverage or checks that cannot run; do not label them PASS. Never claim Done without citing passing evidence for the delivered changes; reuse valid results instead of re-running them.
+  applicable. Report missing coverage, skipped tests and checks that cannot run as NOT RUN, never PASS. Never claim Done without citing passing evidence for the delivered changes; reuse valid results instead of re-running them.
 - This does not authorize an unrequested publish or bypass a project's explicitly required CI, build/artifact, security or
   release gates. Reuse their valid results too; a scenario PASS does not prove that a deployable artifact exists.
 - Check diff size against task scope first (`git diff --stat`); far beyond the task: stop and confirm.
@@ -110,8 +110,8 @@ Shift-left: QA designs scenarios and the test skeleton BEFORE dev writes code; d
    seams and manual verification boundaries): one approval covers both. No skeleton, automation or test at a seam not agreed
    until then. Manual-only coverage still requires this approval and recorded verification results.
 
-Without a new screen or a large flow change, show both together: one answer approves both gates. Then run to a draft PR and a
-running local preview without asking again (`skills/ai-sdlc/references/long-run.md`: what the approval covers, when to stop, the hand-over).
+When one answer may approve both gates, what it covers, and the run that follows to a draft PR and a running preview:
+`skills/ai-sdlc/references/long-run.md`.
 
 No hook enforces these. "The user hasn't objected" is not approval: ask directly and wait for a real answer.
 

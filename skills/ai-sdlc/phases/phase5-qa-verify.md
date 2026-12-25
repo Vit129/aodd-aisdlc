@@ -22,7 +22,7 @@ If one is not ready, do not run the scenarios that need it: record them as `BLOC
 
 **No phantom PASS:** a scenario marked PASS needs a test file holding its `[TC-XXXX]`/`[TS-XXXX]` ID and a recorded
 run in which that ID passed: the command, the result and the tested revision (`qa-automation-loop.md` § Test Results).
-A skipped or unexecuted test is never PASS. The done-gate hook notes both gaps at session end (`DONE_GATE_PHANTOM=0`
+The done-gate hook notes both gaps at session end (`DONE_GATE_PHANTOM=0`
 turns it off); it only sees that a run was recorded, so the reviewer still checks that the record is true.
 
 **Real app check:** when a user flow, an API or a CLI changed, passing tests are not enough. Drive at least the main

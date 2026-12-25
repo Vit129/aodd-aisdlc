@@ -178,7 +178,8 @@ Combined tags can be used across Dev and QA (`[Infra]`, `[Backend]`, `[Frontend]
 
 Use a `## Phase status` checklist in the same progress file for both standalone and full-flow work:
 one line per phase, plus `debug`, `incident` or `deploy` lines when used (a bug always has both `debug`
-and `incident`; `incident` is skipped only for a cosmetic fix), and a final `retro` line.
+and `incident` lines; `incident` is ticked with the record's path or as skipped with its reason), and a
+final `retro` line.
 A line is ticked when its phase ran (`- [x] design: /ai-sdlc design → mock-<slug>.html`) or when it was
 skipped with its reason and evidence (`- [x] design: skipped (Logic path, no new files)`). An
 unticked line means not decided yet, so the done gate reminds about it at stop. The gate entries

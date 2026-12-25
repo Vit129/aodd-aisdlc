@@ -37,7 +37,7 @@ Paths beginning with `phases/` or `references/` are relative to `skills/ai-sdlc/
 | `quality` | `phases/phase5-qa-verify.md` | Implementation tasks checked off | Verification results and evidence | `/sdlc-review` |
 | `sdlc-review` | `references/review-coverage.md` | A diff exists | Findings and Coverage line | none |
 | `deploy` | `skills/delivery-workflow/SKILL.md` | The three checks under Deploy below | Authorized delivery results | `delivery-workflow` |
-| `debug` | `references/bug-hunt.md` | A symptom | Confirmed cause and RED regression test. After the verified fix, always runs `incident` | `/ai-sdlc implement` |
+| `debug` | `references/bug-hunt.md` | A symptom | Confirmed cause and RED regression test. After the verified fix, applies `incident-record.md` § When to record | `/ai-sdlc implement` |
 | `incident` | `references/incident-record.md` | A fixed and verified failure | Incident record and its location | none |
 | `progress` | `references/ai-sdlc-progress-spec.md` | None | Current phase, first open task, and applicable entry | from progress |
 
@@ -67,7 +67,7 @@ Read-only. Never report a plan as unfinished from `plans/INDEX.md` alone: open i
 Report `## Checkpoint` (and `handoff.md` if present), then the `## Phase status` checklist with its artifact paths and skip reasons. On an older file
 with the older status table or without the block, use recorded gates, artifacts, and completed tasks. Show the first `- [ ]` task and the next entry, or report completion when no
 task or approval is open (apply `references/ai-sdlc-progress-spec.md` § Verification routing when verification evidence is partial, missing, or failing). Flag a fixed production or real failure
-whose incident record is missing, and name `incident` even if no box is open for it.
+when neither an incident record nor a skip reason exists, and name `incident` even if no box is open for it.
 
 If the file is absent, apply Triage and Paths: name `interview` for unsettled or Requirement work, `debug` for a bug, `implement` for a settled
 non-bug Logic change, and the workflow's entry for any other path.

@@ -7,8 +7,8 @@ import pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 files = [*root.glob("rules/**/*.md"), *root.glob("skills/**/*.md"), *root.glob("optional/**/*.md"), *root.glob("docs/*.md"), root / "README.md", root / "AGENTS.md"]
 # companion skills installed separately (named in README.md); everything else must be a skills/<name>/ dir
-# slash commands are checked only where the contract and the core skills name them; a domain skill (uxui-designer's /polish,
-# /audit, ...) defines its own sub-commands, so they are not skills/<name>/ dirs
+# slash commands are checked only where the contract and the core skills name them; a domain skill may define its own
+# sub-commands, which are not skills/<name>/ dirs
 SLASH_CHECKED = ("rules/", "skills/ai-sdlc/", "skills/chief-of-staff/", "skills/agent-ops/",
                  "skills/delivery-workflow/", "skills/housekeeping/")
 SLASH_ALLOW = {"code-review", "agy", "ai-sdlc"}

@@ -1,6 +1,6 @@
 # Backend Code Review
 
-Static code audit checklist for backend services. No dedicated framework-specific reference exists in this workspace (see `backend-dev/SKILL.md` Inline Process step 1) — this checklist is language/framework-agnostic and self-contained, apply it directly.
+Static code audit checklist for backend services, for any language or framework. Contract and error format: `skills/ai-sdlc/references/api-contract.md`.
 
 ## When to Use
 
@@ -16,32 +16,32 @@ Static code audit checklist for backend services. No dedicated framework-specifi
 - [ ] Repository pattern for data access — no raw ORM queries in services
 - [ ] Dependency injection used (FastAPI Depends / NestJS @Injectable / Express middleware)
 
-### API Design (see `api-design.md`)
+### API Design
 - [ ] RESTful conventions: proper HTTP methods, status codes, resource naming
 - [ ] Consistent error response format: `{ error: { code, message } }`
 - [ ] Pagination for list endpoints: `?page=1&limit=20`
 - [ ] API versioning: `/api/v1/` prefix
 
-### Input Validation (see `validation-standards.md`)
+### Input Validation
 - [ ] All inputs validated at controller/route level — never trust client
 - [ ] Pydantic models (FastAPI) / Joi/Zod (Node.js) / DRF Serializers (Django)
 - [ ] Validation errors return 400 with field-level details
 - [ ] No SQL injection vectors — parameterized queries only
 
-### Authentication (see `authentication.md`)
+### Authentication
 - [ ] JWT tokens validated on every protected route
 - [ ] Token expiry handled — refresh token flow if applicable
 - [ ] RBAC: role checks at route level, not in business logic
 - [ ] Passwords hashed (bcrypt/argon2) — never stored plain
 
-### Database (see `database-design.md`)
+### Database
 - [ ] Migrations for all schema changes — no manual DDL
 - [ ] Indexes on frequently queried columns
 - [ ] Foreign keys and constraints defined
 - [ ] N+1 query prevention: eager loading or batch queries
 - [ ] Connection pooling configured
 
-### Error Handling (see `error-handling-standards.md`)
+### Error Handling
 - [ ] Global error handler catches unhandled exceptions
 - [ ] Business errors: proper HTTP status (400, 404, 409, 422)
 - [ ] Server errors: 500 with generic message — no stack trace to client
@@ -54,7 +54,7 @@ Static code audit checklist for backend services. No dedicated framework-specifi
 - [ ] Input sanitization for user-generated content
 - [ ] No sensitive data in logs (passwords, tokens, PII)
 
-### Logging (see `logging-standards.md`)
+### Logging
 - [ ] Structured logging with levels (debug/info/warn/error)
 - [ ] Request ID in all log entries for tracing
 - [ ] No `print()` / `console.log()` — use project logger
@@ -90,7 +90,7 @@ Static code audit checklist for backend services. No dedicated framework-specifi
 
 ---
 
-## Docker (see `docker.md`)
+## Docker
 - [ ] Multi-stage build — separate build and runtime stages
 - [ ] Non-root user in production image
 - [ ] `.dockerignore` excludes node_modules, .git, tests
@@ -99,11 +99,9 @@ Static code audit checklist for backend services. No dedicated framework-specifi
 
 ---
 
-## Review Report Format & Severity Guide
+## Severity Guide
 
-Shared shape across every code-review checklist in this workspace — see
-`rules/coding/review-report.md`'s Code Review Report Format (Dev column of the severity table).
-This file adds only the `Framework: FastAPI / Express / NestJS / Django` header line.
+Report as `rules/coding/review-report.md` says, with the extra header line `Framework: FastAPI / Express / NestJS / Django`.
 
 **Severity criteria specific to backend:**
 

@@ -30,7 +30,7 @@ progress file, and delete the old test code in the same change.
 without it; `DONE_GATE_DOCSYNC=0` turns it off); folder tree, entry points or test paths → `PROJECT_STRUCTURE.md`; seam, layer, data model or testing invariants → `ARCHITECTURE.md`; user-visible rule or business number → `PRODUCT.md` (read `git diff` to check). Blocked → add
 `- [ ] docs: <what changed in code>` to the progress file instead of skipping it.
 
-**UI and auth checks:** UI work also gets the `uxui-designer` audit (WCAG AA included). If Phase 2 used an `openapi.yaml` mock data layer, verify no import of it remains in shipped code.
+**UI and auth checks:** UI work also gets the check in `skills/ai-sdlc/references/ui-check.md` (WCAG AA included). If Phase 2 used an `openapi.yaml` mock data layer, verify no import of it remains in shipped code.
 Features with auth also run the access checks in `skills/security/references/rules.md` (401/403, no IDOR).
 
 After Phase 5 verification passes, for work that needs a review (`rules/coding.md` § 7), invoke `/sdlc-review` on the full diff (using `skills/ai-sdlc/references/review-coverage.md`, `rules/coding/review-report.md`, and the matching domain checklist), checking two axes:

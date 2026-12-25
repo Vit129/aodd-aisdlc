@@ -7,14 +7,13 @@ root = pathlib.Path(__file__).resolve().parent.parent
 # Only the user starts these; nothing else needs to reach them.
 USER_INVOKED = {
     "agent-ops", "housekeeping", "test-scenario", "performance-testing", "reflect",
-    "sdlc-interview", "design", "test-plan", "implement", "quality", "deploy", "progress",
     "scheduled-jobs", "hook-authoring", "project-blueprint",
 }
 # The agent and other skills must reach these (triage routes to them; chief-of-staff calls ai-sdlc;
-# rules and other skills invoke uxui-designer and macos-swiftui). A user-invoked skill cannot be called by another skill.
+# rules invoke macos-swiftui). A user-invoked skill cannot be called by another skill.
 MODEL_INVOKED = {
     "ai-sdlc", "chief-of-staff", "delivery-workflow", "app-verification",
-    "macos-swiftui", "uxui-designer",
+    "macos-swiftui",
 }
 
 

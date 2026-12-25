@@ -9,7 +9,7 @@ cases.json:
   [
     {
       "id": "auth-1",
-      "skill": "backend-dev",
+      "skill": "security",
       "prompt": "Design a minimal password-reset endpoint ...",
       "expect_regex": "rate.?limit|expir",      // optional regex checked on output text
       "check_cmd": "pytest tests/test_reset.py", // optional shell command (exit 0 = pass)

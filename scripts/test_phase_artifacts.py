@@ -18,13 +18,13 @@ assert "explicit mock approval before writing implementation design files" in wo
 assert design.index("## 1. Mock and Gate 1") < design.index("## 2. Implementation design files (after Gate 1)")
 assert "$AODD_PLANS/<slug>/mock-<slug>.html" in design and "HTML validity" in design
 assert "## Phase status" in progress
-for line in ("- [x] interview: /sdlc-interview", "- [x] design: skipped (", "- [ ] quality: /quality", "- [ ] retro: see ## Retro"):
+for line in ("- [x] interview: /ai-sdlc interview", "- [x] design: skipped (", "- [ ] quality: /ai-sdlc quality", "- [ ] retro: see ## Retro"):
     assert line in progress, line
 assert "## Retro" in progress and "Change proposed:" in progress
 skill = (ROOT / "skills/ai-sdlc/SKILL.md").read_text()
-assert "invoking its standalone skill" in skill and "never silently skipped" in skill and "Next: /<next-skill> <slug>" in skill
-assert "## Phase status" in (ROOT / "skills/progress/SKILL.md").read_text()
-assert "applicable gates" in (ROOT / "skills/deploy/SKILL.md").read_text()
+assert "naming it in the reply" in skill and "never silently skipped" in skill and "Next: /ai-sdlc <phase> <slug>" in skill
+entries = (ROOT / "skills/ai-sdlc/references/phase-skills.md").read_text()
+assert "## Phase status" in entries.split("## Progress")[1] and "applicable gates" in entries.split("## Deploy")[1]
 
 # The HTML check lives in scripts/check_html.py (cases: scripts/test_check_html.py).
 assert 'python3 scripts/check_html.py "/absolute/path/to/artifact.html"' in interview

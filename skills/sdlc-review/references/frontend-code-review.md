@@ -1,7 +1,7 @@
 # Frontend Code Review
 
 Static code audit checklist for all frontend platforms.
-React/Next.js: load `references/web/react.md` / `nextjs.md` first. Android/iOS/Flutter have no dedicated reference in this workspace (see `frontend-dev/SKILL.md`'s Mobile section) — the Platform-Specific Checks below are self-contained, apply them directly.
+Apply the checks for all platforms, then the ones for the platform in the diff.
 
 ## When to Use
 
@@ -17,24 +17,24 @@ React/Next.js: load `references/web/react.md` / `nextjs.md` first. Android/iOS/F
 - [ ] State management follows platform pattern (see below)
 - [ ] No circular dependencies between modules
 
-### UI States (Mandatory — see `ui-states-standards.md`)
+### UI States (Mandatory — `rules/data-testid-mapping.md` § Screen States)
 - [ ] All 4 states handled: Loading, Success, Empty, Error
 - [ ] Typed state model (sealed class / union type) — no boolean flags
 - [ ] Error state has retry action
 - [ ] Loading state shows skeleton/spinner — not blank screen
 
-### Testability (Mandatory — see `testability-standards.md`, `rules/data-testid-mapping.md`)
+### Testability (Mandatory — `rules/data-testid-mapping.md`)
 - [ ] All interactive elements have test identifiers
 - [ ] Naming follows `rules/data-testid-mapping.md` (`btn_searchFlights_flightSearchPage`)
 - [ ] Dynamic lists prefer item ID (`crd_flightResult-{id}_flightSearchPage`)
 - [ ] Stable IDs used where available (fall back to `-{index}` only per `rules/data-testid-mapping.md`; never bare `item-0`)
 
-### Error Handling (see `error-handling-standards.md`)
+### Error Handling
 - [ ] Every API call has error handling — no silent failures
 - [ ] User-friendly messages — no raw stack traces
 - [ ] Error messages from constants/strings file — not hardcoded
 
-### Environment Config (see `env-config-standards.md`)
+### Environment Config
 - [ ] Single AppConfig / config.ts access point
 - [ ] No `import.meta.env` / `BuildConfig` / `Bundle.main` directly in components
 - [ ] No secrets in code — CI/CD injection only
@@ -81,11 +81,20 @@ React/Next.js: load `references/web/react.md` / `nextjs.md` first. Android/iOS/F
 
 ---
 
-## Review Report Format & Severity Guide
+## Pitfalls (verified)
 
-Shared shape across every code-review checklist in this workspace — see
-`rules/coding/review-report.md`'s Code Review Report Format (Dev column of the severity table).
-This file adds only the `Platform: React / Android / iOS / Flutter` header line.
+- **Service worker cache-first for JS/CSS** serves a stale bundle → two React copies → "Invalid hook call" on a normal refresh. Use network-first for `script`/`style` requests and bump the cache name so the SW reinstalls.
+- **Stale closure when saving several items in a row:** a handler that reads list state from the render snapshot keeps only the last items. Read store state at call time (`store.getState().<list>`) or use a functional updater `prev => ...`.
+- **Client key ≠ server key** (`VITE_API_KEY` vs the backend secret) → 401 only in production. Align them before deploy and verify in a fresh browser profile (the old bundle stays cached).
+- **Chart.js plugins:** register per chart (`plugins: [plugin]` / `plugins={[plugin]}`), not globally — global plugin ids collide.
+- **iOS Safari modal:** lock `overflow` on both `document.documentElement` and `document.body` on mount, restore on unmount, or the page behind scrolls.
+- **Mobile full-height drawer:** use `100dvh` (not `100vh`) and `flex-shrink: 0` on children so it can scroll on short screens; only block touch-move when `scrollHeight == clientHeight`.
+
+---
+
+## Severity Guide
+
+Report as `rules/coding/review-report.md` says, with the extra header line `Platform: React / Android / iOS / Flutter`.
 
 **Severity criteria specific to frontend:**
 

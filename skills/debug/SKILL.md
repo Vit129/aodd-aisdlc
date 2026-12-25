@@ -13,7 +13,7 @@ Use `skills/ai-sdlc/references/phase-skills.md`. There is no phase prerequisite.
 
 Follow `skills/ai-sdlc/references/bug-hunt.md` through reproduction, confirmed root
 cause, and the failing regression test (RED). Record that evidence and tick the `debug` line in
-the progress file's Phase status. Print `Next: /implement <slug>` for the fix.
+the progress file's Phase status. Print `Next: /ai-sdlc implement <slug>` for the fix.
 
 **Closeout after the fix passes:** every fix gets an incident record of its cause and
 fix (the only exemption is in `skills/ai-sdlc/references/incident-record.md`). As soon as the fix is verified, invoke `incident` yourself in the

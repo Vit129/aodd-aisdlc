@@ -10,7 +10,7 @@ description: >
 
 Read `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md` first when a progress file exists (single-sitting fixes skip it).
 Use `skills/ai-sdlc/references/phase-skills.md`. Require a fixed failure with
-validation evidence from `debug`, a resolved `deploy` failure, or the user.
+validation evidence from `debug`, a resolved deploy failure, or the user.
 
 Follow `skills/ai-sdlc/references/incident-record.md` for preconditions, format,
 and destination. When a progress file exists, record the incident location in it and tick

@@ -40,8 +40,7 @@ for agent in ("claude", "codex", "agy"):
     # phase1-interview.md tells every agent to run this one
     assert (setup / agent / "scripts/check_html.py").is_file(), agent
     destination = setup / agent
-    for skill in ("sdlc-interview", "design", "test-plan", "implement", "quality",
-                  "sdlc-review", "deploy", "incident", "debug", "progress"):
+    for skill in ("ai-sdlc", "sdlc-review", "incident", "debug"):
         entry = Path("skills") / skill / "SKILL.md"
         assert (destination / entry).read_bytes() == (ROOT / entry).read_bytes(), (agent, entry)
     for entry in (
@@ -50,6 +49,10 @@ for agent in ("claude", "codex", "agy"):
         "skills/ai-sdlc/phases/phase2-architect-design.md",
         "skills/ai-sdlc/phases/phase3-test-plan.md",
         "skills/ai-sdlc/phases/phase4-dev-implement.md",
+        "skills/ai-sdlc/references/api-contract.md",
+        "skills/ai-sdlc/references/ui-check.md",
+        "skills/sdlc-review/references/backend-code-review.md",
+        "skills/sdlc-review/references/frontend-code-review.md",
         "skills/macos-swiftui/references/macos-code-review.md",
         "skills/delivery-workflow/references/shell-code-review.md",
         "skills/hook-authoring/references/python-code-review.md",

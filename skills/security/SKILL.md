@@ -26,7 +26,7 @@ last_improved: 2026-11-09
 
 ## Related Skills
 
-- **Dev implementation:** `backend-dev` — RBAC, token management, validation-layer code the Dev half of this skill governs.
+- **Dev implementation:** `skills/ai-sdlc/references/api-contract.md` — error format and contract for the auth and validation code the Dev half governs.
 - **QA automation:** `playwright-testing` (web, API, mobile) — automate the auth/permission-matrix scenarios the QA half designs.
 - **Pre-merge audit:** use `/sdlc-review` on the diff alongside this skill's own checklist for injection/auth/PII vectors.
 - **System / workflow audit:** use `skills/sdlc-review/references/system-audit-checklist.md` when reviewing agent hooks, schedules, sync scripts, or trust boundaries.

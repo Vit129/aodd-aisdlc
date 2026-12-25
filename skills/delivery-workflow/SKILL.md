@@ -16,7 +16,7 @@ Entering the workflow is not permission to merge, publish or deploy: run only th
 
 These are the setup targets. A repo that lacks one is fixed in its own repo, not worked around in the skill.
 
-1. Entrypoint: `make start` or `npm start` (or the repo's documented equivalent).
+1. Entrypoint: one command named `start` with the choices in `rules/coding/project-blueprint.md` § 2.1.
 2. Dev / test server: a local dev server and, where the repo has one, a separate test server on its own port. Neither has release side effects.
 3. Release gate: declared verification requirements, including the test command and build where the project requires them. Evidence reuse follows `rules/ai-sdlc-workflow.md` § Verification evidence. If QA exists, its test layers are named in the repo's adapter.
 4. Version scheme: semver in every surface that shows it, plus a build number where the app needs one.

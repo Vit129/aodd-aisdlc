@@ -46,11 +46,12 @@ An early stop still reports what is done, what is not, and the one decision need
    `rules/product-design.md`), the README when setup or use changed, and the changelog the way the project generates it. A
    project without its `PROJECT_STRUCTURE.md` or `ARCHITECTURE.md` gets them now, and `PRODUCT.md` or `DESIGN.md` when it has
    a product or a UI, written from what the repository shows, never invented.
-   A runnable project without a runner gets the smallest one (`rules/coding/project-blueprint.md` § 2.1), named in the README.
+   A runnable project without a `start` runner, or with a choice missing from it, gets it in its own PR, not in this one; until
+   then the preview uses the project's own dev command.
 2. **Draft PR:** what changed for the user, the evidence per scenario, screenshots for UI, what is blocked or not checked, and
    one line per document: updated, created, or `no change: <why>`.
-3. **Running preview from the PR's commit:** start the dev or test server through the project runner (`make start` or
-   `npm start` with its argument, never the menu's release or deploy choice) on a free port, on `127.0.0.1`, with test data
+3. **Running preview from the PR's commit:** start it through the project's `start` runner with its preview choice, never
+   merge, release or deploy (`rules/coding/project-blueprint.md` § 2.1), on a free port, on `127.0.0.1`, with test data
    and no production service (`skills/delivery-workflow/references/dev-test.md`). Open it yourself and confirm that it
    shows the change before giving the URL. Leave it running: this is the one server the run does not clean up.
    - Not a web app: give what the user can open instead, such as the built app, or the exact command and its output.

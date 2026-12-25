@@ -67,10 +67,36 @@ docs/ (adr/)   scripts/ (tooling only)   <source-root>/   tests/   <- tests/ is 
 
 ### 2.1 Project runner (MUST for a project that can be run)
 
-`make start`, or `npm start` in a Node project. One entry point so neither a person nor an agent has to guess ports or chain commands:
-- **Three servers:** dev (hot reload), test (fixtures/mocks, its own port, what Playwright and QA run against), preview/prod build.
-- **Runner** (`npm start`, `make start`, `scripts/start.*`): an arrow-key menu for people (commit/push/merge, dev, test, release gate, release + deploy, showing the current and next versions) that also takes the choice as an argument or env var (`npm start 2`, `START_CHOICE=dev`, `--yes` / `CI` for no prompts), so agents and CI never hit the menu. Falls back to a numbered prompt when stdin is not a TTY.
-- **Smallest version:** dev, test and the checks, each also reachable by argument. Add release and deploy only when the project publishes (§2.2). A library or notes repository with nothing to run needs only its check command.
+One entry point named `start`, so neither a person nor an agent has to guess ports or chain commands. The tool is free:
+`make start`, `npm start`, `scripts/start.*` or the stack's own runner. It must offer these choices:
+
+| Choice | Argument | Does |
+|---|---|---|
+| Preview | `preview` (or `dev`) | Runs the change locally with test data and prints the localhost URL or the path to open. Changes nothing outside |
+| Production build | `production` | Builds what will ship and opens or runs that build locally. Publishes nothing |
+| Commit to merge | `commit-push-merge` | Commit, push, PR, merge. From `main` it makes a branch first; on a branch it reuses the open PR. Can stop at the PR |
+| Release + deploy | `release`, `deploy` | New version, tag and release page, then deploy and check the live result. `deploy` alone ships an existing release |
+| Full cycle | `full-cycle` | All of it in order: checks, commit, PR, merge, release or skip, deploy, verify |
+
+What each choice means for the kind of project (a project can combine them):
+
+| Kind | Preview | Production build | Deploy |
+|---|---|---|---|
+| Server | dev server on localhost | production build and settings, local data | restart or roll out on the host, then a health check |
+| Serverless | the platform's local emulator | packaged functions run in the emulator | deploy the functions, then call one |
+| Artifact (app, CLI, package) | debug build, opened or run | signed or packaged build, installed in a clean place | attach to the release, or publish to the store or registry |
+| Static HTML | the file or a static server | the built files served locally | upload to the host, then open the live URL |
+
+- A choice that cannot apply stays in the menu as `not available: <why>`; a project that never publishes says so for release and deploy.
+  An existing runner keeps its own names: add what is missing and list the mapping in the README.
+- **People and agents:** an arrow-key menu that shows the current and next versions, and the same choices as an argument or env
+  var (`npm start preview`, `START_CHOICE=preview`, `--yes` / `CI` for no prompts), so agents and CI never hit the menu. It falls
+  back to a numbered prompt when stdin is not a TTY.
+- **Safe steps:** it shows the branch, files, version and target before it merges, releases or deploys, and asks for a yes;
+  it stops at the first failed check, stages by path, and never force-pushes or bypasses a required check. `--yes` skips the
+  prompt, not the approval: an agent passes it only for a stage the user approved.
+- **Servers:** dev (hot reload), test (fixtures or mocks, its own port, what Playwright and QA run against) and the production build.
+- A library or notes repository with nothing to run needs only its check command.
 - **Desktop launcher (optional):** a double-click file (`.command` on macOS, `.bat` on Windows) that sets up the env, frees the port, starts the server, waits for a health check and opens the browser.
 
 ### 2.2 Release and deployment scaffold (MUST for publishable projects)

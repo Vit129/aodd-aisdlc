@@ -35,7 +35,7 @@ Keep `incidents/INDEX.md` next to the records: one row per incident (date, slug,
 fix in one line, status `open` or `resolved`), plus a **Recurring patterns** table (pattern, count, slugs).
 Read it before debugging; a pattern seen twice gets a guard or test, not a third fix.
 
-## Preconditions (refuse to draft without all four)
+## Preconditions
 
 Do not draft an incident record until all four are present and verified:
 1. **Reproduction:** how the failure was reproduced or observed.

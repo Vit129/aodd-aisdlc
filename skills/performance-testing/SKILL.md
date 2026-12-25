@@ -20,10 +20,6 @@ Load and performance testing with K6 and Playwright — script, profile, triage 
 | "frontend performance", "Core Web Vitals", "LCP", "CLS", "playwright performance", "render performance" | `references/frontend-performance.md` |
 | "find bottleneck", "high TTFB", "slow query", "database performance", "mobile performance", "analyze k6 results", "p95/p99", "benchmark", "speedup" | `references/triage.md` |
 
-- **K6 Scripting & CI Gates** — Standard SLA thresholds, ramping VUs, dynamic auth in `setup()`, pipeline gating on code 99. (Read `references/k6-scripting.md`)
-- **Frontend Performance** — Core Web Vitals targets, Playwright tracing/timing capture, self-contained reports. (Read `references/frontend-performance.md`)
-- **Bottleneck Triage & Benchmarks** — Quick layer isolation, API/Database profiling (EXPLAIN, connection pools), payload/mobile triage, and speedup sanity checks. (Read `references/triage.md`)
-
 ## Inline Process
 
 1. **Define test scope** — Identify endpoints/flows to test. Include auth, search, file uploads — not just the "main" endpoint. Determine test type: Smoke, Load, Stress, Spike, or Soak.
@@ -31,67 +27,11 @@ Load and performance testing with K6 and Playwright — script, profile, triage 
 3. **Add performance gates** — thresholds ARE the test (`references/k6-scripting.md`); k6 exits code 99 on failure.
 4. **Run locally first** — Smoke test with 1-2 VUs to verify script works before scaling.
 5. **Integrate into CI** — Configure pipeline with k6 step. Performance gates prevent regressions from reaching production.
-6. **Analyze results** — Interpret p95/p99, error rate, throughput. Compare against baseline or SLA targets.
-7. **Verify** — Thresholds exist, scenarios use ramping VUs, auth is dynamic, CI configured, results compared against baseline, analysis report produced.
+6. **Analyze results** — Interpret p95/p99, error rate, throughput against the previous run or the SLA targets; numbers without a baseline are not a result.
+7. **Report** — what was tested, thresholds, results against the baseline, and the bottleneck found.
 
----
-
-## Anti-Rationalization Table
-
-| Excuse to Skip | Counter-Argument |
-|---|---|
-| "I'll just test the main endpoint — the others are simple" | Bottlenecks hide in unexpected places (auth token refresh, file uploads, search queries). Test all endpoints that users hit in a realistic scenario, not just the "main" one. |
-| "I'll use a fixed number of virtual users instead of ramping scenarios" | Fixed VU count doesn't simulate real traffic patterns (ramp-up, sustained, spike). Without scenarios, you can't identify at what load the system degrades. |
-
----
-
-## Red Flags
-
-- 🚩 Results reported without comparing against baseline → Numbers without context are meaningless; always compare against previous run or SLA targets.
-- 🚩 Load test uses hardcoded auth tokens → Tokens expire; use k6's `setup()` function to authenticate dynamically before test execution.
-
----
-
-
-## Consistency Contract
-
-> These steps MUST execute in the same order every time this skill runs.
-> Output may vary, but the workflow is fixed.
-> If any step is skipped, document the skip condition explicitly.
-
-## Verification
-
-Before declaring performance testing complete, confirm:
-
-- [ ] k6 script has `thresholds` block (p95, p99, error_rate)
-- [ ] Scenarios use ramping VUs (not fixed count)
-- [ ] Auth tokens generated dynamically in `setup()` (not hardcoded)
-- [ ] CI pipeline config exists (not just local runs)
-- [ ] Results compared against baseline or SLA targets
-- [ ] Analysis report produced (p95/p99/error rate/throughput interpreted)
-
-
----
-
-## Required Context
-
-| Dependency | Type | Purpose |
-|-----------|------|---------|
-| k6 / Artillery documentation | Tool reference | Script syntax, scenarios, thresholds |
-| Target SLAs (p95, p99, error rate) | Performance criteria | Define pass/fail thresholds |
-| Infrastructure specs (server capacity, limits) | System context | Inform realistic load levels |
-| `references/*.md` (one per phase) | Skill reference | Scripting, CI integration, analysis |
-| `rules/coding.md` & `rules/ai-sdlc-workflow.md` | Rule | Core engineering principles and verification gates |
-| `knowledge/` | Lessons learnt | Check before execute |
-
-Related: when a bottleneck needs falsification-driven root-cause triage (reproduce, trace the failing path, test one hypothesis at a time) go beyond `references/triage.md`'s layer isolation.
+For root-cause work beyond layer isolation, use `skills/ai-sdlc/references/bug-hunt.md`.
 
 ## Human-in-the-Loop Points
 
-| Step | Approval Type | When |
-|------|--------------|------|
-| After test plan (scope + thresholds) | Checkbox (confirm endpoints + SLAs) | Before writing k6 scripts |
-| After baseline results | Single select (acceptable / needs tuning / investigate) | After first successful load test run |
-| After analysis report | Open field | Before declaring performance testing complete |
-
-For decision points, follow `rules/ai-sdlc-workflow.md` § Boss mode.
+Confirm endpoints, SLA targets and server limits before writing scripts; after the first full run ask whether the result is acceptable, needs tuning, or needs investigation. For decision points, follow `rules/ai-sdlc-workflow.md` § Boss mode.

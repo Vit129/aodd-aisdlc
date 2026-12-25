@@ -52,7 +52,7 @@ a retry, sleep or longer timeout; a skipped test, looser assertion or updated sn
 When the real fix is out of scope, say so and call the patch a stopgap.
 
 Before writing a fix, verify that your confirmed root cause explains every observed symptom,
-log line, and caller in the blast radius. Then hand off to `/implement` on the Logic path
+log line, and caller in the blast radius. Then hand off to `/ai-sdlc implement` on the Logic path
 (`rules/ai-sdlc-workflow.md`): write a failing regression test (RED), apply the minimal fix
 (GREEN), confirm no other callers or invariants broke, repeat the original failing steps on the
 surface where the bug was seen (screen, CLI, API), and invoke `/incident` once the fix is

@@ -126,13 +126,13 @@ Status: In Progress | Completed
 - [ ] Gate 2 (Scenario list and seams) — approver: {name}, scope: {scenarios and seams agreed}, {YYYY-MM-DD HH:mm}
 
 ## Phase status
-- [x] interview: /sdlc-interview → plan-<slug>.md
+- [x] interview: /ai-sdlc interview → plan-<slug>.md
 - [x] design: skipped (requirements and mock supplied by the user in plan-<slug>.md)
-- [ ] test-plan: /test-plan
-- [ ] implement: /implement
-- [ ] quality: /quality
+- [ ] test-plan: /ai-sdlc test-plan
+- [ ] implement: /ai-sdlc implement
+- [ ] quality: /ai-sdlc quality
 - [ ] review: /sdlc-review
-- [ ] deploy: /deploy
+- [ ] deploy: /ai-sdlc deploy
 - [ ] retro: see ## Retro
 
 ## Checkpoint
@@ -179,7 +179,7 @@ Combined tags can be used across Dev and QA (`[Infra]`, `[Backend]`, `[Frontend]
 Use a `## Phase status` checklist in the same progress file for both standalone and full-flow work:
 one line per phase, plus `debug`, `incident` or `deploy` lines when used (a bug always has both `debug`
 and `incident`; `incident` is skipped only for a cosmetic fix), and a final `retro` line.
-A line is ticked when its skill ran (`- [x] design: /design → mock-<slug>.html`) or when it was
+A line is ticked when its phase ran (`- [x] design: /ai-sdlc design → mock-<slug>.html`) or when it was
 skipped with its reason and evidence (`- [x] design: skipped (Logic path, no new files)`). An
 unticked line means not decided yet, so the done gate reminds about it at stop. The gate entries
 still carry the approver, scope, and timestamp.
@@ -188,7 +188,7 @@ Each writing phase updates only its own line and records the current artifact pa
 (e.g. mock, Markdown plan, scenarios, review report, PR). Use paths relative to the feature
 folder or absolute paths for artifacts elsewhere.
 For read-only `sdlc-review`, the calling workflow or feature owner records its result and reviewed
-revision. Read-only `progress` reports the rows and the first `- [ ]` task without writing either.
+revision. Read-only `/ai-sdlc progress` reports the rows and the first `- [ ]` task without writing either.
 For an older file without the block, or with the older status table, infer status only from
 recorded evidence. The next writing phase adds the checklist without changing approvals or
 completed tasks.

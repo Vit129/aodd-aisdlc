@@ -28,7 +28,7 @@ Run a brief Architecture/API/DB feasibility check alongside the mock so Gate 1 a
 - **Existing FE stack:** on a prototype branch, build the screens directly on the real frontend stack behind one mock data layer served from `openapi.yaml` (no throwaway HTML mock double-build), plus a compact `Screen | Covers Req | States (empty/loading/error)` table in `plan-<slug>.md`.
 - **Greenfield (no FE stack yet):** build an openable HTML mock at `$AODD_PLANS/<slug>/mock-<slug>.html` plus the `Screen | Covers Req | States` table in `plan-<slug>.md`. For non-UI work, show the flow, structure, and data shapes in HTML. Validate and open it as described in `skills/ai-sdlc/phases/phase1-interview.md` § HTML validity. Show the result, using an artifact tool when available, and print its absolute path and the quoted `open` or `xdg-open` command.
 
-For UI work, also take screenshots at the smallest and largest supported widths (`uxui-designer` responsive-design) and look at both before
+For UI work, also take screenshots at the smallest and largest supported widths (`skills/ai-sdlc/references/ui-check.md`) and look at both before
 asking for approval: overflow, cut-off text, touch targets under 44px. Do not leave size checks to Phase 5.
 Use real-shaped data and the project's real colors, not invented ones.
 Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock/prototype path and rewrite `## Checkpoint` in the progress file. Iterate until the user explicitly approves at Gate 1.
@@ -41,7 +41,7 @@ Record Gate 1 with the mock/prototype path, approver, scope, and timestamp. For 
 **UI work after Gate 1 — finalize on the real stack** (one rule, no choosing between mock and prototype):
 1. Choose the stack if the project has none (Greenfield).
 2. Write `openapi.yaml` (in the repo's API docs folder, or `$AODD_PLANS/<slug>/` before one exists) for the endpoints
-   the screens use, following `skills/backend-dev/references/api-design.md` (contract first, shared error envelope), and list the `### Components & testIds` map (`rules/data-testid-mapping.md`).
+   the screens use, following `skills/ai-sdlc/references/api-contract.md` (contract first, shared error format), and list the `### Components & testIds` map (`rules/data-testid-mapping.md`).
 3. Build or finalize the screens in the real frontend behind one mock data layer served from `openapi.yaml` (for example MSW with
    the spec's examples), locking CSS variables/tokens in one tokens file from the first screen. The first screen gets the same two screenshots before more screens are built.
 4. Show only what differs from the approved mock and ask about those points; this is not a second full approval.
@@ -49,7 +49,7 @@ Record Gate 1 with the mock/prototype path, approver, scope, and timestamp. For 
 Phase 4 swaps the mock layer for the real API against the same spec (contract test) and deletes the mock layer;
 Phase 5 checks no import of it remains. A small change to an existing screen stays on the Design path.
 
-For non-UI work, write `$AODD_PLANS/<slug>/<slug>-architecture.md` (affected files, separation plan, reuse table) and `brief.md` (goals, scope, acceptance criteria, decisions for `test-plan` and `implement`).
+For non-UI work, write `$AODD_PLANS/<slug>/<slug>-architecture.md` (affected files, separation plan, reuse table) and `brief.md` (goals, scope, acceptance criteria, decisions for the test-plan and implement phases).
 
 With or without UI: a new or changed API writes `openapi.yaml`, and new or changed stored data writes `$AODD_PLANS/<slug>/db-schema.md` (formats: `skills/ai-sdlc/references/dev-qa-handoff.md` § Schema Consistency Check). Other work writes neither.
 

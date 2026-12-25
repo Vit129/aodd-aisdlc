@@ -58,7 +58,7 @@ For a real stack or interface choice with genuine trade-offs, design deep module
 ## How skills use these files
 
 - Phase 2 (`skills/ai-sdlc/phases/phase2-architect-design.md`) reads `PRODUCT.md` and `PROJECT_STRUCTURE.md` before designing, updates `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, and `DESIGN.md` (with `.html`/artifact mock evidence), and resolves domain terms into their owning doc.
-- `uxui-designer` reads `DESIGN.md` first (skip regenerating existing tokens) and `PRODUCT.md` for audience/use cases.
+- UI work (`skills/ai-sdlc/references/ui-check.md`) reads `DESIGN.md` first (skip regenerating existing tokens) and `PRODUCT.md` for audience/use cases.
 
 ### Reading Priority for Agents & Devs
 

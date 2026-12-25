@@ -2,15 +2,12 @@ name: release-binaries
 
 # On a v* tag, build aodd-hooks for the three supported machines and attach the binaries
 # (each with a SHA-256 file) to the GitHub Release for that tag. scripts/fetch-hooks-binary.sh downloads them.
-# A pull request that changes this file runs the same builds without attaching anything, so a retired runner shows up there.
 # A manual workflow_dispatch run checks out an existing v* tag and builds only the selected targets so existing assets are not rebuilt or overwritten by default.
 # Runner labels: https://github.com/actions/runner-images#available-images
 
 on:
   push:
     tags: ["v*"]
-  pull_request:
-    paths: [".github/workflows/release-binaries.yml"]
   workflow_dispatch:
     inputs:
       tag:

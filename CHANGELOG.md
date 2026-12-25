@@ -3,6 +3,14 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.22.0] - 2026-12-25
+
+### Changed
+- Keep core logic and how-to, go from 31 skills to 20 (#238) (`a1ce129`) **BREAKING**
+
+### Fixed
+- Prune retired files from Antigravity homes (#239) (`55864c0`)
+
 ## [0.21.3] - 2026-12-24
 
 ### Fixed

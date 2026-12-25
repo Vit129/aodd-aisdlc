@@ -51,7 +51,7 @@ An early stop still reports what is done, what is not, and the one decision need
 2. **Draft PR:** what changed for the user, the evidence per scenario, screenshots for UI, what is blocked or not checked, and
    one line per document: updated, created, or `no change: <why>`.
 3. **Running preview from the PR's commit:** start it through the project's `start` runner with its preview choice, never
-   merge, release or deploy (`rules/coding/project-blueprint.md` § 2.1), on a free port, on `127.0.0.1`, with test data
+   merge, release or deploy (`skills/delivery-workflow/SKILL.md` § Stages), on a free port, on `127.0.0.1`, with test data
    and no production service (`skills/delivery-workflow/references/dev-test.md`). Open it yourself and confirm that it
    shows the change before giving the URL. Leave it running: this is the one server the run does not clean up.
    - Not a web app: give what the user can open instead, such as the built app, or the exact command and its output.

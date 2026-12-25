@@ -16,7 +16,7 @@ Entering the workflow is not permission to merge, publish or deploy: run only th
 
 These are the setup targets. A repo that lacks one is fixed in its own repo, not worked around in the skill.
 
-1. Entrypoint: one command named `start` with the choices in `rules/coding/project-blueprint.md` § 2.1.
+1. Entrypoint: one command named `start`, in any tool, that offers the choices in § Stages (menu and arguments: `rules/coding/project-blueprint.md` § 2.1). A choice that cannot apply shows `not available: <why>`. An existing runner may keep its own names; map them in the README.
 2. Dev / test server: a local dev server and, where the repo has one, a separate test server on its own port. Neither has release side effects.
 3. Release gate: declared verification requirements, including the test command and build where the project requires them. Evidence reuse follows `rules/ai-sdlc-workflow.md` § Verification evidence. If QA exists, its test layers are named in the repo's adapter.
 4. Version scheme: semver in every surface that shows it, plus a build number where the app needs one.
@@ -27,17 +27,18 @@ If the repo is missing one of these, report it as a gap. Do not invent the missi
 
 ## Stages
 
-Each stage is requestable on its own. A full cycle composes them and keeps each boundary.
+Each stage is requestable on its own. A full cycle (`full-cycle`) composes them and keeps each boundary.
 
-| Stage | Boundary |
-|---|---|
-| Dev / preview | Local only. No commit, tag, or deploy. |
-| Test / QA | Runs the declared gates and reports evidence. Does not change code unless asked. |
-| Commit + push | Scoped commit and push to the intended branch. Stops before merge. |
-| Merge | Only in a full cycle or when asked. Uses the repo's review/CI policy. Never `--admin`. |
-| Release | Version candidate → metadata commit → validate evidence for that candidate → push + tag → GitHub release page. |
-| Deploy / install | Deploys the identified release to a named target, then verifies it is serving. |
-| Recovery | Finds which boundary completed and finishes only the missing step for the same candidate. |
+| Stage | `start` choice | Boundary |
+|---|---|---|
+| Dev / preview | `preview` or `dev` | Local only. No commit, tag, or deploy. |
+| Production build | `production` | Builds what ships and opens or runs it locally. Publishes nothing. |
+| Test / QA | `test` | Runs the declared gates and reports evidence. Does not change code unless asked. |
+| Commit + push | `commit-push-merge`, stopping at the push or PR | Scoped commit and push to the intended branch. Stops before merge. |
+| Merge | `commit-push-merge` | From `main`, makes a branch first; on a branch, reuses its open PR. Only in a full cycle or when asked. Uses the repo's review/CI policy. Never `--admin`. |
+| Release | `release` | Version candidate → metadata commit → validate evidence for that candidate → push + tag → GitHub release page. |
+| Deploy / install | `deploy` | Deploys the identified release to a named target, then verifies it is serving. |
+| Recovery | none | Finds which boundary completed and finishes only the missing step for the same candidate. |
 
 ## Version contract
 

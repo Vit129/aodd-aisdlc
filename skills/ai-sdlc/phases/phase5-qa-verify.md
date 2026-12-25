@@ -48,6 +48,9 @@ After Phase 5 verification passes, for work that needs a review (`rules/coding.m
 
 **Traceability table** (before sign-off, in the progress file): one row per Phase 1 requirement and Phase 2 NFR → the test(s) that cover it → result. A requirement with no test is a gap: add the test or record why not. The auditor checks against this table.
 
+**Hand over:** after the review, open the draft PR and leave a running preview for the user
+(`skills/ai-sdlc/references/long-run.md` § Hand over).
+
 **Release or deploy after this feature:** satisfy the release gate in `rules/coding/release.md`
 (security, performance, version + changelog; an audit only when the user approves one), reusing valid results without a separate Test-Before-Deliver run.
 

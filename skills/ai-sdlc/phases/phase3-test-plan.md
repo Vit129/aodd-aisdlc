@@ -16,7 +16,8 @@ a public function, a UI element — not the internal steps behind it), or mark i
 verification steps. Present the list and seams together.
 
 **Approval Gate 2 applies here** — see § Approval Gates in `rules/ai-sdlc-workflow.md`: one approval covers
-the scenario list and its seams; don't stub any test until then, and write no test at a seam not agreed.
+the scenario list and its seams; don't stub any test until then, and write no test at a seam not agreed. Show with it what the approval covers for the
+run that follows (`skills/ai-sdlc/references/long-run.md`).
 
 After Gate 2, update the existing `plan-<slug>.md` with the list, the agreed seams, any manual checks and the
 approval record, and set **Scenarios approved**.

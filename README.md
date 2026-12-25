@@ -10,7 +10,7 @@
 Two things for Claude Code that work together:
 
 - **AODD** (AI Orchestrator Driven Development): an operating contract. You are the CEO. The main agent is your chief of staff / orchestrator. Cheap models take the routine work. An independent auditor you choose (a different model family is recommended) checks on request, or when the agent proposes it for risky work.
-- **ai-sdlc**: a Dev/QA feature workflow. Interview, architect, QA design (tests RED), dev (GREEN), QA verify, with two approval gates (mock approval; scenario list + test seams).
+- **ai-sdlc**: a Dev/QA feature workflow. Interview, architect, QA design (tests RED), dev (GREEN), QA verify, with two approval gates (mock approval; scenario list + test seams). Smaller features ask for both in one go. From there it works alone until you get a draft PR and a localhost link to try.
 
 ## The flow
 

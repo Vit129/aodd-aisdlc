@@ -9,7 +9,7 @@ the handling skill after triage, not a bypass around it.
 
 | Task signal | Route to |
 |---|---|
-| New feature / non-trivial refactor / bug fix, unclear scope | `ai-sdlc` skill (`/ai-sdlc`): the full phase spine with its 2 approval gates |
+| New feature / non-trivial refactor / bug fix, unclear scope | `ai-sdlc` skill (`/ai-sdlc`): the full phase spine with its 2 approval gates, then a long run to a PR and preview (`references/long-run.md`) |
 | Epic too big for one session / complex unknowns | Chart the decision map directly as a written doc |
 | Codebase / ecosystem investigation | small-tier subagent(s) return facts + sources; the big model reads what it relies on |
 | Exploratory spike / feasibility check | Throwaway spike in `.tmp/` or a scratch branch, deleted after it answers the question |

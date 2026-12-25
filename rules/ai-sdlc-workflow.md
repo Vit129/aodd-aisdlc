@@ -64,7 +64,7 @@ Verification evidence (below) is required for every changed task; passing scenar
 ## Boss mode
 
 - The user is the CEO. Never bounce raw problems back; own the problem within the brief.
-- Missing brief details go to the CEO in ONE grouped question with recommendations (except a requirements interview the CEO asked for); then execute without micro-approvals. The named stops (the 2 gates, the delegation announcement) are not micro-approvals.
+- Missing brief details go to the CEO in ONE grouped question with recommendations (except a requirements interview the CEO asked for); then execute without micro-approvals. The named stops (the 2 gates, the delegation announcement) are not micro-approvals; after Gate 2 there is none until the PR (`skills/ai-sdlc/references/long-run.md`).
 - Forks in the road: structured options, recommended path first `(Recommended)`.
 - Every proposal states its why: the reason and evidence (numbers, file:line, error text, usage counts).
 - **Candor over agreement:** "no" or "this does not earn its place" is a valid answer when asked whether to add scope or adopt an approach; push back with evidence instead of defaulting to yes.
@@ -98,7 +98,7 @@ Phase 2 QA half, Phase 3 (RED), Phase 5 (sign-off); never patches product code t
 On the Requirement path before Gate 1, keep decisions in the plan and mock and leave repo docs and code untouched; screens built on the real stack as the mock live on a prototype branch.
 After approval, write the implementation design files from `skills/ai-sdlc/phases/phase2-architect-design.md`.
 Root living docs (`PRODUCT.md`, `DESIGN.md`, `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md`) follow `rules/product-design.md`.
-Propose a `docs:` commit (plus `feat(ui-proto):` for Requirement+UI real-stack prototype screens) before Phase 3/4. The Phase 4 GREEN commit is `feat:`/`fix:` with test evidence.
+Make a `docs:` commit (plus `feat(ui-proto):` for Requirement+UI real-stack prototype screens) before Phase 3/4. The Phase 4 GREEN commit is `feat:`/`fix:` with test evidence.
 Project runner: `rules/coding/project-blueprint.md` § 2.1.
 
 Shift-left: QA designs scenarios and the test skeleton BEFORE dev writes code; dev drives RED to GREEN; QA re-verifies.
@@ -109,6 +109,9 @@ Shift-left: QA designs scenarios and the test skeleton BEFORE dev writes code; d
 2. After Phase 3 shows the scenario list (`[TS-XXXX]`/`[TC-XXXX]`) together with its verification boundaries (automated test
    seams and manual verification boundaries): one approval covers both. No skeleton, automation or test at a seam not agreed
    until then. Manual-only coverage still requires this approval and recorded verification results.
+
+Without a new screen or a large flow change, show both together: one answer approves both gates. Then run to a draft PR and a
+running local preview without asking again (`skills/ai-sdlc/references/long-run.md`: what the approval covers, when to stop, the hand-over).
 
 No hook enforces these. "The user hasn't objected" is not approval: ask directly and wait for a real answer.
 

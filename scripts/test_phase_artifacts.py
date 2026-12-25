@@ -26,6 +26,16 @@ assert "naming it in the reply" in skill and "never silently skipped" in skill a
 entries = (ROOT / "skills/ai-sdlc/references/phase-skills.md").read_text()
 assert "## Phase status" in entries.split("## Progress")[1] and "applicable gates" in entries.split("## Deploy")[1]
 
+# After the gates: one approval, no more questions, then a PR and a preview the user can open.
+LONG_RUN = "skills/ai-sdlc/references/long-run.md"
+long_run = (ROOT / LONG_RUN).read_text()
+for heading in ("## One stop or two", "## What the approval covers", "## The run", "## Hand over: a PR and a running preview"):
+    assert heading in long_run, heading
+assert "It never covers merge, release, deploy" in long_run and "Draft PR" in long_run and "127.0.0.1" in long_run
+for path in ("rules/ai-sdlc-workflow.md", "skills/ai-sdlc/SKILL.md", "skills/ai-sdlc/phases/phase2-architect-design.md",
+             "skills/ai-sdlc/phases/phase3-test-plan.md", "skills/ai-sdlc/phases/phase5-qa-verify.md"):
+    assert "references/long-run.md" in (ROOT / path).read_text(), path
+
 # The HTML check lives in scripts/check_html.py (cases: scripts/test_check_html.py).
 assert 'python3 scripts/check_html.py "/absolute/path/to/artifact.html"' in interview
 assert (ROOT / "scripts/check_html.py").is_file()

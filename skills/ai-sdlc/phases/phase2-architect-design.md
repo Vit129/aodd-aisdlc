@@ -32,6 +32,7 @@ For UI work, also take screenshots at the smallest and largest supported widths 
 asking for approval: overflow, cut-off text, touch targets under 44px. Do not leave size checks to Phase 5.
 Use real-shaped data and the project's real colors, not invented ones.
 Show the Existing Asset Scan verdicts with it (`phase2-reuse-table.md`). Record the mock/prototype path and rewrite `## Checkpoint` in the progress file. Iterate until the user explicitly approves at Gate 1.
+When `skills/ai-sdlc/references/long-run.md` § One stop or two says one stop, draft the Phase 3 scenario list before asking.
 Gate 1 is this approval. Before approval, keep design inputs in the plan and mock (or prototype branch), and leave root living docs untouched.
 
 ## 2. Implementation design files (after Gate 1)
@@ -53,7 +54,7 @@ For non-UI work, write `$AODD_PLANS/<slug>/<slug>-architecture.md` (affected fil
 
 With or without UI: a new or changed API writes `openapi.yaml`, and new or changed stored data writes `$AODD_PLANS/<slug>/db-schema.md` (formats: `skills/ai-sdlc/references/dev-qa-handoff.md` § Schema Consistency Check). Other work writes neither.
 
-Record durable decisions in `PRODUCT.md`, `DESIGN.md` (UI only), `PROJECT_STRUCTURE.md`, and `ARCHITECTURE.md`, and propose the Phase 2 commit(s) per `rules/ai-sdlc-workflow.md` § Documents before Phase 3.
+Record durable decisions in `PRODUCT.md`, `DESIGN.md` (UI only), `PROJECT_STRUCTURE.md`, and `ARCHITECTURE.md`, and make the Phase 2 commit(s) per `rules/ai-sdlc-workflow.md` § Documents before Phase 3.
 
 ## Closing Phase 2
 

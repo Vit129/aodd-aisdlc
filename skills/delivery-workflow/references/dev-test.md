@@ -20,4 +20,4 @@ Do not commit, push, tag, publish, or deploy unless the user asked for that stag
 2. Run only the checks that are relevant and allowed. Do not use a production entrypoint or any externally side-effecting command as a stand-in for a test.
 3. On failure, report the exact output and whether it looks related. Do not make an unrequested fix. If a fix was requested, trace the failure and rerun the affected checks.
 4. Report each layer on its own. A passing unit suite does not cover scenario tests, a production build, or a type check. Before trusting a script named "full release" or "full cycle", check whether it runs tests or only builds.
-5. A skipped command is NOT RUN, not PASS. Do not add tests just to create activity.
+5. Do not add tests just to create activity.

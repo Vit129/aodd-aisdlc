@@ -37,14 +37,14 @@ Paths beginning with `phases/` or `references/` are relative to `skills/ai-sdlc/
 | `quality` | `phases/phase5-qa-verify.md` | Implementation tasks checked off | Verification results and evidence | `/sdlc-review` |
 | `sdlc-review` | `references/review-coverage.md` | A diff exists | Findings and Coverage line | none |
 | `deploy` | `skills/delivery-workflow/SKILL.md` | The three checks under Deploy below | Authorized delivery results | `delivery-workflow` |
-| `debug` | `references/bug-hunt.md` | A symptom | Confirmed cause and RED regression test. After the verified fix, applies `incident-record.md` § When to record | `/ai-sdlc implement` |
+| `debug` | `references/bug-hunt.md` | A symptom | Confirmed cause and RED regression test. After the verified fix, its own closeout | `/ai-sdlc implement` |
 | `incident` | `references/incident-record.md` | A fixed and verified failure | Incident record and its location | none |
 | `progress` | `references/ai-sdlc-progress-spec.md` | None | Current phase, first open task, and applicable entry | from progress |
 
 ## Per phase
 
 - **Interview:** settle the requirement, write the Draft `plan-<slug>.md` when the path requires a plan, rewrite `## Checkpoint`. If triage selects another path, name that path's entry.
-- **Design:** build and show the mock first, and **stop at Gate 1** until the user approves. Only then write the implementation design files and mark the plan Design approved.
+- **Design:** build and show the mock first, and **stop at Gate 1** until the user approves (one stop for both gates: `references/long-run.md`). Only then write the implementation design files and mark the plan Design approved.
 - **Test plan:** **stop at Gate 2** for explicit approval, then record the scenarios, the verification boundaries, and the skeleton or manual plan. Mark the plan Ready for coding only when the phase requirements are met.
 - **Implement:** a bug starts from the RED test of `debug`; another Logic change establishes RED here. Tick tasks as they go GREEN. For a bug, the incident closeout in `skills/debug/SKILL.md` applies before reporting Done.
 - **Quality:** also read `references/qa-automation-loop.md`. Record the tested source and inputs, actual results, and evidence. Tick only verification tasks that passed and keep an unfinished review task open. Print the review as next only when one is required (`rules/coding.md` § 7).

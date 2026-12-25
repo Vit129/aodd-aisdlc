@@ -14,7 +14,7 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
 - Read and reuse `$AODD_PLANS/<slug>/ai-sdlc-task-progress.md`; create it only when missing (never for `progress`)
   (`AODD_PLANS` defaults to `~/.aodd/plans`; `python3 hooks/_aodd_paths.py plans` prints the resolved dir). Use the template in `references/ai-sdlc-progress-spec.md` and
   share the same file between full runs and [single-phase calls](references/phase-skills.md).
-- The 2 approval gates are real stops even in auto mode — the user opted in by invoking this.
+- The 2 approval gates are real stops even in auto mode — the user opted in by invoking this. When they are one stop, and how the run continues after them: `references/long-run.md`.
 - `aodd-hooks done-gate` tells the user once when that progress file still has `- [ ]` boxes at stop,
   so keep checkboxes current as you go, not at the end.
 - Runs as `chief-of-staff` full: Phase 1 starts `plan-<slug>.md`. The applicable design and QA
@@ -23,7 +23,7 @@ Read `rules/ai-sdlc-workflow.md` (installed under your Claude home, `~/.claude/r
 - Which skill for which task: `references/skill-routing.md`.
 - Resume and Phase status updates: `references/ai-sdlc-progress-spec.md` (§ Resume protocol, § Phase status).
 - A phase is never silently skipped. When its input already exists (the user wrote the requirements, a Logic-path change needs no design), tick its Phase status line as `skipped (<reason and where the evidence is>)` and move on.
-- End every phase with its `Next:` line (`Next: /ai-sdlc <phase> <slug>`, or `/sdlc-review`) plus a proposed skip reason when one applies. The user types that command, says "continue" / "ทำต่อ" (start it yourself), or says skip (record the reason).
+- End every phase with its `Next:` line (`Next: /ai-sdlc <phase> <slug>`, or `/sdlc-review`) plus a proposed skip reason when one applies. The user types that command, says "continue" / "ทำต่อ" (start it yourself), or says skip (record the reason). In a full run after Gate 2, start the next phase yourself.
 
 ## Phase map: load only the phase you are on
 

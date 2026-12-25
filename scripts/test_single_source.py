@@ -18,6 +18,11 @@ SINGLE_HOME = {
         r"entered at Phase", r"Logic path entered", r"Requirement path's 2 gates"]),
     "Boss report shape": (["rules/ai-sdlc-workflow.md"], [r"Result\W+Evidence\W+Needs (?:your |CEO )?decision"]),
     "debugging-skill rule": (["rules/ai-sdlc-workflow.md"], [r"Every bug goes through the debugging skill", r"debugging skill first"]),
+    "bug-fix closeout": (["skills/debug/SKILL.md"], [r"invoke `/?incident`"]),
+    "one approval for both gates": (["skills/ai-sdlc/references/long-run.md"], [r"large flow change"]),
+    "skipped is not a pass": (["rules/ai-sdlc-workflow.md"], [
+        r"NOT RUN, (?:not|never) PASS", r"(?:skipped|unexecuted)[^.\n]*(?:never|not) PASS"]),
+    "preview isolation": (["skills/delivery-workflow/references/dev-test.md"], [r"no production (?:service|state)"]),
     "size rule": (["rules/ai-sdlc-workflow.md"], [r"pick the smaller"]),
     "skill routing table": (["skills/ai-sdlc/references/skill-routing.md"], [r"Skill-by-situation routing"]),
     "artifact/plan file locations": (["skills/ai-sdlc/references/ai-sdlc-progress-spec.md"], [

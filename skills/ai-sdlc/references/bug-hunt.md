@@ -62,5 +62,4 @@ No other hit is a valid result: record the search used.
 Then hand off to `/ai-sdlc implement` on the Logic path
 (`rules/ai-sdlc-workflow.md`): write a failing regression test (RED), apply the minimal fix
 (GREEN), confirm no other callers or invariants broke, repeat the original failing steps on the
-surface where the bug was seen (screen, CLI, API), and, once the fix is verified, invoke `/incident`
-when `incident-record.md` § When to record calls for it.
+surface where the bug was seen (screen, CLI, API), and finish with the closeout in `skills/debug/SKILL.md`.

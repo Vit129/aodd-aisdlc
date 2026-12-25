@@ -3,6 +3,11 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.22.1] - 2026-12-25
+
+### Added
+- Require run evidence for PASS, a real app check, a same-fault search and fewer incident records (#241) (`1c79786`)
+
 ## [0.22.0] - 2026-12-25
 
 ### Changed

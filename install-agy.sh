@@ -6,7 +6,8 @@
 # in Antigravity's config/hooks.json (additive, idempotent, fail-open; needs the binary).
 # An existing file that differs is printed as UPDATE and its old content is kept next to it as <file>.aodd-bak
 # (--no-backup or AODD_NO_BACKUP=1: no .aodd-bak files at all).
-# Nothing is ever deleted. Never chmods files it did not install.
+# Prunes only files an earlier run placed (listed in $AGY_HOME/.aodd-installed-files) that the package no longer ships;
+# never a user's file. Never chmods files it did not install.
 set -euo pipefail
 
 DRY=0
@@ -14,7 +15,7 @@ for a in "$@"; do
   case "$a" in
     --dry-run) DRY=1 ;;
     --no-backup) export AODD_NO_BACKUP=1 ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -61,11 +62,16 @@ copy_file() {  # copy_file <src> <dest>
   [ "$DRY" = 1 ] || { mkdir -p "$(dirname "$d")"; cp "$s" "$d"; if [ -x "$s" ]; then chmod +x "$d"; fi; }
 }
 
+MANIFEST="$AGY_HOME/.aodd-installed-files"
+[ "$DRY" = 1 ] || { mkdir -p "$AGY_HOME"; : > "$MANIFEST.new"; }
+record() { [ "$DRY" = 1 ] || printf '%s\n' "$1" >> "$MANIFEST.new"; }  # record <path under AGY_HOME>
+
 copy_tree() {  # copy_tree <relative dir> [dest root]: every file except tests and caches
   local rel="$1" f DEST="${2:-$AGY_HOME}"
   [ -d "$SRC/$rel" ] || return 0
   while IFS= read -r f; do
     copy_file "$SRC/$f" "$DEST/$f"
+    record "$f"
   done < <(cd "$SRC" && find "$rel" -type f ! -name 'test_*.py' ! -name '*.pyc' ! -path '*/__pycache__/*' ! -path '*/git-hooks/*' | sort)
 }
 
@@ -73,6 +79,22 @@ copy_tree() {  # copy_tree <relative dir> [dest root]: every file except tests a
 for d in skills agents rules docs; do copy_tree "$d"; done
 copy_file "$SRC/hooks/_aodd_paths.py" "$AGY_HOME/hooks/_aodd_paths.py"  # standalone skills resolve plans without Claude
 copy_file "$SRC/scripts/check_html.py" "$AGY_HOME/scripts/check_html.py"  # the HTML check in phase1-interview.md
+record hooks/_aodd_paths.py; record scripts/check_html.py
+
+if [ "$DRY" != 1 ]; then  # same rules as finish_manifest in install.sh; no old manifest = prune nothing
+  sort -u "$MANIFEST.new" -o "$MANIFEST.new"
+  if [ -f "$MANIFEST" ]; then
+    while IFS= read -r f; do
+      case "$f" in ""|/*|*..*) continue ;; esac
+      grep -qxF -- "$f" "$MANIFEST.new" && continue
+      if [ -f "$AGY_HOME/$f" ]; then
+        echo "PRUNE   $AGY_HOME/$f (no longer shipped)"
+        rm -f "$AGY_HOME/$f"; (cd "$AGY_HOME" && rmdir -p "$(dirname "$f")" 2>/dev/null) || true
+      fi
+    done < "$MANIFEST"
+  fi
+  mv "$MANIFEST.new" "$MANIFEST"
+fi
 
 # Hook binary: the Rust `aodd-hooks` (built here when cargo is present). Without it no agy hook is registered.
 RUST_BIN="$SRC/hooks-rs/target/release/aodd-hooks"

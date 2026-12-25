@@ -10,7 +10,7 @@ Use when the user asks for the complete cycle: change → checks → commit → 
 
 ## 2. Docs before code
 
-Update the living docs the change affects (e.g. product, architecture, design, context) before running the start or release entrypoint. For a semver release, do not hand-edit CHANGELOG.md; the release step generates it. On `skip`, the `Unreleased` entry is written by hand (§5). If the change alters the release contract itself, update that contract first.
+Bring the living docs up to date (SKILL.md § Required in every repo, item 5) before running the start or release entrypoint. For a semver release, do not hand-edit CHANGELOG.md; the release step generates it. On `skip`, the `Unreleased` entry is written by hand (§5). If the change alters the release contract itself, update that contract first.
 
 ## 3. Build and test
 
@@ -21,7 +21,7 @@ Update the living docs the change affects (e.g. product, architecture, design, c
 ## 4. Commit and merge
 
 1. Commit the feature with explicit paths (see [commit-push.md](commit-push.md)).
-2. Push the feature branch. Merge to main only through the repo's review or CI path, and only after its required checks pass. Never use an admin or bypass flag.
+2. Push the feature branch. Merge to main only through the repo's review or CI path, and only after its required checks pass. Limits: SKILL.md § Approval and external effects.
 3. Fetch main and confirm the merged commit is the one you expect. Everything after this step works from that commit.
 
 ## 5. Release or skip

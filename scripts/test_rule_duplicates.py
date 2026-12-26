@@ -13,9 +13,9 @@ CORE = ("rules/ai-sdlc/", "rules/effort/", "rules/coding", "docs/", "agents/", "
 ROOT_FILES = {"AGENTS.md", "README.md", "PRODUCT.md", "PROJECT_STRUCTURE.md", "ARCHITECTURE.md"}
 # sibling domain skills (stack and test-framework skills) share templated sections of their own; an identical sentence
 # that occurs only among them is allowed. A sentence shared with any core file is still flagged.
-SIBLING_SKILLS = ("skills/backend-dev/", "skills/frontend-dev/", "skills/performance-testing/",
-                  "skills/playwright-testing/", "skills/playwright-cli/", "skills/security/", "skills/test-scenario/",
-                  "skills/uxui-designer/", "skills/macos-swiftui/",
+SIBLING_SKILLS = ("skills/performance-testing/",
+                  "skills/playwright-testing/", "skills/security/", "skills/test-scenario/",
+                  "skills/macos-swiftui/",
                   "rules/playwright/",)  # parent/child header lines repeat by design
 
 

@@ -31,7 +31,7 @@ last_improved: 2026-12-23
 | "visual regression", "screenshot test", "UI looks wrong" | `references/visual-regression.md` |
 | "accessibility test", "axe-core", "WCAG", "a11y" | `references/accessibility.md` |
 | "component test", "mount component", "ct test" | `references/component-testing.md` |
-| "offline test", "network mock", "mock API" | `references/workflow.md` § Mock Layer; live mock in a session: `skills/playwright-cli/references/request-mocking.md` |
+| "offline test", "network mock", "mock API" | `references/workflow.md` § Mock Layer; live mock in a session: the `playwright-cli` manual (`rules/playwright/cli-session.md`) |
 | "explore API", "discover endpoints", "explore-to-test" | `references/explore-to-test.md` |
 | "property test", "fast-check", "invariant test" | `references/property-testing.md` |
 | "why did it fail", "inspect live app", "debug in browser" | `references/runtime-inspection.md` |
@@ -56,34 +56,13 @@ Selector/wait/`waitForTimeout` rules live in `rules/playwright/` (loaded via Req
 - **Generated report shows as modified after a run** — `git status` lists `playwright-report/` or `test-results/` files: they were committed before the `.gitignore` entry (ignore does not apply to tracked files). Check `git ls-files <report-dir>`; untrack with `git rm --cached <file>` and commit, never restore-and-forget. A tracked report dirties the tree on every run and voids audits that check for writes.
 - **`Executable doesn't exist … chromium-NNNN`** — browsers not installed for this project: `npx playwright install chromium`. A CLI proxy (RTK) may hide this behind a generic error; read its raw log.
 
-## Anti-Rationalization
-
-| Excuse | Counter |
-|---|---|
-| "I'll add tests later" | Later = never. Untested code is unverified code. |
-| "The test is flaky, I'll just skip it" | Flaky tests hide real bugs. Fix the flakiness, don't skip. |
-| "waitForTimeout is fine for now" | Forbidden (`rules/playwright/pw-coding-standards.md`). Use a real wait condition. |
-| "Auto-heal fixed it, ship it" | Auto-heal can mask real bugs by weakening assertions. Always review healed code before committing. |
-| "It works on my machine" | CI runs different fonts/rendering. Generate baselines on CI, test locally for logic only. |
-
-## Red Flags
-
-- 🚩 Hard-wait calls (`rules/playwright/pw-coding-standards.md`) anywhere in new code
-- 🚩 Test passes locally but fails on CI — don't ignore, it's an environment-specific issue
-- 🚩 No `data-testid` on interactive elements — will break on the next UI refactor
-- 🚩 POM instance shared across tests — instantiate fresh per test
-- 🚩 More than 3 assertions in one test — likely testing multiple things, split it
-
 ## Verification
 
 Before declaring implementation complete:
-- [ ] `rules/playwright/` loaded before writing code
-- [ ] Zero hard waits and primary locators per `rules/playwright/`
-- [ ] POM instantiated fresh per test (no state leak)
-- [ ] DB seed has corresponding teardown in `afterEach`
-- [ ] Tests pass locally
+- [ ] `rules/playwright/` loaded before writing code, and `knowledge/` checked before adding a pattern
+- [ ] Tests pass locally; a test that passes locally and fails on CI is a real finding, never ignored or skipped as flaky
+- [ ] Every interactive element used has a `data-testid`; a test with more than 3 assertions is split when it checks several things
 - [ ] **pw-code-review**: the `references/playwright-code-review.md` checklist passed as your own check before handoff (merge review stays with `/sdlc-review`)
-- [ ] `knowledge/` checked before writing new patterns
 
 ## Human-in-the-Loop Points
 

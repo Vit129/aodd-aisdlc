@@ -16,7 +16,7 @@ Entering the workflow is not permission to merge, publish or deploy: run only th
 
 These are the setup targets. A repo that lacks one is fixed in its own repo, not worked around in the skill.
 
-1. Entrypoint: `make start` or `npm start` (or the repo's documented equivalent).
+1. Entrypoint: one command named `start`, in any tool, that offers the choices in § Stages (menu and arguments: `rules/coding/project-blueprint.md` § 2.1). A choice that cannot apply shows `not available: <why>`. An existing runner may keep its own names; map them in the README.
 2. Dev / test server: a local dev server and, where the repo has one, a separate test server on its own port. Neither has release side effects.
 3. Release gate: declared verification requirements, including the test command and build where the project requires them. Evidence reuse follows `rules/ai-sdlc-workflow.md` § Verification evidence. If QA exists, its test layers are named in the repo's adapter.
 4. Version scheme: semver in every surface that shows it, plus a build number where the app needs one.
@@ -27,17 +27,18 @@ If the repo is missing one of these, report it as a gap. Do not invent the missi
 
 ## Stages
 
-Each stage is requestable on its own. A full cycle composes them and keeps each boundary.
+Each stage is requestable on its own. A full cycle (`full-cycle`) composes them and keeps each boundary.
 
-| Stage | Boundary |
-|---|---|
-| Dev / preview | Local only. No commit, tag, or deploy. |
-| Test / QA | Runs the declared gates and reports evidence. Does not change code unless asked. |
-| Commit + push | Scoped commit and push to the intended branch. Stops before merge. |
-| Merge | Only in a full cycle or when asked. Uses the repo's review/CI policy. Never `--admin`. |
-| Release | Version candidate → metadata commit → validate evidence for that candidate → push + tag → GitHub release page. |
-| Deploy / install | Deploys the identified release to a named target, then verifies it is serving. |
-| Recovery | Finds which boundary completed and finishes only the missing step for the same candidate. |
+| Stage | `start` choice | Boundary |
+|---|---|---|
+| Dev / preview | `preview` or `dev` | Local only. No commit, tag, or deploy. |
+| Production build | `production` | Builds what ships and opens or runs it locally. Publishes nothing. |
+| Test / QA | `test` | Runs the declared gates and reports evidence. Does not change code unless asked. |
+| Commit + push | `commit-push-merge`, stopping at the push or PR | Scoped commit and push to the intended branch. Stops before merge. |
+| Merge | `commit-push-merge` | From `main`, makes a branch first; on a branch, reuses its open PR. Only in a full cycle or when asked. Uses the repo's review/CI policy. |
+| Release | `release` | Version candidate → metadata commit → validate evidence for that candidate → push + tag → GitHub release page. |
+| Deploy / install | `deploy` | Deploys the identified release to a named target, then verifies it is serving. |
+| Recovery | none | Finds which boundary completed and finishes only the missing step for the same candidate. |
 
 ## Version contract
 
@@ -66,7 +67,7 @@ Rules that follow from this:
 
 ## Candidate and rollback
 
-- Before the tag is pushed, the version and build are candidates. A failure can revert the local metadata; nothing has been published.
+- Before the tag is pushed, the version and build are candidates and nothing has been published. A failed gate keeps the candidate: fix, commit a new local candidate and rerun the affected gates; do not roll back the metadata and bump again. Only when the release is called off, revert the local metadata this run wrote, never a user's edits.
 - After the tag is pushed, do not rewind. Resume the same candidate until the release page and the deploy are verified, or report the exact state and stop. Do not reuse the number for a different commit.
 - Record the candidate (version, build, source commit, target) before the first mutation. Where the repo has a release manifest (for example `release-manifest.json`), use it. Otherwise state it in the report.
 
@@ -74,7 +75,7 @@ Rules that follow from this:
 
 - Before publishing (tag push, release, deploy), verify covering PASS scenario results and any explicitly required project gates for the candidate. Reuse valid results as defined in `rules/ai-sdlc-workflow.md` § Verification evidence; run only missing or invalidated checks, with no separate Test-Before-Deliver run. A required build still needs an identified artifact from the delivered inputs. A failure stops the publish. It does not block a WIP commit on a feature branch or local development.
 - After merging `origin/main` into an open PR branch, re-run the full check and test suite before merging the PR to catch cross-PR conflicts (such as deleted files still referenced by newly merged tests).
-- Known-failing tests are declared in the repo's adapter with a reason. An undeclared failure is a failure. A skipped test is reported as NOT RUN, not PASS.
+- Known-failing tests are declared in the repo's adapter with a reason. An undeclared failure is a failure. Skipped tests: `rules/ai-sdlc-workflow.md` § Verification evidence.
 - If the repo's order differs from this (for example, it merges to main before its final build), report it as a known gap with file:line evidence. Do not rewrite the repo's route without the user's decision.
 
 ## Version-surface parity
@@ -87,7 +88,7 @@ Before publishing, every surface that shows the version must match the candidate
 
 - Verify the tag on the remote: `git ls-remote --tags origin <tag>` must show the release commit. Verify the release page: `gh release view <tag>` must show the same tag and the changelog notes.
 - Find out where the release is created before relying on it. If the repo has no workflow that runs on tag push, the release page exists only when the machine that ran the helper completed it. Check the repo's workflows for a tag trigger, and do not assume CI published it.
-- A helper that moves an existing tag (`git tag -f`, `git push --force` of a tag) breaks the version contract. Report it as a gap in the repo's adapter and do not run it.
+- Do not run a helper that breaks the tag rule in § Version contract; report it as a gap in the repo's adapter.
 
 ## Done means
 
@@ -101,7 +102,7 @@ Before publishing, every surface that shows the version must match the candidate
 - Do not spend money, contact outside parties, or migrate production data without explicit approval.
 - A missing patch/minor/major/skip choice or target is asked once; never trust a non-TTY default.
 - Production needs explicit authorization unless the user named it; a local app install or service restart counts as production. Get approval before stopping running work unless the request included it, and never install over a running app without a backup.
-- A failed publish or deploy never justifies a new bump or a force-push of a production ref.
+- A failed publish or deploy never justifies a force-push of a production ref (version: § Candidate and rollback).
 
 ## References
 

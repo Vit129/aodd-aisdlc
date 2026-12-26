@@ -2,7 +2,9 @@
 
 > Load only for `playwright-cli` exploration / verification rounds, not for writing `.spec.ts`. Parent: `rules/playwright/pw-coding-standards.md`.
 
-A headless `playwright-cli` session shuts down after 1 hour idle (`skills/playwright-cli/references/session-management.md`); if a context compaction or long pause exceeds that, the browser dies and every element ref is lost. Open each round with both flags:
+**Command manual:** the tool ships its own skill, which matches the installed version. Install it with `playwright-cli install --skills --global` and run that again after each upgrade; `playwright-cli --help` always works. This package keeps no copy.
+
+A headless `playwright-cli` session shuts down after 1 hour idle; if a context compaction or long pause exceeds that, the browser dies and every element ref is lost. Open each round with both flags:
 
 ```bash
 playwright-cli -s={feature} open <app-url> --idle-timeout=0 --persistent
@@ -13,3 +15,4 @@ playwright-cli -s={feature} open <app-url> --idle-timeout=0 --persistent
 - If only auth needs to survive, `state-save auth.json` / `state-load auth.json` is lighter.
 
 ---
+- A page that should offer WebMCP tools but lists none was opened without the browser flag: add `--enable-features=WebMCP` to `browser.launchOptions.args` in `.playwright/cli.config.json` and reopen (Chromium).

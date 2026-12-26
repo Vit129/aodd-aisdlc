@@ -12,6 +12,7 @@ mod done_gate;
 mod memory;
 mod models;
 mod paths;
+mod run_evidence;
 mod secret_read_guard;
 mod secrets;
 mod transcript_signals;

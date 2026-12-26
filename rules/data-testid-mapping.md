@@ -8,6 +8,8 @@
 - [Shared Components](#shared-components)
 - [Usage](#usage)
 - [Mobile](#mobile)
+- [Where to Set It](#where-to-set-it)
+- [Screen States](#screen-states)
 
 Naming rule for `data-testid` values used with `getByTestId` (Locator Priority #1). Applies whenever a new `data-testid` is being named — either by hand or when asking a dev to add one to a component.
 
@@ -105,3 +107,29 @@ await screen.getByTestId('btn_submitOrder_checkoutScreen').tap();
 
 `{screen-name}` replaces `{page-name}` (mobile has screens, not pages) — same type abbreviations,
 same segment order, same shared-component `_shared` suffix rule. Fallback order: `rules/playwright/mobile.md` § Locators.
+
+## Where to Set It
+
+| Platform | How |
+|---|---|
+| Web | `data-testid="btn_searchFlights_flightSearchPage"` |
+| Android Compose | `Modifier.testTag("btn_searchFlights_flightSearchScreen")`, with `semantics { testTagsAsResourceId = true }` on the root container |
+| iOS SwiftUI | `.accessibilityIdentifier("btn_searchFlights_flightSearchScreen")` |
+| Flutter | `key: const Key('btn_searchFlights_flightSearchScreen')` |
+
+Every button, input, list, list item, status, banner and dialog gets one when the component is written; decoration does not.
+A list item uses a stable id and falls back to the index only when it has none. The same element has the same identifier on
+Android and iOS. Identifiers are English, for tests only, and never used by styling or logic.
+
+## Screen States
+
+A screen that loads data handles four states, modelled as one typed value and not as separate flags:
+
+| State | User sees | Identifier |
+|---|---|---|
+| Loading | skeleton or spinner, never a blank screen | `lbl_loading_{page}` |
+| Success | the content | `crd_content_{page}` or the content's own |
+| Empty | a message and what to do next | `lbl_emptyState_{page}` |
+| Error | a message and a retry | `lbl_errorState_{page}` |
+
+Empty and Error are different states: different text, different identifier.

@@ -72,8 +72,8 @@ Check these files first before re-deriving schema from scratch on a feature that
 been through this once.
 
 **Existing endpoint or table in use:** new fields are optional with a default; never rename, retype or
-remove a field without deprecation (`skills/backend-dev/references/api-design.md` § Hyrum's Law; error codes:
-§ Error Handling). **Backend not ready:** QA tests run against the Phase 2 mock data layer served from the
+remove a field without deprecation (`skills/ai-sdlc/references/api-contract.md` § Compatibility; error codes:
+§ Error format). **Backend not ready:** QA tests run against the Phase 2 mock data layer served from the
 same `openapi.yaml`; Phase 4 swaps it for the real API and re-runs this check.
 
 ## DB seed/verify/cleanup strategy

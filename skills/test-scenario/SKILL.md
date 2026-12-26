@@ -33,7 +33,7 @@ Step 6: CSV Self-Check & Finalize   → references/ts-design.md §7 (verify 9-co
 Step 7: Done ✅
 ```
 
-**Hard rules:** Reuse Analysis is mandatory before design. Each batch MUST pause for user approval. AI MUST NOT self-approve. As batches are approved, write directly to BOTH `.md` and `.csv` files. Data Gen and CSV export are never optional. When invoked from Phase 3 (`/test-plan`), include each scenario's public seam or manual verification boundary and consolidate approval into Gate 2 (`rules/ai-sdlc-workflow.md`).
+**Hard rules:** Reuse Analysis is mandatory before design. Each batch MUST pause for user approval. AI MUST NOT self-approve. As batches are approved, write directly to BOTH `.md` and `.csv` files. Data Gen and CSV export are never optional. When invoked from Phase 3 (`/ai-sdlc test-plan`), include each scenario's public seam or manual verification boundary and consolidate approval into Gate 2 (`rules/ai-sdlc-workflow.md`).
 
 ## Batch Skip Guard (fires immediately on any skip signal)
 
@@ -80,45 +80,11 @@ This keeps the core skill portable: a project with no tracker never loads any `e
 | `/ts quick` | Steps 1, 5, 6 | Adding/modifying 1-2 scenarios in existing file |
 | `/ts read` | Steps 1-6 | Parsing existing scenarios for automation |
 
-## Gotchas
-
-- **Skipping reuse analysis** — designing from scratch without checking existing patterns → duplicate scenarios
-- **Bulk batch dump** — writing all 3 batches at once without pausing → user can't course-correct early
-- **Using HTML in scenarios** — writing `<div>`, `<ol>`, or `<ul>` instead of clean plain markdown
-- **Skipping test data** — finishing scenarios without concrete test data → QA/automation has no sample data
-- **CSV out of sync** — writing markdown without updating the matching 9-column CSV file
-
-## Anti-Rationalization
-
-| Excuse | Counter |
-|---|---|
-| "New feature, nothing to reuse" | Auth flows, CRUD, error handling repeat across features. Skip reuse analysis → duplicate scenarios and inconsistent naming. |
-| "I'll write all 3 batches at once to save time" | User can't course-correct until you're already done. Batch approval exists to catch this early. |
-| "Scenarios are self-explanatory, skip data gen" | Automation and QA can't execute tests without concrete data. A scenario without data is an ambiguous spec. |
-| "Markdown is enough, skip CSV" | Downstream automation planning (`rules/ai-sdlc-workflow.md` Phase 3, Read Mode in `ts-maintenance.md`) relies on structured 9-column CSV for clean parsing. |
-
-## Red Flags
-
-- 🚩 All 3 batches in one output, no approval pause between them
-- 🚩 No reuse analysis or acceptance criteria invariants documented
-- 🚩 HTML tags (`<div>`, `<ul>`, `<ol>`, `<br>`) used in scenario steps/conditions
-- 🚩 CSV file missing or not matching the 9-column schema
-- 🚩 Test data section empty or filled with vague placeholders
-
 ## Verification
 
 Before declaring test scenario design complete:
-- [ ] Reuse analysis ran first
-- [ ] All 3 batches delivered with user approval between each
-- [ ] Every scenario has Title, Pre-conditions, Steps (with test data), Expected Result, Priority, Automation Status
-- [ ] No HTML tags in markdown or CSV steps/conditions
-- [ ] Test data generated (Valid + Boundary + Edge)
-- [ ] Matching 9-column CSV written directly and verified against `references/ts-design.md` §7 checklist
-
-## Human-in-the-Loop Points
-
-| Step | Approval | When |
-|------|----------|------|
-| Each scenario batch (Success/Alternative/Edge) | Approve/refine per batch | After each of the 3 batches — must pause |
-| Priority assignment | Confirm ranking | Before finalizing metadata |
-| Batch skip | Skip all / export partial / continue | Whenever a batch/step is skipped |
+- [ ] Reuse analysis ran first, even for a new feature (auth, CRUD and error handling repeat), and invariants are listed
+- [ ] Each of the 3 batches was approved before the next one was written; the priority ranking is confirmed
+- [ ] Every scenario has Title, Pre-conditions, Steps, Expected Result, Priority, Automation Status, with no HTML tags
+- [ ] Concrete test data generated (Valid + Boundary + Edge), no placeholders
+- [ ] Matching 9-column CSV written with the markdown and verified against `references/ts-design.md` §7

@@ -3,6 +3,7 @@ name: project-blueprint
 description: >
   Project structure: "วางโครงสร้างโปรเจกต์", "จัดระเบียบโปรเจกต์", "project structure", "blueprint", "dashboard architecture"; scaffolding, reviewing or refactoring a layout by role (UI, logic, integration, config, types, data, tests). Repos with an enforced layout keep it.
 version: 1.3.0
+disable-model-invocation: true
 ---
 
 # Project Blueprint: Structure Standard

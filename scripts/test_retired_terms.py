@@ -28,7 +28,13 @@ RETIRED = [
      "gemini-prompting.md was retired; universal guardrails live in rules/ai-sdlc-workflow.md and rules/ai-sdlc/delegation.md", False),
     (r"Changes after Gate 2|changes-after-gate-2", "changes are logged from Gate 1 (ai-sdlc-progress-spec.md)", False),
     (r"no open 🔴 High finding", "delivery blocks open High and Med (rules/coding/review-report.md)", False),
-    (r"fk_\{table\}_\{ref_table\}", "foreign keys are fk_{table}_{column} (skills/backend-dev/references/database-design.md)", False),
+    (r"fk_\{table\}_\{ref_table\}", "foreign keys are fk_{table}_{column} (skills/ai-sdlc/references/api-contract.md)", False),
+    (r"\b(?:backend-dev|frontend-dev|uxui-designer)\b", "retired: see api-contract.md, ui-check.md (skills/ai-sdlc/references/) and the sdlc-review checklists", False),
+    (r"skills/playwright-cli\b", "the tool ships its own skill (rules/playwright/cli-session.md)", False),
+    (r"/sdlc-interview\b|`sdlc-interview`|`/(?:design|test-plan|implement|quality|deploy|progress)\b|Next: /(?:design|test-plan|implement|quality)\b|skills/(?:sdlc-interview|design|test-plan|implement|quality|deploy|progress)\b",
+     "phases are entries of one skill: /ai-sdlc <phase> <slug>", False),
+    (r"exempting cosmetic fixes only|every fix gets an incident record",
+     "record only when criteria hold (skills/ai-sdlc/references/incident-record.md § When to record)", False),
 ]
 BAN = re.compile(r"\b(?:never|no|not|don't|do not|avoid|forbidden|instead of|replace[sd]?|without|zero)\b|❌|🚩", re.I)
 

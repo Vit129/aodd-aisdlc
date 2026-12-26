@@ -18,6 +18,11 @@ SINGLE_HOME = {
         r"entered at Phase", r"Logic path entered", r"Requirement path's 2 gates"]),
     "Boss report shape": (["rules/ai-sdlc-workflow.md"], [r"Result\W+Evidence\W+Needs (?:your |CEO )?decision"]),
     "debugging-skill rule": (["rules/ai-sdlc-workflow.md"], [r"Every bug goes through the debugging skill", r"debugging skill first"]),
+    "bug-fix closeout": (["skills/debug/SKILL.md"], [r"invoke `/?incident`"]),
+    "one approval for both gates": (["skills/ai-sdlc/references/long-run.md"], [r"large flow change"]),
+    "skipped is not a pass": (["rules/ai-sdlc-workflow.md"], [
+        r"NOT RUN, (?:not|never) PASS", r"(?:skipped|unexecuted)[^.\n]*(?:never|not) PASS"]),
+    "preview isolation": (["skills/delivery-workflow/references/dev-test.md"], [r"no production (?:service|state)"]),
     "size rule": (["rules/ai-sdlc-workflow.md"], [r"pick the smaller"]),
     "skill routing table": (["skills/ai-sdlc/references/skill-routing.md"], [r"Skill-by-situation routing"]),
     "artifact/plan file locations": (["skills/ai-sdlc/references/ai-sdlc-progress-spec.md"], [
@@ -32,6 +37,10 @@ SINGLE_HOME = {
         r"never N/A on its own", r"never assume deferral"]),
     "living docs convention": (["rules/product-design.md"], [
         r"Domain terminology tie-breaker", r"Authoring and Brownfield Sync"]),
+    "release candidate, tag and merge safety": (["skills/delivery-workflow/SKILL.md"], [
+        r"resume the same candidate", r"keeps the candidate", r"bump again", r"touch a published tag",
+        r"never use an? (?:`--admin`|admin)"]),
+    "docs before a release": (["skills/delivery-workflow/SKILL.md"], [r"update the living docs the change affects"]),
 }
 # a signature in a per-vendor effort file is fine only for the vendor syntax, so no vendor exemption is listed
 

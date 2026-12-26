@@ -14,6 +14,7 @@ AODD and ai-sdlc are installable agent-workflow packages. They provide operating
 
 - **AODD (AI Orchestrator Driven Development):** human decides (`CEO / judge`), main agent orchestrates (`chief-of-staff`), cheap models handle mechanics, independent `auditor` checks Done claims on request, and `advisor` gives second opinions on hard decisions.
 - **Triage & Paths:** the gate in `rules/ai-sdlc-workflow.md` classifying requests into `Light`, `Logic`, `Design`, or `Requirement` (only `Requirement` has the 2 approval gates).
+- **Long run:** the unattended stretch from the last gate to a draft PR and a running local preview; the user then decides on merge and release (`skills/ai-sdlc/references/long-run.md`).
 
 ## Users and interface
 

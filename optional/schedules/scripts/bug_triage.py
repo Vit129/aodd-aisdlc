@@ -75,7 +75,7 @@ def _detect_verify(repo: Path) -> str | None:
 
 def _default_agent_argv() -> list[str]:
     exe = os.environ.get("CLAUDE_BIN") or shutil.which("claude") or "claude"
-    pick = model_policy.resolve("claude", work="implement")
+    pick = model_policy.resolve("claude", work="code")
     return [exe, "-p", "--model", pick["model"], "--effort", pick["effort"]]
 
 

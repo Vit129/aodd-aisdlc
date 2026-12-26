@@ -58,16 +58,37 @@ only reminds, so its rule stays). In a proposal's `Prevention`, name the level a
 0. **Search for where the rule is already stated** (grep `rules/`, `skills/`, `docs/`). Edit it there; never add a second copy.
 1. **A skill loaded this session** that covers the lesson: patch it, whoever wrote it.
 2. **An existing class-level skill** (global `<claude-home>/skills/` or the project's
-   `.claude/skills/`): add a step, a pitfall, or widen its trigger description.
+   own, § Project skills): add a step, a pitfall, or widen its trigger description.
 3. **A support file under an existing skill**: `references/<topic>.md` (depth needed
    only sometimes; extend an existing topic file, never one file per incident),
    `scripts/<name>` (anything that should be run instead of retyped).
 4. **A new skill**, only when nothing above fits. Project-specific → the project's
-   `.claude/skills/<name>/`. Frontmatter: `name`, `description` (what the user would
+   own skill source (§ Project skills). Frontmatter: `name`, `description` (what the user would
    say to need it, Thai and English phrasing), `version: 0.1.0`,
    `origin: auto-captured`, `created: <today>`.
 
 Aim for a few broad skills with references, not many narrow one-session skills.
+
+## Project skills: one source, every agent links to it
+
+A skill that only makes sense in one project (its domain, its app, parts adapted from another repo) stays in that
+project. Write it once in `_skills/<name>/` at the project root; each agent's folder holds only a relative link to it:
+
+```bash
+mkdir -p .claude/skills .agents/skills
+ln -s ../../_skills/<name> .claude/skills/<name>   # Claude Code
+ln -s ../../_skills/<name> .agents/skills/<name>   # Antigravity (agy)
+```
+
+- **Edit only `_skills/`**, and commit the source and the links together. Link each skill, not the whole folder:
+  `install.sh --project` puts its own skills in `.claude/skills/`.
+- **agy does not read `.gemini/skills/`** in a project. For any other agent, link from the folder its documentation names.
+- **Check it:** in a new session of each agent, ask for its available skills without letting it search files; the
+  name must be listed. A file on disk is not proof that the agent loads it.
+- **No symlinks** (some Windows checkouts): copy with a script that also has a `--check` mode, and run that check before merging.
+- **Taking from another repo:** read it first, take only the parts the project lacks, adapt paths and rules to the project, keep
+  its license file in the skill, and leave out its hooks, settings and `CLAUDE.md` unless the user asks for them.
+- A project that already keeps skills elsewhere moves one when it is next edited, not all at once.
 
 ## How to write it
 

@@ -7,8 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts/fetch-hooks-binary.sh"
-ASSETS = {("Darwin", "arm64"): "aodd-hooks-darwin-arm64", ("Darwin", "x86_64"): "aodd-hooks-darwin-x86_64",
-          ("Linux", "x86_64"): "aodd-hooks-linux-x86_64"}
+ASSETS = {("Darwin", "arm64"): "aodd-hooks-darwin-arm64"}
 ASSET = ASSETS.get((platform.system(), platform.machine()))
 STUB = '''#!/usr/bin/env python3
 import hashlib, os, sys

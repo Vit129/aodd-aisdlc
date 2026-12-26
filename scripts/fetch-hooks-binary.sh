@@ -8,9 +8,7 @@ set -euo pipefail
 SRC="$1"; DEST="$2"
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) ASSET=aodd-hooks-darwin-arm64 ;;
-  Darwin-x86_64) ASSET=aodd-hooks-darwin-x86_64 ;;
-  Linux-x86_64) ASSET=aodd-hooks-linux-x86_64 ;;
-  *) echo "no prebuilt aodd-hooks for $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+  *) echo "no prebuilt aodd-hooks for $(uname -s)-$(uname -m); install cargo to build it" >&2; exit 1 ;;
 esac
 command -v curl >/dev/null 2>&1 || { echo "curl not found" >&2; exit 1; }
 

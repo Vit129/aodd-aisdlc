@@ -82,7 +82,7 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 - git
 - `gh` CLI for the PR steps of the git ops rules (any other git host works if you adapt that step)
 - Optional: the OpenAI Codex CLI (`codex`) as a Codex target and as an auditor option.
-- The hook binary `aodd-hooks` is built with `cargo` when it is present. Without `cargo` the installers download the prebuilt binary for your machine (macOS arm64/x86_64, Linux x86_64) from the GitHub Release of this VERSION, checked by SHA-256 (`scripts/fetch-hooks-binary.sh`). When neither works, the install still completes and no hooks are registered.
+- The hook binary `aodd-hooks` is built with `cargo` when it is present. Without `cargo` the installers download the prebuilt binary from the GitHub Release of this VERSION, checked by SHA-256 (`scripts/fetch-hooks-binary.sh`); it exists for Apple Silicon Macs only, so Intel Macs and Linux need `cargo`. When neither works, the install still completes and no hooks are registered.
 
 ## Install
 

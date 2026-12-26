@@ -67,12 +67,21 @@ def publish(tag: str, *, push_main: bool = True) -> None:
     else:
         run(["git", "push", "origin", tag])
     if release_exists(tag):
-        print(f"GitHub Release {tag} already exists; release is complete.")
+        print(f"GitHub Release {tag} already exists.")
+        upload_binary(tag)
         return
     notes = output("git", "cliff", "--latest", "--strip", "header")
     if len(notes) > 125_000:
         raise RuntimeError("Generated release notes exceed GitHub's 125000-character limit.")
     run(["gh", "release", "create", tag, "--title", tag, "--notes", notes])
+    upload_binary(tag)
+
+
+def upload_binary(tag: str) -> None:
+    """Attach the prebuilt hook binary, in checkouts that ship one. A failure is retried with --resume."""
+    script = ROOT / "scripts/upload-hooks-binary.sh"
+    if script.is_file():
+        run([str(script), tag])
 
 
 def release_gate() -> None:

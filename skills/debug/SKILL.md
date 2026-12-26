@@ -20,3 +20,13 @@ When to record in the same turn. When it says record, invoke `incident` yourself
 fix and validation evidence, without asking first; otherwise write the skip line. This applies without a progress file
 too. When one exists, add an open `incident` line at RED and tick it when the record is written or skipped with its
 reason. The fix is not Done until one of the two exists.
+
+## Automated triage
+
+For unattended or isolated triage of a clean repo from a GitHub issue or report file, run:
+
+```bash
+python3 optional/schedules/scripts/bug_triage.py --repo <path> (--issue <num> | --report-file <path>) [--verify <cmd>] [--max-diff-lines 300] [--open-draft-pr] [--dry-run]
+```
+
+It works in a dedicated `triage/<slug>` git worktree, escalates without calling the agent when the tests already fail before the repro test is added, requires a failing repro test (RED) before fixing (GREEN), enforces the diff-line cap, writes a report or escalation note to `$AODD_REPORTS/triage-<slug>.md`, and never commits to `main`/`master` or auto-merges.

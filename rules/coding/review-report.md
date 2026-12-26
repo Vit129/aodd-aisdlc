@@ -20,7 +20,7 @@ Review like the developer who will be paged when it breaks. Order: correct, safe
    - **Bug:** wrong result, crash, missed edge case (empty, zero, last item, rounding, time zones), a caller broken by the change, a fix in one caller while the shared function stays broken.
    - **Risk:** injection, weak randomness, secrets, unchecked user input; data loss (swallowed errors, writes in the wrong order, no transaction).
    - **Scale:** check-then-write races, the same work done by every process, memory or lists that only grow, a query per item, O(n^2) on big input, per-process state that must be shared.
-   - **Missing test:** risky new logic (branch, parser, money, security, data writes, bug fix) with no test that fails when it breaks. One good test, not coverage. Do the tests exercise the traced path or do mocks hide it?
+   - **Missing test:** risky new logic (branch, parser, money, security, data writes, bug fix) with no test that fails when it breaks. One good test, not coverage. Check that the tests run the code you traced instead of a mock of it.
    - **Symptom fix:** a bug fix needs a `Root cause: <X> because <Y>` line in the PR, commit or incident record. If it is missing, or it does not justify a symptom-fix edit in the diff (list: `skills/ai-sdlc/references/bug-hunt.md` § 5), report it, unless it is declared a stopgap.
    - **Silenced check:** a new `eslint-disable`, `@ts-ignore`, `# noqa` or similar. Find out what the check guards: when it prevents real bugs, ask for a code fix instead. Otherwise it needs a reason next to it and the narrowest scope.
    - **Speed:** big slowdowns are findings; small wins are suggestions.

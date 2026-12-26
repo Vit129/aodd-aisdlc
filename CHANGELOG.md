@@ -3,6 +3,45 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.22.2] - 2026-12-25
+
+### Added
+- Work from the last approval to a PR and a running preview (#242) (`edc4d88`)
+
+### Fixed
+- Settle what a failed release gate does to the version (#243) (`cb7389d`)
+
+## [0.22.1] - 2026-12-25
+
+### Added
+- Require run evidence for PASS, a real app check, a same-fault search and fewer incident records (#241) (`1c79786`)
+
+## [0.22.0] - 2026-12-25
+
+### Changed
+- Keep core logic and how-to, go from 31 skills to 20 (#238) (`a1ce129`) **BREAKING**
+
+### Fixed
+- Prune retired files from Antigravity homes (#239) (`55864c0`)
+
+## [0.21.3] - 2026-12-24
+
+### Fixed
+- Let REA own its skill so installs stop reverting it (#237) (`32b6110`)
+
+## [0.21.2] - 2026-12-24
+
+### Added
+- Slim skill catalog, optional rea, skill A/B eval (#236) (`869ca96`)
+
+### Documentation
+- Shrink what small tasks read and give conflicting rules one home (`dc6c6b5`)
+- Repair release links and close single-sitting and review gaps (`3bc5a4b`)
+
+### Fixed
+- Close guard holes in safety-guard, secret-read-guard, auditor-readonly and done-gate (`e8e522c`)
+- Check every pipe stage, secret globs, quoted branch names, done-gate test files (`1810f2e`)
+
 ## [0.21.1] - 2026-12-24
 
 ### Documentation

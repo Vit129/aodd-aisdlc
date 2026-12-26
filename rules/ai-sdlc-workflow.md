@@ -29,7 +29,7 @@ user-started (`/<name>`). When this contract routes work to a skill, invoke it a
 | What changes | Path | Enter at | Gates | Living docs |
 |---|---|---|---|---|
 | Wording, typo, config value | Light | Phase 4: edit, then Phase 5: run the existing tests as its QA step (a config value that changes behavior adds a test) | none | none |
-| Logic: a bug, a rule inside an existing requirement, a refactor | Logic | Phase 4: for a bug, invoke `/debug` first (`bug-hunt.md`), then `/implement`; failing test (RED), fix to GREEN, refactor, then invoke `/incident` once the fix is verified (not cosmetic fixes); Phase 5: the regression test, boundary and error cases, callers in the blast radius | none | `ARCHITECTURE.md` / `PROJECT_STRUCTURE.md` if a seam, data model, or layout changes |
+| Logic: a bug, a rule inside an existing requirement, a refactor | Logic | Phase 4: for a bug, invoke `/debug` first (`bug-hunt.md`), then `/ai-sdlc implement`; failing test (RED), fix to GREEN, refactor, then the closeout in `skills/debug/SKILL.md`; Phase 5: the regression test, boundary and error cases, callers in the blast radius | none | `ARCHITECTURE.md` / `PROJECT_STRUCTURE.md` if a seam, data model, or layout changes |
 | UX/UI: look, layout, an on-screen flow | Design | Phase 4: read `DESIGN.md`, change; show a mock or screenshot first for a new screen, at the smallest and largest supported widths, before building further. Phase 5: look at every affected screen in a browser (sizes, long text, dark mode); a Playwright test when a user flow changes | none | `DESIGN.md` |
 | Requirement: a new or changed capability, a rule users see, a new integration | Requirement | Phase 1 (interview skipped if the requirement is complete), then 2 to 5 | Gates 1-2 | `PRODUCT.md`, `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md` (+ `DESIGN.md` with UI) |
 | Unclear which | Interview | Phase 1 names the kind, then the path above | none | none |
@@ -64,7 +64,7 @@ Verification evidence (below) is required for every changed task; passing scenar
 ## Boss mode
 
 - The user is the CEO. Never bounce raw problems back; own the problem within the brief.
-- Missing brief details go to the CEO in ONE grouped question with recommendations (except a requirements interview the CEO asked for); then execute without micro-approvals. The named stops (the 2 gates, the delegation announcement) are not micro-approvals.
+- Missing brief details go to the CEO in ONE grouped question with recommendations (except a requirements interview the CEO asked for); then execute without micro-approvals. The named stops (the 2 gates, the delegation announcement) are not micro-approvals; after Gate 2 there is none until the PR (`skills/ai-sdlc/references/long-run.md`).
 - Forks in the road: structured options, recommended path first `(Recommended)`.
 - Every proposal states its why: the reason and evidence (numbers, file:line, error text, usage counts).
 - **Candor over agreement:** "no" or "this does not earn its place" is a valid answer when asked whether to add scope or adopt an approach; push back with evidence instead of defaulting to yes.
@@ -78,7 +78,7 @@ and relevant environment. Existing valid results count; no duplicate test, build
 - Results must cover the source and inputs being delivered. After source, dependency, configuration or environment changes,
   rerun only the affected checks; an unrelated docs or graph refresh does not invalidate results unless it changes their inputs.
 - Without covering scenario results, run the relevant existing tests and the project's build/static/type/syntax checks where
-  applicable. Report missing coverage or checks that cannot run; do not label them PASS. Never claim Done without citing passing evidence for the delivered changes; reuse valid results instead of re-running them.
+  applicable. Report missing coverage, skipped tests and checks that cannot run as NOT RUN, never PASS. Never claim Done without citing passing evidence for the delivered changes; reuse valid results instead of re-running them.
 - This does not authorize an unrequested publish or bypass a project's explicitly required CI, build/artifact, security or
   release gates. Reuse their valid results too; a scenario PASS does not prove that a deployable artifact exists.
 - Check diff size against task scope first (`git diff --stat`); far beyond the task: stop and confirm.
@@ -98,7 +98,7 @@ Phase 2 QA half, Phase 3 (RED), Phase 5 (sign-off); never patches product code t
 On the Requirement path before Gate 1, keep decisions in the plan and mock and leave repo docs and code untouched; screens built on the real stack as the mock live on a prototype branch.
 After approval, write the implementation design files from `skills/ai-sdlc/phases/phase2-architect-design.md`.
 Root living docs (`PRODUCT.md`, `DESIGN.md`, `PROJECT_STRUCTURE.md`, `ARCHITECTURE.md`) follow `rules/product-design.md`.
-Propose a `docs:` commit (plus `feat(ui-proto):` for Requirement+UI real-stack prototype screens) before Phase 3/4. The Phase 4 GREEN commit is `feat:`/`fix:` with test evidence.
+Make a `docs:` commit (plus `feat(ui-proto):` for Requirement+UI real-stack prototype screens) before Phase 3/4. The Phase 4 GREEN commit is `feat:`/`fix:` with test evidence.
 Project runner: `rules/coding/project-blueprint.md` § 2.1.
 
 Shift-left: QA designs scenarios and the test skeleton BEFORE dev writes code; dev drives RED to GREEN; QA re-verifies.
@@ -109,6 +109,9 @@ Shift-left: QA designs scenarios and the test skeleton BEFORE dev writes code; d
 2. After Phase 3 shows the scenario list (`[TS-XXXX]`/`[TC-XXXX]`) together with its verification boundaries (automated test
    seams and manual verification boundaries): one approval covers both. No skeleton, automation or test at a seam not agreed
    until then. Manual-only coverage still requires this approval and recorded verification results.
+
+When one answer may approve both gates, what it covers, and the run that follows to a draft PR and a running preview:
+`skills/ai-sdlc/references/long-run.md`.
 
 No hook enforces these. "The user hasn't objected" is not approval: ask directly and wait for a real answer.
 
@@ -123,7 +126,7 @@ No hook enforces these. "The user hasn't objected" is not approval: ask directly
   `/debug`.
 - Interactive UI elements carry a stable test identifier; handoff conventions: `skills/ai-sdlc/references/dev-qa-handoff.md`.
 - Search before edit: code graph first for structure, `rg` for text and fallback (`rules/coding.md` § 3); read what you edit.
-- Stack skills (`backend-dev`, `frontend-dev`, `macos-swiftui`) and `rules/coding.md` own coding conventions.
+- The project's own patterns, `rules/coding.md` and stack skills (`macos-swiftui`) own coding conventions.
 
 ## Read on demand
 

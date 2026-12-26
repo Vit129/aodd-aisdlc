@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::UNIX_EPOCH;
 
-use crate::{common, paths};
+use crate::{common, paths, run_evidence};
 
 const MEDIUM_FILES: usize = 5;
 const EDIT_TOOLS: &[&str] = &[
@@ -333,16 +333,36 @@ fn strike_found(root: &Path, dir: &Path, ids: &mut Vec<String>, depth: usize) {
     }
 }
 
-/// Phase 5 checks done by the hook, not by memory: PASS needs a test file, UI edits need DESIGN.md.
+/// IDs with a recorded passing run, in each progress file or the `qa-audit.md` next to it.
+fn run_ids(progress: &[PathBuf]) -> HashSet<String> {
+    progress
+        .iter()
+        .flat_map(|p| [p.clone(), p.with_file_name("qa-audit.md")])
+        .filter_map(|p| fs::read_to_string(p).ok())
+        .flat_map(|txt| run_evidence::passed_ids(&txt))
+        .collect()
+}
+
+/// Phase 5 checks done by the hook, not by memory: PASS needs a test file and a recorded run, UI edits need DESIGN.md.
 pub(crate) fn verify_checks(progress: &[PathBuf], edited: &HashMap<String, String>, root: &Path) -> Vec<String> {
     let mut out = Vec::new();
     if env::var("DONE_GATE_PHANTOM").ok().as_deref() != Some("0") {
-        let mut missing = pass_ids(progress);
+        let claimed = pass_ids(progress);
+        let mut missing = claimed.clone();
         strike_found(root, root, &mut missing, 0);
         if !missing.is_empty() {
             out.push(format!(
                 "[done-gate] marked PASS but no test file holds the ID: {} (add the test or change the result)",
                 missing.join(", ")
+            ));
+        }
+        let ran = run_ids(progress);
+        let unproven: Vec<String> =
+            claimed.into_iter().filter(|id| !missing.contains(id) && !ran.contains(id)).collect();
+        if !unproven.is_empty() {
+            out.push(format!(
+                "[done-gate] marked PASS with no recorded passing run: {} (run the test and record it in qa-audit.md § Test Results, or change the result)",
+                unproven.join(", ")
             ));
         }
     }

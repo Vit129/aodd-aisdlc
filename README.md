@@ -10,7 +10,7 @@
 Two things for Claude Code that work together:
 
 - **AODD** (AI Orchestrator Driven Development): an operating contract. You are the CEO. The main agent is your chief of staff / orchestrator. Cheap models take the routine work. An independent auditor you choose (a different model family is recommended) checks on request, or when the agent proposes it for risky work.
-- **ai-sdlc**: a Dev/QA feature workflow. Interview, architect, QA design (tests RED), dev (GREEN), QA verify, with two approval gates (mock approval; scenario list + test seams).
+- **ai-sdlc**: a Dev/QA feature workflow. Interview, architect, QA design (tests RED), dev (GREEN), QA verify, with two approval gates (mock approval; scenario list + test seams). Smaller features ask for both in one go. From there it works alone until you get a draft PR and a localhost link to try.
 
 ## The flow
 
@@ -36,7 +36,7 @@ the openable mock before implementation design files are written. Plan labels pr
 Design approved, Scenarios approved, and Ready for coding. A complete brief can skip the questions. See [interview and plan readiness](skills/ai-sdlc/phases/phase1-interview.md).
 Requirement work always includes scenarios. Manual checks are supported with a reason and recorded steps/results;
 they retain scenario and verification-boundary approval. See [QA design](skills/ai-sdlc/phases/phase3-test-plan.md).
-For a single step, use the [standalone phase skills](skills/ai-sdlc/references/phase-skills.md).
+For a single step, use `/ai-sdlc <phase> <slug>` ([phase entries](skills/ai-sdlc/references/phase-skills.md)).
 
 Passing scenarios that cover the delivered changes can be reused for an authorized push, release or deploy;
 there is no additional Test-Before-Deliver pass. Changed inputs require the affected checks again, while required
@@ -55,9 +55,8 @@ see the [effort ladder](rules/ai-sdlc/delegation.md#effort-ladder).
 | `rules/ai-sdlc-workflow.md`, `rules/ai-sdlc/`, `rules/effort/` | the always-loaded contract and workflow (triage, boss mode, paths), with delegation and git rules in `rules/ai-sdlc/` read on demand, and per-vendor effort syntax |
 | `rules/ai-sdlc-workflow.md` | the 5-phase workflow spine and approval gates; per-phase detail in `skills/ai-sdlc/phases/`, loaded only when you reach that phase |
 | `skills/chief-of-staff`, `skills/ai-sdlc` (+ `references/`), `skills/agent-ops` | orchestrator, workflow, monthly team review |
-| `skills/reverse-engineer-anything` | [REA](https://github.com/morluto/rea) skill for shipped binaries, Electron/JS apps, Android, firmware; the installer also runs `rea setup --client <claude_code, codex, antigravity> --yes` for each agent you install into (`rea` on PATH, else `npx -y rea-agents@6.8.0`, needs Node; `--dry-run` passes `--dry-run`). Later, no reinstall needed: `aodd-hooks rea-check` reports installed vs latest and `rea doctor` per agent, `--update` upgrades `rea-agents` and re-registers what is stale |
 | `agents/auditor.md`, `agents/advisor.md` | independent auditor, second-opinion expert |
-| `aodd-hooks done-gate` | Stop hook: one note to the user (`systemMessage`, never a block) when a progress file still has open checkboxes, the audit is not PASS, or code files were edited with no progress file touched |
+| `aodd-hooks done-gate` | Stop hook: one note to the user (`systemMessage`, never a block) when a progress file still has open checkboxes, a scenario is marked PASS without a test file or a recorded passing run, the audit is not PASS, or code files were edited with no progress file touched |
 | `aodd-hooks auditor-readonly` | PreToolUse hook: an auditor run (`AODD_AUDITOR=1`) cannot write; the sandbox of the independent auditor, never fires in a normal session |
 | `aodd-hooks secret-read-guard` | PreToolUse hook: printing a secret file (`.env`, keys, configs with a real token shape) is denied and `--show <file>` gives a masked view; edits and key-name-only matches get one line of advice |
 | `aodd-hooks coding-rules-gate` | PreToolUse/PostToolUse hook: the first code edit of a session gets one reminder to read `rules/coding.md` (if you have one) and the project's `ARCHITECTURE.md`; the edit always goes through |
@@ -99,7 +98,7 @@ In a terminal the installer asks about each optional module (one line each, defa
 
 | Flag | Effect |
 |---|---|
-| `--with memory,schedules` | install exactly these modules (core is always installed) |
+| `--with memory,schedules` | install these modules (core is always installed) |
 | `--all` / `--core-only` | every module / none |
 | `--yes` | ask nothing: core only unless `--with`/`--all` is given; schedules use their default times |
 | `--dry-run` | print everything, write nothing (also previews the schedule entries) |
@@ -159,14 +158,15 @@ Full by default: every module that works per repository (memory). `--core-only` 
 
 ## Optional modules
 
-Core works alone. Each module is a folder `optional/<module>/` with its own `skills`, `rules`, `hooks`, `scripts`, `schedules`; its hooks are registered only when you choose it.
+Core works alone. Each module is a folder `optional/<module>/` with its own `skills`, `rules`, `hooks`, `scripts`, `schedules`; its hooks are registered only when you choose it. `rea` is the exception: it ships no files, the installer only runs REA's own setup.
 
 | Module | Gives you | Details |
 |---|---|---|
 | `memory` | agents recall past decisions and lessons across sessions and projects | these are `aodd-hooks memory recall` (UserPromptSubmit), `memory write-scan` (PreToolUse), `memory session-start` and `dispatch SessionStart` = `memory project-memory start` (SessionStart); `memory recall` adds up to 5 pointers + a one-line gist from `knowledge/*.md` under `$AODD_MEMORY` and from Claude's auto-memory notes; `memory write-scan` refuses to store a real credential in a memory file and only advises (once per session) on an injection phrase or invisible unicode; `memory session-start` shows the project's last session digest and, in the workspace only, new reports, agent proposals and audits that need you |
 | `schedules` | weekly team review, cleanup report and backups run by themselves at times you pick | `scripts/install-schedules.py` writes cron lines (Linux) or launchd agents (macOS) with absolute paths resolved at install time; jobs run `scripts/aodd_job.py` |
+| `rea` | [REA](https://github.com/morluto/rea) skill and MCP setup for shipped binaries, Electron/JS apps, Android, firmware | runs `rea setup --client <claude_code, codex, antigravity> --yes` (`rea` on PATH, else `npx -y rea-agents@6.8.0`, needs Node; `--dry-run` passes `--dry-run`). Later, `aodd-hooks rea-check` reports installed vs latest and `rea doctor` per agent; `--update` upgrades `rea-agents`. REA owns its skill: this package never copies, updates or removes it |
 
-Add one later: `./install.sh --with memory` (or `--with memory,schedules`). For the standalone safety-guard plugin mod, see `optional/mods/safety-guard/`.
+Add one later: `./install.sh --with memory` (or `--with memory,schedules,rea`). For the standalone safety-guard plugin mod, see `optional/mods/safety-guard/`.
 
 Shared vault/notes and search tools ship in `aodd-hooks` (`memory resolve`, `memory notes`, `memory mcp [--fallback CMD]`, `secret-scan` — covering notes, FTS5 ranked find, wiki, session search over `AODD_SESSION_DB`, and `project_search`); optional external transcript indexers and semantic workers plug in via `AODD_SESSION_INDEX_CMD` and `AODD_VECTOR_CMD`.
 
@@ -222,7 +222,8 @@ Tests point `AODD_HOME` at a temp directory and use stub models; no network, no 
 
 Delete the files this repo copied (for Codex: from `$CODEX_HOME`, also the block between the `aodd:begin` and `aodd:end` markers in `AGENTS.md` and the hook entries in `hooks.json`) from your Claude home, remove the matching hook entries from `settings.json` (or restore `settings.json.aodd-bak`) and the `@rules/ai-sdlc-workflow.md` line from `CLAUDE.md`, and optionally delete `~/.aodd`. Because the hook commands are fail-open, deleting only the hook files already makes them inert.
 
-- **Core**: `skills/{chief-of-staff,ai-sdlc,agent-ops,reverse-engineer-anything}`, `agents/{auditor,advisor}.md`, `rules/ai-sdlc-workflow.md`, `rules/ai-sdlc/`, `rules/effort/`, `hooks/_aodd_paths.py` plus the `aodd-hooks` binary (`hooks/aodd-hooks`), which runs the core hooks as subcommands, `scripts/{audit,skill_learning_report,skill_trigger_eval,agent_ops_gather}.py`, `docs/skill-learning.md`, plus the [standalone phase skills](skills/ai-sdlc/references/phase-skills.md) and the `env` keys you had it write.
+- **Core**: `skills/{chief-of-staff,ai-sdlc,agent-ops}`, `agents/{auditor,advisor}.md`, `rules/ai-sdlc-workflow.md`, `rules/ai-sdlc/`, `rules/effort/`, `hooks/_aodd_paths.py` plus the `aodd-hooks` binary (`hooks/aodd-hooks`), which runs the core hooks as subcommands, `scripts/{audit,skill_learning_report,skill_trigger_eval,skill_ab_eval,agent_ops_gather}.py`, `docs/skill-learning.md`, plus the skills `sdlc-review`, `debug` and `incident` and the `env` keys you had it write.
+- **rea**: run `rea uninstall`; it removes the skill and the MCP entry that `rea setup` added.
 - **memory**: the `aodd-hooks memory recall|write-scan|session-start` entries and the three entries (`UserPromptSubmit`, `SessionStart`, and `memory-write-scan` under `PreToolUse`) in `settings.json`. Your `$AODD_MEMORY` notes are yours; the installer never touches them.
 - **schedules**: first `python3 <claude home>/scripts/install-schedules.py --uninstall` (removes the `# aodd:begin` ... `# aodd:end` cron block or the `com.aodd.*` launch agents; `--dry-run` previews), then delete `scripts/{install-schedules,aodd_job}.py` and `schedules/`.
 
@@ -232,7 +233,7 @@ Developed and maintained by the **aodd-aisdlc contributors** and **Claude** (Ant
 
 ## Credits
 
-Many of the working rules here adapt ideas from pstack, made by [poteto](https://x.com/poteto) (Lauren Tan). Every borrowed rule, its source file and sentence, and the licenses are in [docs/credits.md](docs/credits.md). They include reader load, looking where grep stops, attacking the premise, speedup checks, the visual parity baseline, proof by run and the decision trail. Thank you!
+Many of the working rules here adapt ideas from pstack, made by [poteto](https://x.com/poteto) (Lauren Tan). Others come from Matt Pocock's skills (interview, test-first loop, two-axis review, ADR criteria) and thananon's 9arm-skills (debugging, incident records, loop breaking). Each borrowed rule, with its source file, sentence and license status, is in [docs/credits.md](docs/credits.md). The pstack ones include reader load, looking where grep stops, attacking the premise, speedup checks, the visual parity baseline, proof by run and the decision trail. Thank you!
 
 ## License
 

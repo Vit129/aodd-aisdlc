@@ -40,8 +40,7 @@ for agent in ("claude", "codex", "agy"):
     # phase1-interview.md tells every agent to run this one
     assert (setup / agent / "scripts/check_html.py").is_file(), agent
     destination = setup / agent
-    for skill in ("sdlc-interview", "design", "test-plan", "implement", "quality",
-                  "sdlc-review", "deploy", "incident", "debug", "progress"):
+    for skill in ("ai-sdlc", "sdlc-review", "incident", "debug"):
         entry = Path("skills") / skill / "SKILL.md"
         assert (destination / entry).read_bytes() == (ROOT / entry).read_bytes(), (agent, entry)
     for entry in (
@@ -50,6 +49,10 @@ for agent in ("claude", "codex", "agy"):
         "skills/ai-sdlc/phases/phase2-architect-design.md",
         "skills/ai-sdlc/phases/phase3-test-plan.md",
         "skills/ai-sdlc/phases/phase4-dev-implement.md",
+        "skills/ai-sdlc/references/api-contract.md",
+        "skills/ai-sdlc/references/ui-check.md",
+        "skills/sdlc-review/references/backend-code-review.md",
+        "skills/sdlc-review/references/frontend-code-review.md",
         "skills/macos-swiftui/references/macos-code-review.md",
         "skills/delivery-workflow/references/shell-code-review.md",
         "skills/hook-authoring/references/python-code-review.md",
@@ -122,15 +125,39 @@ assert (M / "c/skills/memory/SKILL.md").is_file()
 assert not (M / "c/scripts/install-schedules.py").exists()                       # schedules not chosen -> not installed
 st = json.loads((M / "c/settings.json").read_text())
 assert {"UserPromptSubmit", "SessionStart"} <= set(st["hooks"]) and st["env"] == {"AODD_HOME": str(M / "a")}
-run("--with", "agent-memory,schedules", extra=menv)                            # old name = alias; add a module later
+run("--with", "agent-memory,schedules,rea", extra=menv)                            # old name = alias; add modules later
 assert (M / "c/scripts/install-schedules.py").is_file() and (M / "c/schedules/jobs.json").is_file() and (M / "c/scripts/aodd_job.py").is_file()
 snap = {p: p.read_bytes() for p in (M / "c").rglob("*") if p.is_file()}
 second = run("--all", extra=menv)                                                # idempotent: nothing changes, no new .aodd-bak
 assert snap == {p: p.read_bytes() for p in (M / "c").rglob("*") if p.is_file()}, "second run changed files"
 assert "UPDATE" not in second and "would register" not in second
 assert not list((M / "la").glob("*")), "schedules installer must not write launch agents under AODD_SCHEDULES_DRY_RUN"
-assert (M / "c/skills/reverse-engineer-anything/SKILL.md").is_file()             # rea is core: skill copied and setup run even with no module chosen
+assert not (M / "c/skills/reverse-engineer-anything").exists()                   # rea is optional: --all / --with rea only runs its setup
 assert "setup --client claude_code --yes" in REA_LOG.read_text()
+# core-only does not install rea or run rea setup
+REA_LOG.write_text("")
+run("--core-only", extra={"CLAUDE_HOME": str(M / "c-noreq")})
+assert not (M / "c-noreq/skills/reverse-engineer-anything/SKILL.md").exists()
+assert "setup --client" not in REA_LOG.read_text()
+# REA owns its skill (`rea setup` writes it): no install run copies, overwrites, prunes or drift-checks it
+R = T / "rea-owned"
+renv = {"CLAUDE_HOME": str(R / "c"), "GEMINI_HOME": str(R / "g"), "AGY_HOME": str(R / "g/antigravity-cli")}
+rea_skill = R / "c/skills/reverse-engineer-anything/SKILL.md"
+run("--core-only", extra=renv)
+rea_skill.parent.mkdir(parents=True)
+rea_skill.write_text("written by rea\n")
+manifest = R / "c/.aodd-installed-files"
+manifest.write_text(manifest.read_text() + "skills/reverse-engineer-anything/SKILL.md\nskills/retired/SKILL.md\n")   # as left by 0.21.2 and older
+(R / "c/skills/retired").mkdir()
+(R / "c/skills/retired/SKILL.md").write_text("old\n")
+for args in (("--with", "memory"), ("--with", "rea", "--agy"), ("--core-only",)):
+    run(*args, extra=renv)
+    assert rea_skill.read_text() == "written by rea\n", args
+    assert "reverse-engineer-anything" not in manifest.read_text(), args
+assert not (R / "c/skills/retired/SKILL.md").exists()                            # other retired files are still pruned
+assert not (R / "g/antigravity-cli/skills/reverse-engineer-anything").exists()
+rc, out = run_rc("--check", extra=renv)
+assert rc == 0 and "no drift" in out, out
 # a user's own env value is kept, and no env is written when nothing is set
 run("--core-only", extra={"CLAUDE_HOME": str(M / "c2")})
 assert "env" not in json.loads((M / "c2/settings.json").read_text())
@@ -409,6 +436,23 @@ Q = T / "prune-first"                                      # (c) first run witho
 (Q / "rules").mkdir(parents=True); (Q / "rules/stale.md").write_text("x")
 assert "PRUNE" not in run("--core-only", extra={"CLAUDE_HOME": str(Q)}) and (Q / "rules/stale.md").exists()
 assert (Q / ".aodd-installed-files").is_file()
+A = T / "prune-agy/antigravity-cli"                        # Antigravity's own installer follows the same rules
+ae = {"CLAUDE_HOME": str(T / "prune-agy/c"), "GEMINI_HOME": str(T / "prune-agy"), "AGY_HOME": str(A)}
+(A / "skills/gone").mkdir(parents=True)
+(A / "skills/gone/SKILL.md").write_text("old"); (A / "skills/gone/mine.md").write_text("mine")
+(A / "skills/gone-too").mkdir(); (A / "skills/gone-too/SKILL.md").write_text("old")
+out = run("--core-only", "--agy", extra=ae)
+assert "PRUNE" not in out and (A / "skills/gone/SKILL.md").exists(), out      # no manifest yet: prunes nothing
+listed = (A / ".aodd-installed-files").read_text().splitlines()
+assert "skills/ai-sdlc/SKILL.md" in listed and "hooks/_aodd_paths.py" in listed and not any("gone" in f for f in listed)
+with open(A / ".aodd-installed-files", "a") as m:
+    m.write("skills/gone/SKILL.md\nskills/gone-too/SKILL.md\n../c/skills/ai-sdlc/SKILL.md\n")
+run("--core-only", "--agy", "--dry-run", extra=ae)
+assert (A / "skills/gone/SKILL.md").exists(), "a dry run must not prune"
+out = run("--core-only", "--agy", extra=ae)
+assert not (A / "skills/gone/SKILL.md").exists() and not (A / "skills/gone-too").exists(), out
+assert (A / "skills/gone/mine.md").read_text() == "mine" and (T / "prune-agy/c/skills/ai-sdlc/SKILL.md").exists()
+assert (A / ".aodd-installed-files").read_text().splitlines() == listed
 print("ok - installer manifest pruning")
 
 # Tree copy: an executable source stays executable; a copy that fails stops the installer with a message.

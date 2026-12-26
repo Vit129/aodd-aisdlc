@@ -33,8 +33,7 @@ Gates, safety and approval rules stay in [the skill](../SKILL.md).
 - `skip` creates no tag or release page. Deploy the already-merged commit only when asked, identified by commit SHA and build number if present.
 - Stage before production when both exist. After deployment, check git status --porcelain; deploy hooks use npm ci when the lockfile must not change.
 - For deploy-only, deploy an identified tagged or released artifact to a named target. Arbitrary snapshots are separate, labelled actions outside production.
-- A gate that fails keeps the candidate: fix, commit a new local candidate and rerun the affected gates; do not roll back metadata and bump again.
-- On retry, inspect the existing version, commit, tag, hosted release, and deployment, then finish the missing step for that same candidate.
+- After a failed gate, publish or deploy, follow SKILL.md § Candidate and rollback; [recovery.md](recovery.md) finds the missing step.
 - **Idempotent deploy and ops steps:** re-running after a crash must converge; `skills/scheduled-jobs/SKILL.md` item 9 (Safe to run twice) applies, compared against the live target.
 - If it fails before the release commit with ambiguous metadata edits, preserve them, report affected paths, and give a safe recovery path.
 - Verify the live version, build, and commit (or equivalent health/revision signal). CLI success is not proof. Every related component must agree.

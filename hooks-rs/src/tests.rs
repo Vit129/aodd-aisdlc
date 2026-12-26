@@ -646,6 +646,10 @@ fn done_gate_flags_phantom_pass_and_missing_design_doc() {
         std::env::remove_var("DONE_GATE_DOCSYNC");
     }
 
+    let audit = prog.with_file_name("qa-audit.md");
+    let record = "### Test Results\n- Command: npm test\n- Tested: abc1234\n- Passed IDs: [TC-0001], [TC-0002]\n";
+    std::fs::write(&audit, record).unwrap();
+
     // Phantom PASS through the full hook: TC-0002 has no test, TC-0001 does, TC-0003 is FAIL.
     let tr = root.join("sess.jsonl");
     std::fs::write(
@@ -666,6 +670,23 @@ fn done_gate_flags_phantom_pass_and_missing_design_doc() {
     // Doc sync: UI edit without DESIGN.md is flagged; test files and a DESIGN.md edit are not.
     let progs = vec![prog.clone()];
     std::fs::write(proj.join("tests/b.spec.ts"), "test('[TC-0002] ok', () => {});\n").unwrap();
+
+    // Run evidence: a PASS with a test file but no recorded passing run is flagged, once per ID.
+    let none = std::collections::HashMap::new();
+    assert!(crate::done_gate::verify_checks(&progs, &none, &proj).is_empty());
+    std::fs::write(&audit, format!("{record}### Test Results\n- Command: npm test\n- Tested: abc1234\n- Not run: [TC-0002] skipped\n")).unwrap();
+    let out = crate::done_gate::verify_checks(&progs, &none, &proj);
+    assert_eq!(out.len(), 1, "{out:?}");
+    assert!(out[0].contains("no recorded passing run") && out[0].contains("TC-0002"), "{out:?}");
+    assert!(!out[0].contains("TC-0001"), "{out:?}");
+    std::fs::remove_file(&audit).unwrap();
+    let out = crate::done_gate::verify_checks(&progs, &none, &proj);
+    assert!(out.len() == 1 && out[0].contains("TC-0001") && out[0].contains("TC-0002"), "{out:?}");
+    unsafe { std::env::set_var("DONE_GATE_PHANTOM", "0") };
+    assert!(crate::done_gate::verify_checks(&progs, &none, &proj).is_empty());
+    unsafe { std::env::remove_var("DONE_GATE_PHANTOM") };
+    std::fs::write(&audit, record).unwrap();
+
     let mut edited = std::collections::HashMap::new();
     edited.insert("/w/proj/src/App.tsx".to_string(), String::new());
     let out = crate::done_gate::verify_checks(&progs, &edited, &proj);

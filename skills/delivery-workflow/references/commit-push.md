@@ -16,4 +16,4 @@ Use when the user asks for commit + push, or when it is a stage of a full cycle.
 2. If the push is non-fast-forward or the branch diverged, stop and report. Do not rebase, merge, or force-push silently.
 3. Verify the push on the remote and report the branch and hash.
 
-A commit + push request does not authorize a PR, a merge, a tag, a hosted release, or a deploy. Report those as NOT RUN. If a repo helper does several of these at once, use narrower commands or stop and explain the mismatch.
+A commit + push request does not authorize a PR (a Gate 2 approval that lists it does), a merge, a tag, a hosted release, or a deploy. Report those as NOT RUN. If a repo helper does several of these at once, use narrower commands or stop and explain the mismatch.

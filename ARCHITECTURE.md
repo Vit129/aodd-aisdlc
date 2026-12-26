@@ -19,7 +19,7 @@ See `PROJECT_STRUCTURE.md` (single source for folder layout, role mapping, struc
 Technical and package terms used across `aodd-aisdlc` (see `PRODUCT.md` for user-facing workflow roles):
 
 - **Installed copy:** the files `install.sh` copies into an agent home. Never edit the installed copy; change the source here.
-- **Done gate:** the `aodd-hooks done-gate` Stop hook, emitting a non-blocking `systemMessage` when the progress file has unchecked boxes, code changed without progress updates, or an audit verdict is non-PASS.
+- **Done gate:** the `aodd-hooks done-gate` Stop hook, emitting a non-blocking `systemMessage` when the progress file has unchecked boxes, a PASS lacks its test file or run record, code changed without progress updates, or an audit verdict is non-PASS.
 - **Verification evidence:** covering PASS scenario results reusable for delivery without a duplicate Test-Before-Deliver run when inputs are unchanged (`rules/ai-sdlc-workflow.md`).
 - **Delivery routing:** coding always enters `delivery-workflow`; non-coding changes follow it with `skip` unless a version bump is explicitly requested.
 - **Git ops runner:** the cheap-model routine for git and ops mechanics (`rules/ai-sdlc/git-ops.md`).

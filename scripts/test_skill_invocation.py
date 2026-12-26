@@ -5,11 +5,16 @@ import pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 # Only the user starts these; nothing else needs to reach them.
-USER_INVOKED = {"agent-ops", "housekeeping",
-                "test-scenario", "performance-testing", "reflect"}
-# The agent and other skills must reach these (triage routes to them; chief-of-staff calls ai-sdlc,
-# Phase 1 handles questioning directly). A user-invoked skill cannot be called by another skill.
-MODEL_INVOKED = {"ai-sdlc", "chief-of-staff", "delivery-workflow", "app-verification"}
+USER_INVOKED = {
+    "agent-ops", "housekeeping", "test-scenario", "performance-testing", "reflect",
+    "scheduled-jobs", "hook-authoring", "project-blueprint",
+}
+# The agent and other skills must reach these (triage routes to them; chief-of-staff calls ai-sdlc;
+# rules invoke macos-swiftui). A user-invoked skill cannot be called by another skill.
+MODEL_INVOKED = {
+    "ai-sdlc", "chief-of-staff", "delivery-workflow", "app-verification",
+    "macos-swiftui",
+}
 
 
 def frontmatter(path):

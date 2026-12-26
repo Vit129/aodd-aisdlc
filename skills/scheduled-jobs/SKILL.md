@@ -3,6 +3,7 @@ name: scheduled-jobs
 description: Cron and launchd jobs — adding a scheduled script, a job that never fires or fails silently, unattended `claude -p` runs from a scheduler. Use when the user says "ตั้ง cron", "ตั้งเวลา", "launchd", "job ไม่รัน", "ทำไมไม่ได้รายงานเมื่อเช้า", "schedule this script", or a daily report/push did not arrive. Not for Claude Code's own /schedule or CronCreate session tasks.
 version: 0.1.7
 origin: auto-captured
+disable-model-invocation: true
 ---
 
 # Scheduled jobs (cron / launchd)

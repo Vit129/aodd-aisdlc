@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Install aodd-aisdlc into a Claude Code home (default ~/.claude, override with CLAUDE_HOME).
 #   ./install.sh --check   # copies nothing: DRIFT <file> for each installed file that differs from this checkout; exit 1 on drift
-#   ./install.sh [--dry-run] [--detect] [--no-backup] [--claude-md] [--codex] [--agy] [--with memory,schedules | --all | --core-only] [--yes]
+#   ./install.sh [--dry-run] [--detect] [--no-backup] [--claude-md] [--codex] [--agy] [--with memory,schedules,rea | --all | --core-only] [--yes]
 #   ./install.sh --project <repo> [--project <repo> ...] [--dry-run] [--with memory | --core-only]   # per repository, see below
 # Project mode: the same files go into <repo>/.claude/, hooks are registered in its settings.json with paths
 # relative to $CLAUDE_PROJECT_DIR (committable), AGENTS.md gets the aodd block (Codex / Antigravity read it), and
 # the machine-wide parts (schedules, rea, Codex, Antigravity) are skipped. Every repo gets the same files, hooks and
 # block, so the result is identical wherever it runs. Paths matching AODD_COMPANY_PATHS are refused unless AODD_ALLOW_COMPANY=1. Backups are off (git is the backup).
 # Core (always): skills, agents, rules, hooks, scripts, docs; hooks registered in settings.json (additive,
-# idempotent, fail-open). Optional modules (optional/<name>/): memory, schedules. Asked one by one
+# idempotent, fail-open). Optional modules (optional/<name>/): memory, schedules, rea. Asked one by one
 # when run in a terminal; --with / --all / --core-only answer for you, --yes asks nothing (default: core only,
 # default schedule times). Add a module later by re-running with --with <name>.
 # Agents: the coding agents on this machine are detected (binary on PATH, or its home dir) and listed. In a
@@ -24,9 +24,10 @@
 set -euo pipefail
 
 DRY=0; CHECK=0; DRIFT=0; DETECT=0; AGENTS_SET=0; CLAUDE_MD=1; CODEX_ON=0; AGY_ON=0; YES=0; MODS_SET=0; MODS=""
-ALL_MODULES="memory schedules"
+ALL_MODULES="memory schedules rea"
 ORIG=("$@"); PROJECTS=()
 add_mod() { case " $MODS " in *" $1 "*) ;; *) MODS="${MODS:+$MODS }$1" ;; esac; }
+has_mod() { case " $MODS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 while [ $# -gt 0 ]; do
   a="$1"; shift
   case "$a" in
@@ -46,7 +47,7 @@ while [ $# -gt 0 ]; do
         [ "$m" = agent-memory ] && m=memory  # old module name, accepted silently for one more minor release
         case " $ALL_MODULES " in *" $m "*) add_mod "$m" ;; *) echo "unknown module: $m (modules: $ALL_MODULES)" >&2; exit 2 ;; esac
       done; shift ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -78,7 +79,7 @@ PROJECT_ROOT="${AODD_PROJECT_ROOT:-}"
 if [ -n "$PROJECT_ROOT" ]; then
   export AODD_NO_BACKUP=1   # git is the backup
   [ "$MODS_SET" = 1 ] || add_mod memory   # full by default: every module that works per repository
-  MODS=$(for m in $MODS; do [ "$m" = schedules ] || printf '%s ' "$m"; done); MODS="${MODS% }"
+  MODS=$(for m in $MODS; do [ "$m" = schedules ] || [ "$m" = rea ] || printf '%s ' "$m"; done); MODS="${MODS% }"
   MODS_SET=1; AGENTS_SET=1; CODEX_ON=0; AGY_ON=0   # Codex, Antigravity and the schedules/rea steps are machine-wide
   [ "$CLAUDE_MD" = 1 ] && echo "note    --claude-md has no effect in project mode (AGENTS.md is written instead)"
   echo "skip    schedules and rea: machine-wide (crontab, LaunchAgents, the rea MCP entry); run ./install.sh once for those"
@@ -261,6 +262,7 @@ if [ "$MODS_SET" = 0 ] && [ "$YES" = 0 ] && [ -t 0 ]; then
   echo "Core installs always. Optional modules (add later with ./install.sh --with <name>):"
   ask "  memory: agents recall past decisions and lessons across sessions and projects. Install?" && add_mod memory
   ask "  schedules: weekly team review, cleanup report and backups run by themselves at times you pick. Install?" && add_mod schedules
+  ask "  rea: reverse-engineering skill and MCP setup for shipped binaries/packages. Install?" && add_mod rea
 fi
 if [ "$AGENTS_SET" = 0 ] && [ "$YES" = 0 ] && [ -t 0 ]; then
   found codex && ask "  Codex found: also install into ${CODEX_HOME:-~/.codex}?" && CODEX_ON=1
@@ -273,9 +275,8 @@ elif [ "$AGENTS_SET" = 0 ]; then
   else found agy && echo "note    Antigravity found: add --agy to install into it"; fi
 fi
 if [ "$MODS_SET" = 0 ] && [ "$YES" = 0 ] && [ ! -t 0 ]; then
-  echo "note    not a terminal: installing core only (use --with memory,schedules or --all for modules)"
+  echo "note    not a terminal: installing core only (use --with memory,schedules,rea or --all for modules)"
 fi
-has_mod() { case " $MODS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 echo "modules core${MODS:+ $MODS}"
 # memory vault: optional. Asked only in a terminal without --yes, and only when the memory module is chosen.
 # Empty answer = the module is installed but inert (nothing is read or written centrally). Values go to settings.json env.
@@ -319,6 +320,8 @@ finish_manifest() {  # finish_manifest <dest root>: prune files an earlier insta
   if [ -f "$old" ]; then
     while IFS= read -r f; do
       case "$f" in ""|/*|*..*) continue ;; esac
+      # REA owns this skill now (`rea setup` / `rea uninstall`); releases up to 0.21.2 listed it as ours, so do not prune it here
+      case "$f" in skills/reverse-engineer-anything/*) [ -z "$PROJECT_ROOT" ] && [ "$root" = "$DEST" ] && continue ;; esac
       grep -qxF -- "$f" "$new" && continue
       if [ -f "$root/$f" ]; then
         echo "PRUNE   $root/$f (no longer shipped)"
@@ -653,7 +656,7 @@ if has_mod schedules; then
   if [ "$DRY" = 1 ] || [ "${AODD_SCHEDULES_DRY_RUN:-0}" = 1 ]; then SP="$SRC/optional/schedules/scripts/install-schedules.py"; SDRY=(--dry-run); fi
   python3 "$SP" ${SDRY[@]+"${SDRY[@]}"} --modules "${MODS// /,}" ${SCHED_ARGS[@]+"${SCHED_ARGS[@]}"} || echo "warn    schedules were not installed (see above); re-run ./install.sh --with schedules"
 fi
-if [ -z "$PROJECT_ROOT" ]; then  # core, not a module: REA's own `rea setup` registers its MCP server (and skill) per client; AODD_REA_CMD replaces the launcher (tests)
+if has_mod rea && [ -z "$PROJECT_ROOT" ]; then  # optional module, no files of its own: `rea setup` installs REA's skill and registers its MCP server per client; AODD_REA_CMD replaces the launcher (tests)
   if [ -n "${AODD_REA_CMD:-}" ]; then read -r -a REA <<<"$AODD_REA_CMD"
   elif command -v rea >/dev/null 2>&1; then REA=(rea)
   elif command -v npx >/dev/null 2>&1; then REA=(npx -y rea-agents@6.8.0)

@@ -25,8 +25,8 @@ Read in this order:
 
    | Changed paths | Checklist |
    |---|---|
-   | Backend services, APIs, storage or server logic | `skills/backend-dev/references/backend-code-review.md` |
-   | Web or mobile UI, components or client logic | `skills/frontend-dev/references/shared/frontend-code-review.md` |
+   | Backend services, APIs, storage or server logic | `skills/sdlc-review/references/backend-code-review.md` |
+   | Web or mobile UI, components or client logic | `skills/sdlc-review/references/frontend-code-review.md` |
    | Playwright specs, fixtures, config or page objects | `skills/playwright-testing/references/playwright-code-review.md` |
    | macOS Swift, SwiftUI, AppKit or XCTest | `skills/macos-swiftui/references/macos-code-review.md` |
    | Shell installers, CLI scripts and delivery steps | `skills/delivery-workflow/references/shell-code-review.md` |

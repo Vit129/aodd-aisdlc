@@ -861,3 +861,64 @@ fn code_search_guard_modes() {
     assert!(run(Some("on"), None, None, None, "s8").is_some());
     assert!(run(Some("1"), None, None, None, "s9").is_some());
 }
+
+#[test]
+fn compact_guard_lifecycle_and_fail_open() {
+    let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let t = TestDir::new("compact-guard");
+    let tr = t.path().join("transcript.jsonl");
+    let write_usage = |input: u64, create: u64, read: u64| {
+        let prev = json!({"type": "assistant", "message": {"usage": {"input_tokens": 250000, "cache_creation_input_tokens": 200000, "cache_read_input_tokens": 0}}});
+        let last = json!({"type": "assistant", "message": {"usage": {"input_tokens": input, "cache_creation_input_tokens": create, "cache_read_input_tokens": read}}});
+        let trailing = json!({"type": "progress", "note": "no usage here"});
+        std::fs::write(&tr, format!("{prev}\n{last}\n{trailing}\n")).unwrap();
+    };
+
+    unsafe {
+        std::env::set_var("AODD_STATE", t.path().join("state"));
+        std::env::set_var("AODD_COMPACT_WARN_TOKENS", "100000");
+    }
+    let payload = |sid: &str, path: &std::path::Path| {
+        json!({"session_id": sid, "transcript_path": path})
+    };
+
+    // Below threshold (uses latest turn only, NOT sum with prev 450k) -> silent
+    write_usage(10_000, 20_000, 30_000);
+    assert!(crate::compact_guard::decide(&payload("s1", &tr)).is_none());
+
+    // At/above threshold -> emits once with token count and rules/compact.md pointer
+    write_usage(40_000, 10_000, 50_000);
+    let msg = crate::compact_guard::decide(&payload("s1", &tr)).expect("should warn");
+    assert!(msg.contains("100000"), "{msg}");
+    assert!(msg.contains("rules/compact.md"), "{msg}");
+    assert!(msg.contains("/compact"), "{msg}");
+
+    // Second call at/above threshold -> suppressed
+    write_usage(45_000, 10_000, 60_000);
+    assert!(crate::compact_guard::decide(&payload("s1", &tr)).is_none());
+
+    // Post-compaction drop (< threshold / 2 = 50_000) resets warned
+    write_usage(10_000, 10_000, 20_000);
+    assert!(crate::compact_guard::decide(&payload("s1", &tr)).is_none());
+
+    // Next spike fires again
+    write_usage(50_000, 30_000, 40_000);
+    assert!(crate::compact_guard::decide(&payload("s1", &tr)).is_some());
+
+    // AODD_COMPACT_WARN_TOKENS=0 disables
+    unsafe { std::env::set_var("AODD_COMPACT_WARN_TOKENS", "0"); }
+    assert!(crate::compact_guard::decide(&payload("s2", &tr)).is_none());
+    unsafe { std::env::set_var("AODD_COMPACT_WARN_TOKENS", "100000"); }
+
+    // Missing / malformed / empty session_id fail open silently
+    assert!(crate::compact_guard::decide(&payload("s3", &t.path().join("missing.jsonl"))).is_none());
+    let bad = t.path().join("bad.jsonl");
+    std::fs::write(&bad, "not json\n{also broken\n").unwrap();
+    assert!(crate::compact_guard::decide(&payload("s4", &bad)).is_none());
+    assert!(crate::compact_guard::decide(&payload("", &tr)).is_none());
+
+    unsafe {
+        std::env::remove_var("AODD_STATE");
+        std::env::remove_var("AODD_COMPACT_WARN_TOKENS");
+    }
+}

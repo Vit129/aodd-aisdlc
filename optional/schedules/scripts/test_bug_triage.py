@@ -226,6 +226,23 @@ def main() -> None:
             assert "RED not reproduced" not in text and "Root Cause" not in text, text
             assert f"triage/{name}" not in _git(repo5, "branch").stdout
         assert agent_log.read_text(encoding="utf-8") == before_agent
+
+        # 7. Without --agent-cmd the default agent command is built from the model policy
+        repo6 = _init_repo(root / "c6")
+        default_bug = root / "default-agent.md"
+        default_bug.write_text("add(2, 3) returns -1 instead of 5\n", encoding="utf-8")
+        r = _run_triage(
+            [
+                "--repo", str(repo6),
+                "--report-file", str(default_bug),
+                "--verify", "python3 -B test_app.py",
+                "--reports-dir", str(reports),
+            ],
+            {**base_env, "CLAUDE_BIN": str(fix_stub)},
+        )
+        assert r.returncode == 0, r.stderr
+        text = (reports / "triage-default-agent.md").read_text(encoding="utf-8")
+        assert "GREEN: exit 0" in text, text
         assert gh_log.read_text(encoding="utf-8") == before_gh
 
     print("ok")

@@ -60,6 +60,7 @@ One directory = one role. A catch-all (`data/` holding config + logic + services
 README.md  CLAUDE.md  AGENTS.md  PROJECT_STRUCTURE.md  ARCHITECTURE.md  [PRODUCT.md  DESIGN.md]  .gitignore
 [CHANGELOG.md  cliff.toml  Makefile]
 docs/ (adr/)   scripts/ (tooling only)   <source-root>/   tests/   <- tests/ is MUST
+[_skills/]   <- project-only agent skills, linked from each agent's folder (docs/skill-learning.md § Project skills)
 ```
 - `<source-root>` = what the framework dictates (`src/` `app/` `Sources/` `Packages/` `scenes/`). Never rename it.
 - Nothing else loose at root: no stray `fix_*.py`, one-off `*.js`, `*.txt`. Put in `scripts/` or delete.

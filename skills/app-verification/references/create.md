@@ -16,7 +16,7 @@ If the app does not build or start, report that and stop. Steps written against 
 
 ## 2. Write the skill
 
-Put it where the project keeps its skill source (often `.claude/skills/verify-<app>/`). Leave no placeholder. Sections:
+Put it where the project keeps its skill source (`_skills/verify-<app>/` with a link per agent, `docs/skill-learning.md` § Project skills). Leave no placeholder. Sections:
 
 | Section | Content |
 |---|---|

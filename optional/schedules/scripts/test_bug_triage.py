@@ -63,6 +63,8 @@ import os, sys
 from pathlib import Path
 _ = sys.stdin.read()
 stage = os.environ.get("AODD_TRIAGE_STAGE", "")
+with open({str(root / "agent.log")!r}, "a", encoding="utf-8") as f:
+    f.write(stage + "\\n")
 mode = {mode!r}
 if stage == "reproduce":
     if mode == "no_red":
@@ -193,6 +195,37 @@ def main() -> None:
         assert r.returncode == 0, r.stderr
         big_rep = (reports / "triage-big-bug.md").read_text(encoding="utf-8")
         assert "oversized diff" in big_rep and "no PR opened" in big_rep, big_rep
+        assert gh_log.read_text(encoding="utf-8") == before_gh
+
+        # 6. Tests already failing, or verify cannot run -> reported as such, agent never called, no PR
+        agent_log = root / "agent.log"
+        repo5 = _init_repo(root / "c5", with_remote=True)
+        (repo5 / "test_app.py").write_text("raise SystemExit('unrelated failure')\n", encoding="utf-8")
+        _git(repo5, "commit", "-am", "break an unrelated test")
+        before_agent = agent_log.read_text(encoding="utf-8")
+        for name, verify, output in (
+            ("broken-suite", "python3 -B test_app.py", "unrelated failure"),
+            ("missing-tool", "no-such-test-runner", "no-such-test-runner"),
+        ):
+            bug = root / f"{name}.md"
+            bug.write_text("add(2, 3) returns -1 instead of 5\n", encoding="utf-8")
+            r = _run_triage(
+                [
+                    "--repo", str(repo5),
+                    "--report-file", str(bug),
+                    "--verify", verify,
+                    "--agent-cmd", f"{sys.executable} {fix_stub}",
+                    "--open-draft-pr",
+                    "--reports-dir", str(reports),
+                ],
+                base_env,
+            )
+            assert r.returncode == 0, r.stderr
+            text = (reports / f"triage-{name}.md").read_text(encoding="utf-8")
+            assert "tests already failing" in text and output in text, text
+            assert "RED not reproduced" not in text and "Root Cause" not in text, text
+            assert f"triage/{name}" not in _git(repo5, "branch").stdout
+        assert agent_log.read_text(encoding="utf-8") == before_agent
         assert gh_log.read_text(encoding="utf-8") == before_gh
 
     print("ok")

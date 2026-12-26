@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Automated bug triage in an isolated git worktree:
   1. Gather bug text (--issue via `gh issue view` or --report-file) + optional vault notes.
-  2. Reproduce (RED): ask agent for a minimal failing test; require --verify to exit non-zero.
-  3. Fix (GREEN): ask agent for a minimal root-cause fix; require --verify to exit 0.
-  4. Diff guard: count added+deleted lines against base; escalate if > --max-diff-lines.
-  5. Delivery: write report to $AODD_REPORTS/triage-<slug>.md; open a draft PR only with --open-draft-pr.
+  2. Baseline: require --verify to exit 0 on the untouched code, so a later RED can only come from the repro test.
+  3. Reproduce (RED): ask agent for a minimal failing test; require --verify to exit non-zero.
+  4. Fix (GREEN): ask agent for a minimal root-cause fix; require --verify to exit 0.
+  5. Diff guard: count added+deleted lines against base; escalate if > --max-diff-lines.
+  6. Delivery: write report to $AODD_REPORTS/triage-<slug>.md; open a draft PR only with --open-draft-pr.
 
 Safety invariants: refuses a dirty repo, works in a dedicated worktree on `triage/<slug>`,
 never commits to `main`/`master`, never auto-merges, never bypasses `--verify`.
@@ -229,7 +230,24 @@ def triage(args: argparse.Namespace) -> int:
             print(f"error: git worktree add failed: {add_wt.stderr.strip()}", file=sys.stderr)
             return 1
 
-        # Stage 2: Reproduce (RED)
+        # Stage 2: Baseline. A suite that already fails would make any repro test look like RED.
+        baseline = _run_verify(verify_cmd, wt)
+        if baseline.returncode != 0:
+            _write_report(
+                reports_dir,
+                slug,
+                f"Escalation Report: {slug} (tests already failing)",
+                [
+                    ("Status", f"escalated — verify exited {baseline.returncode} before any change; the reported bug was not triaged"),
+                    ("Bug Report", bug_text),
+                    ("Verification Command", f"`{verify_cmd}` (exit {baseline.returncode} on untouched {base_sha[:12]})"),
+                    ("Output", (baseline.stdout + "\n" + baseline.stderr).strip()[-1500:] or "(empty)"),
+                    ("Next Step", "Fix the existing failure or the test setup first, or pass a narrower `--verify` that passes on the current code."),
+                ],
+            )
+            return 0
+
+        # Stage 3: Reproduce (RED)
         repro_prompt = (
             "Stage: REPRODUCE (RED).\n"
             "Add ONE minimal failing test that reproduces the bug below. Do NOT fix the bug yet.\n\n"
@@ -266,7 +284,7 @@ def triage(args: argparse.Namespace) -> int:
             )
             return 0
 
-        # Stage 3: Fix (GREEN)
+        # Stage 4: Fix (GREEN)
         fix_prompt = (
             "Stage: FIX (GREEN).\n"
             "Apply the minimal root-cause fix (Simplicity First, no speculative defensive code). "
@@ -304,7 +322,7 @@ def triage(args: argparse.Namespace) -> int:
             )
             return 0
 
-        # Stage 4: Diff guard
+        # Stage 5: Diff guard
         _run(["git", "add", "-A"], cwd=wt, timeout=30)
         total_lines, diff_stat = _diff_stats(wt, base_sha)
         if total_lines > args.max_diff_lines:
@@ -361,7 +379,7 @@ def triage(args: argparse.Namespace) -> int:
             [
                 ("Root Cause", root_cause),
                 ("Repro", f"Branch `{branch}` reproduced the bug (RED exit {red.returncode})."),
-                ("Verification", f"Command: `{verify_cmd}`\n- RED: exit {red.returncode}\n- GREEN: exit {green.returncode}"),
+                ("Verification", f"Command: `{verify_cmd}`\n- Baseline: exit 0\n- RED: exit {red.returncode}\n- GREEN: exit {green.returncode}"),
                 ("Diff Stat", f"Total changed lines: {total_lines} (limit {args.max_diff_lines})\n\n{diff_stat}"),
                 ("Draft PR", pr_status),
                 (

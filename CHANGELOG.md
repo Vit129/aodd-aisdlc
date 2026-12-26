@@ -3,6 +3,21 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.23.0] - 2026-12-26
+
+### Added
+- Add compact-guard PostToolUse advisory hook (`f2983d2`)
+- Add automated bug triage runner and debug skill pointer (`59dc721`)
+- Add memory mcp profiles to trim the listed tools (`9aee789`)
+- Make the search guard auto by default (`89d397f`)
+
+### Documentation
+- Credit Matt Pocock's skills and 9arm-skills (#244) (`1993eeb`)
+
+### Fixed
+- Tell an already failing suite from a reproduced bug (`0e18854`)
+- Let bug triage run with the default agent (`96503e0`)
+
 ## [0.22.2] - 2026-12-25
 
 ### Added

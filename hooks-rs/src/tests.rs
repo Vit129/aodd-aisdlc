@@ -164,8 +164,8 @@ fn auditor_readonly_rules() {
 
 #[test]
 fn secret_read_guard_masking_and_levels() {
-    let dir = std::env::temp_dir().join("aodd_hooks_rs_test_srg");
-    let _ = std::fs::create_dir_all(&dir);
+    let t = TestDir::new("srg");
+    let dir = t.path();
     let env_file = dir.join(".env");
     std::fs::write(&env_file, "API_KEY=\"sk-ant-1234567890abcdefghij1234\"\nMAX_TOKENS=4096\n").unwrap();
     assert_eq!(
@@ -184,7 +184,6 @@ fn secret_read_guard_masking_and_levels() {
         assert_eq!(secret_read_guard::secret_level(&dir.join(name).to_string_lossy()), Some("hard"), "{name}");
     }
     assert_eq!(secret_read_guard::secret_level(&dir.join("tokenizer.rs").to_string_lossy()), None);
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
@@ -200,8 +199,8 @@ fn subagent_rules_emits_context() {
 
 #[test]
 fn transcript_scan_detects_signals() {
-    let dir = std::env::temp_dir().join("aodd_hooks_rs_test_scn");
-    let _ = std::fs::create_dir_all(&dir);
+    let t = TestDir::new("scn");
+    let dir = t.path();
     let tr = dir.join("tr.jsonl");
     let lines = [
         json!({"type": "user", "message": {"content": "that is wrong, stop doing that"}}).to_string(),
@@ -212,7 +211,6 @@ fn transcript_scan_detects_signals() {
     assert_eq!(n, 1);
     assert!(!written);
     assert_eq!(signals, vec!["1 user correction(s)", "fix commit"]);
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

@@ -5,6 +5,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# In a linked worktree the project is the main repo, whatever the worktree folder is called.
+_git = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True)
+PROJECT = Path(_git.stdout.strip()).parent.name if _git.returncode == 0 else ROOT.name
 T = Path(tempfile.mkdtemp())
 env = {k: v for k, v in os.environ.items() if not k.startswith("AODD_")}
 REA_LOG = T / "rea.log"                                                          # stub REA launcher: never npx/network
@@ -62,7 +65,7 @@ for agent in ("claude", "codex", "agy"):
         ["python3", str(destination / "hooks/_aodd_paths.py"), "plans", str(ROOT)],
         text=True, env={**env, "AODD_PLANS": str(T / "plans/{project}")},
     ).strip()
-    assert Path(plans) == T / "plans" / ROOT.name, (agent, plans)
+    assert Path(plans) == T / "plans" / PROJECT, (agent, plans)
 
 assert "no drift" in run("--check", extra=setup_env)
 out = run("--dry-run", "--codex")

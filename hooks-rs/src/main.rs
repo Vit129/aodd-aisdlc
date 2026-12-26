@@ -4,6 +4,7 @@ mod cli;
 mod code_search_guard;
 mod coding_rules_gate;
 mod common;
+mod compact_guard;
 mod delegation_nudge;
 mod dirty_branch_switch_guard;
 mod dispatch;
@@ -40,6 +41,7 @@ fn main() {
         "dirty-branch-switch-guard" => dirty_branch_switch_guard::run(),
         "coding-rules-gate" => coding_rules_gate::run(rest),
         "code-search-guard" => code_search_guard::run(rest),
+        "compact-guard" => compact_guard::run(),
         "done-gate" => done_gate::run(),
         "secret-read-guard" => process::exit(secret_read_guard::run(rest)),
         "work-log" => work_log::run(rest),

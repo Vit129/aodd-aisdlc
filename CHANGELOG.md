@@ -3,6 +3,11 @@
 All notable changes to aodd-aisdlc are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and it follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.23.1] - 2026-12-26
+
+### Documentation
+- Keep project skills in one source that every agent links to (`6875b16`)
+
 ## [0.23.0] - 2026-12-26
 
 ### Added

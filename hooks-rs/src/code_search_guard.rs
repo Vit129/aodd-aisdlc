@@ -289,8 +289,26 @@ fn index_marker(root: &Path) -> PathBuf {
     state_dir().join(format!("index-{key}"))
 }
 
+fn guard_enabled() -> bool {
+    let mode = env::var("AODD_SEARCH_GUARD").unwrap_or_default();
+    match mode.trim().to_ascii_lowercase().as_str() {
+        "0" | "off" => false,
+        "1" | "on" => true,
+        _ => {
+            let backend_disabled = env::var("CODE_SEARCH_BACKEND")
+                .is_ok_and(|b| b.trim().eq_ignore_ascii_case("none"));
+            if backend_disabled {
+                return false;
+            }
+            let has_index = env::var("AODD_INDEX_CMD").is_ok_and(|v| !v.trim().is_empty());
+            let has_graph = env::var("AODD_CODE_GRAPH_BIN").is_ok_and(|v| !v.trim().is_empty());
+            has_index || has_graph
+        }
+    }
+}
+
 pub fn decide_pre(payload: &Value) -> Option<Value> {
-    if env::var("AODD_SEARCH_GUARD").ok().as_deref() == Some("0") {
+    if !guard_enabled() {
         return None;
     }
     let cwd = payload
@@ -299,8 +317,9 @@ pub fn decide_pre(payload: &Value) -> Option<Value> {
         .map(PathBuf::from)
         .unwrap_or_else(|| env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
     let root = find_root(&cwd)?;
-    let has_cli = !env::var("AODD_SEARCH_CLI").unwrap_or_default().is_empty();
-    if index_cmd(&root).is_none() && !has_cli {
+    let has_cli = !env::var("AODD_SEARCH_CLI").unwrap_or_default().trim().is_empty();
+    let has_graph = !env::var("AODD_CODE_GRAPH_BIN").unwrap_or_default().trim().is_empty();
+    if index_cmd(&root).is_none() && !has_cli && !has_graph {
         return None;
     }
     let tool = payload.get("tool_name").and_then(Value::as_str).unwrap_or("");
@@ -426,7 +445,7 @@ pub fn decide_stop(payload: &Value) -> Option<Value> {
         .get("stop_hook_active")
         .and_then(Value::as_bool)
         .unwrap_or(false)
-        || env::var("AODD_SEARCH_GUARD").ok().as_deref() == Some("0")
+        || !guard_enabled()
         || env::var("AODD_INDEX_ON_STOP").ok().as_deref() != Some("1")
     {
         return None;

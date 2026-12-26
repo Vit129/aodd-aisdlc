@@ -794,6 +794,73 @@ fn done_gate_counts_notebook_edit_as_an_edit() {
 }
 
 #[test]
+fn code_search_guard_modes() {
+    let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let t = TestDir::new("search-guard-modes");
+    let proj = t.path().join("proj");
+    std::fs::create_dir_all(proj.join(".git")).unwrap();
+    let fake_claude = t.path().join("claude");
+    let legacy_script = fake_claude.join("scripts/lib/project_search.py");
+    std::fs::create_dir_all(legacy_script.parent().unwrap()).unwrap();
+    std::fs::write(&legacy_script, "# stub\n").unwrap();
+
+    let run = |mode: Option<&str>, index_cmd: Option<&str>, graph_bin: Option<&str>, backend: Option<&str>, sid: &str| {
+        unsafe {
+            std::env::set_var("AODD_SEARCH_GUARD_STATE", t.path().join("state"));
+            std::env::set_var("CLAUDE_HOME", &fake_claude);
+            std::env::remove_var("AODD_SEARCH_CLI");
+            match mode {
+                Some(v) => std::env::set_var("AODD_SEARCH_GUARD", v),
+                None => std::env::remove_var("AODD_SEARCH_GUARD"),
+            }
+            match index_cmd {
+                Some(v) => std::env::set_var("AODD_INDEX_CMD", v),
+                None => std::env::remove_var("AODD_INDEX_CMD"),
+            }
+            match graph_bin {
+                Some(v) => std::env::set_var("AODD_CODE_GRAPH_BIN", v),
+                None => std::env::remove_var("AODD_CODE_GRAPH_BIN"),
+            }
+            match backend {
+                Some(v) => std::env::set_var("CODE_SEARCH_BACKEND", v),
+                None => std::env::remove_var("CODE_SEARCH_BACKEND"),
+            }
+        }
+        let out = crate::code_search_guard::decide_pre(&json!({
+            "cwd": proj,
+            "session_id": sid,
+            "tool_name": "Grep",
+            "tool_input": {"pattern": "foo"},
+        }));
+        unsafe {
+            std::env::remove_var("AODD_SEARCH_GUARD_STATE");
+            std::env::remove_var("CLAUDE_HOME");
+            std::env::remove_var("AODD_SEARCH_GUARD");
+            std::env::remove_var("AODD_INDEX_CMD");
+            std::env::remove_var("AODD_CODE_GRAPH_BIN");
+            std::env::remove_var("CODE_SEARCH_BACKEND");
+        }
+        out
+    };
+
+    // auto (unset) with no index cmd or graph bin -> silent even if legacy project_search.py exists
+    assert!(run(None, None, None, None, "s1").is_none());
+    assert!(run(Some("auto"), None, None, None, "s2").is_none());
+    // off and 0 -> silent even with AODD_INDEX_CMD
+    assert!(run(Some("off"), Some("true"), None, None, "s3").is_none());
+    assert!(run(Some("0"), Some("true"), None, None, "s4").is_none());
+    // auto with CODE_SEARCH_BACKEND=none -> silent even with AODD_INDEX_CMD / AODD_CODE_GRAPH_BIN
+    assert!(run(None, Some("true"), Some("/bin/true"), Some("none"), "s5").is_none());
+    // auto with AODD_INDEX_CMD -> advises
+    assert!(run(None, Some("true"), None, None, "s6").is_some());
+    // auto with AODD_CODE_GRAPH_BIN -> advises
+    assert!(run(Some("auto"), None, Some("/bin/true"), None, "s7").is_some());
+    // on / 1 -> preserves legacy project_search.py fallback
+    assert!(run(Some("on"), None, None, None, "s8").is_some());
+    assert!(run(Some("1"), None, None, None, "s9").is_some());
+}
+
+#[test]
 fn compact_guard_lifecycle_and_fail_open() {
     let _guard = DONE_GATE_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let t = TestDir::new("compact-guard");

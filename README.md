@@ -169,7 +169,7 @@ Core works alone. Each module is a folder `optional/<module>/` with its own `ski
 
 Add one later: `./install.sh --with memory` (or `--with memory,schedules,rea`). For the standalone safety-guard plugin mod, see `optional/mods/safety-guard/`.
 
-Shared vault/notes and search tools ship in `aodd-hooks` (`memory resolve`, `memory notes`, `memory mcp [--fallback CMD]`, `secret-scan` — covering notes, FTS5 ranked find, wiki, session search over `AODD_SESSION_DB`, and `project_search`); optional external transcript indexers and semantic workers plug in via `AODD_SESSION_INDEX_CMD` and `AODD_VECTOR_CMD`.
+Shared vault/notes and search tools ship in `aodd-hooks` (`memory resolve`, `memory notes`, `memory mcp`, `secret-scan` — covering notes, FTS5 ranked find, wiki, session search over `AODD_SESSION_DB`, and `project_search`); pass `--profile` (`AODD_MCP_PROFILE`, default `full`; `core` lists 5 tools, `lean` 8) or `--tools` (`AODD_MCP_TOOLS`) to trim `tools/list` while `tools/call` still serves all tools. Optional external transcript indexers and semantic workers plug in via `AODD_SESSION_INDEX_CMD` and `AODD_VECTOR_CMD`.
 
 ### Schedules
 

@@ -1,6 +1,6 @@
-//! `aodd-hooks memory mcp [--vault DIR] [--personal DIR] [--company DIRS]`: the `memory` MCP server (stdio,
-//! newline-delimited JSON-RPC) for the shared project notes. Any MCP client (Claude Code, Codex, agy) points at
-//! this command; the vault comes from `--vault` or `AODD_VAULT_REPO`.
+//! `aodd-hooks memory mcp [--vault DIR] [--personal DIR] [--company DIRS] [--profile full|lean|core] [--tools CSV]`:
+//! the `memory` MCP server (stdio, newline-delimited JSON-RPC) for the shared project notes. Any MCP client
+//! (Claude Code, Codex, agy) points at this command; the vault comes from `--vault` or `AODD_VAULT_REPO`.
 //!
 //! `--fallback CMD` (shell command of another stdio MCP server, started on first use): tools this server does
 //! not have are listed from it and forwarded to it unchanged, so a client needs one `memory` entry while the
@@ -21,6 +21,34 @@ const OWN: [&str; 15] = [
     "memory_context", "memory_read", "memory_find", "memory_neighbors", "memory_list", "memory_write",
     "wiki_queue", "wiki_read", "wiki_write", "wiki_query", "wiki_lint",
 ];
+
+const CORE_TOOLS: [&str; 5] = [
+    "memory_context", "memory_read", "memory_find", "memory_write", "wiki_read",
+];
+
+const LEAN_TOOLS: [&str; 8] = [
+    "memory_context", "memory_read", "memory_find", "memory_write", "wiki_read",
+    "memory_list", "wiki_query", "wiki_write",
+];
+
+const USAGE: &str = "usage: aodd-hooks memory mcp [--vault DIR] [--personal DIR] [--company DIRS] [--profile full|lean|core] [--tools CSV] [--fallback CMD]";
+
+fn profile_tools(profile: &str) -> Result<Option<Vec<String>>, String> {
+    match profile.trim().to_ascii_lowercase().as_str() {
+        "" | "full" => Ok(None),
+        "lean" => Ok(Some(LEAN_TOOLS.iter().map(|s| (*s).to_string()).collect())),
+        "core" => Ok(Some(CORE_TOOLS.iter().map(|s| (*s).to_string()).collect())),
+        other => Err(format!("unknown profile '{other}'\n{USAGE}")),
+    }
+}
+
+fn parse_tools_csv(csv: &str) -> Vec<String> {
+    csv.split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .collect()
+}
 
 /// The fallback MCP server: a child process spoken to in newline-delimited JSON-RPC.
 pub struct Fallback {
@@ -165,7 +193,11 @@ fn tools() -> Value {
     ])
 }
 
-pub fn handle(msg: &Map<String, Value>, fb: &mut Option<Fallback>) -> Option<Value> {
+pub fn handle_with_allowlist(
+    msg: &Map<String, Value>,
+    fb: &mut Option<Fallback>,
+    allowlist: Option<&[String]>,
+) -> Option<Value> {
     let full = Value::Object(msg.clone());
     let id = msg.get("id").cloned().unwrap_or(Value::Null);
     let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
@@ -176,6 +208,13 @@ pub fn handle(msg: &Map<String, Value>, fb: &mut Option<Fallback>) -> Option<Val
         }
         "tools/list" => {
             let mut all = tools().as_array().cloned().unwrap_or_default();
+            if let Some(allowed) = allowlist {
+                all.retain(|t| {
+                    t.get("name")
+                        .and_then(Value::as_str)
+                        .is_some_and(|n| allowed.iter().any(|a| a == n))
+                });
+            }
             if let Some(f) = fb.as_mut() {
                 all.extend(f.tools());
             }
@@ -205,6 +244,48 @@ pub fn handle(msg: &Map<String, Value>, fb: &mut Option<Fallback>) -> Option<Val
     Some(json!({"jsonrpc": "2.0", "id": id, "result": res}))
 }
 
+pub(crate) fn parse_mcp_flags(rest: &[String]) -> Result<(Option<String>, Option<Vec<String>>), String> {
+    let mut fallback: Option<String> = None;
+    let mut profile_flag: Option<String> = None;
+    let mut tools_flag: Option<String> = None;
+    let mut i = 0;
+    while i < rest.len() {
+        match rest[i].as_str() {
+            "--fallback" => {
+                let Some(val) = rest.get(i + 1) else {
+                    return Err(USAGE.to_string());
+                };
+                fallback = Some(val.clone());
+                i += 2;
+            }
+            "--profile" => {
+                let Some(val) = rest.get(i + 1) else {
+                    return Err(USAGE.to_string());
+                };
+                profile_flag = Some(val.clone());
+                i += 2;
+            }
+            "--tools" => {
+                let Some(val) = rest.get(i + 1) else {
+                    return Err(USAGE.to_string());
+                };
+                tools_flag = Some(val.clone());
+                i += 2;
+            }
+            _ => return Err(USAGE.to_string()),
+        }
+    }
+    let profile = profile_flag
+        .or_else(|| std::env::var("AODD_MCP_PROFILE").ok())
+        .unwrap_or_else(|| "full".to_string());
+    let mut allowlist = profile_tools(&profile)?;
+    let tools_env = std::env::var("AODD_MCP_TOOLS").ok();
+    if let Some(csv) = tools_flag.or(tools_env).filter(|s| !s.trim().is_empty()) {
+        allowlist = Some(parse_tools_csv(&csv));
+    }
+    Ok((fallback, allowlist))
+}
+
 pub fn run(args: &[String]) -> i32 {
     let rest = match notes::apply_flags(args) {
         Ok(r) => r,
@@ -213,14 +294,14 @@ pub fn run(args: &[String]) -> i32 {
             return 1;
         }
     };
-    let mut fb = match rest.as_slice() {
-        [] => None,
-        [flag, cmd] if flag == "--fallback" => Some(Fallback::new(cmd.clone())),
-        _ => {
-            eprintln!("usage: aodd-hooks memory mcp [--vault DIR] [--personal DIR] [--company DIRS] [--fallback CMD]");
+    let (fb_cmd, allowlist) = match parse_mcp_flags(&rest) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("{e}");
             return 1;
         }
     };
+    let mut fb = fb_cmd.map(Fallback::new);
     let stdin = io::stdin();
     let mut out = io::stdout();
     for line in stdin.lock().lines() {
@@ -229,7 +310,7 @@ pub fn run(args: &[String]) -> i32 {
             continue;
         }
         let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(Value::Object(m)) => handle(&m, &mut fb),
+            Ok(Value::Object(m)) => handle_with_allowlist(&m, &mut fb, allowlist.as_deref()),
             _ => Some(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "parse error"}})),
         };
         if let Some(r) = reply {

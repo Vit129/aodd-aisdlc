@@ -1069,3 +1069,99 @@ fn graph_cli_includes_plans_and_inbound_links() {
     assert_eq!(j["nodes"]["proj/knowledge/b.md"]["title"], "Beta");
     let _ = fs::remove_dir_all(&v);
 }
+
+#[test]
+fn mcp_profiles_and_tools_filter() {
+    let list_names = |args: &[&str], envs: &[(&str, &str)]| -> Vec<String> {
+        let mut cmd = Command::new(hook_bin());
+        cmd.args(["memory", "mcp"]).args(args)
+            .env_remove("AODD_MCP_PROFILE")
+            .env_remove("AODD_MCP_TOOLS")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        for (k, v) in envs {
+            cmd.env(k, v);
+        }
+        let mut child = cmd.spawn().unwrap();
+        {
+            use std::io::Write;
+            let stdin = child.stdin.as_mut().unwrap();
+            stdin.write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}\n").unwrap();
+        }
+        let out = child.wait_with_output().unwrap();
+        assert!(out.status.success(), "stderr: {}", String::from_utf8_lossy(&out.stderr));
+        let j: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        j["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["name"].as_str().unwrap().to_string())
+            .collect()
+    };
+
+    // Default (full): 15 tools
+    assert_eq!(list_names(&[], &[]).len(), 15);
+    assert_eq!(list_names(&["--profile", "full"], &[]).len(), 15);
+
+    // core: 5 tools
+    let core = list_names(&["--profile", "core"], &[]);
+    assert_eq!(
+        core,
+        vec!["memory_context", "memory_read", "memory_find", "memory_write", "wiki_read"]
+    );
+
+    // lean: 8 tools
+    let lean = list_names(&["--profile", "lean"], &[]);
+    assert_eq!(
+        lean,
+        vec![
+            "memory_context", "memory_read", "memory_find", "memory_list",
+            "memory_write", "wiki_read", "wiki_write", "wiki_query"
+        ]
+    );
+
+    // Env var works, flag overrides env var
+    assert_eq!(list_names(&[], &[("AODD_MCP_PROFILE", "core")]).len(), 5);
+    assert_eq!(list_names(&["--profile", "lean"], &[("AODD_MCP_PROFILE", "core")]).len(), 8);
+
+    // --tools overrides profile; unknown tool names are ignored
+    let custom = list_names(&["--profile", "core", "--tools", "memory_list,wiki_lint,nonexistent"], &[]);
+    assert_eq!(custom, vec!["memory_list", "wiki_lint"]);
+    assert_eq!(list_names(&[], &[("AODD_MCP_TOOLS", "wiki_queue")]).len(), 1);
+
+    // Unknown profile exits non-zero with usage on stderr
+    let bad = Command::new(hook_bin())
+        .args(["memory", "mcp", "--profile", "bogus"])
+        .output()
+        .unwrap();
+    assert!(!bad.status.success());
+    let stderr = String::from_utf8_lossy(&bad.stderr);
+    assert!(stderr.contains("usage:"), "stderr: {stderr}");
+
+    // tools/call still handles non-advertised OWN tools under core profile
+    let v = scratch("mcp-core-call");
+    write(&v.join("memory-vault/proj/knowledge/a.md"), "# Alpha\n");
+    let mut child = Command::new(hook_bin())
+        .args(["memory", "mcp", "--vault"])
+        .arg(&v)
+        .args(["--profile", "core"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        use std::io::Write;
+        child
+            .stdin
+            .as_mut()
+            .unwrap()
+            .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"memory_list\",\"arguments\":{}}}\n")
+            .unwrap();
+    }
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    let j: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(j["result"]["isError"], false, "{j}");
+    let _ = fs::remove_dir_all(&v);
+}

@@ -264,32 +264,16 @@ fn handle_stop_with(
     agy: &Value,
     runner: impl Fn(&str, &Value, &[&str]) -> Option<Value>,
 ) -> Value {
-    let mut notes: Vec<String> = Vec::new();
     let cp = to_claude_payload(agy);
-    let mut step = || -> Result<(), ()> {
-        if let Some(m) = runner("done-gate", &cp, &[])
-            .and_then(|r| r.get("systemMessage").cloned())
-            .filter(truthy)
-        {
-            notes.push(m.as_str().map(str::to_string).unwrap_or_else(|| m.to_string()));
-        }
-        if !cp.get("stop_hook_active").is_some_and(truthy) {
-            let res = runner("memory", &cp, &["project-memory", "stop", "--runtime", "antigravity"]);
-            if let Some(reason) = stop_memory_note(res.as_ref()) {
-                notes.push(reason);
-            }
-        }
-        runner("code-search-guard", &cp, &["stop"]);
-        runner("work-log", &cp, &[]);
-        Ok(())
-    };
-    let _ = step();
-    notes.retain(|n| !n.is_empty());
-    if notes.is_empty() {
-        json!({"decision": "allow"})
-    } else {
-        json!({"decision": "allow", "systemMessage": notes.join("\n")})
+    let _ = runner("done-gate", &cp, &[]);
+    if !cp.get("stop_hook_active").is_some_and(truthy) {
+        let _ = runner("memory", &cp, &["project-memory", "stop", "--runtime", "antigravity"]);
     }
+    let _ = runner("code-search-guard", &cp, &["stop"]);
+    let _ = runner("work-log", &cp, &[]);
+    // Antigravity's StopHookResult protojson rejects `systemMessage` as an unknown field
+    // (verified on agy 1.6.5); keep the subcommands running for their side effects only.
+    json!({"decision": "allow"})
 }
 
 pub fn handle_stop(agy: &Value) -> Value {
@@ -443,10 +427,8 @@ mod tests {
                 }
             },
         );
-        assert_eq!(
-            out,
-            json!({"decision": "allow", "systemMessage": "[project-memory] record note"})
-        );
+        assert_eq!(out, json!({"decision": "allow"}));
+        assert!(out.get("systemMessage").is_none());
         assert!(calls.borrow().iter().any(|(s, a)| {
             s == "memory" && a == &vec!["project-memory", "stop", "--runtime", "antigravity"]
         }));

@@ -2,8 +2,8 @@
 name: git-safety
 description: >
   Git and PR moves that lose or misplace work: "ลบ branch", "branch นี้ merge แล้วยัง", "push เพิ่มเข้า PR", "สร้าง worktree", "git push -u", "clean up branches", deleting a branch, pushing to a possibly merged PR, branching with uncommitted work. Not for resolving a merge conflict.
-version: 0.1.10
-last_improved: 2026-12-23
+version: 0.1.11
+last_improved: 2026-12-30
 origin: auto-captured
 ---
 
@@ -22,6 +22,7 @@ Basic rules apply (two tasks on two branches, never push main). These are the ve
 - **Before committing on macOS (case-insensitive):** run `git diff --cached --stat` and confirm every intended file is staged; a wrong-case `git add` path silently skips the tracked file.
 - An old PR branch far behind main: merge `origin/main` into it first, then commit; `gh pr ready <n>` before `gh pr merge` on a draft.
 - **PR CLI on a repo whose remote is an SSH host alias** (`git@<alias>:...`): the host's CLI (for example `az repos pr create`) may fail to infer the repo ("A valid repository name is required"). Pass organization, project and repository explicitly, read from `git remote get-url origin` (URL-decode `%20`).
+- **Before pulling a commit that untracks local files** (`git rm --cached` plus `.gitignore`): the pull deletes them from a checkout that still tracks them. Back those paths up to an ignored or outside folder, pull, restore them, and verify checksums before deleting the backup.
 
 ## Creating branches and worktrees
 - Commit task 1 before creating task 2's branch/worktree; a new worktree starts from main and does not carry uncommitted work.

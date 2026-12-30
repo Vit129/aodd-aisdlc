@@ -64,7 +64,8 @@ def skill_usage(skills, files):
     return len(seen), {s: sum(s in hit for hit in seen.values()) for s in skills}
 
 
-SKILL_NAME = re.compile(r"skills/([^/\s'\"\\]+)/SKILL\.md")
+# a real skill name only: docs quote placeholders such as skills/<name>/SKILL.md, skills/*/ or skills/s/
+SKILL_NAME = re.compile(r"skills/([a-z0-9][a-z0-9_-]+)/SKILL\.md")
 
 
 def agy_dirs():
@@ -98,7 +99,8 @@ def agy_section(days):
                                   if isinstance(c, dict) and c.get("name") == "Skill" and isinstance(c.get("args"), dict) and c["args"].get("skill"))
     if not sessions:
         return ""
-    lines = [f"# Agent: antigravity (transcripts)", "", f"Sessions in the last {days} days: {len(sessions)}", "",
+    lines = [f"# Agent: antigravity (transcripts)", "", f"Sessions in the last {days} days: {len(sessions)}",
+             f"Sessions with no tool call: {sum(not n for n, _ in sessions.values())} of {len(sessions)}", "",
              "## Usage per session (tool calls / skills loaded)", ""]
     for sid, (n, skills) in sorted(sessions.items()):
         lines.append(f"- {sid}: {n} / {', '.join(sorted(skills)) or 'none'}")

@@ -27,4 +27,12 @@ b = d / "agy/brain/conv1"; b.mkdir(parents=True)
 r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "agent_ops_gather.py"), str(out)],
                    env={**env, "AODD_AGY_TRANSCRIPTS": str(d / "agy/brain")}, capture_output=True, text=True)
 assert r.returncode == 0 and "- brain/conv1: 3 / fitness, mapper" in out.read_text(), out.read_text()
+# placeholders quoted in docs are not skills, and sessions without any tool call are reported as a share
+c = d / "agy/brain/conv2"; c.mkdir(parents=True)
+(c / "t.jsonl").write_text("see skills/<name>/SKILL.md, skills/*/SKILL.md, skills/s/SKILL.md and skills/demo-dev/SKILL.md\n")
+r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "agent_ops_gather.py"), str(out)],
+                   env={**env, "AODD_AGY_TRANSCRIPTS": str(d / "agy/brain")}, capture_output=True, text=True)
+assert r.returncode == 0, r.stderr
+assert "- brain/conv2: 0 / demo-dev\n" in out.read_text() + "\n", out.read_text()
+assert "Sessions with no tool call: 1 of 2" in out.read_text(), out.read_text()
 print("ok")

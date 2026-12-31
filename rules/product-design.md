@@ -3,6 +3,7 @@
 ## Contents
 
 - [What each file is](#what-each-file-is)
+- [DESIGN.md format](#designmd-format)
 - [Cross-linking and progressive split](#cross-linking-and-progressive-split)
 - [Same file everywhere, scale the content not the format](#same-file-everywhere-scale-the-content-not-the-format)
 - [How skills use these files](#how-skills-use-these-files)
@@ -24,7 +25,7 @@ Four root living docs, one per role — not more. Do not create a separate gloss
 ## What each file is
 
 - **PRODUCT.md** — Product Context: vision, target users, core problems, scope (`In` / `Out` / `Non-Goals`), success metrics (`Baseline -> Target`), business numbers table (prices, caps, rates — cited by screens and tests without repeating values), and **business/user-facing domain terms**.
-- **DESIGN.md** — Design Language (UI projects only): design direction, tokens (colors, typography, spacing), layout rules, components, copy/unit conventions, avoid-list, UI surface/screen terms, and a compact screen index linking to attached `.html` prototypes, design artifacts, or screenshots (never maintain a separate ASCII screenflow markdown file).
+- **DESIGN.md** — Design Language (UI projects only): design direction, tokens (colors, typography, spacing), layout rules, components, copy/unit conventions, avoid-list, UI surface/screen terms, and a compact screen index linking to attached `.html` prototypes, design artifacts, or screenshots (never maintain a separate ASCII screenflow markdown file). Format: § DESIGN.md format.
 - **PROJECT_STRUCTURE.md** — Project Map: fenced folder tree, Module Inventory (for multi-module repos), `## Role to path` (single source for architecture guards), `## Structure deviations`, entry points (`make start` / composition root), and test locations + run commands (`Unit`, `Integration`, `E2E`, `Guards`).
 - **ARCHITECTURE.md** — System Architecture: constraints, stack decisions (dated entries with rejected alternatives / YAGNI), data/persistence model (computed vs persisted, retention), communication flows, security boundaries, `## Domain Language` (system/technical terms with `_Avoid_` synonyms), `## Testing & Invariants` (per-layer test strategy, critical edge cases/recovery, mock boundaries, NFR budgets), and `## Decisions & ADRs` index.
 
@@ -36,6 +37,17 @@ Each term has one canonical definition owner; other docs reference the term with
 - System boundary, technical concept, or `_Avoid_` rule -> `ARCHITECTURE.md`
 
 > **Not the same file as** the feature's working spec, `$AODD_PLANS/<feature>/plan-<feature>.md`, which holds active requirements and provisional findings during a feature run before durable facts sync into the root living docs.
+
+## DESIGN.md format
+
+UI projects write `DESIGN.md` in Google's open DESIGN.md format (spec in the GitHub repository `google-labs-code/design.md`): YAML design tokens plus prose that says why and when to use them. A project without a graphical UI keeps plain prose.
+
+- **Tokens:** front matter with `version: alpha`, `name`, `colors`, `typography`, `rounded`, `spacing`, and `components` for each text and background pair that matters. Components reference tokens (`"{colors.primary}"`), never raw values. List a token group the project does not use under `omitted`.
+- **Sections:** `## Overview`, `## Colors`, `## Typography`, `## Layout`, `## Elevation & Depth`, `## Shapes`, `## Motion & Micro-interaction`, `## Voice & Content Strategy`, `## Components`, `## Do's and Don'ts`. Leave out what does not apply and keep this order.
+- **Our own sections come last:** `## Screens` (screen terms and the index with mock, screenshot and approval evidence). The format keeps unknown headings. Copy and unit conventions go in Voice & Content Strategy, the avoid-list in Do's and Don'ts.
+- **One source for values:** the YAML tokens. Generate the code's tokens file from them where an export exists (`export --format css-tailwind`, `json-tailwind` or `dtcg`); elsewhere (for example SwiftUI) change both in the same commit. In an existing project whose code already owns the tokens, that file stays the source and the YAML copies it.
+- **Existing `DESIGN.md`:** convert it when its tokens next change, with values read from the code. Do not convert a project only for the format.
+- **Lint:** `npx @google/design.md lint DESIGN.md` (needs Node and the npm registry). When and how to read it: `skills/ai-sdlc/references/ui-check.md`.
 
 ## Cross-linking and progressive split
 

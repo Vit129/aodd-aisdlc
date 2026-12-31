@@ -108,4 +108,12 @@ Earlier versions of this package installed these skills; `bug-hunt.md`, `course-
 | Claim against what was traced | `rules/coding/review-report.md` | [`skills/engineering/scrutinize/SKILL.md:62`](https://github.com/thananon/9arm-skills/blob/a1fc303b274ed06c32d405ba5a6db00ded6e5663/skills/engineering/scrutinize/SKILL.md#L62) | "Distinguish claim from verification." |
 | Look for a smaller change elsewhere | `rules/coding/review-report.md` | [`skills/engineering/scrutinize/SKILL.md:27`](https://github.com/thananon/9arm-skills/blob/a1fc303b274ed06c32d405ba5a6db00ded6e5663/skills/engineering/scrutinize/SKILL.md#L27) | "Solving it at a different layer" |
 
+## DESIGN.md
+
+[DESIGN.md](https://github.com/google-labs-code/design.md) by Google Labs, Apache License 2.0. The rules use its file format and lint command; no text or code is copied. Link points to commit `326ec86`.
+
+| Rule here | File here | Source file | Source sentence |
+|---|---|---|---|
+| YAML tokens are the one source for values | `rules/product-design.md` | [`docs/spec.md:8`](https://github.com/google-labs-code/design.md/blob/326ec860e51fce0241ce4d750df0fe880a374759/docs/spec.md#L8) | "The tokens are the normative values; the prose provides context for how to apply them." |
+
 When a rule adapts another idea from any of these sources, or from a new one, add its row in the same change.

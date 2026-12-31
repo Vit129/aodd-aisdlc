@@ -44,7 +44,7 @@ Record Gate 1 with the mock/prototype path, approver, scope, and timestamp. For 
 2. Write `openapi.yaml` (in the repo's API docs folder, or `$AODD_PLANS/<slug>/` before one exists) for the endpoints
    the screens use, following `skills/ai-sdlc/references/api-contract.md` (contract first, shared error format), and list the `### Components & testIds` map (`rules/data-testid-mapping.md`).
 3. Build or finalize the screens in the real frontend behind one mock data layer served from `openapi.yaml` (for example MSW with
-   the spec's examples), locking CSS variables/tokens in one tokens file from the first screen. The first screen gets the same two screenshots before more screens are built.
+   the spec's examples), locking the approved tokens from the first screen: YAML in `DESIGN.md`, then the code's tokens file (`rules/product-design.md` § DESIGN.md format). The first screen gets the same two screenshots before more screens are built.
 4. Show only what differs from the approved mock and ask about those points; this is not a second full approval.
 5. Write `<slug>-architecture.md`, `brief.md`, `DESIGN.md` (with the design evidence: mock/prototype path, screenshot paths per size, approver, date), and `ARCHITECTURE.md` from the agreed design and running screens.
 Phase 4 swaps the mock layer for the real API against the same spec (contract test) and deletes the mock layer;

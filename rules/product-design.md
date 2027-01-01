@@ -47,6 +47,7 @@ UI projects write `DESIGN.md` in Google's open DESIGN.md format (spec in the Git
 - **Our own sections come last:** `## Screens` (screen terms and the index with mock, screenshot and approval evidence). The format keeps unknown headings. Copy and unit conventions go in Voice & Content Strategy, the avoid-list in Do's and Don'ts.
 - **One source for values:** the YAML tokens. Generate the code's tokens file from them where an export exists (`export --format css-tailwind`, `json-tailwind` or `dtcg`); elsewhere (for example SwiftUI) change both in the same commit. In an existing project whose code already owns the tokens, that file stays the source and the YAML copies it.
 - **Existing `DESIGN.md`:** convert it when its tokens next change, with values read from the code. Do not convert a project only for the format.
+- **Contrast:** when converting or reviewing `DESIGN.md` color tokens, measure rendered foreground/background contrast (including selected states and dark mode) against a 4.5:1 threshold and add a test that fails before the fix and passes after.
 - **Lint:** `npx @google/design.md lint DESIGN.md` (needs Node and the npm registry). When and how to read it: `skills/ai-sdlc/references/ui-check.md`.
 
 ## Cross-linking and progressive split

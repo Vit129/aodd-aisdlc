@@ -265,8 +265,9 @@ was built on the old plan, so check it against that row first.
 
 ## Incremental update rule
 
-After every completed task, mark its `[x]` and update the `Last updated` line and the relevant Phase status row in real time. Stale
-progress files make a resumed session redo finished work.
+Tick a task `[x]` as soon as its check passes, in the same turn, and update the `Last updated` line and the relevant Phase status
+row with it. Do not leave it for the end of the session or for the user to notice. When the last box is ticked, set
+`Status: Completed` in the same edit. Stale progress files make a resumed session redo finished work.
 
 ## Rollback protocol
 
